@@ -68,6 +68,41 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e1ebf6;
 .det .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-bottom:6px}.det .kv span{color:#5b6f88}
 .pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}.pairs div{background:#fff;border:1px solid #D6E4F3;border-radius:8px;text-align:center;padding:2px;font-size:.82em}.pairs .a{color:#1b7a3a;font-weight:800}.pairs .b{color:#b03030;font-weight:800}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}.days div{background:#fff;border:1px solid #e1ebf6;border-radius:6px;text-align:center;font-size:.72em;padding:1px}.days i{display:block;font-style:normal;color:#8aa;font-size:.8em}
+
+/* ===== ألوان المستخدمين + الوضع الداكن ===== */
+.bub{--c:#378ADD;background:color-mix(in srgb,var(--c) 13%,#fff);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-inline-start:5px solid var(--c);border-radius:16px;box-shadow:0 1px 3px #0a2a5a18}
+.row.me .bub{background:color-mix(in srgb,var(--c) 16%,#fff);border-radius:16px}
+.hd .nm{color:var(--c)}.bub.closed{background:color-mix(in srgb,var(--c) 6%,#f1f6ec)}
+.av{background:var(--c)}.pill.cat{background:color-mix(in srgb,var(--c) 20%,#fff);color:#2a3b52}
+.rb{border-inline-start:3px solid var(--c)}
+#thb{font-size:1.05em;padding:5px 10px}
+body.dk{--pri:#378ADD;--soft:#16304f;--bg:#0A1628;background:#0A1628;color:#E6F1FB}
+body.dk header{background:#0F2038;border-bottom:1px solid #1d3354}
+body.dk button{background:#12243d;border-color:#1d3354;color:#B5D4F4}
+body.dk button.pri{background:var(--amb);color:#0A1628;border-color:#b97a12}body.dk button.ok{background:#2c7a3a;color:#fff;border-color:#2c7a3a}
+body.dk .tools .on,body.dk .tabs .on,body.dk .chips .on{background:#378ADD;color:#fff;border-color:#378ADD}
+body.dk input,body.dk select,body.dk textarea{background:#12243d;border-color:#1d3354;color:#E6F1FB}
+body.dk input::placeholder{color:#5f7d9f}
+body.dk .card,body.dk .fsum div,body.dk .fc,body.dk .u-card,body.dk .legend{background:#12243d;border-color:#1d3354;color:#E6F1FB}
+body.dk .u-card.pend{background:#2a1f08;border-color:#5c4412}body.dk .center h2,body.dk .sec{color:#85B7EB}
+body.dk .u-card .info small,body.dk .fdh,body.dk .fsum div,body.dk .fc .nm2 small,body.dk .hrs2,body.dk .legend,body.dk .det .kv span{color:#7F9CC0}
+body.dk .fsum b,body.dk .hrs2 b{color:#85B7EB}
+body.dk .day span{background:#12243d;color:#7F9CC0}
+body.dk .bub{background:color-mix(in srgb,var(--c) 22%,#12243d);border-color:color-mix(in srgb,var(--c) 45%,transparent);box-shadow:none;color:#E6F1FB}
+body.dk .row.me .bub{background:color-mix(in srgb,var(--c) 38%,#12243d)}
+body.dk .bub.closed{background:color-mix(in srgb,var(--c) 8%,#12243d);opacity:.75}
+body.dk .hd .nm{color:color-mix(in srgb,var(--c) 62%,#fff)}
+body.dk .pill{background:#1d3354;color:#B5D4F4}body.dk .pill.al{background:#3a2a0a;color:#EF9F27}body.dk .pill.cat{background:color-mix(in srgb,var(--c) 30%,transparent);color:#E6F1FB}
+body.dk .tgl,body.dk .tg{color:#EF9F27}body.dk .note{color:#9DB0C6}body.dk .meta{color:#5f7d9f}body.dk .meta .ck{color:#6fd68f}
+body.dk .rb{background:#0F2038;color:#E6F1FB}body.dk .rb.me{background:#16304f}body.dk .rb b{color:#85B7EB}
+body.dk .reps{border-color:#1d3354}
+body.dk #comp{background:#0F2038;border-top:1px solid #1d3354;box-shadow:0 -4px 14px #0006}
+body.dk .upd.g{background:#10341f;color:#6fd68f}body.dk .upd.a{background:#3a2a0a;color:#EF9F27}body.dk .upd.r{background:#3a1414;color:#ff7b7b}
+body.dk .sp.on{background:#10341f;color:#6fd68f}body.dk .sp.off{background:#3a1414;color:#ff7b7b}body.dk .sp.mn{background:#3a2a0a;color:#EF9F27}
+body.dk .gch,body.dk .rchip{background:#1d3354;color:#B5D4F4}body.dk .rchip.admin{background:#378ADD;color:#fff}body.dk .rchip.operator{background:#10341f;color:#6fd68f}body.dk .rchip.pending{background:#EF9F27;color:#000}
+body.dk .det{background:#0F2038;border-color:#1d3354}body.dk .pairs div,body.dk .days div{background:#12243d;border-color:#1d3354;color:#E6F1FB}
+body.dk .pairs .a{color:#6fd68f}body.dk .pairs .b{color:#ff7b7b}
+body.dk td,body.dk th{border-color:#1d3354}body.dk .empty{color:#7F9CC0}body.dk .bad{color:#ff7b7b}body.dk .okm{color:#6fd68f}
 .hide{display:none!important}.empty{text-align:center;color:#6a7f99;margin:30px}
 </style></head><body>
 <div id="v-auth" class="hide"><div class="card center">
@@ -82,7 +117,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e1ebf6;
 <div id="v-wait" class="hide"><div class="card center"><h2>⏳ بانتظار الموافقة</h2><p style="text-align:center">تم إنشاء حسابك. يحتاج موافقة المدير قبل ما تقدر ترسل أو تشوف التبليغات.</p><p style="text-align:center"><button id="w-out">تسجيل الخروج</button> <button id="w-re">تحديث</button></p></div></div>
 <div id="toast"></div>
 <div id="v-app" class="hide">
- <header><h1>🔔 تبليغات السيطرة</h1><span class="who" id="who"></span><button id="b-adm" class="hide">👥</button><button id="b-ntf" title="تفعيل الإشعارات">🔕</button><button id="b-pw" title="تغيير كلمة السر">🔑</button><button id="b-out">خروج</button></header>
+ <header><h1>🔔 تبليغات السيطرة</h1><span class="who" id="who"></span><button id="thb" title="الوضع الفاتح / الداكن">🌙</button><button id="b-adm" class="hide">👥</button><button id="b-ntf" title="تفعيل الإشعارات">🔕</button><button id="b-pw" title="تغيير كلمة السر">🔑</button><button id="b-out">خروج</button></header>
  <div id="adm" class="card hide"></div>
  <div class="tabs hide" id="tabs"><button id="t-chat" class="on">💬 التبليغات</button><button id="t-fd">⚡ المغذيات</button></div>
  <div class="tools"><button id="f-open" class="on">المفتوحة <span id="n-open"></span></button><button id="f-all">الكل</button></div>
@@ -147,8 +182,9 @@ function alertNew(n){
   try{if(navigator.vibrate)navigator.vibrate(200);document.title='🔔 تبليغ جديد';setTimeout(()=>document.title='تبليغات السيطرة',6000);
    if('Notification' in window&&Notification.permission==='granted')new Notification((n.kind==='تنبيه'?'🔔 تنبيه: ':'📢 تبليغ: ')+n.cat,{body:(n.sender_name?n.sender_name+': ':'')+n.body})}catch(e){}
 }
-const COL=['#0C447C','#1b8a5a','#a5519c','#c2641a','#5a6bd1','#b0383f','#2e7d8c','#7a5a12'];
-const colOf=x=>{let h=0;for(const c of String(x||'?'))h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]},ini=x=>(String(x||'?').trim()[0]||'?');
+const COL=['#8B5CC8','#1D9E75','#D85A30','#D4537E','#BA7517','#5a6bd1','#2e9aa8','#7a9a22'];
+const colOf=x=>{let h=0;for(const c of String(x||'?'))h=(h*31+c.charCodeAt(0))>>>0;return COL[h%COL.length]};
+const ucol=(id,nm)=>me&&id===me.id?'#378ADD':colOf(nm),ini=x=>(String(x||'?').trim()[0]||'?');
 const hm=d=>new Date(d).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const dayL=d=>{const t=new Date(d),k=x=>x.toDateString();return k(t)===k(new Date())?'اليوم':k(t)===k(new Date(Date.now()-864e5))?'أمس':t.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'})};
 let openR=new Set(),stick=true;
@@ -161,10 +197,10 @@ function render(){
   let last='';
   $('#list').innerHTML=L.length?L.map(n=>{const rs=replies[n.id]||[],mine=n.sender_id===me.id,al=n.kind==='تنبيه',dk=new Date(n.created_at).toDateString();
    const sep=dk!==last?`<div class="day"><span>${esc(dayL(n.created_at))}</span></div>`:'';last=dk;
-   return sep+`<div class="row${mine?' me':''}"><div class="av" style="background:${colOf(n.sender_name)}">${esc(ini(n.sender_name))}</div><div class="bub${al?' al':''}${n.closed?' closed':''}">
-   <div class="hd"><span class="nm" style="color:${colOf(n.sender_name)}">${esc(n.sender_name||'—')}</span><span class="pill${al?' al':''}">${al?'🔔 تنبيه':'📢 تبليغ'}</span><span class="pill cat">${esc(n.cat)}</span></div>
+   return sep+`<div class="row${mine?' me':''}"><div class="av" style="--c:${ucol(n.sender_id,n.sender_name)}">${esc(ini(n.sender_name))}</div><div class="bub${al?' al':''}${n.closed?' closed':''}" style="--c:${ucol(n.sender_id,n.sender_name)}">
+   <div class="hd"><span class="nm">${esc(n.sender_name||'—')}</span><span class="pill${al?' al':''}">${al?'🔔 تنبيه':'📢 تبليغ'}</span><span class="pill cat">${esc(n.cat)}</span></div>
    ${n.target?`<div class="tgl">📍 ${esc(n.sub)}: ${esc(n.target)}</div>`:''}<div class="body">${esc(n.body)}</div>${n.note?`<div class="note">📝 ${esc(n.note)}</div>`:''}
-   ${rs.length?`<div class="reps">${rs.map(r=>`<div class="rb${r.sender_id===me.id?' me':''}"><b>${esc(r.sender_name)}</b> ${esc(r.body)}<small dir="ltr">${hm(r.created_at)}</small></div>`).join('')}</div>`:''}
+   ${rs.length?`<div class="reps">${rs.map(r=>`<div class="rb${r.sender_id===me.id?' me':''}" style="--c:${ucol(r.sender_id,r.sender_name)}"><b>${esc(r.sender_name)}</b> ${esc(r.body)}<small dir="ltr">${hm(r.created_at)}</small></div>`).join('')}</div>`:''}
    <div class="meta">${n.closed?`<span class="ck">✔ أُغلق — ${esc(n.closed_by)} <span dir="ltr">${esc(n.d2)} ${esc(n.t2)}</span></span>`:''}<span dir="ltr">${hm(n.created_at)}</span></div>
    ${canRep?`<div class="acts"><button data-tg="${n.id}">💬 رد${rs.length?' ('+rs.length+')':''}</button>${canClose&&!n.closed?`<button class="ok" data-cl="${n.id}">✔ إغلاق</button>`:''}</div>
    <div class="rrow${openR.has(n.id)?'':' hide'}" id="rw-${n.id}"><input id="r-${n.id}" placeholder="اكتب رداً…"><button class="pri" data-rep="${n.id}">إرسال</button></div>`:''}</div></div>`}).join(''):'<div class="empty">لا توجد تبليغات'+(filt==='open'?' مفتوحة':'')+'</div>';
@@ -273,5 +309,8 @@ $('#fdv').addEventListener('click',e=>{
   if(e.target.id==='fmore'){fMax+=60;fRender();return}
   const c=e.target.closest('[data-f]');if(c&&!e.target.closest('.det')){const i=+c.dataset.f;fOpen.has(i)?fOpen.delete(i):fOpen.add(i);fRender()}
 });
+let TH='dk';try{TH=localStorage.getItem('ctl.theme')||'dk'}catch(e){}
+function applyTh(){document.body.classList.toggle('dk',TH==='dk');$('#thb').textContent=TH==='dk'?'☀️':'🌙';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TH==='dk'?'#0A1628':'#0C447C'}
+$('#thb').onclick=()=>{TH=TH==='dk'?'lt':'dk';try{localStorage.setItem('ctl.theme',TH)}catch(e){}applyTh()};applyTh();
 sb.auth.onAuthStateChange(()=>{setTimeout(boot,0)});boot();
 </script></body></html>
