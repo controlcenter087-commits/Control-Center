@@ -53,7 +53,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e1ebf6;
 .bad{color:#b00020}.okm{color:#1b6e2a}
 
 /* feeders */
-.tabs{display:flex;gap:6px;padding:8px 12px 0;max-width:760px;margin:0 auto}.tabs button{flex:1;border-radius:12px 12px 0 0;padding:9px}.tabs .on{background:var(--pri);color:#fff}
+.bdg{display:inline-block;min-width:18px;margin-right:5px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:.8em;line-height:18px}.bdg.hide{display:none}.tabs{display:flex;gap:6px;padding:8px 12px 0;max-width:760px;margin:0 auto}.tabs button{flex:1;border-radius:12px 12px 0 0;padding:9px}.tabs .on{background:var(--pri);color:#fff}
 #fdv{max-width:760px;margin:0 auto;padding:8px 12px 40px}
 .fdh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85em;color:#46607e;margin-bottom:6px}
 .upd{border-radius:20px;padding:2px 10px;font-weight:800;font-size:.85em}.upd.g{background:#d9f2c4;color:#2c5a0b}.upd.a{background:#FFE9C7;color:#7a4a00}.upd.r{background:#ffd6d6;color:#8a0000}
@@ -119,13 +119,14 @@ body.dk td,body.dk th{border-color:#1d3354}body.dk .empty{color:#7F9CC0}body.dk 
 <div id="v-app" class="hide">
  <header><h1>🔔 تبليغات السيطرة</h1><span class="who" id="who"></span><button id="thb" title="الوضع الفاتح / الداكن">🌙</button><button id="b-adm" class="hide">👥</button><button id="b-ntf" title="تفعيل الإشعارات">🔕</button><button id="b-pw" title="تغيير كلمة السر">🔑</button><button id="b-out">خروج</button></header>
  <div id="adm" class="card hide"></div>
- <div class="tabs hide" id="tabs"><button id="t-chat" class="on">💬 التبليغات</button><button id="t-fd">⚡ المغذيات</button></div>
+ <div class="tabs hide" id="tabs"><button id="t-chat" class="on">💬 التبليغات</button><button id="t-inc">🚨 الحوادث<span id="n-inc" class="bdg hide"></span></button><button id="t-fd">⚡ المغذيات</button></div>
  <div class="tools"><button id="f-open" class="on">المفتوحة <span id="n-open"></span></button><button id="f-all">الكل</button></div>
  <div id="fdv" class="hide"></div>
  <div id="app"><div id="list"></div></div>
  <div id="comp"><div class="in" id="cin">
   <div class="r"><select id="c-k"><option>تبليغ</option><option>تنبيه</option></select><select id="c-c"></select></div>
   <div class="r hide" id="c-tw"><select id="c-sub"><option>محطة</option><option>مغذي</option></select><input id="c-tg" placeholder="اسم المحطة أو المغذي"></div>
+  <div class="r hide" id="c-lw"><input id="c-ln" placeholder="رقم الخط"><input id="c-al" placeholder="رقم خط التغذية البديلة (إن وجد)"></div>
   <div class="r"><input id="c-tx" placeholder="اكتب التبليغ هنا…" style="flex:3"><button class="pri" id="c-go">إرسال</button></div>
  </div></div>
 </div>
@@ -139,8 +140,10 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let me=null,prof=null,notices=[],replies={},filt='open',mode='in',ch=null,seen=new Set(),first=true,poll=null;
 const pad=n=>String(n).padStart(2,'0'),nowD=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 function show(id){['v-auth','v-wait','v-app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
-$('#c-c').innerHTML=CATS.map(c=>`<option${c==='تبليغات عامة'?' selected':''}>${c}</option>`).join('');
-$('#c-c').onchange=()=>$('#c-tw').classList.toggle('hide',$('#c-c').value!=='حوادث');
+const INC=['حوادث','إطفاءات'],isInc=n=>INC.includes(n.cat);
+function fillCats(){const L=tab==='inc'?INC:CATS.filter(c=>!INC.includes(c));$('#c-c').innerHTML=L.map(c=>`<option${c==='تبليغات عامة'||(tab==='inc'&&c==='حوادث')?' selected':''}>${c}</option>`).join('');cc()}
+function cc(){const h=$('#c-c').value==='حوادث';$('#c-tw').classList.toggle('hide',!h);$('#c-lw').classList.toggle('hide',!(h&&$('#c-sub').value==='محطة'))}
+$('#c-c').onchange=cc;$('#c-sub').onchange=cc;
 $('#a-sw').onclick=e=>{e.preventDefault();mode=mode==='in'?'up':'in';$('#nmw').classList.toggle('hide',mode==='in');$('#a-go').textContent=mode==='in'?'دخول':'إنشاء حساب';$('#a-sw').textContent=mode==='in'?'ليس لديك حساب؟ إنشاء حساب':'لديك حساب؟ تسجيل الدخول';$('#a-err').textContent=''};
 $('#a-go').onclick=async()=>{
   const email=toMail($('#a-mail').value.trim()),password=$('#a-pw').value;$('#a-err').textContent='';
@@ -160,7 +163,7 @@ async function boot(){
   const {data:p}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=p;
   if(!p||['pending','blocked'].includes(p.role)){stop();show('v-wait');$('#v-wait h2').textContent=p&&p.role==='blocked'?'⛔ الحساب موقوف':'⏳ بانتظار الموافقة';return}
   show('v-app');$('#who').textContent=p.name+' — '+ROLE_L[p.role];
-  const canSend=['admin','operator','supervisor'].includes(p.role);canSendG=canSend;$('#tabs').classList.toggle('hide',!canSend);if(!canSend&&tab!=='chat')setTab('chat');fixComp();
+  const canSend=['admin','operator','supervisor'].includes(p.role);canSendG=canSend;$('#tabs').classList.remove('hide');$('#t-fd').classList.toggle('hide',!canSend);if(!canSend&&tab!=='chat'&&tab!=='inc')setTab('chat');fixComp();
   $('#b-adm').classList.toggle('hide',p.role!=='admin');
   await load();subscribe();
 }
@@ -191,8 +194,9 @@ let openR=new Set(),stick=true;
 function tst(m,bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(tst.h);tst.h=setTimeout(()=>t.style.display='none',4500)}
 function render(){
   const dr={};document.querySelectorAll('[id^="r-"]').forEach(i=>{if(i.value)dr[i.id]=i.value});
-  const op=notices.filter(n=>!n.closed);$('#n-open').textContent=op.length?'('+op.length+')':'';
-  const L=filt==='open'?op:notices;
+  const inc=tab==='inc',NL=notices.filter(n=>isInc(n)===inc),op=NL.filter(n=>!n.closed);$('#n-open').textContent=op.length?'('+op.length+')':'';
+  const ni=notices.filter(n=>isInc(n)&&!n.closed).length;$('#n-inc').textContent=ni;$('#n-inc').classList.toggle('hide',!ni);
+  const L=filt==='open'?op:NL;
   const canClose=prof&&['admin','operator'].includes(prof.role),canRep=prof&&['admin','operator','supervisor'].includes(prof.role);
   let last='';
   $('#list').innerHTML=L.length?L.map(n=>{const rs=replies[n.id]||[],mine=n.sender_id===me.id,al=n.kind==='تنبيه',dk=new Date(n.created_at).toDateString();
@@ -201,8 +205,8 @@ function render(){
    <div class="hd"><span class="nm">${esc(n.sender_name||'—')}</span><span class="pill${al?' al':''}">${al?'🔔 تنبيه':'📢 تبليغ'}</span><span class="pill cat">${esc(n.cat)}</span></div>
    ${n.target?`<div class="tgl">📍 ${esc(n.sub)}: ${esc(n.target)}</div>`:''}<div class="body">${esc(n.body)}</div>${n.note?`<div class="note">📝 ${esc(n.note)}</div>`:''}
    ${rs.length?`<div class="reps">${rs.map(r=>`<div class="rb${r.sender_id===me.id?' me':''}" style="--c:${ucol(r.sender_id,r.sender_name)}"><b>${esc(r.sender_name)}</b> ${esc(r.body)}<small dir="ltr">${hm(r.created_at)}</small></div>`).join('')}</div>`:''}
-   <div class="meta">${n.closed?`<span class="ck">✔ أُغلق — ${esc(n.closed_by)} <span dir="ltr">${esc(n.d2)} ${esc(n.t2)}</span></span>`:''}<span dir="ltr">${hm(n.created_at)}</span></div>
-   ${canRep?`<div class="acts"><button data-tg="${n.id}">💬 رد${rs.length?' ('+rs.length+')':''}</button>${canClose&&!n.closed?`<button class="ok" data-cl="${n.id}">✔ إغلاق</button>`:''}</div>
+   <div class="meta">${n.closed?`<span class="ck">✔ ${isInc(n)?'أُعيد':'أُغلق'} — ${esc(n.closed_by)} <span dir="ltr">${esc(n.d2)} ${esc(n.t2)}</span></span>`:''}<span dir="ltr">${hm(n.created_at)}</span></div>
+   ${canRep?`<div class="acts"><button data-tg="${n.id}">💬 رد${rs.length?' ('+rs.length+')':''}</button>${canClose&&!n.closed?`<button class="ok" data-cl="${n.id}">✔ ${isInc(n)?'إعادة':'إغلاق'}</button>`:''}</div>
    <div class="rrow${openR.has(n.id)?'':' hide'}" id="rw-${n.id}"><input id="r-${n.id}" placeholder="اكتب رداً…"><button class="pri" data-rep="${n.id}">إرسال</button></div>`:''}</div></div>`}).join(''):'<div class="empty">لا توجد تبليغات'+(filt==='open'?' مفتوحة':'')+'</div>';
   Object.keys(dr).forEach(k=>{const i=document.getElementById(k);if(i)i.value=dr[k]});
   if(stick){window.scrollTo(0,document.body.scrollHeight);stick=false}
@@ -216,11 +220,12 @@ $('#list').onclick=async e=>{
 $('#f-open').onclick=()=>{filt='open';$('#f-open').classList.add('on');$('#f-all').classList.remove('on');render()};
 $('#f-all').onclick=()=>{filt='all';$('#f-all').classList.add('on');$('#f-open').classList.remove('on');render()};
 $('#c-go').onclick=async()=>{
-  const body=$('#c-tx').value.trim(),cat=$('#c-c').value,tg=$('#c-tg').value.trim();
+  let body=$('#c-tx').value.trim();const cat=$('#c-c').value,tg=$('#c-tg').value.trim();
   if(!body){return}if(cat==='حوادث'&&!tg){alert('اكتب اسم المحطة أو المغذي');return}
+  if(cat==='حوادث'&&$('#c-sub').value==='محطة'){const ln=$('#c-ln').value.trim(),al=$('#c-al').value.trim();if(ln)body+=' — الخط: '+ln;body+=al?' — تغذية بديلة: خط '+al:' — لا توجد تغذية بديلة'}
   const row={kind:$('#c-k').value,cat,sub:cat==='حوادث'?$('#c-sub').value:'',target:cat==='حوادث'?tg:'',body,sender_name:prof.name,src:'site',d:nowD(),t:nowT()};
   $('#c-go').disabled=true;const {error}=await sb.from('notices').insert(row);$('#c-go').disabled=false;
-  if(error){alert('تعذر الإرسال: '+error.message);return}$('#c-tx').value='';$('#c-tg').value='';stick=true;load()
+  if(error){alert('تعذر الإرسال: '+error.message);return}$('#c-tx').value='';$('#c-tg').value='';$('#c-ln').value='';$('#c-al').value='';stick=true;load()
 };
 $('#c-tx').addEventListener('keydown',e=>{if(e.key==='Enter')$('#c-go').click()});
 $('#b-ntf').onclick=async()=>{if(!('Notification' in window)){alert('المتصفح لا يدعم الإشعارات');return}const p=await Notification.requestPermission();$('#b-ntf').textContent=p==='granted'?'🔔':'🔕'};
@@ -264,13 +269,13 @@ $('#adm').onchange=e=>{const u=e.target.dataset.u;if(u)setRole(u,e.target.value)
 /* ===== المغذيات (قراءة فقط من لقطة البرنامج) ===== */
 let tab='chat',snap=null,snapAt=null,fq='',ff='all',fOpen=new Set(),fMax=60,fPoll=null,canSendG=false;
 const hmm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0'),hh=h=>hmm(Math.round(h*60));
-function fixComp(){$('#comp').classList.toggle('hide',tab!=='chat'||!canSendG||!$('#adm').classList.contains('hide'))}
+function fixComp(){$('#comp').classList.toggle('hide',(tab!=='chat'&&tab!=='inc')||!canSendG||!$('#adm').classList.contains('hide'))}
 function setTab(t){
-  tab=t;$('#t-chat').classList.toggle('on',t==='chat');$('#t-fd').classList.toggle('on',t==='fd');
-  $('.tools').classList.toggle('hide',t!=='chat');$('#app').classList.toggle('hide',t!=='chat');$('#fdv').classList.toggle('hide',t!=='fd');fixComp();
+  tab=t;$('#t-chat').classList.toggle('on',t==='chat');$('#t-inc').classList.toggle('on',t==='inc');$('#t-fd').classList.toggle('on',t==='fd');
+  const lst=t==='chat'||t==='inc';$('.tools').classList.toggle('hide',!lst);$('#app').classList.toggle('hide',!lst);$('#fdv').classList.toggle('hide',t!=='fd');fixComp();if(lst){fillCats();stick=true;render()}
   clearInterval(fPoll);if(t==='fd'){fLoad();fPoll=setInterval(fLoad,60000)}
 }
-$('#t-chat').onclick=()=>setTab('chat');$('#t-fd').onclick=()=>setTab('fd');
+$('#t-chat').onclick=()=>setTab('chat');$('#t-inc').onclick=()=>setTab('inc');$('#t-fd').onclick=()=>setTab('fd');fillCats();
 async function fLoad(){
   const {data,error}=await sb.from('snap').select('data,updated_at').eq('id',1).maybeSingle();
   if(error){$('#fdv').innerHTML='<div class="empty">تعذر تحميل البيانات: '+esc(error.message)+'</div>';return}
