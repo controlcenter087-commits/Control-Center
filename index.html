@@ -379,11 +379,11 @@ function stRender(){
   if(sTab==='fd'){
     if(!sFd.length)h+='<div class="empty">لم تصل قائمة مغذيات المحطة بعد — يجب أن يكون برنامج السيطرة متصلاً بالإنترنت.</div>';
     h+=sFd.map(f=>{const e=open[f.uid],d=sDraft[f.uid]||{};
-      if(e)return `<div class="sfc sec"><div class="nm">⚡ ${esc(f.name)} <span class="pill al">🛠 مؤمَّن منذ ${esc(e.t1)}</span></div><div class="note">السبب: <b>${esc(e.reason)}</b>${e.note?' — '+esc(e.note):''} · ${esc(e.d1)}</div>
+      if(e)return `<div class="sfc sec"><div class="nm">⚡ ${esc(f.name)} <span class="pill al">${e.status==='pending'?'⏳ بانتظار تنفيذ السيطرة منذ ':e.status==='sent'?'📨 أُرسل للسيطرة منذ ':'🛠 مؤمَّن منذ '}${esc(e.t1)}</span></div><div class="note">السبب: <b>${esc(e.reason)}</b>${e.note?' — '+esc(e.note):''} · ${esc(e.d1)}</div>
        <div class="fr fr2"><input type="time" id="rt-${e.id}" value="${esc(d.rt||nowT())}" data-rt="${e.id}"><span class="note">وقت إعادة المغذي</span><button class="rt" data-ret="${e.id}" data-fn="${esc(f.name)}"${sOnline?'':' disabled'}>إعادة المغذي</button></div></div>`;
       return `<div class="sfc"><div class="nm">⚡ ${esc(f.name)}</div><div class="fr"><input type="time" id="t-${f.uid}" data-dt="${f.uid}" value="${esc(d.t||nowT())}"><select id="r-${f.uid}" data-dr="${f.uid}"><option value="">— سبب التأمين / الانفصال —</option>${REASONS.map(r=>`<option${d.r===r?' selected':''}>${r}</option>`).join('')}</select><button class="go" data-go="${f.uid}"${sOnline?'':' disabled'}>نفذ</button></div>
        ${d.r==='غير ذلك'?`<div class="fr2"><input id="n-${f.uid}" data-dn="${f.uid}" placeholder="اكتب السبب" value="${esc(d.n||'')}"></div>`:''}</div>`}).join('');
-    h+=`<div class="sec">📦 الأرشيف (مغذيات أُعيدت)</div>`+(arch.length?arch.slice(0,60).map(e=>`<div class="arc"><b>${esc(e.feeder_name)}</b> — ${esc(e.reason)}${e.note?' ('+esc(e.note)+')':''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)} ← ${esc(e.d2)} ${esc(e.t2)}</span></div>`).join(''):'<div class="note">لا يوجد شيء في الأرشيف.</div>');
+    h+=`<div class="sec">📦 الأرشيف (مغذيات أُعيدت)</div>`+(arch.length?arch.slice(0,60).map(e=>e.status==='rejected'?`<div class="arc" style="background:#ffe3e3;border-color:#d98a8a"><b>${esc(e.feeder_name)}</b> — ✖ رفضته السيطرة${e.status_note?': '+esc(e.status_note):''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)}</span> — ${esc(e.reason)}</div>`:`<div class="arc"><b>${esc(e.feeder_name)}</b> — ${esc(e.reason)}${e.note?' ('+esc(e.note)+')':''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)} ← ${esc(e.d2)} ${esc(e.t2)}</span></div>`).join(''):'<div class="note">لا يوجد شيء في الأرشيف.</div>');
   }else if(sTab==='hv'){
     const hopen={};sHvEv.filter(e=>!e.returned).forEach(e=>hopen[e.kind+':'+e.idx]=e);
     const harch=sHvEv.filter(e=>e.returned);
@@ -444,7 +444,7 @@ $('#stv').addEventListener('click',async e=>{
     t.disabled=true;
     const {error}=await sb.rpc('station_secure',{p_uid:u,p_reason:rs,p_note:rs==='غير ذلك'?dr.n.trim():'',p_d:entDate(tm),p_t:tm});
     if(error){if(/fetch|network|Failed/i.test(error.message)){sOnline=false}tst('✖ '+(sOnline?error.message:'لا يوجد اتصال — لم يُرسل شيء'),1);stRender();return}
-    delete sDraft[u];tst('✅ أُرسل إلى السيطرة');await stLoad();return}
+    delete sDraft[u];tst('✅ أُرسل إلى السيطرة — بانتظار تنفيذ مراقب السيطرة');await stLoad();return}
   if(d.ret){
     if(!navigator.onLine){sOnline=false;stRender();return}
     const tm=($('#rt-'+d.ret)||{}).value||nowT();
