@@ -104,11 +104,23 @@ body.dk .det{background:#0F2038;border-color:#1d3354}body.dk .pairs div,body.dk 
 body.dk .pairs .a{color:#6fd68f}body.dk .pairs .b{color:#ff7b7b}
 body.dk td,body.dk th{border-color:#1d3354}body.dk .empty{color:#7F9CC0}body.dk .bad{color:#ff7b7b}body.dk .okm{color:#6fd68f}
 .hide{display:none!important}.empty{text-align:center;color:#6a7f99;margin:30px}
+/* station */
+#stv{max-width:760px;margin:0 auto;padding:8px 12px 60px}
+.stb{display:flex;gap:6px;margin:6px 0}.stb button{flex:1;border-radius:12px;padding:9px}.stb .on{background:var(--pri);color:#fff}
+.warn{background:#ffd6d6;color:#8a0000;border:2px solid #d64545;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:800;text-align:center}
+.offl{background:#b00020;color:#fff;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:800;text-align:center}
+.sfc{background:#fff;border:1px solid #D6E4F3;border-radius:14px;margin:8px 0;padding:10px 12px;border-inline-start:6px solid #3aa655}.sfc.sec{border-inline-start-color:var(--amb);background:#FFF9EC}
+.sfc .nm{font-weight:800;color:var(--pri);margin-bottom:6px}.sfc .fr{display:grid;grid-template-columns:96px 1fr auto;gap:6px;align-items:center}.sfc .fr2{margin-top:6px}
+.sfc button.go{background:#d92d20;border-color:#a01c12;color:#fff}.sfc button.rt{background:#92d050;border-color:#5f9c28;color:#000}
+.arc{background:#f1f6ec;border:1px solid #cfe0bd;border-radius:12px;padding:6px 10px;margin:5px 0;font-size:.9em}
+.stf{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:6px 0;align-items:center}
+body.dk .sfc{background:#12243d;border-color:#1d3354;color:#E6F1FB}body.dk .sfc.sec{background:#2a1f08}body.dk .arc{background:#10241a;border-color:#1d3354;color:#E6F1FB}
+body.dk .warn{background:#3a1414;color:#ff9b9b;border-color:#8a2a2a}
 </style></head><body>
 <div id="v-auth" class="hide"><div class="card center">
  <h2>🔔 تبليغات السيطرة</h2>
  <div id="nmw" class="hide"><label>الاسم (يظهر مع تبليغاتك)</label><input id="a-name" autocomplete="name"></div>
- <label>رقم الهاتف أو البريد الإلكتروني</label><input id="a-mail" type="text" autocomplete="username" dir="ltr" inputmode="email">
+ <label>رقم الهاتف أو البريد الإلكتروني (أو اسم المحطة)</label><input id="a-mail" type="text" autocomplete="username" dir="ltr" inputmode="email">
  <label>كلمة السر</label><input id="a-pw" type="password" autocomplete="current-password" dir="ltr">
  <div class="err" id="a-err"></div>
  <button class="pri" id="a-go" style="width:100%;margin-top:6px">دخول</button>
@@ -122,6 +134,7 @@ body.dk td,body.dk th{border-color:#1d3354}body.dk .empty{color:#7F9CC0}body.dk 
  <div class="tabs hide" id="tabs"><button id="t-chat" class="on">💬 التبليغات</button><button id="t-inc">🚨 الحوادث<span id="n-inc" class="bdg hide"></span></button><button id="t-fd">⚡ المغذيات</button></div>
  <div class="tools"><button id="f-open" class="on">المفتوحة <span id="n-open"></span></button><button id="f-all">الكل</button></div>
  <div id="fdv" class="hide"></div>
+ <div id="stv" class="hide"></div>
  <div id="app"><div id="list"></div></div>
  <div id="comp"><div class="in" id="cin">
   <div class="r"><select id="c-k"><option>تبليغ</option><option>تنبيه</option></select><select id="c-c"></select></div>
@@ -133,11 +146,15 @@ body.dk td,body.dk th{border-color:#1d3354}body.dk .empty{color:#7F9CC0}body.dk 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
-const $=s=>document.querySelector(s),CATS=['حوادث','إطفاءات','تبليغات عامة','حرف حمل','استثناءات'],ROLE_L={admin:'مدير',operator:'السيطرة',supervisor:'مسؤول',viewer:'مشاهد',pending:'بانتظار الموافقة',blocked:'موقوف'};
+const $=s=>document.querySelector(s),CATS=['حوادث','إطفاءات','تبليغات عامة','حرف حمل','استثناءات'],ROLE_L={station:'محطة',admin:'مدير',operator:'السيطرة',supervisor:'مسؤول',viewer:'مشاهد',pending:'بانتظار الموافقة',blocked:'موقوف'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toMail=v=>v.includes('@')?v:v.replace(/\s+/g,'')+'@users.notices.local',disp=e=>String(e||'').replace('@users.notices.local','');
+const stNorm=s=>String(s||'').normalize('NFKC').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,'').replace(/^محطه/,'').replace(/^ال/,'');
+async function stEmail(name){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(stNorm(name)));return 'st'+Array.from(new Uint8Array(d)).map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,16)+'@users.notices.local'}
+async function mailOf(v){v=v.trim();if(v.includes('@'))return v;if(/^[\d\s+\-]+$/.test(v))return toMail(v);return await stEmail(v)}
+const DEF_ST=['محطة الصوفية','محطة جويبة','حصيبة الشرقية','محطة الحسين','محطة جنوب الرمادي','محطة الحوز','محطة الإسكان','محطة الورار','محطة الشباب','محطة القادسية','محطة 7 كيلو','محطة الجامعة','محطة الجرايشي','محطة الحامضية','الجزيرة الثانوية','محطة ويس','محطة الوفاء','محطة الشهيد','محطة الخالدية','محطة جزيرة الخالدية','الملاحمة','محطة السكك','محطة هيت الوطنية'];
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let me=null,prof=null,notices=[],replies={},filt='open',mode='in',ch=null,seen=new Set(),first=true,poll=null;
+let sPoll=null,me=null,prof=null,notices=[],replies={},filt='open',mode='in',ch=null,seen=new Set(),first=true,poll=null;
 const pad=n=>String(n).padStart(2,'0'),nowD=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 function show(id){['v-auth','v-wait','v-app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
 const INC=['حوادث','إطفاءات'],isInc=n=>INC.includes(n.cat);
@@ -146,8 +163,9 @@ function cc(){const h=$('#c-c').value==='حوادث';$('#c-tw').classList.toggle
 $('#c-c').onchange=cc;$('#c-sub').onchange=cc;
 $('#a-sw').onclick=e=>{e.preventDefault();mode=mode==='in'?'up':'in';$('#nmw').classList.toggle('hide',mode==='in');$('#a-go').textContent=mode==='in'?'دخول':'إنشاء حساب';$('#a-sw').textContent=mode==='in'?'ليس لديك حساب؟ إنشاء حساب':'لديك حساب؟ تسجيل الدخول';$('#a-err').textContent=''};
 $('#a-go').onclick=async()=>{
-  const email=toMail($('#a-mail').value.trim()),password=$('#a-pw').value;$('#a-err').textContent='';
-  if(email==='@users.notices.local'||password.length<6){$('#a-err').textContent='اكتب رقم الهاتف أو البريد وكلمة سر لا تقل عن 6 أحرف';return}
+  const raw=$('#a-mail').value.trim(),password=$('#a-pw').value;$('#a-err').textContent='';
+  if(!raw||password.length<6){$('#a-err').textContent='اكتب رقم الهاتف أو البريد (أو اسم المحطة) وكلمة سر لا تقل عن 6 أحرف';return}
+  const email=mode==='up'?toMail(raw):await mailOf(raw);
   if(mode==='up'){const name=$('#a-name').value.trim();if(!name){$('#a-err').textContent='اكتب اسمك';return}
     const {data,error}=await sb.auth.signUp({email,password,options:{data:{name}}});
     if(error){$('#a-err').textContent=error.message;return}
@@ -163,11 +181,13 @@ async function boot(){
   const {data:p}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=p;
   if(!p||['pending','blocked'].includes(p.role)){stop();show('v-wait');$('#v-wait h2').textContent=p&&p.role==='blocked'?'⛔ الحساب موقوف':'⏳ بانتظار الموافقة';return}
   show('v-app');$('#who').textContent=p.name+' — '+ROLE_L[p.role];
+  if(p.role==='station'){stop();['tabs','adm','comp'].forEach(i=>$('#'+i).classList.add('hide'));$('.tools').classList.add('hide');$('#app').classList.add('hide');$('#fdv').classList.add('hide');$('#b-adm').classList.add('hide');$('#b-ntf').classList.add('hide');$('#stv').classList.remove('hide');stBoot();return}
+  $('#stv').classList.add('hide');
   const canSend=['admin','operator','supervisor'].includes(p.role);canSendG=canSend;$('#tabs').classList.remove('hide');$('#t-fd').classList.toggle('hide',!canSend);if(!canSend&&tab!=='chat'&&tab!=='inc')setTab('chat');fixComp();
   $('#b-adm').classList.toggle('hide',p.role!=='admin');
   await load();subscribe();
 }
-function stop(){if(ch){sb.removeChannel(ch);ch=null}clearInterval(poll);clearInterval(fPoll)}
+function stop(){if(ch){sb.removeChannel(ch);ch=null}clearInterval(poll);clearInterval(fPoll);clearInterval(sPoll)}
 async function load(){
   const a=await sb.from('notices').select('*').order('created_at',{ascending:true}).limit(500);
   const b=await sb.from('replies').select('*').order('created_at',{ascending:true}).limit(2000);
@@ -233,11 +253,12 @@ if('Notification' in window&&Notification.permission==='granted')$('#b-ntf').tex
 $('#b-adm').onclick=async()=>{const a=$('#adm');if(!a.classList.contains('hide')){a.classList.add('hide');fixComp();return}a.classList.remove('hide');fixComp();await admLoad()};
 async function fn(body){const {data,error}=await sb.functions.invoke('manage-users',{body});
   if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){}return{error:m}}
-  return data&&data.error?{error:data.error}:{ok:1}}
+  return data&&data.error?{error:data.error}:{ok:1,d:data}}
 const RDESC={admin:'مدير: كل شيء وإدارة الحسابات',operator:'السيطرة: يرسل ويرد ويغلق التبليغات',supervisor:'مسؤول: يرسل ويرد',viewer:'مشاهد: قراءة فقط'};
 const rsel=(cur,att)=>`<select ${att}>${['admin','operator','supervisor','viewer'].map(r=>`<option value="${r}"${cur===r?' selected':''}>${ROLE_L[r]}</option>`).join('')}${cur==='blocked'?'<option value="blocked" selected>موقوف</option>':''}${cur==='pending'?'<option value="pending" selected>بانتظار الموافقة</option>':''}</select>`;
 async function admLoad(){
-  const {data}=await sb.from('profiles').select('*').order('created_at',{ascending:false}),U=data||[],pe=U.filter(u=>u.role==='pending'),ot=U.filter(u=>u.role!=='pending');
+  const {data}=await sb.from('profiles').select('*').order('created_at',{ascending:false}),AU=data||[],U=AU.filter(u=>!u.station),pe=U.filter(u=>u.role==='pending'),ot=U.filter(u=>u.role!=='pending');const SU=AU.filter(u=>u.station);let SN=[];try{const q=await sb.from('station_feeders').select('station');SN=[...new Set((q.data||[]).map(r=>r.station))]}catch(e){}
+  const allSt=[...new Set([...DEF_ST,...SN,...SU.map(u=>u.station)])];
   const card=u=>`<div class="u-card${u.role==='pending'?' pend':''}"><div class="info"><b>${esc(u.name)} ${u.id===me.id?'<small>(أنت)</small>':''}</b><small>${esc(disp(u.email))}</small> <span class="rchip ${u.role}">${ROLE_L[u.role]}</span></div>`+
    (u.role==='pending'?`${rsel('supervisor','id="ap-'+u.id+'"')}<button class="ok" data-ap="${u.id}">✅ موافقة</button><button data-bl="${u.id}">⛔ رفض</button>`:
    `${rsel(u.role,'data-u="'+u.id+'"'+(u.id===me.id?' disabled':''))}${u.id===me.id?'':`<button data-pw="${u.id}" title="كلمة سر جديدة">🔑</button><button data-del="${u.id}" title="حذف">🗑</button>`}`)+'</div>';
@@ -245,6 +266,10 @@ async function admLoad(){
   <div class="sec">➕ إنشاء حساب جديد</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input id="u-name" placeholder="الاسم"><input id="u-login" dir="ltr" placeholder="رقم الهاتف أو البريد"><input id="u-pw" dir="ltr" placeholder="كلمة السر (6 أحرف+)">${rsel('supervisor','id="u-role"')}</div>
   <button class="pri" id="u-go" style="width:100%;margin-top:6px">إنشاء الحساب</button><div class="err" id="u-err"></div>
   <div class="sec">👥 الحسابات (${ot.length})</div>${ot.map(card).join('')}
+  <div class="sec">🏭 حسابات المحطات (${SU.length} من ${allSt.length})</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="pri" id="st-mk">➕ إنشاء حسابات كل المحطات الناقصة (الرمز 123456)</button></div>
+  <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px"><input id="st-new" placeholder="اسم محطة جديدة (اختياري)"><button id="st-add">إضافة</button></div><div class="err" id="st-err"></div>
+  ${allSt.map(n=>{const u=SU.find(x=>stNorm(x.station)===stNorm(n));return `<div class="u-card"><div class="info"><b>${esc(n)}</b><small>الدخول باسم: ${esc(n.replace(/^محطة\s*/,''))}</small> ${u?`<span class="rchip ${u.role==='blocked'?'blocked':'operator'}">${u.role==='blocked'?'موقوف':'فعّال'}</span>`:'<span class="rchip pending">لا يوجد حساب</span>'}</div>${u?`<button data-pw="${u.id}" title="تغيير الرمز">🔑 الرمز</button><button data-sblk="${u.id}" data-to="${u.role==='blocked'?'station':'blocked'}">${u.role==='blocked'?'تفعيل':'إيقاف'}</button><button data-del="${u.id}" title="حذف">🗑</button>`:`<button data-mk1="${esc(n)}">إنشاء حساب</button>`}</div>`}).join('')}
   <div class="legend">${Object.values(RDESC).join('<br>')}<br>الحساب الجديد من صفحة التسجيل يبقى «بانتظار الموافقة» حتى تمنحه صلاحية.</div>`;
 }
 async function setRole(id,role){
@@ -261,6 +286,12 @@ $('#adm').onclick=async e=>{
   if(t.id==='u-go'){const body={action:'create',name:$('#u-name').value.trim(),login:$('#u-login').value.trim(),password:$('#u-pw').value,role:$('#u-role').value};
     $('#u-err').className='err';$('#u-err').textContent='جاري الإنشاء…';const r=await fn(body);
     if(r.error){$('#u-err').textContent=r.error;return}await admLoad();tst('✅ تم إنشاء حساب '+body.name+' — الصلاحية: '+ROLE_L[body.role])}
+  if(t.id==='st-mk'||t.dataset.mk1||t.id==='st-add'){
+    let names;if(t.dataset.mk1)names=[t.dataset.mk1];else if(t.id==='st-add'){const v=$('#st-new').value.trim();if(!v)return;names=[v]}else{const SU2=(await sb.from('profiles').select('station').not('station','is',null)).data||[];const q=await sb.from('station_feeders').select('station');const all=[...new Set([...DEF_ST,...(q.data||[]).map(r=>r.station)])];names=all.filter(n=>!SU2.some(x=>stNorm(x.station)===stNorm(n)))}
+    if(!names.length){tst('كل المحطات لها حسابات');return}
+    $('#st-err').className='err';$('#st-err').textContent='جاري الإنشاء…';const r=await fn({action:'mkstations',names,password:'123456'});
+    if(r.error){$('#st-err').textContent=r.error;return}await admLoad();tst('✅ تم إنشاء حسابات المحطات'+(r.d&&r.d.failed&&r.d.failed.length?' — فشل: '+r.d.failed.length:''));return}
+  if(t.dataset.sblk){const {error}=await sb.from('profiles').update({role:t.dataset.to}).eq('id',t.dataset.sblk);if(error)tst('✖ '+error.message,1);else{tst(t.dataset.to==='blocked'?'⛔ تم إيقاف الحساب':'✔ تم تفعيل الحساب');admLoad()}return}
   if(t.dataset.pw){const v=prompt('كلمة السر الجديدة لهذا الحساب (6 أحرف على الأقل)');if(!v)return;const r=await fn({action:'setpw',id:t.dataset.pw,password:v});r.error?tst('✖ '+r.error,1):tst('✔ تم تغيير كلمة السر')}
   if(t.dataset.del){if(!confirm('حذف هذا الحساب نهائياً؟'))return;const r=await fn({action:'delete',id:t.dataset.del});if(r.error)tst('✖ '+r.error,1);else{tst('🗑 تم حذف الحساب');admLoad()}}
 };
@@ -314,6 +345,99 @@ $('#fdv').addEventListener('click',e=>{
   if(e.target.id==='fmore'){fMax+=60;fRender();return}
   const c=e.target.closest('[data-f]');if(c&&!e.target.closest('.det')){const i=+c.dataset.f;fOpen.has(i)?fOpen.delete(i):fOpen.add(i);fRender()}
 });
+/* ===== صفحة المحطة ===== */
+const REASONS=['صيانة','ارث فولت','سوء أحوال جوية','بالحمل','غير معلوم','غير ذلك'];
+let sFd=[],sEv=[],sStaff=[],sRows=[],sDraft={},sTab='fd',sOnline=true,sLoaded=false,sStaffDirty=false,sStaffKey='';
+const dayKey=()=>{const d=new Date(Date.now()-9*3600e3);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function entDate(t){const d=new Date(),[h,m]=t.split(':').map(Number);if(h*60+m>d.getHours()*60+d.getMinutes()+10)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+async function stBoot(){clearInterval(sPoll);sLoaded=false;await stLoad();sPoll=setInterval(stLoad,15000)}
+window.addEventListener('online',()=>{if(prof&&prof.role==='station')stLoad()});window.addEventListener('offline',()=>{sOnline=false;stRender()});
+async function stLoad(){
+  if(!prof||prof.role!=='station')return;
+  try{
+    const [a,b,c]=await Promise.all([sb.from('station_feeders').select('*').eq('station',prof.station).order('ord',{ascending:true}),
+      sb.from('station_events').select('*').eq('station',prof.station).order('created_at',{ascending:false}).limit(300),
+      sb.from('station_staff').select('*').eq('station',prof.station).eq('day',dayKey()).order('created_at',{ascending:true})]);
+    if(a.error||b.error||c.error)throw new Error((a.error||b.error||c.error).message);
+    sFd=a.data||[];sEv=b.data||[];sStaff=c.data||[];sOnline=navigator.onLine!==false;
+    if(!sStaffDirty||sStaffKey!==dayKey()){sRows=sStaff.map(r=>({id:r.id,name:r.name,job:r.job}));sStaffKey=dayKey();sStaffDirty=false}
+  }catch(e){sOnline=false}
+  sLoaded=true;stRender();
+}
+function stRender(){
+  const v=$('#stv');if(!v||v.classList.contains('hide'))return;
+  const ae=document.activeElement,keepId=ae&&ae.id,keepSel=ae&&ae.selectionStart;
+  const open={};sEv.filter(e=>!e.returned).forEach(e=>open[e.feeder_uid]=e);
+  const arch=sEv.filter(e=>e.returned);
+  const noStaff=!sStaff.length;
+  let h=`<div class="fdh"><b>🏭 ${esc(prof.station)}</b></div>`;
+  if(!sOnline)h+='<div class="offl">⚠ لا يوجد اتصال بالإنترنت — لا يمكن تنفيذ أي عملية حتى يعود الاتصال</div>';
+  if(noStaff)h+='<div class="warn">⚠ أدخلوا أسماء المشغلين (تُفرَّغ كل يوم الساعة 9:00 صباحاً)</div>';
+  h+=`<div class="stb"><button data-stt="fd" class="${sTab==='fd'?'on':''}">⚡ المغذيات</button><button data-stt="op" class="${sTab==='op'?'on':''}">👷 أسماء المشغلين${noStaff?' ⚠':''}</button></div>`;
+  if(sTab==='fd'){
+    if(!sFd.length)h+='<div class="empty">لم تصل قائمة مغذيات المحطة بعد — يجب أن يكون برنامج السيطرة متصلاً بالإنترنت.</div>';
+    h+=sFd.map(f=>{const e=open[f.uid],d=sDraft[f.uid]||{};
+      if(e)return `<div class="sfc sec"><div class="nm">⚡ ${esc(f.name)} <span class="pill al">🛠 مؤمَّن منذ ${esc(e.t1)}</span></div><div class="note">السبب: <b>${esc(e.reason)}</b>${e.note?' — '+esc(e.note):''} · ${esc(e.d1)}</div>
+       <div class="fr fr2"><input type="time" id="rt-${e.id}" value="${esc(d.rt||nowT())}" data-rt="${e.id}"><span class="note">وقت إعادة المغذي</span><button class="rt" data-ret="${e.id}" data-fn="${esc(f.name)}"${sOnline?'':' disabled'}>إعادة المغذي</button></div></div>`;
+      return `<div class="sfc"><div class="nm">⚡ ${esc(f.name)}</div><div class="fr"><input type="time" id="t-${f.uid}" data-dt="${f.uid}" value="${esc(d.t||nowT())}"><select id="r-${f.uid}" data-dr="${f.uid}"><option value="">— سبب التأمين / الانفصال —</option>${REASONS.map(r=>`<option${d.r===r?' selected':''}>${r}</option>`).join('')}</select><button class="go" data-go="${f.uid}"${sOnline?'':' disabled'}>نفذ</button></div>
+       ${d.r==='غير ذلك'?`<div class="fr2"><input id="n-${f.uid}" data-dn="${f.uid}" placeholder="اكتب السبب" value="${esc(d.n||'')}"></div>`:''}</div>`}).join('');
+    h+=`<div class="sec">📦 الأرشيف (مغذيات أُعيدت)</div>`+(arch.length?arch.slice(0,60).map(e=>`<div class="arc"><b>${esc(e.feeder_name)}</b> — ${esc(e.reason)}${e.note?' ('+esc(e.note)+')':''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)} ← ${esc(e.d2)} ${esc(e.t2)}</span></div>`).join(''):'<div class="note">لا يوجد شيء في الأرشيف.</div>');
+  }else{
+    h+=`<div class="note">أسماء المشغلين الموجودين اليوم ووصفهم الوظيفي. تُفرَّغ تلقائياً كل يوم الساعة 9:00 صباحاً.</div><datalist id="jobs"><option>مشغل</option><option>مراقب محطة</option><option>مهندس</option><option>فني</option><option>مسؤول وجبة</option></datalist>`;
+    h+=sRows.map((r,i)=>`<div class="stf"><input data-sn="${i}" id="sn-${i}" placeholder="اسم الموظف" value="${esc(r.name)}"><input data-sj="${i}" id="sj-${i}" list="jobs" placeholder="الوصف الوظيفي" value="${esc(r.job)}"><button data-sdel="${i}">🗑</button></div>`).join('');
+    h+=`<div style="display:flex;gap:6px;margin-top:8px"><button data-sadd="1">＋ إضافة موظف</button><button class="ok" data-ssave="1"${sOnline?'':' disabled'}>💾 حفظ الأسماء</button></div><div class="err" id="s-err"></div>`;
+  }
+  v.innerHTML=h;
+  if(keepId){const i=document.getElementById(keepId);if(i&&i.focus){i.focus();try{if(keepSel!=null&&i.type!=='time')i.setSelectionRange(keepSel,keepSel)}catch(e){}}}
+}
+$('#stv').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+  if(d.dt!=null){(sDraft[d.dt]=sDraft[d.dt]||{}).t=t.value}
+  else if(d.dn!=null){(sDraft[d.dn]=sDraft[d.dn]||{}).n=t.value}
+  else if(d.rt!=null){(sDraft['r'+d.rt]=sDraft['r'+d.rt]||{}).rt=t.value}
+  else if(d.sn!=null){sRows[+d.sn].name=t.value;sStaffDirty=true}
+  else if(d.sj!=null){sRows[+d.sj].job=t.value;sStaffDirty=true}});
+$('#stv').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.dr!=null){(sDraft[d.dr]=sDraft[d.dr]||{}).r=t.value;stRender()}});
+$('#stv').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.stt){sTab=d.stt;stRender();return}
+  if(d.sadd){sRows.push({name:'',job:''});sStaffDirty=true;stRender();return}
+  if(d.sdel!=null){sRows.splice(+d.sdel,1);sStaffDirty=true;stRender();return}
+  if(d.ssave){await stSaveStaff();return}
+  if(d.go){
+    if(!navigator.onLine){sOnline=false;stRender();return}
+    const u=+d.go,dr=sDraft[u]||{},tm=dr.t||$('#t-'+u).value||nowT(),rs=dr.r||'',f=sFd.find(x=>x.uid===u);
+    if(!rs){tst('اختر سبب التأمين أو الانفصال',1);return}
+    if(rs==='غير ذلك'&&!(dr.n||'').trim()){tst('اكتب السبب',1);return}
+    if(!confirm('تأمين المغذي «'+f.name+'» الساعة '+tm+'\nالسبب: '+rs+(rs==='غير ذلك'?' — '+dr.n:'')+'\n\nسيصل البلاغ إلى السيطرة. متأكد؟'))return;
+    t.disabled=true;
+    const {error}=await sb.rpc('station_secure',{p_uid:u,p_reason:rs,p_note:rs==='غير ذلك'?dr.n.trim():'',p_d:entDate(tm),p_t:tm});
+    if(error){if(/fetch|network|Failed/i.test(error.message)){sOnline=false}tst('✖ '+(sOnline?error.message:'لا يوجد اتصال — لم يُرسل شيء'),1);stRender();return}
+    delete sDraft[u];tst('✅ أُرسل إلى السيطرة');await stLoad();return}
+  if(d.ret){
+    if(!navigator.onLine){sOnline=false;stRender();return}
+    const tm=($('#rt-'+d.ret)||{}).value||nowT();
+    if(!confirm('إعادة المغذي «'+d.fn+'» الساعة '+tm+'؟'))return;t.disabled=true;
+    const {error}=await sb.rpc('station_return',{p_id:d.ret,p_d:entDate(tm),p_t:tm});
+    if(error){if(/fetch|network|Failed/i.test(error.message)){sOnline=false}tst('✖ '+(sOnline?error.message:'لا يوجد اتصال — لم يُرسل شيء'),1);stRender();return}
+    delete sDraft['r'+d.ret];tst('✅ تمت الإعادة وأُرشف المغذي');await stLoad();return}
+});
+async function stSaveStaff(){
+  const er=$('#s-err');er.textContent='';
+  const rows=sRows.map(r=>({id:r.id,name:(r.name||'').trim(),job:(r.job||'').trim()})).filter(r=>r.name);
+  if(!rows.length){er.textContent='اكتب اسم موظف واحد على الأقل';return}
+  if(!navigator.onLine){sOnline=false;stRender();return}
+  const keep=new Set(rows.filter(r=>r.id).map(r=>r.id));
+  try{
+    for(const o of sStaff)if(!keep.has(o.id)){const {error}=await sb.from('station_staff').delete().eq('id',o.id);if(error)throw error}
+    for(const r of rows){
+      if(r.id){const {error}=await sb.from('station_staff').update({name:r.name,job:r.job}).eq('id',r.id);if(error)throw error}
+      else{const {error}=await sb.from('station_staff').insert({station:prof.station,day:dayKey(),name:r.name,job:r.job});if(error)throw error}
+    }
+  }catch(e){er.textContent='تعذر الحفظ: '+(e.message||e);return}
+  sStaffDirty=false;tst('✅ حُفظت أسماء المشغلين');await stLoad();
+}
+setInterval(()=>{if(prof&&prof.role==='station'&&sLoaded){if(sStaffKey!==dayKey())stLoad();else stRender()}},60000);
+
 let TH='dk';try{TH=localStorage.getItem('ctl.theme')||'dk'}catch(e){}
 function applyTh(){document.body.classList.toggle('dk',TH==='dk');$('#thb').textContent=TH==='dk'?'☀️':'🌙';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TH==='dk'?'#0A1628':'#0C447C'}
 $('#thb').onclick=()=>{TH=TH==='dk'?'lt':'dk';try{localStorage.setItem('ctl.theme',TH)}catch(e){}applyTh()};applyTh();
