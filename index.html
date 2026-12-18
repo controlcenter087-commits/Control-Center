@@ -42,6 +42,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e1ebf6;
 .rb{background:#f3f8fe;border-radius:10px;padding:4px 9px;font-size:.9em;align-self:flex-start;max-width:100%}.rb.me{background:#d4e8fb}.rb b{color:var(--pri)}.rb small{color:#7a8ba3;margin-inline-start:6px}
 .acts{display:flex;gap:6px;margin-top:6px}.acts button{padding:3px 10px;font-size:.8em;border-radius:20px}
 #toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#1b6e2a;color:#fff;padding:10px 20px;border-radius:12px;box-shadow:0 4px 14px #0004;z-index:20;font-weight:700;max-width:92vw;text-align:center;display:none}
+.rjb{background:#ffe3e3;border:2px solid #d92d20;border-radius:12px;padding:10px 12px;margin:8px 0;color:#7a0b0b;display:grid;gap:4px}.rjb button{justify-self:start}
 #toast.bad{background:#b00020}
 #comp{border-radius:18px 18px 0 0;box-shadow:0 -4px 14px #0a2a5a22}
 #comp .r:last-child input{border-radius:22px;padding:10px 14px}#comp .r:last-child button{border-radius:22px;flex:none;padding:8px 20px}
@@ -352,6 +353,12 @@ const dayKey=()=>{const d=new Date(Date.now()-9*3600e3);return d.getFullYear()+'
 function entDate(t){const d=new Date(),[h,m]=t.split(':').map(Number);if(h*60+m>d.getHours()*60+d.getMinutes()+10)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 async function stBoot(){clearInterval(sPoll);sLoaded=false;await stLoad();sPoll=setInterval(stLoad,15000)}
 window.addEventListener('online',()=>{if(prof&&prof.role==='station')stLoad()});window.addEventListener('offline',()=>{sOnline=false;stRender()});
+const RJK=()=>'stRejSeen.'+(prof&&prof.station||'');
+function rjSeen(){try{return JSON.parse(localStorage.getItem(RJK())||'[]')}catch(e){return[]}}
+function rejNew(){const s=rjSeen();return sEv.filter(e=>e.status==='rejected'&&!s.includes(e.id))}
+function rjBeep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=520;g.gain.value=.2;o.start();setTimeout(()=>{o.frequency.value=380},180);setTimeout(()=>{o.stop();c.close()},420)}catch(e){}}
+let sRejKnown=null;
+function rjCheck(){const ids=rejNew().map(e=>e.id);if(sRejKnown!==null){const nw=ids.filter(i=>!sRejKnown.includes(i));if(nw.length){const e=sEv.find(x=>x.id===nw[0]);rjBeep();tst('❌ رفضت السيطرة طلب تأمين '+(e?e.feeder_name:''),1);try{if('Notification' in window&&Notification.permission==='granted')new Notification('❌ رفض طلب تأمين',{body:(e?e.feeder_name:'')+(e&&e.status_note?' — '+e.status_note:'')})}catch(x){}}}sRejKnown=ids}
 async function stLoad(){
   if(!prof||prof.role!=='station')return;
   try{
@@ -364,7 +371,7 @@ async function stLoad(){
     sFd=a.data||[];sEv=b.data||[];sStaff=c.data||[];sHv=h1.data||[];sHvEv=h2.data||[];sOnline=navigator.onLine!==false;
     if(!sStaffDirty||sStaffKey!==dayKey()){sRows=sStaff.map(r=>({id:r.id,name:r.name,job:r.job}));sStaffKey=dayKey();sStaffDirty=false}
   }catch(e){sOnline=false}
-  sLoaded=true;stRender();
+  sLoaded=true;rjCheck();stRender();
 }
 function stRender(){
   const v=$('#stv');if(!v||v.classList.contains('hide'))return;
@@ -375,6 +382,7 @@ function stRender(){
   let h=`<div class="fdh"><b>🏭 ${esc(prof.station)}</b></div>`;
   if(!sOnline)h+='<div class="offl">⚠ لا يوجد اتصال بالإنترنت — لا يمكن تنفيذ أي عملية حتى يعود الاتصال</div>';
   if(noStaff)h+='<div class="warn">⚠ أدخلوا أسماء المشغلين (تُفرَّغ كل يوم الساعة 9:00 صباحاً)</div>';
+  rejNew().forEach(e=>{h+=`<div class="rjb"><b>❌ رفضت السيطرة طلب تأمين مغذي ${esc(e.feeder_name)}</b><div>${esc(e.d1)} ${esc(e.t1)} — ${esc(e.reason)}</div>${e.status_note?`<div>السبب: <b>${esc(e.status_note)}</b></div>`:''}<button data-rjok="${e.id}">اطّلعت</button></div>`});
   h+=`<div class="stb"><button data-stt="fd" class="${sTab==='fd'?'on':''}">⚡ المغذيات</button><button data-stt="hv" class="${sTab==='hv'?'on':''}">🔌 صيانات 33KV</button><button data-stt="op" class="${sTab==='op'?'on':''}">👷 أسماء المشغلين${noStaff?' ⚠':''}</button></div>`;
   if(sTab==='fd'){
     if(!sFd.length)h+='<div class="empty">لم تصل قائمة مغذيات المحطة بعد — يجب أن يكون برنامج السيطرة متصلاً بالإنترنت.</div>';
@@ -414,6 +422,7 @@ $('#stv').addEventListener('input',e=>{const t=e.target,d=t.dataset;
 $('#stv').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.dr!=null){(sDraft[d.dr]=sDraft[d.dr]||{}).r=t.value;stRender()}else if(d.hdr!=null){(sDraft['h'+d.hdr]=sDraft['h'+d.hdr]||{}).r=t.value;stRender()}});
 $('#stv').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.rjok){const s=rjSeen();s.push(d.rjok);try{localStorage.setItem(RJK(),JSON.stringify(s.slice(-200)))}catch(x){}sRejKnown=rejNew().map(e=>e.id);stRender();return}
   if(d.stt){sTab=d.stt;stRender();return}
   if(d.sadd){sRows.push({name:'',job:''});sStaffDirty=true;stRender();return}
   if(d.sdel!=null){sRows.splice(+d.sdel,1);sStaffDirty=true;stRender();return}
@@ -469,6 +478,7 @@ async function stSaveStaff(){
   sStaffDirty=false;tst('✅ حُفظت أسماء المشغلين');await stLoad();
 }
 setInterval(()=>{if(prof&&prof.role==='station'&&sLoaded){if(sStaffKey!==dayKey())stLoad();else stRender()}},60000);
+setInterval(()=>{if(prof&&prof.role==='station'&&sLoaded&&navigator.onLine!==false&&!document.hidden)stLoad()},15000);
 
 let TH='dk';try{TH=localStorage.getItem('ctl.theme')||'dk'}catch(e){}
 function applyTh(){document.body.classList.toggle('dk',TH==='dk');$('#thb').textContent=TH==='dk'?'☀️':'🌙';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TH==='dk'?'#0A1628':'#0C447C'}
