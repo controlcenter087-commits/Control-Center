@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.exe
+*.asar
+*.log
+.env*
+# بيانات المستخدم والنسخ الاحتياطية لا تُرفع أبداً
+*.xlsx
+*.xls
+*.csv
+*.bak
+[Bb]ackup*/
+FeederControl/
+database/
+قاعدة_البيانات*
+نسخة_كاملة*

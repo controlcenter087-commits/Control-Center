@@ -1,0 +1,43 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('nativeFS', {
+  pickFolder: () => ipcRenderer.invoke('fs:pick'),
+  getFolder: () => ipcRenderer.invoke('fs:get'),
+  writeFile: (rel, bytes) => ipcRenderer.invoke('fs:write', rel, bytes),
+  preMig: text => ipcRenderer.sendSync('ids:premig', String(text)),
+  openFolder: () => ipcRenderer.invoke('fs:open'),
+  flushStore: () => ipcRenderer.invoke('store:flush'),
+  accSave: text => ipcRenderer.send('acc:save', String(text)),
+  accLoad: () => ipcRenderer.sendSync('acc:load'),
+  sec: {
+    hash: (pw, salt) => ipcRenderer.sendSync('pw:hash', String(pw), String(salt)),
+    check: (pw, salt, hash) => ipcRenderer.sendSync('pw:check', String(pw), String(salt), String(hash)),
+    wait: () => ipcRenderer.sendSync('lg:wait'),
+    fail: () => ipcRenderer.sendSync('lg:fail'),
+    ok: () => ipcRenderer.sendSync('lg:ok'),
+    linkGet: u => ipcRenderer.sendSync('cn:get', String(u)),
+    linkSet: (u, rt, cur) => ipcRenderer.sendSync('cn:set', String(u), String(rt), !!cur),
+    linkDel: u => ipcRenderer.sendSync('cn:del', String(u)),
+    linkOwner: () => ipcRenderer.sendSync('cn:owner'),
+    linkMove: d => ipcRenderer.sendSync('cn:move', d),
+    oldPut: (u, salt, hash) => ipcRenderer.sendSync('old:put', String(u), String(salt), String(hash)),
+    oldGet: () => ipcRenderer.sendSync('old:get'),
+    oldDel: u => ipcRenderer.sendSync('old:del', String(u)),
+    rename: (a, b) => ipcRenderer.sendSync('acc:rename', String(a), String(b))
+  },
+  closeOthers: () => ipcRenderer.send('win:closeOthers'),
+  lockWins: on => ipcRenderer.send('win:lock', !!on),
+  relaunch: () => ipcRenderer.invoke('app:relaunch'),
+  openCards: () => ipcRenderer.invoke('cards:open'),
+  openTree: () => ipcRenderer.invoke('tree:open'),
+  gd: {
+    status: () => ipcRenderer.invoke('gd:status'),
+    setClient: (a, b) => ipcRenderer.invoke('gd:setClient', a, b),
+    connect: () => ipcRenderer.invoke('gd:connect'),
+    disconnect: () => ipcRenderer.invoke('gd:disconnect'),
+    upload: (rel, bytes, mime) => ipcRenderer.invoke('gd:upload', rel, bytes, mime),
+    list: () => ipcRenderer.invoke('gd:list'),
+    download: id => ipcRenderer.invoke('gd:download', id)
+  }
+});
+// بديل prompt() غير المدعوم في برامج سطح المكتب
+contextBridge.exposeInMainWorld('nativePrompt', (msg, def) => ipcRenderer.sendSync('ask:prompt', String(msg == null ? '' : msg), String(def == null ? '' : def)));
