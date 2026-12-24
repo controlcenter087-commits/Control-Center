@@ -1,9 +1,9 @@
 {
- "v": "1.7.4",
+ "v": "1.7.5",
  "el": "45",
- "size": 2342752,
- "sha": "2c0592c3bbcc8024dd6b84117ddd42317849e498ea740efa8cfbb19d3ced2c8c",
- "file": "app-1.7.4.asar",
- "n": "زر «تحديث البرنامج» يظهر لكل الحسابات عند وصول تحديث فقط.",
- "sig": "CLIL3+/aC9ODtMq8qipR+5NdnSScOVKQ2EHddYcf+5OBckB5+Y4cVZj03m/rPyck7EI6vebADtJQIbbz9LwxBg=="
+ "size": 2342447,
+ "sha": "379845437cc995a3284ec933d8718ae508389e20e955ffb51cd6a01f0ef42ff4",
+ "file": "app-1.7.5.asar",
+ "n": "محضر تسليم المناوبة باسم المسلّم واسم المستلم فقط، بدون توقيع.",
+ "sig": "s+xmyzUJOPDhUjBPwJMG9I/IJfBURZAPxJpmToZJ7qIzYW9zMJ5PRjzjaxheDVWu1dvw36p8o6ga1GbsFwVaDw=="
 }
