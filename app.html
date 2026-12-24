@@ -2358,10 +2358,12 @@ html body.solo.logview #bar#bar #bar-center-tools .btn{flex:0 0 auto!important;m
 html body #bar#bar #b-refresh#b-refresh{background:#e8a72b!important;color:#412402!important;border:1px solid #b58200!important;font-weight:700;white-space:nowrap;flex:0 0 auto}
 html body:not(.solo):not(.intab):not(.cardsview).home #bar #b-refresh{order:7;display:inline-flex}
 html body.home:not(.solo):not(.intab):not(.cardsview) #bar #b-refresh{order:7;margin:0!important}
-html body.solo.logview #bar#bar #b-refresh{order:5!important;margin:0!important;min-height:34px!important}
-html body.solo.logview.is-admin #bar#bar #b-refresh{margin-inline-start:auto!important}
-html body.solo.logview.is-admin #bar#bar #bar-center-tools #b-bell{margin-inline-start:0!important}
-html body.home.is-admin:not(.solo) #bar #b-refresh{margin-inline-start:0}
+html body.solo.logview #bar#bar #b-refresh#b-refresh{order:5!important;margin:0!important;min-height:34px!important;flex:0 0 auto!important;max-width:none!important}
+html body.solo.logview #b-refresh .rfw{display:none}
+@media (max-width:1535px){html body.solo.logview.has-upd #bar#bar #uchip{display:none!important}}
+html body.solo.logview.has-upd #bar#bar #b-refresh#b-refresh{margin-inline-start:auto!important}
+html body.solo.logview.has-upd #bar#bar #bar-center-tools #b-bell{margin-inline-start:0!important}
+html body.home.has-upd:not(.solo) #bar #b-refresh{margin-inline-start:0}
 html body.solo.solo #bar#bar #bar-center-tools .mwrap,html body.solo.solo #bar#bar .mwrap,html body.solo #bar#bar .mwrap,html body.intab #bar#bar .mwrap,html body.cardsview #bar#bar .mwrap{display:none!important}
 html body.solo.logview #bar#bar #log-controls-toggle{order:1!important}
 #mnt-xl{display:none;position:fixed;left:112px;bottom:10px;z-index:50;background:#1d7a46;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #0005}
@@ -2580,7 +2582,7 @@ html body #lt tr.mnt td.s3{background-color:#e0242c!important;background-image:n
  <button class="tab" data-p="grp">المجموعات</button>
  <button class="tab" data-p="set">الإعدادات</button>
  <span class="sp"></span>
- <button class="btn" id="b-refresh" title="تحديث البرنامج (إعادة تشغيل لقراءة آخر تعديل)" style="display:none">↻ تحديث البرنامج</button>
+ <button class="btn" id="b-refresh" title="وصل إصدار جديد من البرنامج. يُغلق البرنامج ويُفتح به" style="display:none">↻ تحديث<span class="rfw"> البرنامج</span></button>
  <button class="btn" id="b-bell" title="التبليغات والتنبيهات المفتوحة">🔔<span id="bellN" style="display:none"></span></button>
  <span id="uchip"></span><button class="btn" id="b-wclose" style="display:none">✕ إغلاق التبويب</button><button class="btn" id="b-out">تسجيل الخروج</button>
  <button class="btn" id="b-undo" title="تراجع (حتى 5 خطوات)">↶</button><button class="btn" id="b-redo" title="إعادة">↷</button>
@@ -5303,7 +5305,10 @@ function viewArchive(i) {
 window.xName = xName; window.dlXlsx = dlXlsx; window.getArc = getArc;
 
 $('#b-det').onclick = () => detToggle();
-function appRefresh() {
+function appRefresh() { appReopen(); }
+/* إعادة فتح البرنامج: للمدير في كل وقت، ولكل الحسابات حين يكون إصدار جديد بانتظار التشغيل */
+function appReopen() {
+  if (!CU || !(CU.admin || updOn())) return;
   try { window.flushSave && window.flushSave(); } catch (e) { }
   if (inFrame) { try { parent.postMessage({ appRelaunch: 1 }, '*'); } catch (e) { location.reload(); } return; }
   try { TABS.forEach(x => { try { x.f.contentWindow.flushSave && x.f.contentWindow.flushSave(); } catch (e) { } }); } catch (e) { }
@@ -5312,17 +5317,18 @@ function appRefresh() {
     if (window.nativeFS && nativeFS.relaunch) nativeFS.relaunch(); else location.reload();
   }, 500);
 }
-/* تحديث البرنامج: يبحث عن إصدار أحدث في الإنترنت وينزّله، ثم يعيد التشغيل كما كان. بلا إنترنت يعيد التشغيل فقط */
-let updBusy = 0;
-document.getElementById('b-refresh').onclick = async () => {
-  if (updBusy || inFrame || !window.nativeFS || !nativeFS.upd) return appRefresh(); updBusy = 1; const b = document.getElementById('b-refresh'), t = b.textContent; b.textContent = '↻ جاري البحث عن تحديث…';
-  try { await Promise.race([nativeFS.upd.check(), new Promise(r => setTimeout(r, 90000))]); } catch (e) { } updBusy = 0; b.textContent = t; appRefresh();
-};
+/* زر تحديث البرنامج: مخفي، ويظهر لكل الحسابات حين يكتمل تنزيل إصدار جديد. الضغط عليه يعيد فتح البرنامج بالإصدار الجديد */
+document.getElementById('b-refresh').onclick = () => appReopen();
+function updOn() { try { return inFrame ? !!parent.updOn() : !!(updGet() || {}).ready; } catch (e) { return false; } }
+function updBtn() {
+  const b = document.getElementById('b-refresh'), on = !!CU && updOn(); if (b) b.style.display = on ? '' : 'none'; document.body.classList.toggle('has-upd', on);
+  if (!inFrame) TABS.forEach(x => { try { x.f.contentWindow.updBtn(); } catch (e) { } });
+}
 const updUp = () => { try { if (!inFrame && window.nativeFS && nativeFS.upd) nativeFS.upd.up(); } catch (e) { } };
 const updGet = () => { try { return !inFrame && window.nativeFS && nativeFS.upd ? nativeFS.upd.get() : null; } catch (e) { return null; } };
 function updBar() { const e = document.getElementById('upd-bar'); if (!e) return; const u = updGet(); e.style.display = u && u.ready ? '' : 'none'; if (u && u.ready) e.innerHTML = `<span class="cnd"></span><b>وصل التحديث ${esc(u.ready)}</b><span>${esc(u.n || '')}</span><button type="button" class="btn" id="upd-go">تشغيل التحديث الآن</button><small>أو يعمل وحده عند فتح البرنامج في المرة القادمة</small>`; }
-document.addEventListener('click', e => { if (e.target.id === 'upd-go') { e.target.disabled = true; appRefresh(); } });
-if (window.parent === window && window.nativeFS && nativeFS.upd) nativeFS.upd.on(() => { updBar(); if (typeof toast === 'function' && CU) toast('وصل تحديث جديد للبرنامج'); });
+document.addEventListener('click', e => { if (e.target.id === 'upd-go') { e.target.disabled = true; appReopen(); } });
+if (window.parent === window && window.nativeFS && nativeFS.upd) nativeFS.upd.on(() => { updBar(); updBtn(); if (typeof toast === 'function' && CU) toast('وصل تحديث جديد للبرنامج'); });
 $('#b-wclose').onclick = () => { window.flushSave && window.flushSave(); if (inFrame) { parent.postMessage({ tabClose: 1 }, '*'); return; } window.close(); setTimeout(() => toast('أغلق النافذة يدوياً'), 400); };
 $('#b-menu').onclick = e => {
   e.stopPropagation(); const m = $('#menu'); m.classList.toggle('open');
@@ -7878,7 +7884,7 @@ const CREDIT = (fix, about, where) => { const c = crGet(); if (!about && ((where
 function aboutShow() {
   const c = crGet();
   $('#modal-in').classList.remove('big');
-  $('#modal-in').innerHTML = '<h3>حول البرنامج</h3>' + (c.desc ? `<p style="text-align:center;line-height:1.9;max-width:520px;margin:6px auto">${esc(c.desc)}</p>` : '') + CREDIT(0, 1) + `<p style="text-align:center;color:#666;font-size:.85em">رقم الإصدار: ${esc((updGet() || {}).v || '1.7.3')}</p><p>${CU && CU.admin ? '<button class="btn" id="cr-edit">✏️ تعديل</button> ' : ''}<button class="btn" id="m-close">إغلاق</button></p>`;
+  $('#modal-in').innerHTML = '<h3>حول البرنامج</h3>' + (c.desc ? `<p style="text-align:center;line-height:1.9;max-width:520px;margin:6px auto">${esc(c.desc)}</p>` : '') + CREDIT(0, 1) + `<p style="text-align:center;color:#666;font-size:.85em">رقم الإصدار: ${esc((updGet() || {}).v || '1.7.4')}</p><p>${CU && CU.admin ? '<button class="btn" id="cr-edit">✏️ تعديل</button> ' : ''}<button class="btn" id="m-close">إغلاق</button></p>`;
   $('#modal').style.display = 'flex';
   const eb = $('#cr-edit'); if (eb) eb.onclick = aboutEdit;
 }
@@ -8215,7 +8221,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#tabstrip [data-tab]'); if (b) tabGo(b.dataset.tab);
 });
 document.addEventListener('auxclick', e => { const b = e.target.closest && e.target.closest('#tabstrip [data-tab]'); if (b && e.button === 1 && b.dataset.tab !== 'home') { e.preventDefault(); tabClose(b.dataset.tab); } });
-window.addEventListener('message', e => { if (!inFrame && e.data && e.data.appRelaunch && TABS.some(y => y.f.contentWindow === e.source)) { if (CU && CU.admin) appRefresh(); return; }
+window.addEventListener('message', e => { if (!inFrame && e.data && e.data.appRelaunch && TABS.some(y => y.f.contentWindow === e.source)) { appReopen(); return; }
   if (!inFrame && e.data && TABS.some(y => y.f.contentWindow === e.source)) { if (e.data.gs) { gsOpen(); return; } if (e.data.gsg && !denyOut()) { gsGo(e.data.gsg); return; } if (e.data.tabGo) { tabGo(e.data.tabGo); return; } if (e.data.openWin) { openWin(e.data.openWin[0], e.data.openWin[1]); return; } if (e.data.openHtml) { openHtmlTab(e.data.openHtml[0], e.data.openHtml[1], e.data.openHtml[2]); return; } }
   if (e.data && e.data.tabClose) { const x = TABS.find(y => y.f.contentWindow === e.source); if (x) tabClose(x.id); } });
 window.addEventListener('storage', e => {
@@ -8310,7 +8316,7 @@ function applyChrome() {
   $('#uchip').textContent = '👤 ' + CU.name + ' — ' + ROLE_L[CU.admin ? 'admin' : (CU.role || 'custom')];
   const ed = can('log', 'edit');
   $('#b-new').style.display = 'none'; $('#b-undo').style.display = 'none'; $('#b-redo').style.display = 'none';
-  { const rf = document.getElementById('b-refresh'); if (rf) rf.style.display = CU.admin ? '' : 'none'; document.body.classList.toggle('is-admin', !!CU.admin); }
+  updBtn(); document.body.classList.toggle('is-admin', !!CU.admin);
   $('#b-bak').style.display = CU.admin ? '' : 'none'; $('#b-res').style.display = CU.admin ? '' : 'none';
   SECS.forEach(([k]) => lockPage(k));
 }
