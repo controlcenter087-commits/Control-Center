@@ -52,8 +52,30 @@ function keep() {
 }
 const healthy = () => { try { const s = read(); if (RUNS && s.run && s.run.v === OWN && s.run.n) { s.run.n = 0; write(s); } } catch (e) { } };
 
+/* قرار المطور: متى يُنزَّل التحديث على هذه الحاسبة. بلا قرار تصل التحديثات تلقائياً كما كانت */
+const GATE = path.join(DIR, 'gate.json');
+const gate = () => { try { const g = JSON.parse(fs.readFileSync(GATE, 'utf8')); return g && g.mode === 'choose' ? { mode: 'choose', v: String(g.v || '') } : { mode: 'auto' }; } catch (e) { return { mode: 'auto' }; } };
+const may = v => { const g = gate(); return g.mode === 'auto' || /^\d+\.\d+\.\d+$/.test(g.v) && cmp(v, g.v) <= 0; };
+function gateSet(g) {
+  const n = JSON.stringify(g && g.mode === 'choose' ? { mode: 'choose', v: String(g.v || '') } : { mode: 'auto' });
+  try { if (n !== JSON.stringify(gate())) { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(GATE + '.tmp', n); fs.renameSync(GATE + '.tmp', GATE); } } catch (e) { }
+  // تحديث نُزّل ولم يعمل بعد ثم مُنع: لا يعمل عند الفتح التالي
+  try { const s = read(); if (s.cur && s.cur.v !== OWN && cmp(s.cur.v, OWN) > 0 && !may(s.cur.v)) { s.cur = s.prev && s.prev.v !== s.cur.v ? s.prev : null; s.prev = null; write(s); St.ready = ''; St.n = ''; } } catch (e) { }
+}
+/* الرجوع خطوة واحدة: إلى الإصدار المحفوظ قبل هذا، وإلا إلى المثبّت على الحاسبة */
+const base = () => { try { return require(path.join(app.getAppPath(), 'package.json')).version; } catch (e) { return ''; } };
+function target() {
+  if (!RUNS) return ''; const s = read(), p = s.prev, b = base(); if (s.cur && s.cur.v !== OWN) return '';
+  return p && p.v !== OWN && signed(p) && fits(p) && cmp(p.v, b) > 0 && !(s.bad || []).includes(p.v) && whole(p) ? p.v : b;
+}
+const back = () => { const to = target(); if (!to) return { ok: false }; refuse(OWN); return { ok: (read().bad || []).includes(OWN), to }; };
+function info() {
+  const os = require('os'), s = read();
+  return { base: base(), to: target(), os: os.version() + ' ' + os.release(), arch: os.arch(), mem: Math.round(os.freemem() / 1048576) + ' من ' + Math.round(os.totalmem() / 1048576) + ' MB', el: process.versions.electron, gate: gate(), cur: s.cur ? s.cur.v : '', prev: s.prev ? s.prev.v : '', bad: s.bad || [] };
+}
+
 /* التنزيل */
-const St = { v: OWN, ready: '', n: '', at: 0, err: '' }; let busy = null, tell = () => { };
+const St = { v: OWN, ready: '', n: '', at: 0, err: '', last: '' }; let busy = null, tell = () => { };
 async function get(f, ms) {
   const { net } = require('electron'); let last;
   for (const u of SRC) { try { const [url, headers] = u(f), r = await net.fetch(url, { headers, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error('http ' + r.status); return Buffer.from(await r.arrayBuffer()); } catch (e) { last = e; } }
@@ -63,12 +85,12 @@ function check() {
   return busy = busy || (async () => {
     try {
       const m = JSON.parse((await get('latest.json', 15000)).toString('utf8')), s = read(); St.at = Date.now(); St.err = '';
-      if (!signed(m)) { St.err = 'sign'; return St; }
-      if (!fits(m) || cmp(m.v, OWN) <= 0 || (s.bad || []).includes(m.v)) return St;
+      if (!signed(m)) { St.err = 'sign'; return St; } St.last = m.v;
+      if (!fits(m) || cmp(m.v, OWN) <= 0 || (s.bad || []).includes(m.v)) return St; if (!may(m.v)) { St.ready = ''; return St; }
       if (!(s.cur && s.cur.v === m.v && s.cur.sha === m.sha && whole(m))) {
         const b = zlib.gunzipSync(await get(m.file + '.gz', 180000), { maxOutputLength: 64 << 20 }); if (b.length !== m.size || sha(b) !== m.sha) { St.err = 'file'; return St; }
         const f = path.join(DIR, m.file); fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(f + '.tmp', b); fs.renameSync(f + '.tmp', f); if (!whole(m)) { St.err = 'disk'; return St; }
-        const z = read(); z.prev = RUNS && z.run && z.run.v === OWN ? (z.cur && z.cur.v === OWN ? z.cur : z.prev) : null; z.cur = { v: m.v, el: m.el, size: m.size, sha: m.sha, file: m.file, n: m.n, sig: m.sig }; write(z);
+        const z = read(); z.prev = RUNS && z.run && z.run.v === OWN ? (z.cur && z.cur.v === OWN ? z.cur : z.prev) : null; z.cur = { v: m.v, el: m.el, size: m.size, sha: m.sha, file: m.file, n: m.n, sig: m.sig }; if (!may(m.v)) return St; write(z);
       }
       St.ready = m.v; St.n = String(m.n || ''); tell();
     } catch (e) { St.err = 'net'; }
@@ -78,6 +100,8 @@ function check() {
 function register(send) {
   tell = () => send('upd:ready', { ...St });
   ipcMain.on('upd:up', healthy); ipcMain.on('upd:get', e => { e.returnValue = { ...St }; }); ipcMain.handle('upd:check', async () => ({ ...await check() }));
+  ipcMain.handle('upd:gate', async (e, g) => { gateSet(g); if (busy) await busy; return { ...await check() }; });
+  ipcMain.on('upd:back', e => { let v = { ok: false }; try { v = back(); } catch (x) { } e.returnValue = v; }); ipcMain.on('upd:info', e => { let v = null; try { v = info(); } catch (x) { } e.returnValue = v; });
   setTimeout(check, 8000); setInterval(check, 30 * 60000);
 }
 module.exports = { pick, refuse, started, register };

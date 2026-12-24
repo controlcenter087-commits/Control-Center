@@ -727,7 +727,7 @@ body.solo .page{margin-left:0!important;width:100%!important;min-height:0;paddin
  #lt td.on{background:#16c653!important;color:#032711!important}#lt td.off{background:#f1262f!important;color:#fff!important}
 }
 body.intab #tabstrip{position:fixed!important;left:0;right:auto;top:0;bottom:0;width:230px;height:100vh;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px;padding:18px 13px;background:linear-gradient(180deg,#082b4d,#041426);border-right:1px solid rgba(64,190,235,.35);box-shadow:8px 0 28px rgba(2,22,42,.22);overflow-x:hidden;overflow-y:auto;z-index:1001}
-body.intab #tabstrip:before{content:"تشغيل وتحكم";display:block;color:#eff9ff;font-weight:900;font-size:1.08em;padding:8px 7px 15px;margin-bottom:5px;border-bottom:1px solid rgba(140,209,239,.2)}
+body.intab #tabstrip:before{content:var(--app,"تشغيل وتحكم");display:block;color:#eff9ff;font-weight:900;font-size:1.08em;padding:8px 7px 15px;margin-bottom:5px;border-bottom:1px solid rgba(140,209,239,.2)}
 body.intab #tabstrip .bt{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:44px;max-width:none;padding:9px 12px;border:1px solid rgba(146,198,226,.12);border-radius:11px;background:rgba(255,255,255,.055);color:#d7e9f6;font-size:.9em}
 body.intab #tabstrip .bt:hover{background:rgba(30,166,218,.17)}
 body.intab #tabstrip .bt.act{background:linear-gradient(100deg,#0e83b7,#0b4d7e);border-color:#35b9e7;color:#fff;box-shadow:inset 3px 0 0 #ffd06a}
@@ -763,7 +763,7 @@ body.dark #lt td.on input{color:#032711!important}body.dark #lt td.off input{col
 #p-home .hero-content{min-height:inherit;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:clamp(18px,3vw,34px);color:#fff;text-align:right}
 #p-home .hero-org{display:flex;align-items:center;gap:12px}
 #p-home .hero-mark{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(117,215,255,.55);box-shadow:0 0 22px rgba(26,182,235,.16)}
-#p-home .hero-mark svg{width:48px;height:48px}
+#p-home .hero-mark svg,#p-home .hero-mark img{width:48px;height:48px}
 #p-home .hero-ministry{font-size:1.05em;font-weight:900;color:#ffce68}
 #p-home .hero-company{font-size:.96em;font-weight:800;color:#f4f9ff}
 #p-home .hero-branch{font-size:.86em;color:#bfe7fb;margin-top:2px}
@@ -2540,6 +2540,32 @@ html body #lt tr.mnt td.s3{background-color:#e0242c!important;background-image:n
 #p-rem .rst{border-radius:10px;padding:1px 9px;font-weight:700;font-size:12px}
 #p-rem .rst.a{background:#ffe3e3;color:#a00}#p-rem .rst.o{background:#d9f2d9;color:#146c14}
 #p-rem .rtot td{background:#ddebf7;font-weight:800}
+/* إعدادات المطور */
+#p-dev .dvw{display:grid;grid-template-columns:12em minmax(0,1fr);gap:18px;align-items:start;max-width:78em;margin:auto}
+#p-dev .dvn{display:flex;flex-direction:column;gap:4px;position:sticky;top:8px}
+#p-dev .dvn button{font:inherit;text-align:start;padding:9px 14px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+#p-dev .dvn button[aria-selected=true]{background:var(--pri);color:var(--onpri);font-weight:700}
+#p-dev .dvm{min-width:0}#p-dev h3{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 10px}#p-dev h4{margin:20px 0 4px;text-align:start}#p-dev h3 .btn{font-size:.78em}body:has(#p-dev.act) #pbtn{display:none!important}
+#p-dev .dvr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.3fr);gap:8px 16px;align-items:center;padding:12px 0;border-top:1px solid #8aa3ba66}
+#p-dev .dvr.s{grid-template-columns:minmax(0,1fr) auto;padding:7px 0}
+#p-dev small{display:block;opacity:.8}#p-dev .dva{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#p-dev .dvt{background:var(--acc);color:#2b1a00;border-radius:5px;padding:0 7px;font-size:.82em;font-weight:700}#p-dev .dvt.b{background:#cfe3f6;color:#0c447c}
+#p-dev .dvok{color:#12703c;font-weight:700}#p-dev .dvbad{color:#b3261e;font-weight:700}#p-dev .dvmut{opacity:.75}
+body.dark #p-dev .dvok{color:#6fd39b}body.dark #p-dev .dvbad,body.dark #p-dev .dvd{color:#ff9a92!important}
+#p-dev .btn.dvp{background:var(--pri)!important;color:var(--onpri)!important}#p-dev .btn.dvd{color:#b3261e}
+#p-dev .dvseg{display:inline-flex}#p-dev .dvseg button{font:inherit;padding:5px 13px;border:1px solid #8aa3ba;margin-inline-start:-1px;background:none;color:inherit;cursor:pointer}
+#p-dev .dvseg button[aria-pressed=true]{background:var(--pri);color:var(--onpri);font-weight:700}
+#p-dev label{display:inline-flex;flex-direction:column;gap:3px;text-align:start;align-items:stretch}#p-dev .note,#p-dev p{text-align:start!important;margin-inline:0!important;max-width:75ch}#p-dev input[type=color]{width:5em;height:2.6em;padding:3px;border:1px solid #8aa3ba;border-radius:6px}#p-dev label.btn{flex-direction:row}#p-dev input:not([type=color]):not([type=file]),#p-dev select{font:inherit;padding:7px 10px;border:1px solid #8aa3ba;border-radius:6px;text-align:start}
+#p-dev .dvin{max-width:26em!important;margin:4vh auto!important;display:flex;flex-direction:column;gap:12px}#p-dev .dvin h3{justify-content:center}
+#p-dev .dvsay{background:#e6f1fb;color:#10283f;border-radius:8px;padding:9px 13px;margin-bottom:10px;font-weight:700}
+#p-dev .dv2{display:grid;grid-template-columns:repeat(auto-fit,minmax(20em,1fr));gap:20px;margin-bottom:14px}#p-dev .dv2 label:not(.btn):has(input:not([type=color])){display:flex;margin-bottom:8px}
+#dv-pv{border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:3px;align-self:start}#p-dev #dv-pv h3{margin:12px 0 0;color:inherit;border:0;display:block;text-align:start;font-size:1.4em}#dv-pv i{height:6px;width:80px;border-radius:3px;margin-top:12px}
+#p-dev .dvstick{position:sticky;bottom:0;padding:10px 0;background:inherit}
+#dvre{position:fixed;inset-block-start:16px;inset-inline:0;margin:auto;width:min(30em,92vw);z-index:99990;background:#fff;color:#10283f;border:2px solid #ef9f27;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px #0007}#dvre div{display:flex;gap:8px}
+@media(max-width:900px){#p-dev .dvw{grid-template-columns:minmax(0,1fr)}#p-dev .dvn{flex-direction:row;overflow-x:auto;position:static}#p-dev .dvn button{flex:none}#p-dev .dvr{grid-template-columns:minmax(0,1fr)}}
+@media print{#dvre{display:none!important}}
+/* اللون الموحّد من المطور يصل الشريط العلوي أيضاً، حيث يثبته التصميم الأساسي */
+html body.dvpri:not(.x1):not(.x2):not(.x3):not(.x4) #bar,body.dvpri #tabstrip,body.dvpri.home .hgrid .hcard[data-go=log]{background:var(--pri)!important}
 </style>
 
 
@@ -2606,6 +2632,7 @@ html body #lt tr.mnt td.s3{background-color:#e0242c!important;background-image:n
 <div id="p-home" class="page act"></div>
 <div id="p-set" class="page"></div>
 <div id="p-usr" class="page"></div>
+<div id="p-dev" class="page"></div>
 <div id="p-log" class="page">
  <div id="stnreq" style="display:none"></div>
  <div id="top">
@@ -2703,6 +2730,22 @@ html body #lt tr.mnt td.s3{background-color:#e0242c!important;background-image:n
 <script>
 const DEF = {"feeders": [{"g": 1, "st": "محطة الصوفية", "n": "صوفيه 1", "load": 5.5, "oc": "FF0000", "gc": "F98989", "sc": "F7A0A0", "ov": 1}, {"g": 1, "st": "محطة الصوفية", "n": "صوفية 2", "load": 5.3, "oc": "FF0000", "gc": "F98989", "sc": "F7A0A0", "ov": 1}, {"g": 1, "st": "محطة الصوفية", "n": "صوفية 5", "load": 5.2, "oc": "FF0000", "gc": "F98989", "sc": "F7A0A0", "ov": 1}, {"g": 1, "st": "محطة الصوفية", "n": "صوفية 3", "load": 5.4, "oc": "FF0000", "gc": "F98989", "sc": "F7A0A0", "ov": 1}, {"g": 1, "st": "محطة الصوفية", "n": "صوفية 4", "load": 4.2, "oc": "FF0000", "gc": "F98989", "sc": "F7A0A0", "ov": 1}, {"g": 1, "st": "محطة الصوفية", "n": "الشرطة", "load": 4, "oc": "FF0000", "gc": "F98989", "sc": "F7A0A0", "ov": 1}, {"g": 1, "st": "محطة جويبة", "n": "النساف 1", "load": 3.9, "oc": null, "gc": "F98989", "sc": "DDF7A0", "ov": 2}, {"g": 1, "st": "محطة جويبة", "n": "النساف 2", "load": 4.4, "oc": null, "gc": "F98989", "sc": "DDF7A0", "ov": 2}, {"g": 1, "st": "محطة جنوب الرمادي", "n": "مدينة 8", "load": 2.1, "oc": null, "gc": "F98989", "sc": "A0F7D5", "ov": 3}, {"g": 1, "st": "محطة جنوب الرمادي", "n": "مدينة 9", "load": 3.3, "oc": null, "gc": "F98989", "sc": "A0F7D5", "ov": 3}, {"g": 1, "st": "محطة جنوب الرمادي", "n": "الملعب", "load": 2.5, "oc": null, "gc": "F98989", "sc": "A0F7D5", "ov": 3}, {"g": 1, "st": "محطة الحوز", "n": "مدينة 2", "load": 3.9, "oc": "FFFF00", "gc": "F98989", "sc": "A0A8F7", "ov": 4}, {"g": 1, "st": "محطة الحوز", "n": "الرافدين", "load": 2.7, "oc": "FFFF00", "gc": "F98989", "sc": "A0A8F7", "ov": 4}, {"g": 1, "st": "محطة 7 كيلو", "n": "35 كيلو", "load": 3.4, "oc": "FF6699", "gc": "F98989", "sc": "F7A0E4", "ov": null}, {"g": 1, "st": "محطة الجامعة", "n": "الصناعة", "load": 1.4, "oc": null, "gc": "F98989", "sc": "F7CDA0", "ov": null}, {"g": 1, "st": "محطة الشهيد", "n": "الشهداء1", "load": 3.9, "oc": "FFC000", "gc": "F98989", "sc": "AFF7A0", "ov": 7}, {"g": 1, "st": "محطة الشهيد", "n": "الشهداء2", "load": 3.9, "oc": "FFC000", "gc": "F98989", "sc": "AFF7A0", "ov": 7}, {"g": 1, "st": "محطة الشهيد", "n": "الشهداء3", "load": 4.5, "oc": "FFC000", "gc": "F98989", "sc": "AFF7A0", "ov": 7}, {"g": 1, "st": "محطة السكك", "n": "حي العمال 2", "load": 3.3, "oc": "FFFF00", "gc": "F98989", "sc": "A0ECF7", "ov": null}, {"g": 1, "st": "محطة هــــيـــــت الوطنية", "n": "المعلمين 1", "load": 3.6, "oc": "FF99FF", "gc": "F98989", "sc": "C6A0F7", "ov": 9}, {"g": 1, "st": "محطة هــــيـــــت الوطنية", "n": "المعلمين 2", "load": 6.2, "oc": "FF99FF", "gc": "F98989", "sc": "C6A0F7", "ov": 9}, {"g": 1, "st": "محطة هــــيـــــت الوطنية", "n": "المعمورة", "load": 2.6, "oc": null, "gc": "F98989", "sc": "C6A0F7", "ov": null}, {"g": 2, "st": "محطة الصوفية", "n": "البو غانم", "load": 4.1, "oc": null, "gc": "F9C189", "sc": "F7A0A0", "ov": 11}, {"g": 2, "st": "محطة الصوفية", "n": "البو فهد / جويبة", "load": 7.2, "oc": null, "gc": "F9C189", "sc": "F7A0A0", "ov": 11}, {"g": 2, "st": "محطة الصوفية", "n": "جويبة", "load": 3, "oc": null, "gc": "F9C189", "sc": "F7A0A0", "ov": 11}, {"g": 2, "st": "محطة الصوفية", "n": "البو شبيل", "load": 3.6, "oc": null, "gc": "F9C189", "sc": "F7A0A0", "ov": 11}, {"g": 2, "st": "محطة الصوفية", "n": "البو سحل", "load": 5.5, "oc": null, "gc": "F9C189", "sc": "F7A0A0", "ov": 11}, {"g": 2, "st": "محطة جويبة", "n": "المأمون", "load": 4.5, "oc": null, "gc": "F9C189", "sc": "DDF7A0", "ov": 11}, {"g": 2, "st": "محطة جنوب الرمادي", "n": "الزراعة 1", "load": 3.3, "oc": null, "gc": "F9C189", "sc": "A0F7D5", "ov": 12}, {"g": 2, "st": "محطة جنوب الرمادي", "n": "الزراعة 2", "load": 3.3, "oc": null, "gc": "F9C189", "sc": "A0F7D5", "ov": 12}, {"g": 2, "st": "محطة الجرايشي", "n": "السمية", "load": 4.1, "oc": "FFFF00", "gc": "F9C189", "sc": "F7A0B7", "ov": 13}, {"g": 2, "st": "محطة الجرايشي", "n": "الزوية", "load": 3, "oc": "FFFF00", "gc": "F9C189", "sc": "F7A0B7", "ov": 13}, {"g": 2, "st": "محطة الجرايشي", "n": "الحويجه", "load": 7.2, "oc": "FFFF00", "gc": "F9C189", "sc": "F7A0B7", "ov": 13}, {"g": 2, "st": "محطة الجرايشي", "n": "الشيخ حديد", "load": 4.2, "oc": "FFFF00", "gc": "F9C189", "sc": "F7A0B7", "ov": 13}, {"g": 2, "st": "محطة الحامضية", "n": "الخضراء", "load": 1, "oc": null, "gc": "F9C189", "sc": "F3F7A0", "ov": null}, {"g": 2, "st": "محطة ويس", "n": "الحلابسة", "load": 3.7, "oc": null, "gc": "F9C189", "sc": "A0F7BE", "ov": 15}, {"g": 2, "st": "محطة ويس", "n": "الهدى", "load": 5.1, "oc": null, "gc": "F9C189", "sc": "A0F7BE", "ov": 15}, {"g": 2, "st": "محطة ويس", "n": "ويس", "load": 1.4, "oc": null, "gc": "F9C189", "sc": "A0F7BE", "ov": 15}, {"g": 2, "st": "الملاحمة", "n": "الملاحمة 1", "load": 3.7, "oc": null, "gc": "F9C189", "sc": "A0BEF7", "ov": 16}, {"g": 2, "st": "الملاحمة", "n": "الملاحمة 2", "load": 4.5, "oc": null, "gc": "F9C189", "sc": "A0BEF7", "ov": 16}, {"g": 2, "st": "محطة هــــيـــــت الوطنية", "n": "القادسية الغربي الارواء", "load": 6.5, "oc": "A365D1", "gc": "F9C189", "sc": "C6A0F7", "ov": 17}, {"g": 2, "st": "محطة هــــيـــــت الوطنية", "n": "الاطفاء (مح.ش) الارواء", "load": 6.1, "oc": "A365D1", "gc": "F9C189", "sc": "C6A0F7", "ov": 17}, {"g": 3, "st": "محطة جويبة", "n": "غرناطة", "load": 3.3, "oc": "FFFF00", "gc": "F9F989", "sc": "DDF7A0", "ov": 18}, {"g": 3, "st": "محطة جويبة", "n": "الرواد", "load": 3.4, "oc": "FFFF00", "gc": "F9F989", "sc": "DDF7A0", "ov": 18}, {"g": 3, "st": "حصيبة الشرقية", "n": "حصيبه 1", "load": 4.1, "oc": null, "gc": "F9F989", "sc": "F3A0F7", "ov": 19}, {"g": 3, "st": "حصيبة الشرقية", "n": "حصيبه 2", "load": 3.1, "oc": null, "gc": "F9F989", "sc": "F3A0F7", "ov": 19}, {"g": 3, "st": "حصيبة الشرقية", "n": "البو مراد", "load": 1.4, "oc": null, "gc": "F9F989", "sc": "F3A0F7", "ov": 19}, {"g": 3, "st": "حصيبة الشرقية", "n": "الكفاءات", "load": 3.1, "oc": null, "gc": "F9F989", "sc": "F3A0F7", "ov": 19}, {"g": 3, "st": "محطة الحسين", "n": "الثيله", "load": 6.8, "oc": null, "gc": "F9F989", "sc": "F7B7A0", "ov": null}, {"g": 3, "st": "محطة جنوب الرمادي", "n": "الاثير", "load": 2.3, "oc": null, "gc": "F9F989", "sc": "A0F7D5", "ov": 21}, {"g": 3, "st": "محطة جنوب الرمادي", "n": "ميكانيك", "load": 2.3, "oc": null, "gc": "F9F989", "sc": "A0F7D5", "ov": 21}, {"g": 3, "st": "محطة الإسكان", "n": "مدينة 11", "load": 2.6, "oc": null, "gc": "F9F989", "sc": "C6F7A0", "ov": null}, {"g": 3, "st": "محطة الورار", "n": "الفاروق", "load": 7.2, "oc": null, "gc": "F9F989", "sc": "A0F7EC", "ov": null}, {"g": 3, "st": "محطة القادسية", "n": "الحوراء", "load": 3.7, "oc": "FFC000", "gc": "F9F989", "sc": "AFA0F7", "ov": 24}, {"g": 3, "st": "محطة القادسية", "n": "قادسية 4", "load": 6.9, "oc": "FFC000", "gc": "F9F989", "sc": "AFA0F7", "ov": 24}, {"g": 3, "st": "محطة السكك", "n": "المعسكر(القاعدة)", "load": 4.3, "oc": null, "gc": "F9F989", "sc": "A0ECF7", "ov": null}, {"g": 3, "st": "محطة هــــيـــــت الوطنية", "n": "المعامل 1 (مح.مح)", "load": 4.3, "oc": null, "gc": "F9F989", "sc": "C6A0F7", "ov": 26}, {"g": 3, "st": "محطة هــــيـــــت الوطنية", "n": "المعامل 2 (مح.مح)", "load": 0, "oc": null, "gc": "F9F989", "sc": "C6A0F7", "ov": 26}, {"g": 3, "st": "محطة هــــيـــــت الوطنية", "n": "الجري", "load": 4.2, "oc": null, "gc": "F9F989", "sc": "C6A0F7", "ov": 27}, {"g": 3, "st": "محطة هــــيـــــت الوطنية", "n": "السوق", "load": 6.2, "oc": null, "gc": "F9F989", "sc": "C6A0F7", "ov": 27}, {"g": 3, "st": "محطة هــــيـــــت الوطنية", "n": "الجبل", "load": 5.8, "oc": null, "gc": "F9F989", "sc": "C6A0F7", "ov": 27}, {"g": 3, "st": "محطة هــــيـــــت الوطنية", "n": "العمال", "load": 4.5, "oc": null, "gc": "F9F989", "sc": "C6A0F7", "ov": 27}, {"g": 3, "st": "محطة هــــيـــــت الوطنية", "n": "العسكري الغربي (مح.ش)", "load": 2.4, "oc": null, "gc": "F9F989", "sc": "C6A0F7", "ov": 27}, {"g": 3, "st": "محطة هــــيـــــت الوطنية", "n": "الزراعي (مح.ف)", "load": 3.1, "oc": null, "gc": "F9F989", "sc": "C6A0F7", "ov": 27}, {"g": 4, "st": "محطة الإسكان", "n": "العلا", "load": 4.5, "oc": null, "gc": "C1F989", "sc": "C6F7A0", "ov": 28}, {"g": 4, "st": "محطة الإسكان", "n": "شارع 20", "load": 4.2, "oc": null, "gc": "C1F989", "sc": "C6F7A0", "ov": 28}, {"g": 4, "st": "محطة الإسكان", "n": "مدينة 7", "load": 4.9, "oc": null, "gc": "C1F989", "sc": "C6F7A0", "ov": 28}, {"g": 4, "st": "محطة الإسكان", "n": "مدينة 15", "load": 2.6, "oc": null, "gc": "C1F989", "sc": "C6F7A0", "ov": 28}, {"g": 4, "st": "محطة 7 كيلو", "n": "دار السلام", "load": 1.9, "oc": null, "gc": "C1F989", "sc": "F7A0E4", "ov": null}, {"g": 4, "st": "محطة الجامعة", "n": "الجامعة", "load": 3, "oc": null, "gc": "C1F989", "sc": "F7CDA0", "ov": null}, {"g": 4, "st": "الجزيرة الثانوية", "n": "القريةالعصرية", "load": 15.5, "oc": null, "gc": "C1F989", "sc": "F7A0CD", "ov": null}, {"g": 4, "st": "محطة الوفاء", "n": "الواحات", "load": 1.5, "oc": null, "gc": "C1F989", "sc": "F7E4A0", "ov": null}, {"g": 4, "st": "محطة الشهيد", "n": "خالدية 1", "load": 3.4, "oc": null, "gc": "C1F989", "sc": "AFF7A0", "ov": 33}, {"g": 4, "st": "محطة الشهيد", "n": "الخالدية 4", "load": 2.7, "oc": null, "gc": "C1F989", "sc": "AFF7A0", "ov": 33}, {"g": 4, "st": "محطة جزيرة الخالدية", "n": "بوبالي1", "load": 4.5, "oc": "FFC000", "gc": "C1F989", "sc": "A0F7A8", "ov": 34}, {"g": 4, "st": "محطة جزيرة الخالدية", "n": "بوبالي2", "load": 5, "oc": "FFC000", "gc": "C1F989", "sc": "A0F7A8", "ov": 34}, {"g": 4, "st": "محطة جزيرة الخالدية", "n": "بوبالي3", "load": 3.1, "oc": "FFC000", "gc": "C1F989", "sc": "A0F7A8", "ov": 34}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "الجمعية الغربية", "load": 3.5, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "الجمعية الجديدة(مح.ش)", "load": 3.9, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "القدس القديمة (مح.ش)", "load": 2.8, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "القدس الجديدة (مح.ش)", "load": 3, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "الزهور القديمة (مح.ش)", "load": 1.2, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "الزهور الاولى (مح.ش)", "load": 3.3, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "الزهور الثانية (مح.ش)", "load": 1.8, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "المشتل (مح.ش)", "load": 1.4, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "الفرات القديم (مح.ف)", "load": 1.1, "oc": "996633", "gc": "C1F989", "sc": "C6A0F7", "ov": 36}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "الفرات الشرقي(مح.ف)", "load": 1.1, "oc": "996633", "gc": "C1F989", "sc": "C6A0F7", "ov": 36}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "الطرابشة البو عساف", "load": 0.2, "oc": "996633", "gc": "C1F989", "sc": "C6A0F7", "ov": 36}, {"g": 4, "st": "محطة هــــيـــــت الوطنية", "n": "جبهة", "load": 5, "oc": "FFFF00", "gc": "C1F989", "sc": "C6A0F7", "ov": 35}, {"g": 5, "st": "محطة الصوفية", "n": "الفرقان", "load": 5.3, "oc": null, "gc": "89F989", "sc": "F7A0A0", "ov": 37}, {"g": 5, "st": "محطة الصوفية", "n": "البو خليفة", "load": 4.4, "oc": null, "gc": "89F989", "sc": "F7A0A0", "ov": 37}, {"g": 5, "st": "محطة الصوفية", "n": "البو سودة", "load": 4.4, "oc": null, "gc": "89F989", "sc": "F7A0A0", "ov": 37}, {"g": 5, "st": "محطة الصوفية", "n": "الهور", "load": 4.8, "oc": null, "gc": "89F989", "sc": "F7A0A0", "ov": 37}, {"g": 5, "st": "محطة الصوفية", "n": "البومحل 2 (الخالد)", "load": 3, "oc": null, "gc": "89F989", "sc": "F7A0A0", "ov": 37}, {"g": 5, "st": "محطة الصوفية", "n": "البو محل", "load": 3.7, "oc": null, "gc": "89F989", "sc": "F7A0A0", "ov": 37}, {"g": 5, "st": "محطة جنوب الرمادي", "n": "المحافظة", "load": 2, "oc": null, "gc": "89F989", "sc": "A0F7D5", "ov": null}, {"g": 5, "st": "محطة الحوز", "n": "ميسلون", "load": 3.8, "oc": "FFC000", "gc": "89F989", "sc": "A0A8F7", "ov": 38}, {"g": 5, "st": "محطة الحوز", "n": "القطانة", "load": 3.2, "oc": "FFC000", "gc": "89F989", "sc": "A0A8F7", "ov": 38}, {"g": 5, "st": "محطة الحوز", "n": "الأطباء", "load": 1.5, "oc": "FFC000", "gc": "89F989", "sc": "A0A8F7", "ov": 38}, {"g": 5, "st": "محطة الحوز", "n": "العزيزية", "load": 4.7, "oc": "FFC000", "gc": "89F989", "sc": "A0A8F7", "ov": 38}, {"g": 5, "st": "محطة القادسية", "n": "السيراميك", "load": 0.1, "oc": null, "gc": "89F989", "sc": "AFA0F7", "ov": null}, {"g": 5, "st": "محطة الجرايشي", "n": "الطراح", "load": 2.6, "oc": null, "gc": "89F989", "sc": "F7A0B7", "ov": null}, {"g": 5, "st": "محطة الحامضية", "n": "البـــــو عبيد", "load": 5.2, "oc": null, "gc": "89F989", "sc": "F3F7A0", "ov": null}, {"g": 5, "st": "محطة الوفاء", "n": "سليجيه", "load": 4.9, "oc": null, "gc": "89F989", "sc": "F7E4A0", "ov": 42}, {"g": 5, "st": "محطة الوفاء", "n": "جبهه", "load": 5, "oc": null, "gc": "89F989", "sc": "F7E4A0", "ov": 42}, {"g": 5, "st": "محطة الخالدية", "n": "خالدية 2", "load": 4.8, "oc": null, "gc": "89F989", "sc": "A0D5F7", "ov": 43}, {"g": 5, "st": "محطة الخالدية", "n": "خالدية 3", "load": 4.9, "oc": null, "gc": "89F989", "sc": "A0D5F7", "ov": 43}, {"g": 5, "st": "الملاحمة", "n": "الياباني", "load": 2.9, "oc": null, "gc": "89F989", "sc": "A0BEF7", "ov": null}, {"g": 5, "st": "محطة السكك", "n": "حي العمال 1", "load": 3.1, "oc": "92D050", "gc": "89F989", "sc": "A0ECF7", "ov": 45}, {"g": 5, "st": "محطة السكك", "n": "حي العمال 3", "load": 1.7, "oc": "92D050", "gc": "89F989", "sc": "A0ECF7", "ov": 45}, {"g": 5, "st": "محطة السكك", "n": "حي العمال 4", "load": 3.1, "oc": "92D050", "gc": "89F989", "sc": "A0ECF7", "ov": 45}, {"g": 5, "st": "محطة هــــيـــــت الوطنية", "n": "المعبديات (مح.ش)", "load": 6.1, "oc": "0070C0", "gc": "89F989", "sc": "C6A0F7", "ov": null}, {"g": 6, "st": "حصيبة الشرقية", "n": "حصيبة 3", "load": 2.8, "oc": null, "gc": "89F9C1", "sc": "F3A0F7", "ov": 48}, {"g": 6, "st": "حصيبة الشرقية", "n": "الكسارة 2", "load": 2.8, "oc": null, "gc": "89F9C1", "sc": "F3A0F7", "ov": 48}, {"g": 6, "st": "محطة الإسكان", "n": "كاردن سيتي", "load": 0.2, "oc": "2DF3F3", "gc": "89F9C1", "sc": "C6F7A0", "ov": null}, {"g": 6, "st": "محطة الورار", "n": "الحرية", "load": 6.2, "oc": null, "gc": "89F9C1", "sc": "A0F7EC", "ov": 50}, {"g": 6, "st": "محطة الورار", "n": "كيلو 4", "load": 5.5, "oc": null, "gc": "89F9C1", "sc": "A0F7EC", "ov": 50}, {"g": 6, "st": "محطة الورار", "n": "الشهداء", "load": 6.2, "oc": null, "gc": "89F9C1", "sc": "A0F7EC", "ov": 50}, {"g": 6, "st": "محطة الورار", "n": "الاعلام", "load": 6.5, "oc": null, "gc": "89F9C1", "sc": "A0F7EC", "ov": 50}, {"g": 6, "st": "محطة 7 كيلو", "n": "الكيلو 6", "load": 4.7, "oc": null, "gc": "89F9C1", "sc": "F7A0E4", "ov": 51}, {"g": 6, "st": "محطة 7 كيلو", "n": "السكـــــك", "load": 12, "oc": null, "gc": "89F9C1", "sc": "F7A0E4", "ov": 51}, {"g": 6, "st": "محطة الجامعة", "n": "الزيتون", "load": 3.4, "oc": null, "gc": "89F9C1", "sc": "F7CDA0", "ov": 51}, {"g": 6, "st": "محطة الجامعة", "n": "الاساتذة", "load": 2, "oc": null, "gc": "89F9C1", "sc": "F7CDA0", "ov": null}, {"g": 6, "st": "محطة الجرايشي", "n": "البو شعبان", "load": 6.3, "oc": null, "gc": "89F9C1", "sc": "F7A0B7", "ov": 53}, {"g": 6, "st": "محطة الجرايشي", "n": "العطاء", "load": 4.2, "oc": null, "gc": "89F9C1", "sc": "F7A0B7", "ov": 53}, {"g": 6, "st": "محطة الجرايشي", "n": "الريان", "load": 3.2, "oc": null, "gc": "89F9C1", "sc": "F7A0B7", "ov": 53}, {"g": 6, "st": "محطة ويس", "n": "المسعودي", "load": 3.4, "oc": null, "gc": "89F9C1", "sc": "A0F7BE", "ov": 54}, {"g": 6, "st": "محطة ويس", "n": "قطنية", "load": 2.9, "oc": null, "gc": "89F9C1", "sc": "A0F7BE", "ov": 54}, {"g": 6, "st": "محطة هــــيـــــت الوطنية", "n": "البكر", "load": 8.5, "oc": null, "gc": "89F9C1", "sc": "C6A0F7", "ov": 55}, {"g": 6, "st": "محطة هــــيـــــت الوطنية", "n": "عميرة", "load": 4.3, "oc": null, "gc": "89F9C1", "sc": "C6A0F7", "ov": 55}, {"g": 7, "st": "محطة جويبة", "n": "السدة 1", "load": 3.5, "oc": null, "gc": "89F9F9", "sc": "DDF7A0", "ov": 56}, {"g": 7, "st": "محطة جويبة", "n": "السدة 2", "load": 2.3, "oc": null, "gc": "89F9F9", "sc": "DDF7A0", "ov": 56}, {"g": 7, "st": "محطة الحسين", "n": "المجسر", "load": 5.1, "oc": null, "gc": "89F9F9", "sc": "F7B7A0", "ov": 57}, {"g": 7, "st": "محطة الحسين", "n": "الجمعية 1", "load": 5.5, "oc": null, "gc": "89F9F9", "sc": "F7B7A0", "ov": 57}, {"g": 7, "st": "محطة الحسين", "n": "الجمعية 2", "load": 5.7, "oc": null, "gc": "89F9F9", "sc": "F7B7A0", "ov": 57}, {"g": 7, "st": "محطة جنوب الرمادي", "n": "حي تونس", "load": 3, "oc": null, "gc": "89F9F9", "sc": "A0F7D5", "ov": null}, {"g": 7, "st": "محطة القادسية", "n": "قادسية 2", "load": 5.5, "oc": "FFFF00", "gc": "89F9F9", "sc": "AFA0F7", "ov": 59}, {"g": 7, "st": "محطة القادسية", "n": "قادسية5", "load": 3.8, "oc": "FFFF00", "gc": "89F9F9", "sc": "AFA0F7", "ov": 59}, {"g": 7, "st": "محطة 7 كيلو", "n": "واطئةالكلفة 1+الشقق السكنية", "load": 4.6, "oc": null, "gc": "89F9F9", "sc": "F7A0E4", "ov": 60}, {"g": 7, "st": "محطة 7 كيلو", "n": "واطئة الكلفة 2", "load": 5, "oc": null, "gc": "89F9F9", "sc": "F7A0E4", "ov": 60}, {"g": 7, "st": "محطة 7 كيلو", "n": "مجمع المستقبل", "load": 1, "oc": null, "gc": "89F9F9", "sc": "F7A0E4", "ov": 60}, {"g": 7, "st": "محطة 7 كيلو", "n": "الكيلو 7(التقوى)", "load": 4.4, "oc": null, "gc": "89F9F9", "sc": "F7A0E4", "ov": 60}, {"g": 7, "st": "محطة 7 كيلو", "n": "الدور الهندسية", "load": 5, "oc": null, "gc": "89F9F9", "sc": "F7A0E4", "ov": null}, {"g": 7, "st": "الجزيرة الثانوية", "n": "المجد", "load": 4.8, "oc": "92D050", "gc": "89F9F9", "sc": "F7A0CD", "ov": 62}, {"g": 7, "st": "الجزيرة الثانوية", "n": "ابن الهيثم", "load": 4.7, "oc": "92D050", "gc": "89F9F9", "sc": "F7A0CD", "ov": 62}, {"g": 7, "st": "الجزيرة الثانوية", "n": "البو علي", "load": 4.8, "oc": "92D050", "gc": "89F9F9", "sc": "F7A0CD", "ov": 62}, {"g": 7, "st": "محطة الشهيد", "n": "القدس", "load": 2.8, "oc": null, "gc": "89F9F9", "sc": "AFF7A0", "ov": 63}, {"g": 7, "st": "محطة الشهيد", "n": "التحدي", "load": 3.6, "oc": null, "gc": "89F9F9", "sc": "AFF7A0", "ov": 63}, {"g": 7, "st": "محطة السكك", "n": "الجسر", "load": 1.1, "oc": "FFC000", "gc": "89F9F9", "sc": "A0ECF7", "ov": null}, {"g": 7, "st": "محطة هــــيـــــت الوطنية", "n": "تل اسود (مح.ف)", "load": 5.3, "oc": "FF0000", "gc": "89F9F9", "sc": "C6A0F7", "ov": 65}, {"g": 7, "st": "محطة هــــيـــــت الوطنية", "n": "النهر (مح.ف)", "load": 3.8, "oc": "FF0000", "gc": "89F9F9", "sc": "C6A0F7", "ov": 65}, {"g": 8, "st": "محطة الورار", "n": "التأميم 1", "load": 3.3, "oc": "FFFF00", "gc": "89C1F9", "sc": "A0F7EC", "ov": 66}, {"g": 8, "st": "محطة الورار", "n": "التأميم 2", "load": 4.8, "oc": "FFFF00", "gc": "89C1F9", "sc": "A0F7EC", "ov": 66}, {"g": 8, "st": "محطة الورار", "n": "الدواجن 1", "load": 4.4, "oc": "FFFF00", "gc": "89C1F9", "sc": "A0F7EC", "ov": 66}, {"g": 8, "st": "محطة الورار", "n": "الدواجن 2", "load": 5.7, "oc": "FFFF00", "gc": "89C1F9", "sc": "A0F7EC", "ov": 66}, {"g": 8, "st": "محطة 7 كيلو", "n": "الشراع 1", "load": 5.3, "oc": "FFC000", "gc": "89C1F9", "sc": "F7A0E4", "ov": 67}, {"g": 8, "st": "محطة 7 كيلو", "n": "الشراع 2", "load": 5.1, "oc": "FFC000", "gc": "89C1F9", "sc": "F7A0E4", "ov": 67}, {"g": 8, "st": "محطة الجامعة", "n": "مستودعات النفط", "load": 0.3, "oc": null, "gc": "89C1F9", "sc": "F7CDA0", "ov": null}, {"g": 8, "st": "محطة الجرايشي", "n": "المبازل", "load": 5.1, "oc": "FF0000", "gc": "89C1F9", "sc": "F7A0B7", "ov": 69}, {"g": 8, "st": "محطة الحامضية", "n": "البو عيثة", "load": 4.6, "oc": "FF0000", "gc": "89C1F9", "sc": "F3F7A0", "ov": 69}, {"g": 8, "st": "محطة الحامضية", "n": "الولاء", "load": 3.5, "oc": "FF0000", "gc": "89C1F9", "sc": "F3F7A0", "ov": 69}, {"g": 8, "st": "محطة الحامضية", "n": "الحامضية", "load": 3.4, "oc": null, "gc": "89C1F9", "sc": "F3F7A0", "ov": 70}, {"g": 8, "st": "محطة الحامضية", "n": "المعرفة", "load": 3.7, "oc": null, "gc": "89C1F9", "sc": "F3F7A0", "ov": 70}, {"g": 8, "st": "محطة الحامضية", "n": "الحارث", "load": 3.2, "oc": null, "gc": "89C1F9", "sc": "F3F7A0", "ov": 70}, {"g": 8, "st": "محطة الوفاء", "n": "ابو الجير", "load": 2.1, "oc": null, "gc": "89C1F9", "sc": "F7E4A0", "ov": null}, {"g": 8, "st": "محطة الشهيد", "n": "ابو فليس 3", "load": 3.2, "oc": null, "gc": "89C1F9", "sc": "AFF7A0", "ov": 72}, {"g": 8, "st": "محطة الشهيد", "n": "ابو فليس 4", "load": 4.1, "oc": null, "gc": "89C1F9", "sc": "AFF7A0", "ov": 72}, {"g": 8, "st": "محطة الشهيد", "n": "النور", "load": 3.2, "oc": null, "gc": "89C1F9", "sc": "AFF7A0", "ov": 72}, {"g": 8, "st": "محطة الخالدية", "n": "ابو فليس 1", "load": 4.3, "oc": null, "gc": "89C1F9", "sc": "A0D5F7", "ov": 72}, {"g": 8, "st": "محطة الخالدية", "n": "ابو فليس 2", "load": 3.7, "oc": null, "gc": "89C1F9", "sc": "A0D5F7", "ov": 72}, {"g": 8, "st": "محطة هــــيـــــت الوطنية", "n": "جبيل (مح.ف)", "load": 1.1, "oc": "2DF0FF", "gc": "89C1F9", "sc": "C6A0F7", "ov": null}, {"g": 8, "st": "محطة هــــيـــــت الوطنية", "n": "المعسكر", "load": 4.3, "oc": null, "gc": "89C1F9", "sc": "C6A0F7", "ov": 74}, {"g": 8, "st": "محطة هــــيـــــت الوطنية", "n": "أمينة", "load": 5.2, "oc": null, "gc": "89C1F9", "sc": "C6A0F7", "ov": 74}, {"g": 8, "st": "محطة هــــيـــــت الوطنية", "n": "البسطامية", "load": 1.4, "oc": null, "gc": "89C1F9", "sc": "C6A0F7", "ov": 74}, {"g": 9, "st": "محطة الصوفية", "n": "السورة", "load": 4.7, "oc": null, "gc": "8989F9", "sc": "F7A0A0", "ov": 75}, {"g": 9, "st": "محطة الصوفية", "n": "المهند", "load": 5.3, "oc": null, "gc": "8989F9", "sc": "F7A0A0", "ov": 75}, {"g": 9, "st": "حصيبة الشرقية", "n": "ام القرى", "load": 1.7, "oc": null, "gc": "8989F9", "sc": "F3A0F7", "ov": 76}, {"g": 9, "st": "حصيبة الشرقية", "n": "الكسارة 1", "load": 3, "oc": null, "gc": "8989F9", "sc": "F3A0F7", "ov": 76}, {"g": 9, "st": "محطة الحوز", "n": "المجمعات الطبية", "load": 4.1, "oc": "FF99FF", "gc": "8989F9", "sc": "A0A8F7", "ov": 77}, {"g": 9, "st": "محطة الحوز", "n": "مدينة 1", "load": 2.2, "oc": "FF99FF", "gc": "8989F9", "sc": "A0A8F7", "ov": 77}, {"g": 9, "st": "محطة الحوز", "n": "مدينة 14", "load": 3.7, "oc": "FF99FF", "gc": "8989F9", "sc": "A0A8F7", "ov": 77}, {"g": 9, "st": "محطة الحوز", "n": "مدينه3", "load": 3.8, "oc": "FF99FF", "gc": "8989F9", "sc": "A0A8F7", "ov": 77}, {"g": 9, "st": "محطة الحوز", "n": "حي التربية", "load": 2.4, "oc": "FF99FF", "gc": "8989F9", "sc": "A0A8F7", "ov": 77}, {"g": 9, "st": "محطة الإسكان", "n": "مدينة 4 /جنوبية", "load": 4.4, "oc": "FF6699", "gc": "8989F9", "sc": "C6F7A0", "ov": 78}, {"g": 9, "st": "محطة الإسكان", "n": "مدينة 16/جنوبية", "load": 4.3, "oc": "FF6699", "gc": "8989F9", "sc": "C6F7A0", "ov": 78}, {"g": 9, "st": "الجزيرة الثانوية", "n": "البدالة", "load": 5.4, "oc": "FFFF00", "gc": "8989F9", "sc": "F7A0CD", "ov": 79}, {"g": 9, "st": "الجزيرة الثانوية", "n": "التعاون", "load": 5.1, "oc": "FFFF00", "gc": "8989F9", "sc": "F7A0CD", "ov": 79}, {"g": 9, "st": "محطة الوفاء", "n": "المرشات", "load": 0.5, "oc": null, "gc": "8989F9", "sc": "F7E4A0", "ov": null}, {"g": 9, "st": "الملاحمة", "n": "حماميات 1", "load": 4.2, "oc": "FFC000", "gc": "8989F9", "sc": "A0BEF7", "ov": 81}, {"g": 9, "st": "الملاحمة", "n": "حماميات 2", "load": 5.1, "oc": "FFC000", "gc": "8989F9", "sc": "A0BEF7", "ov": 81}, {"g": 9, "st": "محطة السكك", "n": "حي المدني 2", "load": 1.9, "oc": null, "gc": "8989F9", "sc": "A0ECF7", "ov": 82}, {"g": 9, "st": "محطة السكك", "n": "حي المدني 1", "load": 4.2, "oc": null, "gc": "8989F9", "sc": "A0ECF7", "ov": 82}, {"g": 9, "st": "محطة هــــيـــــت الوطنية", "n": "ابوطيبان", "load": 19.3, "oc": null, "gc": "8989F9", "sc": "C6A0F7", "ov": null}, {"g": 10, "st": "محطة جويبة", "n": "البو صعب", "load": 3.9, "oc": null, "gc": "C189F9", "sc": "DDF7A0", "ov": 84}, {"g": 10, "st": "محطة جويبة", "n": "الصالحين", "load": 3.6, "oc": null, "gc": "C189F9", "sc": "DDF7A0", "ov": 84}, {"g": 10, "st": "محطة جويبة", "n": "الرسالة", "load": 3.2, "oc": null, "gc": "C189F9", "sc": "DDF7A0", "ov": 84}, {"g": 10, "st": "محطة جويبة", "n": "الفتح", "load": 4.1, "oc": null, "gc": "C189F9", "sc": "DDF7A0", "ov": 84}, {"g": 10, "st": "محطة جنوب الرمادي", "n": "الامـــــــــــل", "load": 2.3, "oc": "00B050", "gc": "C189F9", "sc": "A0F7D5", "ov": 85}, {"g": 10, "st": "محطة جنوب الرمادي", "n": "مدينة 6", "load": 2, "oc": "00B050", "gc": "C189F9", "sc": "A0F7D5", "ov": 85}, {"g": 10, "st": "محطة الحوز", "n": "مدينة 18", "load": 3.8, "oc": "00B050", "gc": "C189F9", "sc": "A0A8F7", "ov": 85}, {"g": 10, "st": "محطة الحوز", "n": "مدينة 13", "load": 3.8, "oc": "00B050", "gc": "C189F9", "sc": "A0A8F7", "ov": 85}, {"g": 10, "st": "محطة القادسية", "n": "قادسية 3", "load": 5.1, "oc": null, "gc": "C189F9", "sc": "AFA0F7", "ov": 86}, {"g": 10, "st": "محطة القادسية", "n": "المشاتل", "load": 3.8, "oc": null, "gc": "C189F9", "sc": "AFA0F7", "ov": 86}, {"g": 10, "st": "محطة 7 كيلو", "n": "الكيلو 5", "load": 5.2, "oc": null, "gc": "C189F9", "sc": "F7A0E4", "ov": null}, {"g": 10, "st": "محطة الجرايشي", "n": "الانفال", "load": 4.8, "oc": null, "gc": "C189F9", "sc": "F7A0B7", "ov": 88}, {"g": 10, "st": "محطة الجرايشي", "n": "السلام", "load": 6.1, "oc": null, "gc": "C189F9", "sc": "F7A0B7", "ov": 88}, {"g": 10, "st": "محطة الجرايشي", "n": "البوفراج", "load": 4.9, "oc": null, "gc": "C189F9", "sc": "F7A0B7", "ov": 88}, {"g": 10, "st": "محطة ويس", "n": "الاحسان", "load": 3.5, "oc": null, "gc": "C189F9", "sc": "A0F7BE", "ov": 89}, {"g": 10, "st": "محطة ويس", "n": "المفرق 2", "load": 2.8, "oc": null, "gc": "C189F9", "sc": "A0F7BE", "ov": 89}, {"g": 10, "st": "محطة ويس", "n": "ذو الفقار", "load": 2, "oc": null, "gc": "C189F9", "sc": "A0F7BE", "ov": 89}, {"g": 10, "st": "محطة ويس", "n": "زنكورة", "load": 4.8, "oc": null, "gc": "C189F9", "sc": "A0F7BE", "ov": 89}, {"g": 10, "st": "محطة الشهيد", "n": "البحيرة", "load": 2.2, "oc": null, "gc": "C189F9", "sc": "AFF7A0", "ov": null}, {"g": 10, "st": "محطة جزيرة الخالدية", "n": "كرطان1", "load": 3.8, "oc": null, "gc": "C189F9", "sc": "A0F7A8", "ov": 91}, {"g": 10, "st": "محطة جزيرة الخالدية", "n": "كرطان2", "load": 3.6, "oc": null, "gc": "C189F9", "sc": "A0F7A8", "ov": 91}, {"g": 10, "st": "محطة هــــيـــــت الوطنية", "n": "ابن سينا", "load": 5.5, "oc": "6E49D7", "gc": "C189F9", "sc": "C6A0F7", "ov": null}, {"g": 10, "st": "محطة هــــيـــــت الوطنية", "n": "السكك", "load": 0.5, "oc": null, "gc": "C189F9", "sc": "C6A0F7", "ov": null}, {"g": 11, "st": "حصيبة الشرقية", "n": "حصيبة 4", "load": 3.2, "oc": null, "gc": "F989F9", "sc": "F3A0F7", "ov": 94}, {"g": 11, "st": "حصيبة الشرقية", "n": "حصيبة5", "load": 4.4, "oc": null, "gc": "F989F9", "sc": "F3A0F7", "ov": 94}, {"g": 11, "st": "حصيبة الشرقية", "n": "ام الكتاب", "load": 2.6, "oc": null, "gc": "F989F9", "sc": "F3A0F7", "ov": 94}, {"g": 11, "st": "حصيبة الشرقية", "n": "ابن الجوزي", "load": 3.8, "oc": null, "gc": "F989F9", "sc": "F3A0F7", "ov": 94}, {"g": 11, "st": "محطة الحسين", "n": "الشركه", "load": 6.7, "oc": null, "gc": "F989F9", "sc": "F7B7A0", "ov": 95}, {"g": 11, "st": "محطة الحسين", "n": "قبة الصخرة", "load": 6.2, "oc": null, "gc": "F989F9", "sc": "F7B7A0", "ov": 95}, {"g": 11, "st": "محطة جنوب الرمادي", "n": "سوق سلاله", "load": 3, "oc": "FF0000", "gc": "F989F9", "sc": "A0F7D5", "ov": 96}, {"g": 11, "st": "محطة جنوب الرمادي", "n": "اليرموك", "load": 3, "oc": "FF0000", "gc": "F989F9", "sc": "A0F7D5", "ov": 96}, {"g": 11, "st": "محطة الإسكان", "n": "مدينة 12", "load": 4.2, "oc": "FF0000", "gc": "F989F9", "sc": "C6F7A0", "ov": 96}, {"g": 11, "st": "محطة الإسكان", "n": "مدينة 5", "load": 4.9, "oc": "FF0000", "gc": "F989F9", "sc": "C6F7A0", "ov": 96}, {"g": 11, "st": "محطة الإسكان", "n": "مدينة 17", "load": 2.6, "oc": "FF0000", "gc": "F989F9", "sc": "C6F7A0", "ov": 96}, {"g": 11, "st": "محطة الإسكان", "n": "مدينة 10", "load": 3.9, "oc": "FF0000", "gc": "F989F9", "sc": "C6F7A0", "ov": 96}, {"g": 11, "st": "محطة الجامعة", "n": "الطاش1", "load": 3.6, "oc": null, "gc": "F989F9", "sc": "F7CDA0", "ov": 97}, {"g": 11, "st": "محطة الجامعة", "n": "الطاش2", "load": 3.9, "oc": null, "gc": "F989F9", "sc": "F7CDA0", "ov": 97}, {"g": 11, "st": "محطة الجامعة", "n": "الطاش3", "load": 3.4, "oc": null, "gc": "F989F9", "sc": "F7CDA0", "ov": 97}, {"g": 11, "st": "محطة الجرايشي", "n": "الطاحونة", "load": 0.4, "oc": null, "gc": "F989F9", "sc": "F7A0B7", "ov": null}, {"g": 11, "st": "محطة الحامضية", "n": "البــــشير", "load": 2.8, "oc": null, "gc": "F989F9", "sc": "F3F7A0", "ov": null}, {"g": 11, "st": "محطة الخالدية", "n": "المضيق", "load": 5.9, "oc": null, "gc": "F989F9", "sc": "A0D5F7", "ov": 99}, {"g": 11, "st": "محطة الخالدية", "n": "الصديقية", "load": 5.5, "oc": null, "gc": "F989F9", "sc": "A0D5F7", "ov": 99}, {"g": 11, "st": "محطة الخالدية", "n": "الامين", "load": 3.8, "oc": null, "gc": "F989F9", "sc": "A0D5F7", "ov": 99}, {"g": 11, "st": "محطة هــــيـــــت الوطنية", "n": "المحمدي (مح.مح)", "load": 3, "oc": null, "gc": "F989F9", "sc": "C6A0F7", "ov": 100}, {"g": 11, "st": "محطة هــــيـــــت الوطنية", "n": "السلام (مح.مح)", "load": 2.7, "oc": null, "gc": "F989F9", "sc": "C6A0F7", "ov": 100}, {"g": 11, "st": "محطة هــــيـــــت الوطنية", "n": "العكبة (مح.مح)", "load": 1.9, "oc": "A50021", "gc": "F989F9", "sc": "C6A0F7", "ov": null}, {"g": 12, "st": "محطة الإسكان", "n": "الحميره", "load": 4.7, "oc": null, "gc": "F989C1", "sc": "C6F7A0", "ov": null}, {"g": 12, "st": "محطة الورار", "n": "طوي 1", "load": 5.7, "oc": null, "gc": "F989C1", "sc": "A0F7EC", "ov": null}, {"g": 12, "st": "محطة الشباب", "n": "الورار 2", "load": 3.4, "oc": "92D050", "gc": "F989C1", "sc": "DDA0F7", "ov": 105}, {"g": 12, "st": "محطة الشباب", "n": "ورار 1", "load": 4.7, "oc": "92D050", "gc": "F989C1", "sc": "DDA0F7", "ov": 105}, {"g": 12, "st": "محطة الشباب", "n": "الامام العادل", "load": 3.9, "oc": "92D050", "gc": "F989C1", "sc": "DDA0F7", "ov": 105}, {"g": 12, "st": "محطة الشباب", "n": "الروسيين", "load": 3.1, "oc": "92D050", "gc": "F989C1", "sc": "DDA0F7", "ov": 105}, {"g": 12, "st": "محطة القادسية", "n": "قادسية 1", "load": 5.8, "oc": null, "gc": "F989C1", "sc": "AFA0F7", "ov": 106}, {"g": 12, "st": "محطة القادسية", "n": "30-تموز", "load": 3.8, "oc": null, "gc": "F989C1", "sc": "AFA0F7", "ov": 106}, {"g": 12, "st": "محطة القادسية", "n": "8شباط", "load": 6.2, "oc": null, "gc": "F989C1", "sc": "AFA0F7", "ov": 107}, {"g": 12, "st": "محطة القادسية", "n": "الشقق السكنية", "load": 6.1, "oc": null, "gc": "F989C1", "sc": "AFA0F7", "ov": 107}, {"g": 12, "st": "محطة 7 كيلو", "n": "المدينة المميزة", "load": 0.7, "oc": null, "gc": "F989C1", "sc": "F7A0E4", "ov": null}, {"g": 12, "st": "الجزيرة الثانوية", "n": "البوعساف", "load": 3.1, "oc": null, "gc": "F989C1", "sc": "F7A0CD", "ov": 109}, {"g": 12, "st": "الجزيرة الثانوية", "n": "الطرابشه", "load": 4.6, "oc": null, "gc": "F989C1", "sc": "F7A0CD", "ov": 109}, {"g": 12, "st": "الجزيرة الثانوية", "n": "المصطفى", "load": 5.6, "oc": null, "gc": "F989C1", "sc": "F7A0CD", "ov": 109}, {"g": 12, "st": "محطة الوفاء", "n": "المستديرة", "load": 0.6, "oc": "00B0F0", "gc": "F989C1", "sc": "F7E4A0", "ov": null}, {"g": 12, "st": "الملاحمة", "n": "البو شهاب", "load": 5.1, "oc": null, "gc": "F989C1", "sc": "A0BEF7", "ov": null}, {"g": 12, "st": "محطة هــــيـــــت الوطنية", "n": "كبيسة", "load": 3.8, "oc": null, "gc": "F989C1", "sc": "C6A0F7", "ov": 112}, {"g": 12, "st": "محطة هــــيـــــت الوطنية", "n": "الصناعي", "load": 3.1, "oc": null, "gc": "F989C1", "sc": "C6A0F7", "ov": 112}, {"g": 12, "st": "محطة هــــيـــــت الوطنية", "n": "العسكري", "load": 2.3, "oc": null, "gc": "F989C1", "sc": "C6A0F7", "ov": 112}, {"g": 12, "st": "محطة هــــيـــــت الوطنية", "n": "الرشيد", "load": 1.8, "oc": null, "gc": "F989C1", "sc": "C6A0F7", "ov": 112}, {"g": 12, "st": "محطة هــــيـــــت الوطنية", "n": "الفاروق", "load": 7.2, "oc": null, "gc": "F989C1", "sc": "C6A0F7", "ov": 112}], "stations": [["محطة الصوفية", null, null, null], ["محطة جويبة", null, null, null], ["حصيبة الشرقية", null, null, null], ["محطة الحسين", null, null, null], ["محطة جنوب الرمادي", null, null, null], ["محطة الحوز", null, null, null], ["محطة الإسكان", null, null, null], ["محطة الورار", null, null, null], ["محطة الشباب", null, null, null], ["محطة القادسية", null, null, null], ["محطة 7 كيلو", null, null, null], ["محطة الجامعة", null, null, null], ["محطة الجرايشي", null, null, null], ["محطة الحامضية", null, null, null], ["الجزيرة الثانوية", null, null, null], ["محطة ويس", null, null, null], ["محطة الوفاء", null, null, null], ["محطة الشهيد", null, null, null], ["محطة الخالدية", null, null, null], ["محطة جزيرة الخالدية", null, null, null], ["الملاحمة", null, null, null], ["محطة السكك", null, null, null], ["محطة هــــيـــــت الوطنية", null, null, null]], "periods": [["24-4", 0.5], ["4-8", 0.6], ["8-12", 0.75], ["12-16", 0.85], ["16-20", 0.9], ["20-24", 1]]};
 const inFrame = window.parent !== window;
+/* آخر الأخطاء لملف التشخيص: تُحفظ بعد إزالة الأرقام الطويلة والبريد والمسارات والرموز */
+const ERK = 'feederApp.err.v1';
+const errClean = s => String(s).replace(/eyJ[\w.-]{8,}/g, '(رمز)').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '(بريد)').replace(/(?:file|https?):\/\/[^\s)]*\/([^\s)/]*)/g, '$1').replace(/[A-Za-z]:\\[^\n"')]*/g, '(مسار)').replace(/\+?[\d٠-٩][\d٠-٩\s-]{6,}[\d٠-٩]/g, '(رقم)').slice(0, 300);
+let errIn = false;
+function errPut(...a) {
+  if (errIn) return; errIn = true;
+  try {
+    const m = errClean(a.map(x => x && x.stack ? String(x.message || x) + ' @ ' + (String(x.stack).match(/[\w$.]*[^\s(]*:\d+:\d+/g) || []).slice(0, 3).join(' < ') : typeof x === 'object' ? (x && x.message) || Object.prototype.toString.call(x) : x).join(' '));
+    let l = []; try { l = JSON.parse(localStorage.getItem(ERK)) || []; } catch (e) { }
+    const z = l[l.length - 1]; if (z && z.m === m) { z.n = (z.n || 1) + 1; z.t = new Date().toISOString(); } else l.push({ t: new Date().toISOString(), m });
+    localStorage.setItem(ERK, JSON.stringify(l.slice(-40)));
+  } catch (e) { } finally { errIn = false; }
+}
+{ const f = console.error.bind(console); console.error = (...a) => { f(...a); errPut(...a); }; }
+window.addEventListener('error', e => { if (e.message) errPut(e.error || e.message + ' ' + (e.lineno || '')); });
+window.addEventListener('unhandledrejection', e => errPut('وعد مرفوض', e.reason));
 /* ---------- حارس الدخول ---------- */
 /* بلا مستخدم مسجّل لا يصل أي نقر أو كتابة أو مفتاح إلا إلى شاشة الدخول نفسها. يُسجَّل هنا قبل بقية المستمعين */
 let LOCKED = false;   // قفل الخمول: المستخدم باقٍ في مكانه ولا يعمل شيء إلا بطاقة فتح القفل
@@ -4180,9 +4223,9 @@ function renderSum() {
   <tr style="background:#ddebf7"><td>المجموع</td><td>${totC}</td><td>${totL.toFixed(2)}</td><td></td><td>${hm(A.avgMin)}</td><td>${(A.avgMin / 14.4).toFixed(1)}%</td></tr></tbody></table>`;
   $('#p-sum').innerHTML = h;
 }
-const RENDER = { ntf: renderNtf, cht: renderCht, mnt: renderMnt, stg: renderStg, home: renderHome, set: renderSettings, usr: renderUsers, per: renderPer, net: renderNet, tree: renderTreeAI, obs: renderObs, rem: renderRem, last: renderLast, sta: renderSta, rep: renderRep, lod: renderLod, hrs: renderHrs, grp: renderGrp, sum: renderSum, emg: renderEmg, brf: renderBrf, sma: renderSma };
+const RENDER = { ntf: renderNtf, cht: renderCht, mnt: renderMnt, stg: renderStg, home: renderHome, set: renderSettings, usr: renderUsers, dev: renderDev, per: renderPer, net: renderNet, tree: renderTreeAI, obs: renderObs, rem: renderRem, last: renderLast, sta: renderSta, rep: renderRep, lod: renderLod, hrs: renderHrs, grp: renderGrp, sum: renderSum, emg: renderEmg, brf: renderBrf, sma: renderSma };
 let curPage = 'log', skipRender = false;
-function renderActive() { if (curPage === 'log' || curPage === 'set' || curPage === 'usr' || curPage === 'cht' || skipRender) return; if (curPage === 'grp') updateGrpCards(); else RENDER[curPage](); }
+function renderActive() { if (curPage === 'log' || curPage === 'set' || curPage === 'usr' || curPage === 'cht' || curPage === 'dev' || skipRender) return; if (curPage === 'grp') updateGrpCards(); else RENDER[curPage](); }
 const LGS = ['lod', 'grp', 'stg'];
 function lgsBar(p) { const b = document.getElementById('lgsbar'); if (!b) return; const on = WIN.mode === 'pg' && WIN.t === 'lgs'; b.style.display = on ? '' : 'none'; if (!on) return; b.innerHTML = '<div class="row" style="justify-content:center;margin:6px 0">' + LGS.filter(k => can(k)).map(k => `<button class="btn${k === p ? ' act' : ''}" data-go="${k}">${esc((SECS.find(x => x[0] === k) || [])[1] || k)}</button>`).join(' ') + '</div>'; }
 function showPage(p) {
@@ -4199,7 +4242,7 @@ function showPage(p) {
   curPage = p;
   lgsBar(p);
   document.body.classList.toggle('home', p === 'home');
-  if (typeof SECS !== 'undefined') { const sc = SECS.find(x => x[0] === p); $('#bar h1').textContent = (WIN.t === 'lgs' && sc) ? '📈 الأحمال والمجاميع' : sc ? sc[2] + ' ' + sc[1] : p === 'tree' ? '🌳 شجرة التغذية' : p === 'obs' ? '👁️ مراقب المحطة' : p === 'rem' ? '⚡ إطفائات وحوادث 132KV' : p === 'brf' ? '📝 الموقف والتسليم' : p === 'sma' ? '💡 الاقتراحات والتحليل' : p === 'set' ? '⚙️ الإعدادات' : p === 'usr' ? '👥 الحسابات' : p === 'cht' ? '💬 المحادثات' : 'تشغيل وتحكم'; }
+  if (typeof SECS !== 'undefined') { const sc = SECS.find(x => x[0] === p); $('#bar h1').textContent = (WIN.t === 'lgs' && sc) ? '📈 الأحمال والمجاميع' : sc ? sc[2] + ' ' + sc[1] : p === 'tree' ? '🌳 شجرة التغذية' : p === 'obs' ? '👁️ مراقب المحطة' : p === 'rem' ? '⚡ إطفائات وحوادث 132KV' : p === 'brf' ? '📝 الموقف والتسليم' : p === 'sma' ? '💡 الاقتراحات والتحليل' : p === 'set' ? '⚙️ الإعدادات' : p === 'usr' ? '👥 الحسابات' : p === 'cht' ? '💬 المحادثات' : p === 'dev' ? '🛠️ إعدادات المطور' : brv('app'); }
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('act', t.dataset.p === p));
   document.querySelectorAll('.page').forEach(x => x.classList.toggle('act', x.id === 'p-' + p));
   if (p === 'grp') prevG = null;
@@ -5293,7 +5336,7 @@ function viewArchive(i) {
   th{background:#1f4e79;color:#fff;position:sticky;top:var(--h,92px)}th.on{background:#92d050;color:#000}th.off{background:#f00;color:#000}
   td.on{background:#92d050}td.off{background:#f00}.w{background:#92d050}.d{background:#f00}
   </style></head><body><div class="top" id="top"><h2>أرشيف ${esc(X.day)} ${esc(X.date)} — للعرض فقط
-   <button onclick="opener.dlArchive(opener.getArc()[${i}].data)">تنزيل Excel</button><button onclick="print()">طباعة</button></h2>
+   ${dvBtn('xls') ? '' : `<button onclick="opener.dlArchive(opener.getArc()[${i}].data)">تنزيل Excel</button>`}${dvBtn('prt') ? '' : '<button onclick="print()">طباعة</button>'}</h2>
   <div class="info"><span>المناوبون: ${esc(X.ops.filter(Boolean).join('، ') || '—')}</span><span>الإغلاق: ${esc(X.closure || '—')}</span><span>الفترة: ${esc(pn)}</span>
   <span>الحصة: ${esc(X.quota || '—')}</span><span>الطوارئ: ${esc(X.emerg || '—')}</span><span>الرطبة: ${esc(X.rutba || '—')}</span>
   <span>في العمل: ${onN}</span><span>خارج العمل: ${X.feeders.length - onN}</span><span>معدل التجهيز: ${hm(avg)}</span></div></div>
@@ -5395,7 +5438,7 @@ function gridXlsx(sheets) {
   ];
   return zipStore(files);
 }
-function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function saveBlob(blob, name) { if (/\.(xlsx|csv)$/.test(name) && dvBlk('xls')) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
 const hex2 = v => two(Number(v).toString(16));
 function bgHex(el) {
   const m = getComputedStyle(el).backgroundColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
@@ -7769,7 +7812,38 @@ const lgWait = () => SEC ? SEC.wait() : Math.max(0, lockUntil - Date.now());
 const lgFail = () => { if (SEC) SEC.fail(); else if (++failN >= 5) { lockUntil = Date.now() + 15000; failN = 0; } };
 const lgOk = () => { if (SEC) SEC.ok(); else failN = 0; };
 const lgBusy = () => { const w = lgWait(); if (w > 0) loginErr('محاولات كثيرة، انتظر ' + Math.ceil(w / 1000) + ' ثانية'); return w > 0; };
-const level = sec => !CU ? 'none' : CU.admin ? 'edit' : permNorm(CU.perms)[sec] || 'none';
+/* ---------- إعدادات المطور: ما يسري على هذه الحاسبة ---------- */
+/* DV: آخر ما وصل من الخدمة، محفوظ هنا فيعمل بلا إنترنت. hide: ما يُخفى عن كل حساب، brand: الأسماء والشعار والألوان، own: حساب المطور ولا يُخفى عنه شيء */
+const DVK = 'feederApp.dev.v1', DVS = 'feederApp.dev.stop', DVR = 'feederApp.dev.ren', DVT = 'feederApp.dev.try';
+let DV = {};
+const dvKey = u => String(u || '').trim().toLowerCase();
+function dvRead() { try { DV = JSON.parse(localStorage.getItem(DVK)) || {}; } catch (e) { DV = {}; } }
+dvRead();
+function dvMine() { const k = CU && dvKey(CU.u), h = DV.hide; return k && k !== DV.own && h && Object.prototype.hasOwnProperty.call(h, k) && h[k] || {}; }
+const dvBtn = id => !!dvMine()['b_' + id];
+/* stop: موقوفة، cut: أُلغي ربطها. تبقى العلامة بعد إغلاق البرنامج وبلا إنترنت */
+const dvSt = () => { try { return localStorage.getItem(DVS) || ''; } catch (e) { return ''; } };
+const DV_BTN = [
+  ['xls', 'تصدير Excel', '[data-act=netexp],[data-nx],[data-cx=xl],[data-pf=exp],[data-rm=exp],[data-ld=xexport],[data-ld=xlsx],[data-sm=xl],[data-br=cxl],[data-jl=xl],[data-ad],[data-rep],[data-cl=fallback],#mnt-xl,#mxo-go', []],
+  ['prt', 'الطباعة', '#pbtn,#hrs-print,[data-ld=print]', ['openHrsPrint', 'printHrs', 'lastPrint']],
+  ['new', 'يوم جديد', '#b-new', ['newDay']],
+  ['undo', 'التراجع والإعادة', '#b-undo,#b-redo', []],
+  ['grp', 'تشغيل وإطفاء مجموعة كاملة', '#go-on,#go-off', ['grpOp']],
+  ['rest', 'إعادة مغذيات الخط المقطوع دفعة واحدة', '[data-act=cutrest]', ['cutRestAsk']],
+  ['days', 'الأيام السابقة والأرشيف', '#b-days,#b-arc,[data-av],[data-ao]', ['viewArchive']],
+  ['look', 'تغيير الألوان والمظهر', '#b-mode,.sb-skin,.sb-col,.sb-bg,.sb-fnt', ['setUI']]
+];
+const DV_PG = [['cht', 'المحادثات', '💬'], ['brf', 'الموقف والتسليم', '📝'], ['sma', 'الاقتراحات والتحليل', '💡']];
+const dvBlk = (id, quiet) => { if (!dvBtn(id)) return false; if (!quiet) toast('هذا الزر مخفي عن حسابك من المطور'); return true; };
+{ const st = document.createElement('style'); st.textContent = DV_BTN.map(([k, , s]) => s.split(',').map(x => `body[data-dvh~=${k}] ${x}`).join() + '{display:none!important}').join('\n'); document.head.appendChild(st); }
+window.addEventListener('click', e => { if (!CU || !e.target.closest) return; const b = DV_BTN.find(([k, , s]) => dvBtn(k) && e.target.closest(s)); if (b) { e.stopImmediatePropagation(); e.preventDefault(); dvBlk(b[0]); } }, true);
+/* الهوية: نص المطور إن كتبه، وإلا النص الأصلي */
+const DV_ID = { min: 'وزارة الكهرباء', com: 'الشركة العامة لتوزيع كهرباء الوسط', br: 'فرع مركز الأنبار', dep: 'قسم السيطرة والاتصالات', app: 'تشغيل وتحكم', t: 'نظام تشغيل وتحكم المغذيات', sub: 'منصة متابعة الأحمال وسجل تشغيل وإطفاء المغذيات الكهربائية' };
+const brv = (k, d) => { const b = DV.brand || {}, v = typeof b[k] === 'string' && b[k].trim(); return v || (d == null ? DV_ID[k] : d); };
+const brh = (k, d) => esc(brv(k, d));
+const brLogo = () => { const v = (DV.brand || {}).logo; return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v || '') ? v : ''; };
+const brCol = (k, d) => { const v = (DV.brand || {})[k]; return /^#[0-9a-f]{6}$/i.test(v || '') ? v : d; };
+const level = sec => { const v = !CU ? 'none' : CU.admin ? 'edit' : permNorm(CU.perms)[sec] || 'none', h = v === 'none' ? '' : dvMine()[sec]; return h === 'none' ? 'none' : h === 'view' ? 'view' : v; };
 const can = (sec, lv) => lv === 'edit' ? level(sec) === 'edit' : level(sec) !== 'none';
 /* له صلاحية تعديل في أي قسم */
 const dataEd = () => !!CU && (!!CU.admin || SECS.some(([k]) => can(k, 'edit')));
@@ -7822,10 +7896,10 @@ function evGuard(n, e) {
 /* الصفحات والنوافذ: من يحق له فتحها */
 function pageOk(p) {
   if (!CU) return false;
-  if (p === 'home' || p === 'set') return true; if (p === 'usr') return !!CU.admin; if (p === 'cht') return can('ntf'); if (p === 'sta') return false;
+  if (p === 'home' || p === 'set') return true; if (p === 'usr') return !!CU.admin; if (p === 'dev') return dvOk(); if (dvMine()[p] === 'none') return false; if (p === 'cht') return can('ntf'); if (p === 'sta') return false;
   return p === 'lgs' ? LGS.some(k => can(k)) : p === 'sma' ? smTabs().length > 0 : p === 'last' || p === 'brf' ? can('log') : can(p);
 }
-const winOk = (kind, t) => kind === 'pg' ? pageOk(t) : kind === 'arc' ? can('log', 'edit') : kind === 'log' || kind === 'cards' ? can('log') : kind === 'm132' ? can('rem') : can(kind);
+const winOk = (kind, t) => kind === 'pg' ? pageOk(t) : kind === 'arc' ? can('log', 'edit') && !dvBtn('days') : kind === 'log' || kind === 'cards' ? can('log') : kind === 'm132' ? can('rem') : can(kind);
 
 /* ---------- UI settings ---------- */
 const THEMES = {
@@ -7866,7 +7940,8 @@ window.addEventListener('afterprint', () => applyUI());
 function applyUI() {
   const r = document.documentElement.style, c = HC[UI.hc] || HC.m;
   document.body.dataset.skin = SKINS[UI.skin] ? UI.skin : 'control';
-  r.setProperty('--pri', UI.pri); r.setProperty('--acc', UI.acc); r.setProperty('--onpri', lum(UI.pri) > 0.62 ? '#000' : '#fff');
+  const pri = brCol('pri', UI.pri), acc = brCol('acc', UI.acc); r.setProperty('--app', JSON.stringify(brv('app'))); document.body.classList.toggle('dvpri', !!brCol('pri') && lum(pri) < 0.5);   // ألوان المطور تتقدم على ألوان الحاسبة
+  r.setProperty('--pri', pri); r.setProperty('--acc', acc); r.setProperty('--onpri', lum(pri) > 0.62 ? '#000' : '#fff');
   r.setProperty('--ff', `"${UI.ff}",Tahoma,Arial,sans-serif`); r.setProperty('--tc', UI.tc / 100);
   r.setProperty('--hcw', c[1]); r.setProperty('--hch', c[2]); r.setProperty('--hci', c[3]); r.setProperty('--hcp', c[4]);
   const b = document.body.style;
@@ -7882,7 +7957,8 @@ function applyUI() {
 
 /* ---------- login ---------- */
 let failN = 0, lockUntil = 0;
-const MARK = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" style="vertical-align:middle" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="12" fill="#0C447C"/><rect x="12" y="14" width="40" height="28" rx="4" fill="none" stroke="#E6F1FB" stroke-width="3"/><path d="M16 29h7l4-9 6 17 4-8h9" fill="none" stroke="#EF9F27" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 50h16M32 42v8" stroke="#E6F1FB" stroke-width="3" stroke-linecap="round"/></svg>`;
+const MARK = s => brLogo() ? `<img src="${brLogo()}" width="${s}" height="${s}" alt="" style="vertical-align:middle;object-fit:contain">` : MARK0(s);
+const MARK0 = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 64 64" style="vertical-align:middle" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="12" fill="#0C447C"/><rect x="12" y="14" width="40" height="28" rx="4" fill="none" stroke="#E6F1FB" stroke-width="3"/><path d="M16 29h7l4-9 6 17 4-8h9" fill="none" stroke="#EF9F27" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 50h16M32 42v8" stroke="#E6F1FB" stroke-width="3" stroke-linecap="round"/></svg>`;
 const CRK = 'feederApp.credit.v1';
 const CR_DEF = { title: 'تصميم وتنفيذ', names: ['م. عبدالرحمن محمد', 'م. عبدالله عبدالحكيم', 'المبرمج أحمد موفق'], line: 'قسم المراقبة والتشغيل والاتصالات – فرع مركز الأنبار', desc: 'برنامج «تشغيل وتحكم»: أداة لجدولة تشغيل وإطفاء مغذيات 11 كيلو فولت حسب الحصة الواردة من السيطرة الوطنية، مع سجل التشغيل والتقارير والأرشيف.', showLogin: true, showHome: true };
 function crGet() { try { return Object.assign({}, CR_DEF, JSON.parse(localStorage.getItem(CRK) || '{}')); } catch (e) { return Object.assign({}, CR_DEF); } }
@@ -7936,10 +8012,11 @@ function remSave(x, p) { const c = $('#l-rem'); if (!c) return; if (c.checked) {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#login [data-rem],#login [data-remx]'); if (!b) return; if (b.dataset.rem) remGo(b.dataset.rem); else remForget(b.dataset.remx); });
 document.addEventListener('input', e => { if (e.target.id === 'l-user') remTick(); });
 function renderLogin() {
+  if (isRoot && dvSt() === 'stop') { dvCard(); updUp(); return; }
   lockUI(true); accCheck(); if (ACC === 'lost') { updUp(); recForm(); return; }
   { const hm = document.getElementById('hmark'); if (hm) hm.innerHTML = MARK(26); }
   const first = !USERS.length, sv = first ? null : remAll(), svh = sv ? remHtml(sv) : '';
-  $('#login').innerHTML = `<div class="lcard"><div class="lic">${MARK(72)}</div><h2>تشغيل وتحكم</h2>
+  $('#login').innerHTML = `<div class="lcard"><div class="lic">${MARK(72)}</div><h2>${brh('app')}</h2>
    <p class="note">${first ? 'إعداد أول مرة: أنشئ حساب المدير' : 'سجّل الدخول للمتابعة'}</p>
    ${svh}${first ? '<input id="l-name" placeholder="الاسم الكامل">' : ''}
    <input id="l-user" placeholder="اسم المستخدم" autocomplete="off">
@@ -8038,6 +8115,7 @@ function uiBuild() {
 }
 let passOk = null;   // المستخدم الذي تحققت كلمة مروره للتو: لا دخول من دونها
 function enter(user, pw) {
+  if (dvSt() === 'stop') { passOk = null; if (isRoot) dvCard(); return false; }
   if (!user || passOk !== user) { toast('سجّل الدخول أولاً'); return false; }
   passOk = null; actNow(true);
   CU = user; $('#login').style.display = 'none'; $('#login').innerHTML = ''; lockUI(false);
@@ -8047,7 +8125,7 @@ function enter(user, pw) {
   try { sessionStorage.setItem('feederApp.sess', user.u); } catch (e) { }
   applyChrome(); ntfBadge(); cnStart(); if (pw) cnAutoLink(user, pw);
   else if (!inFrame && !WIN.mode && cnLink(user.u)) cnAutoLink(user, '');
-  if (WIN.mode) initWin(); else { showPage('home'); setTimeout(preloadLog, 1500); if (!S.fresh) keepFileFlags(); setTimeout(() => { if (S.fileOrd1 && !S.fileOrd2 && S.feeders.length && S.feeders.every(f => f.ord == null)) { try { sys(() => netApplyFileOrder(true)); } catch (er) { console.error(er); } S.fileOrd2 = 1; save(); } if (!S.fileOrd1 && S.feeders.length) { try { sys(() => netApplyFileOrder(true)); S.fileOrd1 = 1; S.fileOrd2 = 1; S.ovFile3 = 0; save(); } catch (er) { console.error(er); } } if (!S.ovFile3 && S.feeders.length) { try { sys(() => netApplyFileOverlaps(true)); S.ovFile3 = 1; save(); toast('طُبّقت ألوان المغذيات وتداخلاتها من ملف التداخلات'); } catch (er) { console.error(er); } } if (!S.fileLoad1 && S.feeders.length) { try { const r = sys(() => netApplyFileLoads(true)); S.fileLoad1 = 1; save(); if (r) toast('اعتُمدت الأحمال الجديدة من ملف التداخلات: حُدّث ' + r.up + ' مغذياً'); } catch (er) { console.error(er); } } }, 2500); if (CU && CU.admin) { const had = !S.staDel2, fr = !!S.fresh; if (had) { if (fr) sys(() => staCardRemove()); else S.staDel2 = 'kept'; } if (!S.emgMntDel) { if (fr) sys(() => emgMaintWipe(had)); else S.emgMntDel = 'kept'; } if (fr) delete S.fresh; else keepFileFlags(); if (S.netSeed8 && !S.s33ord1) { if (sys(() => s33Reorder(S33_ORDER))) { aggregate(); } S.s33ord1 = 1; save(); } if (!S.netSeed8) { const empty = !S.stations.length && !S.feeders.length && !S.st400.length && !(S.hidF || []).length; if (empty) { try { sys(() => netSeed(true)); S.netSeed8 = 1; save(); toast('حُمّلت بيانات الشبكة المعتمدة'); } catch (er) { console.error(er); } } else { S.netSeed8 = 'manual'; save(); } } } }
+  dvMark(); if (WIN.mode) initWin(); else { showPage('home'); setTimeout(preloadLog, 1500); if (!S.fresh) keepFileFlags(); setTimeout(() => { if (S.fileOrd1 && !S.fileOrd2 && S.feeders.length && S.feeders.every(f => f.ord == null)) { try { sys(() => netApplyFileOrder(true)); } catch (er) { console.error(er); } S.fileOrd2 = 1; save(); } if (!S.fileOrd1 && S.feeders.length) { try { sys(() => netApplyFileOrder(true)); S.fileOrd1 = 1; S.fileOrd2 = 1; S.ovFile3 = 0; save(); } catch (er) { console.error(er); } } if (!S.ovFile3 && S.feeders.length) { try { sys(() => netApplyFileOverlaps(true)); S.ovFile3 = 1; save(); toast('طُبّقت ألوان المغذيات وتداخلاتها من ملف التداخلات'); } catch (er) { console.error(er); } } if (!S.fileLoad1 && S.feeders.length) { try { const r = sys(() => netApplyFileLoads(true)); S.fileLoad1 = 1; save(); if (r) toast('اعتُمدت الأحمال الجديدة من ملف التداخلات: حُدّث ' + r.up + ' مغذياً'); } catch (er) { console.error(er); } } }, 2500); if (CU && CU.admin) { const had = !S.staDel2, fr = !!S.fresh; if (had) { if (fr) sys(() => staCardRemove()); else S.staDel2 = 'kept'; } if (!S.emgMntDel) { if (fr) sys(() => emgMaintWipe(had)); else S.emgMntDel = 'kept'; } if (fr) delete S.fresh; else keepFileFlags(); if (S.netSeed8 && !S.s33ord1) { if (sys(() => s33Reorder(S33_ORDER))) { aggregate(); } S.s33ord1 = 1; save(); } if (!S.netSeed8) { const empty = !S.stations.length && !S.feeders.length && !S.st400.length && !(S.hidF || []).length; if (empty) { try { sys(() => netSeed(true)); S.netSeed8 = 1; save(); toast('حُمّلت بيانات الشبكة المعتمدة'); } catch (er) { console.error(er); } } else { S.netSeed8 = 'manual'; save(); } } } }
 }
 function initWin() {
   if (WIN.mode === 'pg') { document.body.classList.add('solo', 'pgview'); document.title = WIN.t; showPage(WIN.t); return; }
@@ -8161,7 +8239,7 @@ function openWin(kind, tkey) {
   if (inFrame) { try { parent.postMessage({ openWin: [kind, tkey] }, '*'); } catch (e) { } return; }
   const base = location.href.split('#')[0];
   if (kind === 'ntf') tabOpen('ntf', '🔔', 'التبليغات', f => { f.src = base + '#win=ntf'; });
-  else if (kind === 'pg') { const sc = (typeof SECS !== 'undefined' && SECS.find(z => z[0] === tkey)); const ti = tkey === 'lgs' ? 'الأحمال والمجاميع' : sc ? sc[1] : tkey === 'set' ? 'الإعدادات' : tkey === 'obs' ? 'مراقب المحطة' : tkey === 'rem' ? 'إطفائات وحوادث 132KV' : tkey === 'brf' ? 'الموقف والتسليم' : tkey === 'sma' ? 'اقتراحات وتحليل' : tkey === 'usr' ? 'الحسابات' : tkey === 'cht' ? 'المحادثات' : tkey; const ic = tkey === 'lgs' ? '📈' : sc ? sc[2] : tkey === 'set' ? '⚙️' : tkey === 'obs' ? '👁️' : tkey === 'rem' ? '⚡' : tkey === 'brf' ? '📝' : tkey === 'sma' ? '💡' : tkey === 'cht' ? '💬' : '👥'; tabOpen('pg_' + tkey, ic, ti, f => { f.src = base + '#win=pg&t=' + encodeURIComponent(tkey); }); }
+  else if (kind === 'pg') { const sc = (typeof SECS !== 'undefined' && SECS.find(z => z[0] === tkey)); const ti = tkey === 'lgs' ? 'الأحمال والمجاميع' : sc ? sc[1] : tkey === 'set' ? 'الإعدادات' : tkey === 'obs' ? 'مراقب المحطة' : tkey === 'rem' ? 'إطفائات وحوادث 132KV' : tkey === 'brf' ? 'الموقف والتسليم' : tkey === 'sma' ? 'اقتراحات وتحليل' : tkey === 'usr' ? 'الحسابات' : tkey === 'dev' ? 'إعدادات المطور' : tkey === 'cht' ? 'المحادثات' : tkey; const ic = tkey === 'lgs' ? '📈' : sc ? sc[2] : tkey === 'set' ? '⚙️' : tkey === 'obs' ? '👁️' : tkey === 'rem' ? '⚡' : tkey === 'brf' ? '📝' : tkey === 'sma' ? '💡' : tkey === 'cht' ? '💬' : tkey === 'dev' ? '🛠️' : '👥'; tabOpen('pg_' + tkey, ic, ti, f => { f.src = base + '#win=pg&t=' + encodeURIComponent(tkey); }); }
   else if (kind === 'mnt') tabOpen('mnt', '🔧', 'صيانات وحوادث 11KV', f => { f.src = base + '#win=mnt'; });
   else if (kind === 'm132') { const had = TABS.find(y => y.id === 'pg_rem'); tabOpen('pg_rem', '⚡', 'إطفائات وحوادث 132KV', f => { f.src = base + '#win=pg&t=rem&k=132'; }); if (had) { try { had.f.contentWindow.postMessage({ remTab: 'm' }, '*'); } catch (e) { } } }
   else if (kind === 'm33') tabOpen('m33', '🏭', 'صيانات وحوادث 33KV', f => { f.src = base + '#win=mnt&k=33'; });
@@ -8285,11 +8363,11 @@ function lockSide(on) {
   lockUI(LOCKED); const l = $('#login'); l.classList.toggle('idle', LOCKED);
   if (!isRoot && !inFrame) { l.innerHTML = LOCKED ? `<div class="lcard"><div class="lic">🔒</div><h2>البرنامج مقفل</h2><p class="note">افتح القفل من النافذة الرئيسية</p></div>` : ''; l.style.display = LOCKED ? 'flex' : 'none'; }
 }
-function idleLock() {
-  if (!isRoot || !CU || LOCKED) return;
+function idleLock(ag) {   // ag: عادت الحاسبة من الإيقاف، والنوافذ محجوبة أصلاً
+  if (!isRoot || !CU || LOCKED && ag !== 1) return;
   TABS.forEach(x => { try { x.f.contentWindow.lockSide && x.f.contentWindow.lockSide(true); } catch (e) { } });
   lockSide(true); try { localStorage.setItem(LOCKK, String(Date.now())); } catch (e) { }
-  if (window.nativeFS && nativeFS.lockWins) nativeFS.lockWins(true);
+  if (ag !== 1 && window.nativeFS && nativeFS.lockWins) nativeFS.lockWins(true);
   $('#login').innerHTML = `<div class="lcard"><div class="lic">${MARK(72)}</div><h2>🔒 البرنامج مقفل</h2>
    <p class="note">قُفل بعد ${minsT(idleMin())} بلا استعمال. عملك باقٍ كما تركته.<br>اكتب كلمة مرور <b>${esc(CU.name)}</b> للمتابعة</p>
    <input id="l-pw" type="password" placeholder="كلمة المرور" autocomplete="off">
@@ -8384,6 +8462,7 @@ function renderHome() {
     CHN = chUn(chGet().m); all.cht = ['cht', 'المحادثات', '💬', 'محادثة خاصة مع كل مسؤول وكل محطة', chTag(CHN)]; }
   if (CU && CU.admin) { const pe = acOn() ? acUs().filter(u => u.role === 'pending').length : 0; all.usr = ['usr', 'الحسابات', '👥', 'حسابات السيطرة والأونلاين والمحطات وصلاحياتها', pe ? pe === 1 ? 'طلب ينتظر موافقتك' : pe + ' طلبات تنتظر موافقتك' : '']; }
   if (LGS.some(k => can(k))) all.lgs = ['lgs', 'الأحمال والمجاميع', '📈', 'المجموعات وأحمال المحطات ومجاميع المحطة', ''];
+  if (dvOk()) all.dev = ['dev', 'إعدادات المطور', '🛠️', 'الحاسبات والتحديثات وما يراه كل حساب والهوية', ''];
   all.set = ['set', 'الإعدادات', '⚙️', 'الألوان والخطوط والخلفيات والحساب', ''];
   if (can('rem')) { try { remBackfill(); } catch (e) { } const ro = (S.remote || []).filter(x => !x.t2).length; all.rem = ['rem', 'إطفائات وحوادث 132KV', '⚡', 'إطفاءات خطوط 132 كف (الحمل المفصول، أوقات وتواريخ الإطفاء والإعادة) وصيانات وحوادث محطات 132KV', ro ? ro + ' مطفأ' : '']; }
   if (can('obs')) all.obs = ['obs', 'مراقب المحطة', '👁️', 'أسماء المشغلين في كل محطة — تظهر في سجل التشغيل وتقريره اليومي', ''];
@@ -8391,16 +8470,16 @@ function renderHome() {
   if (can('m33')) all.m33 = ['m33', 'صيانات وحوادث 33KV', '🏭', 'دخول وخروج محطات 33KV من الصيانة والحوادث وتقريرها، بقائمة أنواع عوارض مستقلة', MNT33 ? MNT33 + ' في الصيانة' : ''];
   if (can('log')) all.brf = ['brf', 'الموقف والتسليم', '📝', 'الموقف اليومي وتسليم المناوبة', ''];
   if (smTabs().length) all.sma = ['sma', 'الاقتراحات والتحليل', '💡', 'المجموعة التالية وجدول اليوم والأعطال المتكررة ومقارنة الأحمال', ''];
-  const cards = ['log', 'rem', 'net', 'tree', 'obs', 'mnt', 'm33', 'ntf', 'cht', 'hrs', 'lgs', 'rep', 'brf', 'sma', 'per', 'usr', 'set'].filter(k => all[k]).map(k => all[k]);
+  const cards = ['log', 'rem', 'net', 'tree', 'obs', 'mnt', 'm33', 'ntf', 'cht', 'hrs', 'lgs', 'rep', 'brf', 'sma', 'per', 'usr', 'set', 'dev'].filter(k => all[k] && !(dvMine()[k] === 'none')).map(k => all[k]);
   cards.forEach(c => { if (c[0] === 'lgs') c[2] = ICON('lod', c[2]); else c[2] = ICON(c[0], c[2]); });
   homeHello();
   const hDate = S.date || new Date().toLocaleDateString('sv-SE');
-  const hero = `<section class="home-hero" aria-label="نظام تشغيل وتحكم المغذيات">
+  const hero = `<section class="home-hero" aria-label="${brh('t')}">
     <img src="${HOME_BANNER}" alt="شبكة نقل الطاقة ومحطة كهرباء" loading="eager">
     <div class="hero-shade"></div>
     <div class="hero-content">
-      <div class="hero-org"><span class="hero-mark">${MARK(54)}</span><div><div class="hero-ministry">وزارة الكهرباء</div><div class="hero-company">الشركة العامة لتوزيع كهرباء الوسط</div><div class="hero-branch">فرع مركز الأنبار · قسم السيطرة والاتصالات</div></div></div>
-      <div class="hero-title"><h2>نظام تشغيل وتحكم المغذيات</h2><p>منصة متابعة الأحمال وسجل تشغيل وإطفاء المغذيات الكهربائية</p></div>
+      <div class="hero-org"><span class="hero-mark">${MARK(54)}</span><div><div class="hero-ministry">${brh('min')}</div><div class="hero-company">${brh('com')}</div><div class="hero-branch">${brh('br')} · ${brh('dep')}</div></div></div>
+      <div class="hero-title"><h2>${brh('t')}</h2><p>${brh('sub')}</p></div>
     </div>
   </section>`;
   $('#p-home').innerHTML = `<div id="cn-lamp" class="cnl" role="status" style="display:none"></div><div id="upd-bar" class="cnl a" role="status" style="display:none"></div>${hero}${homeStat()}<button type="button" class="hsr" data-gs>🔍 ابحث عن مغذٍ أو محطة أو خط أو قسم <kbd>Ctrl+K</kbd></button><div class="hgrid">${cards.map(([k, n, ic, d, tag]) => `<div class="hcard" data-go="${k}"><div class="ic">${ic}</div><div class="tt">${n}</div>${['rem', 'cht', 'usr'].includes(k) && tag ? `<span class="hbadge">${tag}</span>` : ''}</div>`).join('')}</div>${CREDIT(1, 0, 'home')}`; cnLampPaint();
@@ -8492,7 +8571,7 @@ function renderMnt() {
   const sIdx = mnF.s === '' ? -1 : +mnF.s, ty = MT();
   const fl = S.feeders.filter(f => (sIdx < 0 || f.s === sIdx) && !busy.has(f.uid));
   const gOf = m => { const f = S.feeders.find(z => z.uid === m.uid); return m.g || (f ? f.g : ''); };
-  let h = `<div class="mnt-prhead">الشركة العامة لتوزيع كهرباء الوسط — فرع مركز الأنبار<br>قسم المراقبة والتشغيل والاتصالات<br>تقرير الصيانات — ${esc(todayS())} ${esc(nowHM())}</div><h3>${MK === '11' ? '🔧 صيانات وحوادث 11KV' : MK === '33' ? '🏭 صيانات وحوادث 33KV' : '🏭 صيانات وحوادث محطات 132KV'}</h3>`;
+  let h = `<div class="mnt-prhead">${brh('com')} — ${brh('br')}<br>${brh('dep', 'قسم المراقبة والتشغيل والاتصالات')}<br>تقرير الصيانات — ${esc(todayS())} ${esc(nowHM())}</div><h3>${MK === '11' ? '🔧 صيانات وحوادث 11KV' : MK === '33' ? '🏭 صيانات وحوادث 33KV' : '🏭 صيانات وحوادث محطات 132KV'}</h3>`;
   { const al = (S.stAl || []).filter(a => !a.seen && alKv(a) === MK);
     if (al.length) h += `<div class="stal"><b>🔔 إشعارات المحطات (${al.length})</b> ${ed ? '<button class="btn" data-act="mnalall">تم الاطلاع على الكل</button>' : ''}${al.map(a => `<div class="stali${a.pend ? ' pend' : ''}"><span>🏭 <b>${esc(a.s)}</b> — ⚡ <b>${esc(a.n)}</b> — ${esc(a.d1 || '')} ${esc(a.t1 || '')} — ${esc(a.reason || '')}<br>${a.pend ? '⏳ <b>طلب إطفاء بانتظار تنفيذك</b> — المغذي ما زال <b>بالعمل</b> ولم يُطفأ' : a.cancel ? 'المحطة أعادت المغذي قبل تنفيذ الطلب — أُلغي الطلب' : a.exec ? '✔ نُفّذ بواسطة ' + esc(a.exec.by) + ' الساعة ' + esc(a.exec.t) : a.rej ? '✖ رُفض' : ''}${a.pend || a.exec || a.rej || a.cancel ? '<br>' : ''}${a.ret ? `🔁 أعلنت المحطة <b>إعادة المغذي</b> الساعة ${esc(a.ret.t)} — لم يُعَد تلقائياً، أعده من السجل` : a.was === 1 ? '⚠ كان <b>بالعمل</b> وأُطفئ ودخل الصيانة' + (a.cnt ? ' (' + a.cnt + ' مغذي)' : '') : a.was === 2 ? 'كان في الصيانة مسبقاً' : a.was === 0 ? 'كان <b>خارج العمل</b> — دخل الصيانة فقط' : ''}</span>${ed ? (a.pend ? `<span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap"><button class="btn" data-act="mnexec" data-id="${esc(a.id)}" style="background:#d92d20;color:#fff">✔ تنفيذ الإطفاء</button><input id="rj-${esc(a.id)}" placeholder="سبب الرفض (اختياري)" style="width:11em"><button class="btn" data-act="mnrej" data-id="${esc(a.id)}">✖ رفض</button></span>` : `<button class="btn" data-act="mnalok" data-id="${esc(a.id)}">اطّلعت</button>`) : ''}</div>`).join('')}</div>`; }
   h += planHtml();
@@ -8737,7 +8816,7 @@ async function cnApi(path, opt) {
   opt = opt || {};
   const r = await fetch(CN_URL + path, { signal: AbortSignal.timeout(20000), method: opt.m || 'GET', headers: { apikey: CN_ANON, Authorization: 'Bearer ' + (CNT.tok || CN_ANON), 'Content-Type': 'application/json', Prefer: opt.prefer || 'return=representation' }, body: opt.b ? JSON.stringify(opt.b) : undefined });
   const tx = await r.text();
-  if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; try { e.msg = JSON.parse(tx).message || ''; } catch (x) { } throw e; } return tx ? JSON.parse(tx) : null;
+  if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; try { e.msg = JSON.parse(tx).message || ''; } catch (x) { } if (/موقوفة من المطور/.test(e.msg || '')) CNT.pgAt = 0; throw e; } return tx ? JSON.parse(tx) : null;
 }
 async function cnAuth(grant, body, who, cur) {
   const r = await fetch(CN_URL + '/auth/v1/token?grant_type=' + grant, { signal: AbortSignal.timeout(20000), method: 'POST', headers: { apikey: CN_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -8838,7 +8917,7 @@ async function cnSync() {
   try {
     if (!await cnEnsure()) { if (CNT.why === 'net') cnStatus('err', cnNoNet); else cnStatus('auth', CNT.why === 'pw' ? 'كلمة مرورك في البرنامج تختلف عن كلمة سر الموقع' : ''); return; }
     if (!['admin', 'operator', 'supervisor'].includes(CNT.role)) { cnStatus('role'); return; }
-    await cnVer(); await cnPing(); if (cnMain()) await cnSnapPush(); const tk = await cnTick(); if (tk === null) { cnStatus('ok'); return; } let part = 0;
+    await cnVer(); await cnPing(); if (dvSt() === 'stop') { cnStatus('err', 'الحاسبة موقوفة من المطور'); return; } if (!cnGet().on) return; if (cnMain()) await cnSnapPush(); const tk = await cnTick(); if (tk === null) { cnStatus('ok'); return; } let part = 0;
     try { await stnSync(); } catch (e) { part = 1; }
     try { await cnChat(); } catch (e) { part = 1; }
     S.ntf = S.ntf || [];
@@ -9098,6 +9177,7 @@ function userAct(act, i) {
     const adm = F.role === 'admin', rec = F.edit >= 0 ? USERS[F.edit] : {}, was = rec.u, web = acUplan(F, was);
     if (F.edit >= 0 && USERS[F.edit].admin && !adm && USERS.filter(x => x.admin).length === 1) { toast('يجب أن يبقى مدير واحد على الأقل'); return; }
     Object.assign(rec, { name, u, admin: adm, role: F.role, perms: adm ? permsFor('admin') : permNorm(F.perms) });
+    if (was) dvRen(was, u);
     if (SEC && was) SEC.rename(was, u);   // رمز الربط يبقى مع صاحبه
     if (F.pw) setPw(rec, F.pw);
     if (F.edit < 0) USERS.push(rec);
@@ -9154,7 +9234,7 @@ function renderSettings() {
   const skSample = v => `<span class="skin-sample" style="--sample-head:${v.header};--sample-main:${v.pri};--sample-accent:${v.acc};${v.ai ? 'background:' + v.grad + ';border-color:' + v.line : ''}"><i></i><i></i><b>ON</b><em>OFF</em></span>`;
   const dkBg = isDark() && UI.bgMode !== 'image', dkAt = dkBg ? ' disabled' : '';
   $('#p-set').innerHTML = `<h3>الإعدادات</h3><div class="sgrid">
-  ${CU && CU.admin ? '<div class="box sb-usr"><h4>👥 الحسابات</h4><div class="sbody"><div class="srow"><span>حسابات السيطرة والأونلاين والمحطات وصلاحياتها</span><button class="btn" data-go="usr">فتح</button></div></div></div>' : ''}
+  ${CU && CU.admin ? '<div class="box sb-usr"><h4>👥 الحسابات</h4><div class="sbody"><div class="srow"><span>حسابات السيطرة والأونلاين والمحطات وصلاحياتها</span><button class="btn" data-go="usr">فتح</button></div></div></div><div class="box sb-dg"><h4>🩺 ملف التشخيص</h4><div class="sbody"><div class="srow"><span>إصدار البرنامج وحال الربط وآخر الأخطاء، بلا كلمات مرور ولا أسماء</span><button class="btn" id="dv-diag">حفظ الملف</button></div></div></div>' : ''}
   <div class="box sb-skin"><h4>🎨 التصميم</h4><div class="sbody"><div class="srow skrow"><select id="s-skin" class="skpick" aria-label="التصميم"><optgroup label="التصاميم الأساسية (${skE.filter(e => !e[1].ai).length})">${skE.filter(e => !e[1].ai).map(skOpt).join('')}</optgroup><optgroup label="🤖 تصاميم الذكاء الاصطناعي (${skE.filter(e => e[1].ai).length})">${skE.filter(e => e[1].ai).map(skOpt).join('')}</optgroup></select></div>
    <div class="skprev">${skSample(skV)}<div><b>${skV.icon} ${skV.name}</b><br><small>${skV.ai ? (skV.dark ? 'ذكاء اصطناعي · داكن' : 'ذكاء اصطناعي · فاتح') : 'تصميم أساسي'} — يُطبَّق فور الاختيار</small></div></div>
    <div class="note">ألوان ON وOFF ثابتة في كل التصاميم، والأحمر محجوز للصيانة. يتغير المظهر فقط وتبقى البيانات كما هي.</div>
@@ -9162,8 +9242,9 @@ function renderSettings() {
   <div class="box sb-col"><h4>🖌 الألوان والمظهر</h4><div class="sbody">
    <div class="srow"><span>الوضع</span><select id="s-mode"><option value="light"${UI.mode === 'light' ? ' selected' : ''}>فاتح</option><option value="dark"${UI.mode === 'dark' ? ' selected' : ''}>داكن</option><option value="auto"${UI.mode === 'auto' ? ' selected' : ''}>تلقائي (حسب الجهاز)</option></select></div>
    <div class="srow"><span>أنماط جاهزة</span><div class="swrow">${sw}</div></div>
-   <div class="srow"><span>اللون الرئيسي</span><input type="color" id="s-pri" value="${UI.pri}"></div>
-   <div class="srow"><span>لون التمييز</span><input type="color" id="s-acc" value="${UI.acc}"></div>
+   ${brCol('pri') || brCol('acc') ? '<div class="note">اللون الرئيسي ولون التمييز موحّدان من المطور على كل الحاسبات، فلا يتغيران من هنا.</div>' : ''}
+   <div class="srow"><span>اللون الرئيسي</span><input type="color" id="s-pri" value="${brCol('pri', UI.pri)}"${brCol('pri') ? ' disabled' : ''}></div>
+   <div class="srow"><span>لون التمييز</span><input type="color" id="s-acc" value="${brCol('acc', UI.acc)}"${brCol('acc') ? ' disabled' : ''}></div>
    <div class="srow"><span>الخط</span><select id="s-ff">${FONTS.map(f => `<option${UI.ff === f ? ' selected' : ''}>${f}</option>`).join('')}</select></div>
   </div></div>
   <div class="box sb-bg"><h4>🖼 الخلفية</h4><div class="sbody">${dkBg ? '<div class="note">لون الخلفية والتدرجات تعمل في الوضع الفاتح فقط. صورة الخلفية تعمل في الوضعين.</div>' : ''}
@@ -9949,7 +10030,7 @@ function brNums(p) {
   return `<div class="brn">${c('الحصة الصافية', p.hasQ ? mw(p.net) : 'لم تُكتب', p.hasQ ? `الكلية ${n1(p.quota)}، الطوارئ ${n1(p.emerg)}، الرطبة ${n1(p.rutba)}` : '')}${c(p.cl != null ? 'الحمل العامل عند الإغلاق' : 'الحمل العامل', mw(p.load), p.per ? 'فترة ' + esc(p.per) : '')}${p.hasQ ? c(d < 0 ? 'تجاوز الحصة' : 'المتبقي من الحصة', mw(Math.abs(d)), '', d < 0 ? 'bad' : 'good') : ''}
    ${c('المغذيات العاملة', p.on, 'من ' + p.tot, 'good')}${c('المغذيات المطفأة', p.off, 'من ' + p.tot)}${c(brAvg(p), hm(p.avg), p.now != null ? 'المكتملة منها في السجل ' + hm(p.done) : p.cl == null ? 'لا يُحسب تشغيل مستمر، فتاريخ السجل ليس اليوم' : '')}${c('المجاميع', `${p.wg.toFixed(2)}`, p.hasQ ? 'عاملة، والمطلوبة ' + p.req.toFixed(2) : 'عاملة')}</div>`;
 }
-const brHead = (t, p, sub) => `<div class="brh"><div><b>${t}</b><span>قسم السيطرة والاتصالات، فرع مركز الأنبار</span></div><div><b>${esc(p.day)} <bdi>${esc(p.date || 'بلا تاريخ')}</bdi></b><span>${sub}</span></div></div>`;
+const brHead = (t, p, sub) => `<div class="brh"><div><b>${t}</b><span>${brh('dep')}، ${brh('br')}</span></div><div><b>${esc(p.day)} <bdi>${esc(p.date || 'بلا تاريخ')}</bdi></b><span>${sub}</span></div></div>`;
 function brPicHtml(X) {
   const p = dayPic(X), h = Math.ceil(p.by.length / 2), tb = l => `<table class="gen"><thead><tr><th>المحطة</th><th>عاملة</th><th>مطفأة</th><th>MW</th><th>معدل التجهيز</th></tr></thead><tbody>${l.map(b => `<tr><td>${esc(b.n)}</td><td>${b.on}</td><td>${b.off}</td><td>${n1(b.mw)}</td><td>${hm(b.min / (b.on + b.off))}</td></tr>`).join('')}</tbody></table>`;
   return `<div class="brp">${brHead('الموقف اليومي', p, X === S ? 'أُعد الساعة ' + nowHM() : 'يوم مؤرشف')}${brNums(p)}${p.ql ? `<div class="brq"><b>الحصة خلال اليوم:</b> ${esc(p.ql)}</div>` : ''}
@@ -12395,6 +12476,7 @@ function cnAutoLink(user, pw) {
   if (inFrame || WIN.mode) return; US.raw = null; US.rev = -1; US.back = 0; SY.asked = false; SY.at = 0; SY.back = 0; cnSeen = null;
   CNT = Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0, stAcc: null, prAt: 0, dv: null, pgAt: 0, why: '' });
   const em = acMail(user.u) || acMail(user.cl && user.cl.email); cnPw = pw && em ? { u: user.u, em, pw } : null;
+  if (dvSt() === 'cut' && !cnLink(user.u)) { cnPw = null; cnStatus('off'); return; }   // لا تُربط وحدها بعد أمر المطور، بل من نافذة الربط
   if (!cnPw && !cnLink(user.u)) { cnStatus('auth'); return; }
   cnSet({ on: 1 }); cnStatus('wait'); setTimeout(cnSync, 300);
 }
@@ -12409,7 +12491,7 @@ async function cnPing(take) {
   if (!(CNT.ver >= 3) || !['admin', 'operator'].includes(CNT.role)) { CNT.dv = null; return; }
   if (!take && CNT.dv && Date.now() - CNT.pgAt < 12000) return;
   const was = CNT.dv, d = await cnApi('/rest/v1/rpc/ctl_ping', { m: 'POST', b: { p_dev: cnDev(), p_label: CU.name || '', p_ver: (updGet() || {}).v || '', p_take: !!take } });
-  CNT.pgAt = Date.now(); CNT.dv = d || { main: true };
+  CNT.pgAt = Date.now(); CNT.dv = d || { main: true }; const own0 = !!(was && was.own); if (CNT.ver >= 7) { dvTake(CNT.dv); if (!CNT.dv) return; if (own0 !== !!CNT.dv.own && curPage === 'home') renderHome(); if (dvSt()) return; }
   if (CNT.dv.main && (!was || !was.main)) { CNT.snapK = CNT.sfK = CNT.hvK = ''; CNT.snapAt = 0; if (take) CNT.reAt = Date.now() + 25000; }   // الحاسبة السابقة قد ترسل مرة أخيرة قبل أن تعلم
   else if (was && was.main && !CNT.dv.main && !syOn()) { cnBeep(); toast('الحاسبة «' + (CNT.dv.label || '') + '» صارت الرئيسية. هذه الحاسبة لا ترسل صورة المغذيات الآن'); }
   if (!CNT.dv.main && !CNT.dv.on && !take && syOn() && SY.st === 'ok' && Date.now() - SY.okAt < 20000) { if (++CNT.aw > 1) { CNT.aw = 0; CNT.pgAt = 0; return cnPing(true); } } else CNT.aw = 0;
@@ -12426,6 +12508,7 @@ function cnTake() {
 function cnLamp() {
   if (!CU || inFrame || WIN.mode || !(CU.admin || can('log', 'edit'))) return null;
   const c = cnGet(), o = acSt(), age = Date.now() - (o.at || 0), d = CNT.dv, go = CU.admin ? '<button type="button" class="btn" data-cnl="go">ربط الآن</button>' : '', ask = CU.admin ? '' : '. يدخل المدير مرة واحدة على هذه الحاسبة، فيبقى الربط لكل الحسابات';
+  if (dvSt() === 'cut') return ['r', 'أُلغي ربط هذه الحاسبة من المطور. بياناتها باقية وتعمل وحدها', go];
   if (!c.on || o.st === 'off') return ['r', 'غير مربوط بالأونلاين' + ask, go];
   if (o.st === 'ok' && age < 45000) {
     const y = CNT.ver >= 4 ? SY.st : '', on = SY.others.filter(x => x.j && x.ago < 60).map(x => usNm(x.l)).join(' و'), tm = '<small>آخر مزامنة <bdi dir="ltr">' + new Date(o.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</bdi></small>';
@@ -12679,7 +12762,7 @@ function syTell(L, P) {
 const syApi = (f, b) => cnApi('/rest/v1/rpc/' + f, { m: 'POST', b });
 async function syParts(items) { let n = 0, cur = [], sz = 0; const go = async () => { await syApi('sync_part', { p_dev: cnDev(), p_n: n++, p_items: cur }); cur = []; sz = 0; }; for (const x of items) { const l = (x[1] || '').length + x[0].length; if (cur.length && sz + l > SY_PART) await go(); cur.push(x); sz += l; } if (cur.length) await go(); return n; }
 async function syPull(epoch, rev, n) { const out = []; for (let i = 0; i < 400; i++) { const r = await syApi('sync_get', { p_epoch: epoch, p_rev: rev, p_n: n }); if (r.join) throw syBad('join'); r.items.forEach(x => out.push(x)); if (!r.c) return { items: out, rev: r.rev, lr: rev, ln: n }; rev = r.lr; n = r.ln; } throw syBad('long'); }
-const syReady = () => isRoot && !!CU && cnGet().on && CNT.ver >= 4 && ['admin', 'operator'].includes(CNT.role) && !!idLoad() && !S.fresh;
+const syReady = () => isRoot && !dvSt() && !!CU && cnGet().on && CNT.ver >= 4 && ['admin', 'operator'].includes(CNT.role) && !!idLoad() && !S.fresh;
 /* دورة واحدة. إن عدّلت الحاسبة الأخرى في هذه اللحظة تُعاد فوراً بعد الدمج */
 async function syGo() {
   if (SY.busy || !syReady()) return; const m = syMeta(); if (m.off) { SY.st = 'off'; return; } SY.busy = true; SY.at = Date.now();
@@ -12904,7 +12987,7 @@ const usLink = () => isRoot && !!SEC && !CU && cnGet().on && !syMeta().off && !!
 function usGate() {
   if (US.g) return US.g; if (!usLink()) return Promise.resolve(0);
   return US.g = (async () => {
-    try { if (!CNT.tok || Date.now() > CNT.exp || !CNT.role) { const l = SEC.linkGet(''); await cnAuth('refresh_token', { refresh_token: l.rt }, l.k); await cnProfile(); CNT.ver = 0; } await cnVer(); return await usSync(); } catch (e) { return 0; } finally { US.g = null; }
+    try { if (!CNT.tok || Date.now() > CNT.exp || !CNT.role) { const l = SEC.linkGet(''); await cnAuth('refresh_token', { refresh_token: l.rt }, l.k); await cnProfile(); CNT.ver = 0; } await cnVer(); if (CNT.ver >= 7 && ['admin', 'operator'].includes(CNT.role)) { await dvTake(await syApi('ctl_state', { p_dev: cnDev() })); if (dvSt()) return 0; } return await usSync(); } catch (e) { return 0; } finally { US.g = null; }
   })();
 }
 if (isRoot) { setTimeout(usGate, 1200); setInterval(() => { if (!CU) usGate(); }, 120000); window.addEventListener('online', () => { if (!CU) setTimeout(usGate, 800); }); }
@@ -12974,6 +13057,267 @@ async function syTakeNew() {
   /* عمليات الشبكة: معاينة وتأكيد قبل الحفظ. فتح نافذة إضافة محطة 132KV ليس عملية بعد */
   Object.keys(NTX_W).forEach(n => { const g = window[n], f = function (...a) { return n === 'netAdd' && a[0] === 's132' ? g(...a) : netTx({ o: () => NTX_W[n](...a), need: n === 'netEmptyAll' ? 'adm' : 'net' }, () => g(...a)); }; f.guarded = g.guarded; window[n] = f; });
 }
+
+/* ================= إعدادات المطور =================
+   حساب واحد يعيّنه صاحب الخدمة، ومعه رمز يُفحص في الخدمة لا هنا. الأوامر تصل كل حاسبة مع نبضتها، ويعمل البرنامج كما كان إن غابت الخدمة. */
+const dvCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+const dvLink = () => { const l = CU && cnLink(CU.u); return l ? l.k : ''; };
+function dvOk() { if (inFrame) { try { return !!parent.dvOk(); } catch (e) { return false; } } return !!(isRoot && CU && CU.admin && CNT.ver >= 7 && CNT.dv && CNT.dv.own && dvLink() === dvKey(CU.u)); }
+let dvO = { upd: null, back: null }, dvGateS = '', dvBusy = false;
+function dvPut(o) { store.set(DVK, JSON.stringify(Object.assign({}, DV, o))); dvApply(); }
+
+/* ما وصل مع النبضة */
+async function dvTake(d) {
+  if (!isRoot || !d || !d.st) return;
+  if (CU && dvLink() === dvKey(CU.u)) { const k = dvKey(CU.u); if (d.own ? DV.own !== k : DV.own === k) dvPut({ own: d.own ? k : '' }); }
+  dvO = { upd: d.upd || null, back: d.back || null };
+  const g = d.st === 'cut' ? { mode: 'auto' } : { mode: d.mode || 'auto', v: d.upd ? d.upd.v : '' }, gs = JSON.stringify(g);
+  if (gs !== dvGateS && window.nativeFS && nativeFS.upd && nativeFS.upd.gate) { dvGateS = gs; try { nativeFS.upd.gate(g).then(() => { updBar(); updBtn(); dvTick(); }); } catch (e) { } }
+  dvSet(d.st); dvTick(); if (d.st !== 'ok' || dvBusy) return;
+  dvBusy = true;
+  try {
+    if (CNT.role === 'admin') { let l = []; try { l = JSON.parse(store.get(DVR)) || []; } catch (e) { } for (; l.length; l = l.slice(1), store.set(DVR, JSON.stringify(l))) { await syApi('dev_ren', { p_a: l[0][0], p_b: l[0][1] }); d.cr = -1; } }
+    if (d.cr !== DV.rev) { const c = await syApi('dev_conf', {}); if (c) dvPut({ rev: c.rev, hide: c.hide || {}, brand: c.brand || {} }); }
+  } catch (e) { } finally { dvBusy = false; }
+}
+/* الاسم الجديد يأخذ ما أُخفي عن القديم، ويُرسل حين يتوفر الاتصال */
+function dvRen(a, b) { a = dvKey(a); b = dvKey(b); if (a === b || !DV.hide || !DV.hide[a]) return; const h = Object.assign({}, DV.hide); h[b] = h[a]; delete h[a]; let l = []; try { l = JSON.parse(store.get(DVR)) || []; } catch (e) { } store.set(DVR, JSON.stringify(l.concat([[a, b]]))); dvPut({ hide: h }); }
+
+/* إظهار ما تغيّر دون إعادة فتح البرنامج */
+const dvTabK = id => id.startsWith('arc_') ? ['arc', id.slice(4)] : id.startsWith('pg_') ? ['pg', id.slice(3)] : [id];
+function dvApply() {
+  dvRead(); dvMark(); applyUI(); if (!WIN.mode) document.title = brv('app');
+  if (!CU) { if (isRoot && $('#l-user') && !$('#l-user').value && !$('#l-pw').value) renderLogin(); return; }
+  if (isRoot) TABS.slice().forEach(x => { if (!winOk(...dvTabK(x.id))) tabClose(x.id); });
+  else if (WIN.mode && !inFrame && !winOk(WIN.mode, WIN.t)) { window.close(); return; }
+  SECS.forEach(([k]) => lockPage(k)); if (curPage === 'home') { $('#bar h1').textContent = brv('app'); renderHome(); } else if (curPage !== 'dev') renderActive();
+}
+function dvMark() { document.body.dataset.dvh = CU ? DV_BTN.filter(([k]) => dvBtn(k)).map(x => x[0]).join(' ') : ''; }
+window.addEventListener('storage', e => { if (e.key === DVK && !isRoot) dvApply(); });
+
+/* الإيقاف: تُحجب كل النوافذ وتبقى البيانات في مكانها. إلغاء الربط: تعمل الحاسبة وحدها */
+function dvSet(st) {
+  const v = st === 'ok' ? '' : st, was = dvSt(); if (v === was) { if (v === 'cut' && cnGet().on) dvCut(); return; }
+  try { if (v) localStorage.setItem(DVS, v); else localStorage.removeItem(DVS); } catch (e) { }
+  if (v === 'stop') { try { window.flushSave && window.flushSave(); } catch (e) { } if (CU && !LOCKED) idleLock(); dvCard(); return; }
+  if (v === 'cut') dvCut();
+  if (was === 'stop') { if (CU) idleLock(1); else renderLogin(); }
+  if (!v && CU) { CNT.pgAt = 0; setTimeout(cnSync, 500); }
+}
+function dvCut() {
+  cnPw = null; cnSet({ on: 0 }); if (CU) { reloadUsers(); if (CU.cl) { delete CU.cl; saveUsers(); } }
+  if (SEC) for (let i = 0; i < 20; i++) { const o = SEC.linkOwner(); if (!o || !SEC.linkDel(o)) break; }
+  if (CU) { const k = dvLink(); if (k) cnDrop(k); }
+  Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0, stAcc: null, prAt: 0, dv: null, pgAt: 0 }); [CN_USR, CN_PEER, CN_CH].forEach(k => store.set(k, '')); chBadge(); cnStatus('off', 'أُلغي ربط هذه الحاسبة من المطور');
+  if (CU) toast('أُلغي ربط هذه الحاسبة من المطور. بياناتها باقية وتعمل وحدها');
+}
+let dvForm = false;
+function dvCard(m) {
+  if (!isRoot) return; const l = $('#login'), v = id => ($(id) || {}).value || '', em = v('#dv-em'), pw = v('#dv-pw');
+  if (!CU) lockUI(true);
+  l.innerHTML = `<div class="lcard" id="dv-off"><div class="lic">${MARK(72)}</div><h2>هذه الحاسبة موقوفة من المطور</h2>
+   <p class="note">بياناتها محفوظة عليها كما هي. تعود إلى العمل وحدها بعد أن يعيدها المطور ويتوفر الإنترنت.</p>
+   ${dvForm ? `<p class="note">تعذر السؤال عن حالها بالربط المحفوظ. اكتب حساب المدير أو السيطرة في الموقع:</p><input id="dv-em" dir="ltr" placeholder="رقم الهاتف أو البريد" autocomplete="off" value="${esc(em)}"><input id="dv-pw" type="password" dir="ltr" placeholder="كلمة السر في الموقع" autocomplete="off" value="${esc(pw)}">` : ''}
+   <div id="l-err" class="lerr">${esc(m || '')}</div><button class="btn lbtn" id="dv-ask">السؤال عن حالها الآن</button></div>`;
+  l.style.display = 'flex';
+}
+async function dvAsk(hand) {
+  if (dvSt() !== 'stop' || dvAsk.on) return; dvAsk.on = 1; if (hand) loginErr('جاري السؤال…');
+  let r = '';
+  try {
+    if (hand && dvForm && $('#dv-em') && $('#dv-em').value.trim() && $('#dv-pw').value) {
+      const em = cnDg($('#dv-em').value.trim()); CNT.ver = 0;
+      await cnAuth('password', { email: em.includes('@') ? em : em.replace(/\s+/g, '') + '@users.notices.local', password: $('#dv-pw').value }, CU && CU.u || SEC && SEC.linkOwner() || '@pc', true); cnSet({ on: 1 }); await cnProfile();
+    } else if (!CNT.tok || Date.now() > CNT.exp || !CNT.role) {
+      if (CU) { if (!await cnEnsure()) throw Object.assign(new Error('auth'), { status: CNT.why === 'net' ? 0 : 401 }); }
+      else { const k = SEC && SEC.linkGet(''); if (!k) throw Object.assign(new Error('auth'), { status: 401 }); await cnAuth('refresh_token', { refresh_token: k.rt }, k.k); await cnProfile(); CNT.ver = 0; }
+    }
+    if (!['admin', 'operator'].includes(CNT.role)) throw Object.assign(new Error('role'), { status: 401 });
+    await dvTake(await syApi('ctl_state', { p_dev: cnDev() })); r = dvSt() === 'stop' ? 'ما زالت موقوفة' : '';
+  } catch (e) { r = [400, 401, 403, 422].includes(e.status) ? (dvForm && hand ? 'الرقم أو كلمة السر غير صحيحة' : 'الربط المحفوظ لا يعمل') : 'لا يوجد اتصال'; if ([400, 401, 403, 422].includes(e.status)) dvForm = true; }
+  dvAsk.on = 0; if (dvSt() === 'stop' && (hand || dvForm && !$('#dv-em'))) dvCard(r);
+}
+document.addEventListener('click', e => { if (e.target.id === 'dv-ask') dvAsk(true); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'dv-pw') dvAsk(true); });
+if (isRoot) setInterval(() => { if (dvSt() === 'stop' && !dvForm) dvAsk(); }, 20000);
+
+/* موعد التحديث والرجوع: سؤال قبل دقيقة، وتأجيل عشر دقائق ثلاث مرات على الأكثر */
+const dvRe = { on: null, id: '', n: 0, until: 0 };
+function dvTick() {
+  if (!isRoot) return; const u = updGet(); if (!u) return; const b = dvO.back, o = dvO.upd;
+  if (b && b.v === u.v && nativeFS.upd.info) { if ((nativeFS.upd.info() || {}).to) dvReopen('b' + b.id, 'طلب المطور رجوع هذه الحاسبة إلى الإصدار السابق', dvBack); return; }
+  if (!u.ready || !o || o.when === 'next' || o.v !== u.ready) return;
+  if (o.when === 'at' ? Date.now() >= Date.parse(o.at) : handOf(S).some(h => Date.parse(h.at) > o.id)) dvReopen('u' + o.id, 'وصل التحديث ' + o.v + ' وحان موعد تشغيله', () => true);
+}
+if (isRoot) setInterval(dvTick, 10000);
+function dvReopen(id, tx, go) {
+  if (dvRe.on) return; if (dvRe.id !== id) Object.assign(dvRe, { id, n: 0, until: 0 }); if (Date.now() < dvRe.until) return;
+  let t = {}; try { t = JSON.parse(store.get(DVT)) || {}; } catch (e) { } if (t.id !== id) t = { id, n: 0 }; if (t.n >= 2) return;   // لا يُعاد فتح البرنامج مراراً إن لم ينجح التبديل
+  const run = () => { dvEndRe(); t.n++; store.set(DVT, JSON.stringify(t)); if (!go()) return; try { window.flushSave && window.flushSave(); } catch (e) { } if (CU) appReopen(1); else if (window.nativeFS && nativeFS.relaunch) nativeFS.relaunch(); };
+  if (!CU || LOCKED) { if (!CU && ($('#l-pw') || {}).value) return; run(); return; }
+  const o = document.createElement('div'); o.id = 'dvre'; o.setAttribute('role', 'alertdialog'); let s = 60; const left = 3 - dvRe.n;
+  o.innerHTML = `<b>${esc(tx)}</b><span>يُحفظ عملك ويُعاد فتح البرنامج بعد <b id="dvre-s">60</b> ثانية</span><div><button class="btn" data-dvre="go">الآن</button>${left > 0 ? `<button class="btn" data-dvre="no">تأجيل 10 دقائق (${left})</button>` : ''}</div>`;
+  document.body.appendChild(o); cnBeep(); dvRe.on = setInterval(() => { if (--s <= 0) run(); else { const e = document.getElementById('dvre-s'); if (e) e.textContent = s; } }, 1000);
+  o.addEventListener('click', e => { const a = e.target.dataset.dvre; if (a === 'go') run(); else if (a === 'no') { dvEndRe(); dvRe.n++; dvRe.until = Date.now() + 600000; } });
+}
+function dvEndRe() { clearInterval(dvRe.on); dvRe.on = null; const o = document.getElementById('dvre'); if (o) o.remove(); }
+function dvBack() {
+  const f = window.nativeFS; try { window.flushSave && window.flushSave(); } catch (e) { }
+  const r = f.backBak(JSON.stringify({ type: 'feederApp.full', v: 1, at: new Date().toISOString(), state: S, archive: getArc(), loads: JSON.parse(store.get(LKEY) || '{}'), ids: idLoad() || undefined, net: njAll() }));
+  if (!r || !r.ok) { toast('لم يتم الرجوع: تعذر حفظ النسخة الاحتياطية'); return false; }
+  const x = f.upd.back(); if (!x || !x.ok) { toast('لا يوجد إصدار سابق على هذه الحاسبة'); return false; } return true;
+}
+
+/* ملف التشخيص: حال البرنامج وأعداد فقط */
+function dvDiag() {
+  const J = k => { try { return JSON.parse(store.get(k)); } catch (e) { return null; } }, f = window.nativeFS, u = updGet() || {}, i = (() => { try { return f.upd.info() || {}; } catch (e) { return {}; } })(), c = acSt() || {}, ago = t => t ? Math.round((Date.now() - t) / 1000) + ' ثانية' : 'لم يحدث', sz = {};
+  try { for (let n = 0; n < localStorage.length; n++) { const k = localStorage.key(n), g = k.split('.').slice(0, 2).join('.').replace(/[^\w.]/g, ''); sz[g] = (sz[g] || 0) + localStorage.getItem(k).length; } } catch (e) { }
+  const names = USERS.flatMap(x => [x.u, x.name]).concat((J(CN_USR) || []).flatMap(x => [x.name, x.email]), CNT.name).filter(x => x && String(x).length > 2).sort((a, b) => b.length - a.length);
+  const clean = m => names.reduce((a, n) => a.split(n).join('(حساب)'), errClean(m));
+  const o = {
+    'ملف': 'تشخيص برنامج تشغيل وتحكم', 'الوقت': new Date().toISOString(),
+    'البرنامج': { 'الإصدار': u.v || '', 'المثبت على الحاسبة': i.base || '', 'السابق المتاح للرجوع': i.to || 'لا يوجد' },
+    'النظام': { 'ويندوز': i.os || '', 'النواة': i.arch || '', 'الذاكرة': i.mem || '', 'المحرك': i.el || '', 'الشاشة': screen.width + 'x' + screen.height, 'التكبير': devicePixelRatio, 'المنطقة الزمنية': Intl.DateTimeFormat().resolvedOptions().timeZone },
+    'الربط': { 'مفعّل': !!cnGet().on, 'الحال': c.st || '', 'السبب': clean(c.msg || ''), 'منذ': ago(c.at), 'الإنترنت': navigator.onLine, 'إصدار الخدمة': CNT.ver || 0, 'الصلاحية': CNT.role || '', 'الرئيسية': !!(CNT.dv && CNT.dv.main), 'أمر المطور': dvSt() || 'تعمل', 'رقم الحاسبة': cnDev().slice(-4) },
+    'المزامنة': { 'تعمل': syOn(), 'الحال': SY.st || '', 'آخر نجاح': ago(SY.okAt), 'ينتظر الإرسال': SY.pend || 0, 'رقم النسخة': syMeta().r || 0, 'حاسبات أخرى': SY.others.length },
+    'التحديث': { 'جاهز': u.ready || '', 'منشور': u.last || '', 'آخر فحص': ago(u.at), 'خطأ': u.err || '', 'طريقة الوصول': (i.gate || {}).mode || 'auto', 'الحالي': i.cur || '', 'السابق': i.prev || '', 'مرفوضة': i.bad || [] },
+    'النسخ الاحتياطي': { 'تلقائي': !!CL.auto, 'آخر نسخة': String(CL.last || 'لا يوجد').replace(/[^\d:\-T .٠-٩/،]/g, '').trim() || 'لا يوجد', 'مجلد': !!cloudName, 'Drive': !!GD.connected },
+    'الأعداد': { 'مغذيات': S.feeders.length, 'محطات 33': S.stations.length, 'خطوط 33': (S.lines || []).length, 'خطوط 132': (S.l132 || []).length, 'تبليغات': (S.ntf || []).length, 'أيام الأرشيف': getArc().length, 'حسابات': USERS.length, 'مغذيات تعمل': A.on, 'تاريخ السجل': S.date || '' },
+    'حجم المحفوظ (حرف)': sz, 'إعداد المطور': { 'رقم': DV.rev || 0, 'حسابات لها إخفاء': Object.keys(DV.hide || {}).length, 'هوية معدلة': Object.keys(DV.brand || {}).length > 0 },
+    'آخر الأخطاء': (J(ERK) || []).slice(-40).reverse().map(x => ({ 'الوقت': x.t, 'التكرار': x.n || 1, 'النص': clean(x.m) }))
+  };
+  return JSON.stringify(o, null, 2);
+}
+function dvDiagSave() { const w = inFrame ? parent : window; dl('تشخيص_' + new Date().toLocaleString('sv-SE').slice(0, 16).replace(' ', '_').replace(':', '-') + '.txt', w.dvDiag(), 'text/plain'); toast('✔ حُفظ ملف التشخيص في مجلد التنزيلات'); }
+document.addEventListener('click', e => { if (e.target.id === 'dv-diag') dvDiagSave(); });
+
+/* النافذة الرئيسية وحدها تحمل الرمز المؤقت، ولا يُكتب على القرص */
+let dvTok = '';
+async function dvRoot(f, a) {
+  if (!isRoot || LOCKED || !dvOk()) return { ok: false, e: 'acc' };
+  try {
+    if (f === 'code') {
+      const em = acMail(CU.u) || acMail(CU.cl && CU.cl.email) || acMail(cnGet().email), id = CNT.uid; if (!em) return { ok: false, e: 'mail' };
+      try { await cnAuth('password', { email: em, password: a.pw }, CU.u, true); } catch (e) { return { ok: false, e: e.status ? 'pw' : 'net' }; }
+      if (CNT.uid !== id) { cnDrop(CU.u); Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', ver: 0, dv: null }); return { ok: false, e: 'acc' }; }
+      return await syApi('dev_code', { p_new: a.n, p_old: a.o || null });
+    }
+    if (!await cnEnsure()) return { ok: false, e: 'net' };
+    if (f === 'open') { const r = await syApi('dev_open', { p_code: a, p_dev: cnDev() }); if (r.ok) { dvTok = r.tok; return { ok: true }; } return r; }
+    const r = await syApi('dev_do', { p_tok: dvTok, p_act: f, p_a: a || {} }); if (f === 'close' || r.e === 'tok') dvTok = '';
+    if (r.ok && r.rev !== DV.rev) dvPut({ rev: r.rev, hide: r.hide, brand: r.brand }); if (r.ok && ['mode', 'upd', 'back'].includes(f)) { CNT.pgAt = 0; cnSync(); } return r;
+  } catch (e) { return { ok: false, e: e.status ? 'srv' : 'net', msg: e.msg }; }
+}
+const dvCall = (f, a) => (inFrame ? parent : window).dvRoot(f, a);
+
+/* ---------- الشاشة ---------- */
+const DVP = { t: 'pc', d: null, f: '', say: '', who: '', h: null, b: null, busy: false };
+const DV_T = [['pc', 'الحاسبات'], ['up', 'التحديثات'], ['pg', 'الصفحات والأزرار'], ['id', 'الهوية'], ['dg', 'التشخيص'], ['lg', 'السجل']];
+const DV_E = { tok: 'انتهت المدة. اكتب الرمز من جديد', dev: 'الحاسبة غير موجودة في القائمة', self: 'هذه هي الحاسبة التي تعمل عليها الآن', main: 'هذه هي الحاسبة الرئيسية. اجعل حاسبة أخرى الرئيسية أولاً', live: 'لا تُحذف حاسبة اتصلت خلال اليوم الأخير', off: 'أعد الحاسبة إلى العمل قبل حذفها من القائمة', arg: 'القيمة غير مقبولة', net: 'لا يوجد اتصال', srv: 'رفضت الخدمة الطلب', acc: 'هذا الحساب ليس حساب المطور', pw: 'كلمة السر في الموقع غير صحيحة', short: 'الرمز 8 أحرف على الأقل', mail: 'لا يوجد رقم أو بريد محفوظ لهذا الحساب' };
+const dvErrT = r => r.e === 'bad' ? 'الرمز غير صحيح' + (r.left ? '. بقيت ' + r.left + ' محاولات' : '') : r.e === 'wait' ? 'محاولات كثيرة. انتظر ' + Math.ceil(r.wait / 60) + ' دقيقة' : DV_E[r.e] || 'تعذر ذلك';
+const dvAgo = s => s == null ? 'لم تتصل بعد' : s < 60 ? 'متصلة الآن' : 'آخر اتصال قبل ' + (s < 3600 ? minsT(Math.round(s / 60)) : s < 172800 ? Math.round(s / 3600) + ' ساعة' : Math.round(s / 86400) + ' يوماً');
+const dvDt = t => new Date(t).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '');
+const dvSeg = (k, o, v) => `<div class="dvseg" role="group">${o.map(([x, n]) => `<button type="button" data-dvs="${esc(k)}" data-v="${x}" aria-pressed="${x === v}">${n}</button>`).join('')}</div>`;
+const dvMe = () => (inFrame ? parent : window).cnDev();
+function dvLast() { if (inFrame) return parent.dvLast(); const u = updGet() || {}, l = [u.v, u.last].filter(Boolean); return l.sort(dvCmp).pop() || ''; };
+function renderDev() {
+  const pg = $('#p-dev'); if (!pg) return; if (!dvOk()) { pg.innerHTML = '<p class="note">هذه الصفحة لحساب المطور حين يكون مربوطاً بالأونلاين.</p>'; return; }
+  const P = DVP, say = P.say ? `<div class="dvsay" role="status">${esc(P.say)}</div>` : '';
+  if (!P.d) {
+    pg.innerHTML = `<div class="dvin"><h3>إعدادات المطور</h3>${P.f === 'new' ? `<p>اختر رمزاً من 8 أحرف على الأقل. يُطلب منك في كل مرة تفتح فيها هذه الصفحة.</p><label>الرمز الجديد<input type="password" id="dv-n" autocomplete="new-password"></label><label>الرمز مرة ثانية<input type="password" id="dv-n2" autocomplete="new-password"></label><label>كلمة سر حسابك في الموقع<input type="password" id="dv-w" autocomplete="off" dir="ltr"></label><div class="dva"><button class="btn dvp" data-dv="mk">حفظ الرمز</button><button class="btn" data-dv="f0">رجوع</button></div>`
+      : `<label>رمز المطور<input type="password" id="dv-c" autocomplete="off"></label><div class="dva"><button class="btn dvp" data-dv="open">دخول</button><button class="btn" data-dv="f1">أول مرة: اختيار الرمز</button></div>`}${say}</div>`; return;
+  }
+  pg.innerHTML = `<div class="dvw"><nav class="dvn" role="tablist">${DV_T.map(([k, n]) => `<button type="button" role="tab" data-dvt="${k}" aria-selected="${P.t === k}">${n}</button>`).join('')}<button type="button" data-dv="out">خروج</button></nav><div class="dvm">${say}${DV_V[P.t]()}</div></div>`;
+}
+const dvUpT = o => !o ? '' : o.v + (o.when === 'hand' ? ' بعد تسليم المناوبة' : o.when === 'at' ? ' في ' + dvDt(o.at) : ' عند الفتح القادم');
+const DV_V = {
+  pc() {
+    const me = dvMe(); return `<h3>الحاسبات المربوطة <button class="btn" data-dv="get">تحديث القائمة</button></h3>` + DVP.d.devs.map(x => {
+      const a = `data-d="${esc(x.dev)}"`, off = x.st !== 'ok', on = x.ago != null && x.ago < 60, old = !x.ver || dvCmp(x.ver, '1.7.8') < 0;
+      return `<div class="dvr"><div><b>${esc(x.n)}</b> ${x.main ? '<span class="dvt">الرئيسية</span>' : ''}${x.dev === me ? '<span class="dvt b">هذه الحاسبة</span>' : ''}<small>الإصدار ${esc(x.ver || 'غير معروف، أقدم من 1.7.3')}${x.l && x.l !== x.n ? ' · آخر حساب: ' + esc(x.l) : ''}${x.pend ? ' · ينتظر الإرسال: ' + x.pend : ''}</small></div>
+      <div class="${off ? 'dvbad' : on ? 'dvok' : 'dvmut'}">${x.st === 'stop' ? 'موقوفة' : x.st === 'cut' ? 'أُلغي ربطها' : dvAgo(x.ago)}${off ? '<small>' + dvAgo(x.ago) + (old ? '. إصدارها لا يعرض شاشة الإيقاف، لكنها ممنوعة من البيانات المشتركة' : '') + '</small>' : ''}</div>
+      <div class="dva"><button class="btn" data-dv="name" ${a}>تسمية</button>${off ? `<button class="btn dvp" data-dv="start" ${a}>إعادة إلى العمل</button>` : x.main || x.dev === me ? '' : `<button class="btn dvd" data-dv="stop" ${a}>إيقاف</button><button class="btn dvd" data-dv="cut" ${a}>إلغاء الربط</button>`}${!off && !x.main && x.dev !== me && x.ago > 86400 ? `<button class="btn" data-dv="forget" ${a}>حذف من القائمة</button>` : ''}</div></div>`;
+    }).join('') + '<p class="note">الحاسبة الرئيسية والحاسبة التي تعمل عليها لا يمكن إيقافهما من هنا. أمر الإيقاف يصل خلال نصف دقيقة إلى حاسبة متصلة، وعند أول اتصال إلى غيرها.</p>';
+  },
+  up() {
+    const m = DVP.d.mode, l = dvLast(); return `<h3>التحديثات <button class="btn" data-dv="get">تحديث القائمة</button></h3><p>آخر إصدار منشور: <b>${esc(l || 'غير معروف')}</b></p>${dvSeg('mode', [['auto', 'تلقائي لكل الحاسبات'], ['choose', 'أختار الحاسبات']], m)}
+     <div class="dva" style="margin:12px 0"><label>موعد التشغيل <select id="dv-when"><option value="next">عند فتح البرنامج</option><option value="hand">بعد تسليم المناوبة</option><option value="at">في وقت محدد</option></select></label><label id="dv-atl" style="display:none">الوقت <input type="datetime-local" id="dv-at"></label></div>` + DVP.d.devs.filter(x => x.st !== 'cut').map(x => {
+      const a = `data-d="${esc(x.dev)}"`, has = x.ver && l && dvCmp(x.ver, l) >= 0, old = !x.ver || dvCmp(x.ver, '1.7.8') < 0, bk = x.back && x.back.v === x.ver;
+      return `<div class="dvr"><div><b>${esc(x.n)}</b><small>الآن ${esc(x.ver || 'غير معروف')}</small></div><div>${bk ? '<span class="dvbad">سترجع إلى الإصدار السابق</span>' : has ? '<span class="dvok">على آخر إصدار</span>' : x.upd ? `<span class="dvok">يصلها ${esc(dvUpT(x.upd))}</span>` : old ? '<span class="dvmut">إصدارها القديم يأخذ التحديثات تلقائياً</span>' : m === 'auto' ? `<span class="dvok">يصلها ${esc(l)} تلقائياً</span>` : '<span class="dvmut">تبقى على إصدارها</span>'}</div>
+      <div class="dva">${!has && l && !old ? `<button class="btn dvp" data-dv="upd" ${a}>${m === 'auto' ? 'تحديد الموعد' : 'أرسل لها'}</button>` : ''}${x.upd && !has ? `<button class="btn" data-dv="updx" ${a}>إلغاء الأمر</button>` : ''}${!old && !bk ? `<button class="btn dvd" data-dv="back" ${a}>رجوع للإصدار السابق</button>` : ''}</div></div>`;
+    }).join('') + '<p class="note">قبل إعادة الفتح في الموعد يظهر على الحاسبة سؤال لمدة دقيقة، ويمكن تأجيله عشر دقائق ثلاث مرات. الرجوع خطوة واحدة ومعه نسخة احتياطية قبله.</p>';
+  },
+  pg() {
+    const L = USERS.filter(u => dvKey(u.u) !== DV.own); if (!L.length) return '<h3>ما يراه كل حساب</h3><p>لا يوجد حساب آخر.</p>'; if (!L.some(u => dvKey(u.u) === DVP.who)) { DVP.who = dvKey(L[0].u); DVP.h = null; }
+    const h = DVP.h = DVP.h || Object.assign({}, DVP.d.hide[DVP.who]), u = L.find(x => dvKey(x.u) === DVP.who), p = u.admin ? permsFor('admin') : permNorm(u.perms);
+    return `<h3>ما يراه كل حساب</h3><label>الحساب <select id="dv-who">${L.map(x => `<option value="${esc(dvKey(x.u))}"${x === u ? ' selected' : ''}>${esc(x.name)} (${esc(ROLE_L[x.admin ? 'admin' : x.role || 'custom'])})</option>`).join('')}</select></label><h4>الصفحات</h4>`
+      + SECS.map(([k, n, ic]) => { const lv = p[k] || 'none'; return `<div class="dvr s"><b>${ic} ${esc(n)}</b>${lv === 'none' ? '<span class="dvmut">بلا وصول في صلاحيات الحساب</span>' : dvSeg('h:' + k, [['', LV_L[lv]], ...(lv === 'edit' ? [['view', 'عرض فقط']] : []), ['none', 'مخفية']], h[k] || '')}</div>`; }).join('')
+      + DV_PG.map(([k, n, ic]) => `<div class="dvr s"><b>${ic} ${n}</b>${dvSeg('h:' + k, [['', 'ظاهرة'], ['none', 'مخفية']], h[k] || '')}</div>`).join('') + '<h4>الأزرار</h4>'
+      + DV_BTN.map(([k, n]) => `<div class="dvr s"><b>${n}</b>${dvSeg('h:b_' + k, [['', 'ظاهر'], ['1', 'مخفي']], h['b_' + k] ? '1' : '')}</div>`).join('') + '<div class="dva dvstick"><button class="btn dvp" data-dv="hsave">حفظ لهذا الحساب</button><button class="btn" data-dv="hall">إظهار الكل</button></div><p class="note">الإخفاء لا يزيد صلاحية، بل ينقص منها. ويسري على كل الحاسبات من الإصدار 1.7.8 فما بعده.</p>';
+  },
+  id() {
+    const b = DVP.b = DVP.b || Object.assign({}, DVP.d.brand), F = [['min', 'الوزارة'], ['com', 'الشركة'], ['br', 'الفرع'], ['dep', 'القسم'], ['app', 'اسم البرنامج القصير'], ['t', 'عنوان الصفحة الرئيسية'], ['sub', 'السطر تحت العنوان']];
+    return `<h3>الهوية على كل الحاسبات</h3><div class="dv2"><div>${F.map(([k, n]) => `<label>${n}<input data-dvb="${k}" maxlength="120" value="${esc(b[k] || '')}" placeholder="${esc(DV_ID[k])}"></label>`).join('')}
+     <div class="dva"><label>اللون الرئيسي <input type="color" data-dvb="pri" value="${brCol2(b.pri, UI.pri)}"></label><label>لون التمييز <input type="color" data-dvb="acc" value="${brCol2(b.acc, UI.acc)}"></label><button class="btn" data-dv="cx">ترك الألوان لكل حاسبة</button></div>
+     <div class="dva"><label class="btn" for="dv-logo">اختيار شعار</label><input type="file" id="dv-logo" class="keep" accept="image/png,image/jpeg,image/webp" hidden><button class="btn" data-dv="lx">الشعار الأصلي</button></div></div><div id="dv-pv"></div></div>
+     <div class="dva"><button class="btn dvp" data-dv="bsave">حفظ ونشر على كل الحاسبات</button><button class="btn" data-dv="b0">إعادة الهوية الأصلية</button></div><p class="note">الخانة الفارغة تُبقي النص الأصلي. اسم البرنامج وأيقونته على سطح مكتب ويندوز لا يتغيران من هنا، فهما يحتاجان مثبّتاً جديداً. أسماء المصممين تُعدَّل من «حول البرنامج».</p>`;
+  },
+  dg: () => `<h3>ملف التشخيص</h3><p>ملف واحد عن هذه الحاسبة، ترسله للمراجعة عند أي مشكلة. الزر نفسه موجود في الإعدادات لكل مدير، فيمكن أخذه من أي حاسبة.</p><div class="dv2"><div><h4>فيه</h4><ul><li>إصدار البرنامج وويندوز</li><li>حال الربط والمزامنة والتحديث</li><li>آخر نسخة احتياطية وأعداد السجلات</li><li>آخر 40 خطأً مع وقتها</li></ul></div><div><h4>ليس فيه</h4><ul><li>كلمات المرور ورموز الربط</li><li>أسماء الحسابات وأرقام الهواتف</li><li>نصوص التبليغات والمحادثات</li></ul></div></div><button class="btn dvp" id="dv-diag">حفظ ملف التشخيص</button>`,
+  lg: () => `<h3>سجل أوامر المطور</h3>${DVP.d.log.map(x => `<div class="dvr s"><span class="${x.act === 'bad' ? 'dvbad' : ''}">${esc(x.tx)}</span><bdi class="dvmut">${dvDt(x.at)}</bdi></div>`).join('')}<h4>تغيير رمز المطور</h4><div class="dva"><label>الرمز الحالي<input type="password" id="dv-o" autocomplete="off"></label><label>الرمز الجديد<input type="password" id="dv-n" autocomplete="new-password"></label><label>الجديد مرة ثانية<input type="password" id="dv-n2" autocomplete="new-password"></label><label>كلمة سر حسابك في الموقع<input type="password" id="dv-w" dir="ltr" autocomplete="off"></label><button class="btn" data-dv="mk">تغيير الرمز</button></div>`
+};
+const brCol2 = (v, d) => /^#[0-9a-f]{6}$/i.test(v || '') ? v : d;
+function dvPv() { const e = document.getElementById('dv-pv'), b = DVP.b; if (!e || !b) return; const g = k => esc((b[k] || '').trim() || DV_ID[k]); e.style.background = brCol2(b.pri, UI.pri); e.style.color = lum(brCol2(b.pri, UI.pri)) > .62 ? '#000' : '#fff'; e.innerHTML = `${b.logo ? `<img src="${esc(b.logo)}" alt="" width="54" height="54" style="object-fit:contain">` : MARK0(54)}<b>${g('min')}</b><span>${g('com')}</span><span>${g('br')} · ${g('dep')}</span><h3>${g('t')}</h3><span>${g('sub')}</span><i style="background:${brCol2(b.acc, UI.acc)}"></i>`; }
+const dvDraw = say => { DVP.say = say || ''; renderDev(); dvPv(); };
+async function dvDo(act, a, ok) {
+  if (DVP.busy) return false; DVP.busy = true; const r = await dvCall(act, a); DVP.busy = false;
+  if (r && r.ok) { DVP.d = r; dvRead(); dvDraw(ok); return true; }
+  if (r.e === 'tok' || r.e === 'acc') DVP.d = null; else if (r.e === 'main' || r.e === 'dev') { const g = await dvCall('get'); if (g.ok) DVP.d = g; }
+  dvDraw(dvErrT(r)); return false;
+}
+const dvSure = (x, h, w, go) => askBox(`<h3>${h}</h3><div class="mut">${w}</div><div class="nxt"><label>اكتب اسم الحاسبة للتأكيد: <b>${esc(x.n)}</b><input id="dv-cf" autocomplete="off"></label></div><div class="bts"><button class="btn" data-ab="ok" style="background:#b3261e;color:#fff">نعم</button><button class="btn" data-ab="no">إلغاء</button></div>`, '#dv-cf', (b, o, end) => { if (o.querySelector('#dv-cf').value.trim() !== x.n.trim()) { toast('الاسم لا يطابق'); return; } end(go); });
+async function dvAct(a, dev) {
+  if (!dvOk()) return; const P = DVP, v = id => ($(id) || {}).value || '', x = P.d && P.d.devs.find(z => z.dev === dev) || {};
+  if (a === 'f1' || a === 'f0') { P.f = a === 'f1' ? 'new' : ''; dvDraw(); }
+  else if (a === 'open') { const c = v('#dv-c'); if (!c || P.busy) return; P.busy = true; const r = await dvCall('open', c); P.busy = false; if (r.ok) await dvDo('get'); else { if (r.e === 'new') P.f = 'new'; dvDraw(r.e === 'new' ? 'لم يُختر رمز بعد. اختره الآن' : dvErrT(r)); } }
+  else if (a === 'mk') {
+    const n = v('#dv-n'), w = v('#dv-w'), o = v('#dv-o'); if (n.length < 8) return dvSay(DV_E.short); if (n !== v('#dv-n2')) return dvSay('الرمزان غير متطابقين'); if (!w) return dvSay('اكتب كلمة سر حسابك في الموقع'); if (P.busy) return; P.busy = true;
+    const r = await dvCall('code', { n, o, pw: w }); P.busy = false; if (!r.ok) return dvSay(r.e === 'bad' && !P.d ? 'اختير رمز من قبل. ارجع وادخل به، ثم غيّره من صفحة السجل' : dvErrT(r)); P.f = ''; P.d = null; dvDraw('✔ حُفظ الرمز. ادخل به الآن');
+  }
+  else if (a === 'out') { await dvCall('close'); P.d = P.h = P.b = null; dvDraw(); }
+  else if (a === 'get') dvDo('get');
+  else if (a === 'name') askBox(`<h3>اسم الحاسبة</h3><div class="nxt"><label>الاسم في شاشة المطور<input id="dv-nm" maxlength="40" value="${esc(x.n)}"></label></div><div class="bts"><button class="btn" data-ab="ok">حفظ</button><button class="btn" data-ab="no">إلغاء</button></div>`, '#dv-nm', (b, o, end) => { const n = o.querySelector('#dv-nm').value; end(() => dvDo('name', { dev, name: n }, '✔ حُفظ الاسم')); });
+  else if (a === 'stop') dvSure(x, 'إيقاف «' + esc(x.n) + '»؟', 'تُحجب شاشتها وتُمنع من البيانات المشتركة. ما لم يُرسل منها يبقى محفوظاً عليها ويُرسل بعد إعادتها. لا يُحذف شيء.', () => dvDo('stop', { dev }, 'أُوقفت «' + x.n + '»'));
+  else if (a === 'cut') dvSure(x, 'إلغاء ربط «' + esc(x.n) + '»؟', 'تعمل وحدها على ما فيها من بيانات، ولا تصلها البيانات المشتركة ولا يُقبل ربطها من جديد حتى تعيدها أنت. إن ضاعت الحاسبة فغيّر أيضاً كلمة سر الحساب الذي رُبطت به.', () => dvDo('cut', { dev }, 'أُلغي ربط «' + x.n + '»'));
+  else if (a === 'start') dvDo('start', { dev }, '✔ أُعيدت «' + x.n + '» إلى العمل' + (x.st === 'cut' ? '. تُربط من جديد بحساب الموقع من تلك الحاسبة' : ''));
+  else if (a === 'forget') dvDo('forget', { dev }, 'حُذفت من القائمة');
+  else if (a === 'updx') dvDo('upd', { dev }, 'أُلغي أمر التحديث');
+  else if (a === 'upd') { const w = v('#dv-when') || 'next', t = v('#dv-at'); if (w === 'at' && !(Date.parse(t) > Date.now())) return dvSay('اختر وقتاً لم يمضِ'); dvDo('upd', { dev, v: dvLast(), when: w, at: w === 'at' ? new Date(t).toISOString() : null }, '✔ أُرسل الأمر إلى «' + x.n + '»'); }
+  else if (a === 'back') dvSure(x, 'رجوع «' + esc(x.n) + '» إلى الإصدار السابق؟', 'تُحفظ نسخة احتياطية ثم يُعاد فتح البرنامج بالإصدار الذي قبل ' + esc(x.ver) + '. بيانات السجل تبقى كما هي. إن كان السابق أقدم من 1.7.8 فلن تعمل عليه أوامر هذه الشاشة حتى يصله إصدار أحدث.', () => dvDo('back', { dev, v: x.ver }, 'أُرسل أمر الرجوع إلى «' + x.n + '»'));
+  else if (a === 'hsave' || a === 'hall') { const h = a === 'hall' ? {} : Object.fromEntries(Object.entries(P.h).filter(e => e[1])); if (await dvDo('hide', { u: P.who, h }, '✔ حُفظ، ويصل إلى الحاسبات المتصلة خلال نصف دقيقة')) P.h = null; if (P.d) renderDev(); }
+  else if (a === 'cx') { delete P.b.pri; delete P.b.acc; dvDraw(); } else if (a === 'lx') { delete P.b.logo; dvDraw(); }
+  else if (a === 'bsave' || a === 'b0') { const b = a === 'b0' ? {} : Object.fromEntries(Object.entries(P.b).map(([k, z]) => [k, String(z).replace(/["\\<>]/g, '').trim()]).filter(e => e[1])); if (await dvDo('brand', { b }, '✔ حُفظت الهوية')) { P.b = null; dvDraw(P.say); } }
+}
+function dvSay(m) { let e = document.querySelector('#p-dev .dvsay'); if (!e) { e = document.createElement('div'); e.className = 'dvsay'; e.setAttribute('role', 'status'); const h = document.querySelector('#p-dev .dvin,#p-dev .dvm'); if (!h) return; h.classList.contains('dvin') ? h.append(e) : h.prepend(e); } e.textContent = DVP.say = m; e.scrollIntoView({ block: 'nearest' }); }
+{
+  const pg = document.getElementById('p-dev');
+  pg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !dvOk()) return; const d = b.dataset;
+    if (d.dvt) { DVP.t = d.dvt; DVP.h = DVP.b = null; dvDraw(); if (d.dvt === 'pc' || d.dvt === 'up') dvDo('get'); }
+    else if (d.dvs === 'mode') dvDo('mode', { mode: d.v }, d.v === 'auto' ? 'التحديثات تلقائية لكل الحاسبات' : 'لا يصل تحديث إلى حاسبة قبل أن ترسله لها');
+    else if (d.dvs) { const k = d.dvs.slice(2); if (d.v) DVP.h[k] = k.startsWith('b_') ? 1 : d.v; else delete DVP.h[k]; b.parentNode.querySelectorAll('button').forEach(z => z.setAttribute('aria-pressed', z === b)); }
+    else if (d.dv) dvAct(d.dv, d.d);
+  });
+  pg.addEventListener('keydown', e => { if (e.key !== 'Enter') return; if (e.target.id === 'dv-c') dvAct('open'); else if (e.target.id === 'dv-w') dvAct('mk'); });
+  pg.addEventListener('input', e => { const k = e.target.dataset.dvb; if (k && DVP.b) { DVP.b[k] = e.target.value; dvPv(); } });
+  pg.addEventListener('change', e => {
+    const t = e.target; if (t.id === 'dv-who') { DVP.who = t.value; DVP.h = null; dvDraw(); } else if (t.id === 'dv-when') $('#dv-atl').style.display = t.value === 'at' ? '' : 'none';
+    else if (t.id === 'dv-logo' && t.files[0]) { const im = new Image(), u = URL.createObjectURL(t.files[0]); im.onload = () => { const c = document.createElement('canvas'), k = Math.min(1, 192 / Math.max(im.width, im.height)); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const s = c.toDataURL('image/png'); if (s.length > 150000) return dvSay('الصورة كبيرة. اختر شعاراً أبسط'); DVP.b.logo = s; dvPv(); }; im.onerror = () => dvSay('تعذرت قراءة الصورة'); im.src = u; }
+  });
+}
+/* ما أُخفي من الأزرار ممنوع أيضاً حين تُستدعى وظيفته مباشرة */
+DV_BTN.forEach(([k, , , l]) => l.forEach(n => { const f = window[n]; if (typeof f !== 'function') { console.error('dev: ' + n); return; } const g = function (...a) { return dvBlk(k, n === 'cutRestAsk') ? false : f.apply(this, a); }; g.guarded = f.guarded; window[n] = g; }));
+{ const f = window.print.bind(window); window.print = () => { if (!CU || !dvBlk('prt')) f(); }; }
+document.documentElement.style.setProperty('--app', JSON.stringify(brv('app'))); if (!WIN.mode) document.title = brv('app');
 
 /* ---------- start ---------- */
 idStart(); njStart();

@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('nativeFS', {
   writeFile: (rel, bytes) => ipcRenderer.invoke('fs:write', rel, bytes),
   preMig: text => ipcRenderer.sendSync('ids:premig', String(text)),
   syncBak: text => ipcRenderer.sendSync('sync:bak', String(text)),
+  backBak: text => ipcRenderer.sendSync('back:bak', String(text)),
   openFolder: () => ipcRenderer.invoke('fs:open'),
   flushStore: () => ipcRenderer.invoke('store:flush'),
   accSave: text => ipcRenderer.send('acc:save', String(text)),
@@ -37,6 +38,9 @@ contextBridge.exposeInMainWorld('nativeFS', {
     up: () => ipcRenderer.send('upd:up'),
     get: () => ipcRenderer.sendSync('upd:get'),
     check: () => ipcRenderer.invoke('upd:check'),
+    gate: g => ipcRenderer.invoke('upd:gate', g),
+    back: () => ipcRenderer.sendSync('upd:back'),
+    info: () => ipcRenderer.sendSync('upd:info'),
     on: f => ipcRenderer.on('upd:ready', (e, d) => f(d))
   },
   openCards: () => ipcRenderer.invoke('cards:open'),

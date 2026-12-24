@@ -105,6 +105,8 @@ const safeCopy = (e, text, sub, name) => {
 ipcMain.on('ids:premig', (e, text) => safeCopy(e, text, 'ids-backup', 'before-ids_' + new Date().toLocaleDateString('sv-SE')));
 // نسخة كاملة قبل أن تأخذ هذه الحاسبة البيانات المشتركة
 ipcMain.on('sync:bak', (e, text) => safeCopy(e, text, 'sync-backup', 'before-share_' + new Date().toLocaleString('sv-SE').replace(/[ :]/g, '-')));
+// نسخة كاملة قبل الرجوع إلى الإصدار السابق
+ipcMain.on('back:bak', (e, text) => safeCopy(e, text, 'rollback-backup', 'before-back_' + new Date().toLocaleString('sv-SE').replace(/[ :]/g, '-')));
 
 /* عند تسجيل الخروج: تُغلق كل نافذة عدا الرئيسية */
 function closeOthers() { BrowserWindow.getAllWindows().forEach(w => { if (w !== win && !w.isDestroyed()) w.close(); }); }
