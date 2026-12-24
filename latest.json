@@ -1,9 +1,9 @@
 {
- "v": "1.7.3",
+ "v": "1.7.4",
  "el": "45",
- "size": 2342340,
- "sha": "f01d029520a8666cd2ec978cbcff713443e611194bb0f9d3fde3308d1e0604aa",
- "file": "app-1.7.3.asar",
- "n": "أول تحديث من الإنترنت. لا يتغير شيء في عملك.",
- "sig": "7IamJC+LuZpHffyGZGrlwEnxZX+4Ob8e46uPJfK1RAhpF1ugJuCZ3SO1vbUWzYSM1igk+yPNaGS8UkZlcY4JAw=="
+ "size": 2342752,
+ "sha": "2c0592c3bbcc8024dd6b84117ddd42317849e498ea740efa8cfbb19d3ced2c8c",
+ "file": "app-1.7.4.asar",
+ "n": "زر «تحديث البرنامج» يظهر لكل الحسابات عند وصول تحديث فقط.",
+ "sig": "CLIL3+/aC9ODtMq8qipR+5NdnSScOVKQ2EHddYcf+5OBckB5+Y4cVZj03m/rPyck7EI6vebADtJQIbbz9LwxBg=="
 }
