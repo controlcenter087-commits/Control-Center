@@ -1,173 +1,143 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>تبليغات السيطرة</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0C447C">
+<title>تبليغات السيطرة</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2340d8">
 <style>
-:root{--pri:#0C447C;--acc:#378ADD;--soft:#E6F1FB;--bg:#F4F8FC;--amb:#EF9F27}
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:#12263F}
-header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px}
-header h1{font-size:1.05em;margin:0;flex:1}header .who{font-size:.8em;opacity:.85}
-button{font:inherit;cursor:pointer;border:1px solid #9bb6d4;background:#fff;color:var(--pri);border-radius:10px;padding:7px 12px;font-weight:700}
-button.pri{background:var(--amb);border-color:#b97a12;color:#000}button.ok{background:#92d050;border-color:#5f9c28;color:#000}
-input,select,textarea{font:inherit;padding:8px;border:1px solid #9bb6d4;border-radius:10px;background:#fff;width:100%}
-.card{background:#fff;border:1px solid #D6E4F3;border-radius:14px;padding:14px;margin:12px auto;max-width:720px}
-.center{max-width:420px;margin:8vh auto}.center h2{text-align:center;color:var(--pri)}
-label{display:block;font-weight:700;font-size:.9em;margin:8px 0 3px}.err{color:#b00020;font-size:.9em;min-height:1.2em;margin-top:6px}
-#app{max-width:760px;margin:0 auto;padding-bottom:230px}
-.tools{display:flex;gap:6px;padding:10px 12px;flex-wrap:wrap}.tools .on{background:var(--pri);color:#fff}
-.msg{background:#fff;border:1px solid #D6E4F3;border-radius:14px;margin:8px 12px;padding:10px 12px;border-inline-start:6px solid var(--acc)}
-.msg.al{border-inline-start-color:var(--amb)}.msg.closed{opacity:.72;border-inline-start-color:#6c8a3a}
-.msg .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85em;color:#46607e}.msg .nm{font-weight:800;color:var(--pri)}
-.pill{background:var(--soft);border-radius:20px;padding:1px 10px;font-weight:700;color:var(--pri)}.pill.al{background:#FFE9C7;color:#7a4a00}.pill.st{background:#d9f2c4;color:#2c5a0b}.pill.op{background:#ffd6d6;color:#8a0000}
-.body{margin:6px 0;white-space:pre-wrap;word-break:break-word;font-size:1.02em}.tg{font-weight:700;color:#7a4a00}
-.rep{margin:6px 0 0;padding:6px 10px;background:var(--soft);border-radius:10px;font-size:.93em}.rep b{color:var(--pri)}
-.rrow{display:flex;gap:6px;margin-top:8px}.rrow input{flex:1}
-#comp{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--pri);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:6}
-#comp .in{max-width:736px;margin:0 auto}#comp .r{display:flex;gap:6px;margin-bottom:6px}#comp .r>*{flex:1;min-width:0}
-table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e1ebf6;padding:6px;text-align:center;font-size:.9em}
-
-/* chat */
-#app{padding-top:4px}
-.day{text-align:center;margin:14px 0 6px}.day span{background:#dbe7f5;color:#3d5878;border-radius:20px;padding:3px 14px;font-size:.78em;font-weight:700}
-.row{display:flex;gap:8px;margin:6px 10px;align-items:flex-end}
-.av{flex:none;width:36px;height:36px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05em;box-shadow:0 1px 3px #0003}
-.bub{max-width:min(82%,520px);background:#fff;border:1px solid #D6E4F3;border-radius:16px 16px 16px 4px;padding:8px 12px 6px;box-shadow:0 1px 2px #0a2a5a14}
-.row.me{flex-direction:row-reverse}.row.me .bub{background:#E6F1FB;border-color:#BBD6F2;border-radius:16px 16px 4px 16px}
-.bub.al{border-top:4px solid var(--amb)}.bub.closed{opacity:.8;background:#f1f6ec;border-color:#cfe0bd}
-.hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}.hd .nm{font-weight:800;font-size:.92em}
-.pill{font-size:.72em;background:var(--soft);border-radius:20px;padding:1px 9px;font-weight:700;color:var(--pri)}.pill.al{background:#FFE9C7;color:#7a4a00}.pill.cat{background:#eef0f4;color:#4a5a70}
-.tgl{font-weight:700;color:#7a4a00;font-size:.92em;margin:2px 0}.note{font-size:.88em;color:#55657a;margin-top:2px}
-.meta{display:flex;gap:8px;justify-content:flex-end;font-size:.72em;color:#7a8ba3;margin-top:3px}.meta .ck{color:#2c7a0b;font-weight:700}
-.reps{margin-top:6px;border-inline-start:3px solid #9bc3ec;padding-inline-start:8px;display:flex;flex-direction:column;gap:4px}
-.rb{background:#f3f8fe;border-radius:10px;padding:4px 9px;font-size:.9em;align-self:flex-start;max-width:100%}.rb.me{background:#d4e8fb}.rb b{color:var(--pri)}.rb small{color:#7a8ba3;margin-inline-start:6px}
-.acts{display:flex;gap:6px;margin-top:6px}.acts button{padding:3px 10px;font-size:.8em;border-radius:20px}
-#toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#1b6e2a;color:#fff;padding:10px 20px;border-radius:12px;box-shadow:0 4px 14px #0004;z-index:20;font-weight:700;max-width:92vw;text-align:center;display:none}
-.meta .cxl{color:#b00020;font-weight:700}body.dk .meta .cxl{color:#ff7b7b}.acts .cxa{border-color:#d98a8a;color:#8a0000}body.dk .acts .cxa{color:#ff9b9b;border-color:#8a2a2a}
-.rjb{background:#ffe3e3;border:2px solid #d92d20;border-radius:12px;padding:10px 12px;margin:8px 0;color:#7a0b0b;display:grid;gap:4px}.rjb button{justify-self:start}
-#toast.bad{background:#b00020}
-#comp{border-radius:18px 18px 0 0;box-shadow:0 -4px 14px #0a2a5a22}
-#comp .r:last-child input{border-radius:22px;padding:10px 14px}#comp .r:last-child button{border-radius:22px;flex:none;padding:8px 20px}
-/* admin */
-.u-card{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f7fafe;border:1px solid #D6E4F3;border-radius:12px;padding:8px 10px;margin:6px 0}
-.u-card.pend{background:#FFF6E0;border-color:#EF9F27}.u-card .info{flex:1;min-width:130px}.u-card .info b{display:block}.u-card .info small{color:#5b6f88;direction:ltr;display:inline-block}
-.u-card select{width:auto}.rchip{font-size:.72em;border-radius:20px;padding:1px 9px;font-weight:700;background:#e3ecf7;color:#0C447C}.rchip.admin{background:#0C447C;color:#fff}.rchip.operator{background:#cfe9d4;color:#1b5e2a}.rchip.pending{background:#EF9F27;color:#000}.rchip.blocked{background:#ddd;color:#555}
-.sec{font-weight:800;color:var(--pri);margin:12px 0 4px}.legend{font-size:.82em;color:#4a5f7a;line-height:1.8;background:#f4f8fc;border-radius:10px;padding:8px 10px;margin-top:8px}
-.bad{color:#b00020}.okm{color:#1b6e2a}
-
-/* feeders */
-.bdg{display:inline-block;min-width:18px;margin-right:5px;padding:0 5px;border-radius:9px;background:#d92d20;color:#fff;font-size:.8em;line-height:18px}.bdg.hide{display:none}.tabs{display:flex;gap:6px;padding:8px 12px 0;max-width:760px;margin:0 auto}.tabs button{flex:1;border-radius:12px 12px 0 0;padding:9px}.tabs .on{background:var(--pri);color:#fff}
-#fdv{max-width:760px;margin:0 auto;padding:8px 12px 40px}
-.fdh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.85em;color:#46607e;margin-bottom:6px}
-.upd{border-radius:20px;padding:2px 10px;font-weight:800;font-size:.85em}.upd.g{background:#d9f2c4;color:#2c5a0b}.upd.a{background:#FFE9C7;color:#7a4a00}.upd.r{background:#ffd6d6;color:#8a0000}
-.fsum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.fsum div{background:#fff;border:1px solid #D6E4F3;border-radius:12px;text-align:center;padding:6px 2px;font-size:.8em;color:#46607e}.fsum b{display:block;font-size:1.35em;color:var(--pri)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{padding:4px 12px;border-radius:20px;font-size:.85em}.chips .on{background:var(--pri);color:#fff}
-.fc{background:#fff;border:1px solid #D6E4F3;border-radius:14px;margin:6px 0;overflow:hidden}.fc.on{border-inline-start:6px solid #3aa655}.fc.off{border-inline-start:6px solid #d64545}.fc.mn{border-inline-start:6px solid var(--amb)}
-.fc .hd2{display:flex;gap:8px;align-items:center;padding:9px 12px;cursor:pointer}.fc .nm2{flex:1}.fc .nm2 b{display:block}.fc .nm2 small{color:#5b6f88}
-.sp{border-radius:20px;padding:1px 10px;font-size:.78em;font-weight:800}.sp.on{background:#d9f2c4;color:#2c5a0b}.sp.off{background:#ffd6d6;color:#8a0000}.sp.mn{background:#FFE9C7;color:#7a4a00}
-.gch{display:inline-block;min-width:22px;text-align:center;border-radius:6px;background:#e3ecf7;color:var(--pri);font-weight:800;font-size:.78em;padding:0 5px}
-.hrs2{text-align:center;font-size:.75em;color:#5b6f88;min-width:54px}.hrs2 b{display:block;font-size:1.25em;color:var(--pri)}
-.det{display:none;border-top:1px dashed #cfe0f3;padding:8px 12px;background:#f7fafe;font-size:.9em}.fc.open .det{display:block}
-.det .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-bottom:6px}.det .kv span{color:#5b6f88}
-.pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}.pairs div{background:#fff;border:1px solid #D6E4F3;border-radius:8px;text-align:center;padding:2px;font-size:.82em}.pairs .a{color:#1b7a3a;font-weight:800}.pairs .b{color:#b03030;font-weight:800}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:4px}.days div{background:#fff;border:1px solid #e1ebf6;border-radius:6px;text-align:center;font-size:.72em;padding:1px}.days i{display:block;font-style:normal;color:#8aa;font-size:.8em}
-
-/* ===== ألوان المستخدمين + الوضع الداكن ===== */
-.bub{--c:#378ADD;background:color-mix(in srgb,var(--c) 13%,#fff);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-inline-start:5px solid var(--c);border-radius:16px;box-shadow:0 1px 3px #0a2a5a18}
-.row.me .bub{background:color-mix(in srgb,var(--c) 16%,#fff);border-radius:16px}
-.hd .nm{color:var(--c)}.bub.closed{background:color-mix(in srgb,var(--c) 6%,#f1f6ec)}
-.av{background:var(--c)}.pill.cat{background:color-mix(in srgb,var(--c) 20%,#fff);color:#2a3b52}
-.rb{border-inline-start:3px solid var(--c)}
-#thb{font-size:1.05em;padding:5px 10px}
-body.dk{--pri:#378ADD;--soft:#16304f;--bg:#0A1628;background:#0A1628;color:#E6F1FB}
-body.dk header{background:#0F2038;border-bottom:1px solid #1d3354}
-body.dk button{background:#12243d;border-color:#1d3354;color:#B5D4F4}
-body.dk button.pri{background:var(--amb);color:#0A1628;border-color:#b97a12}body.dk button.ok{background:#2c7a3a;color:#fff;border-color:#2c7a3a}
-body.dk .tools .on,body.dk .tabs .on,body.dk .chips .on{background:#378ADD;color:#fff;border-color:#378ADD}
-body.dk input,body.dk select,body.dk textarea{background:#12243d;border-color:#1d3354;color:#E6F1FB}
-body.dk input::placeholder{color:#5f7d9f}
-body.dk .card,body.dk .fsum div,body.dk .fc,body.dk .u-card,body.dk .legend{background:#12243d;border-color:#1d3354;color:#E6F1FB}
-body.dk .u-card.pend{background:#2a1f08;border-color:#5c4412}body.dk .center h2,body.dk .sec{color:#85B7EB}
-body.dk .u-card .info small,body.dk .fdh,body.dk .fsum div,body.dk .fc .nm2 small,body.dk .hrs2,body.dk .legend,body.dk .det .kv span{color:#7F9CC0}
-body.dk .fsum b,body.dk .hrs2 b{color:#85B7EB}
-body.dk .day span{background:#12243d;color:#7F9CC0}
-body.dk .bub{background:color-mix(in srgb,var(--c) 22%,#12243d);border-color:color-mix(in srgb,var(--c) 45%,transparent);box-shadow:none;color:#E6F1FB}
-body.dk .row.me .bub{background:color-mix(in srgb,var(--c) 38%,#12243d)}
-body.dk .bub.closed{background:color-mix(in srgb,var(--c) 8%,#12243d);opacity:.75}
-body.dk .hd .nm{color:color-mix(in srgb,var(--c) 62%,#fff)}
-body.dk .pill{background:#1d3354;color:#B5D4F4}body.dk .pill.al{background:#3a2a0a;color:#EF9F27}body.dk .pill.cat{background:color-mix(in srgb,var(--c) 30%,transparent);color:#E6F1FB}
-body.dk .tgl,body.dk .tg{color:#EF9F27}body.dk .note{color:#9DB0C6}body.dk .meta{color:#5f7d9f}body.dk .meta .ck{color:#6fd68f}
-body.dk .rb{background:#0F2038;color:#E6F1FB}body.dk .rb.me{background:#16304f}body.dk .rb b{color:#85B7EB}
-body.dk .reps{border-color:#1d3354}
-body.dk #comp{background:#0F2038;border-top:1px solid #1d3354;box-shadow:0 -4px 14px #0006}
-body.dk .upd.g{background:#10341f;color:#6fd68f}body.dk .upd.a{background:#3a2a0a;color:#EF9F27}body.dk .upd.r{background:#3a1414;color:#ff7b7b}
-body.dk .sp.on{background:#10341f;color:#6fd68f}body.dk .sp.off{background:#3a1414;color:#ff7b7b}body.dk .sp.mn{background:#3a2a0a;color:#EF9F27}
-body.dk .gch,body.dk .rchip{background:#1d3354;color:#B5D4F4}body.dk .rchip.admin{background:#378ADD;color:#fff}body.dk .rchip.operator{background:#10341f;color:#6fd68f}body.dk .rchip.pending{background:#EF9F27;color:#000}
-body.dk .det{background:#0F2038;border-color:#1d3354}body.dk .pairs div,body.dk .days div{background:#12243d;border-color:#1d3354;color:#E6F1FB}
-body.dk .pairs .a{color:#6fd68f}body.dk .pairs .b{color:#ff7b7b}
-body.dk td,body.dk th{border-color:#1d3354}body.dk .empty{color:#7F9CC0}body.dk .bad{color:#ff7b7b}body.dk .okm{color:#6fd68f}
-.hide{display:none!important}.empty{text-align:center;color:#6a7f99;margin:30px}
-/* private chat */
-#mcv{max-width:760px;margin:0 auto;padding:8px 12px 20px}
-.mcp{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:right;margin:5px 0;padding:9px 12px;border-radius:12px;font-weight:700}.mcp small{grid-column:1/-1;font-weight:400;color:#5b6f88;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mcp i{font-style:normal;background:#d92d20;color:#fff;border-radius:20px;padding:0 9px;font-size:.85em}
-.mch{display:flex;gap:8px;align-items:center;margin:4px 0 8px;font-weight:800;color:var(--pri)}
-.mcl{display:flex;flex-direction:column;gap:7px;height:calc(100dvh - 270px);min-height:220px;overflow:auto;background:#fff;border:1px solid #D6E4F3;border-radius:14px;padding:12px}
-.mcb{align-self:flex-end;max-width:82%;background:#eef2f6;border-radius:14px;padding:6px 12px;white-space:pre-wrap;overflow-wrap:anywhere}.mcb.me{align-self:flex-start;background:#d4e8fb}.mcb b{display:block;font-size:.8em;color:var(--pri)}.mcb small{font-size:.72em;color:#5b6f88}
-.mci{display:flex;gap:6px;margin-top:8px;padding-bottom:env(safe-area-inset-bottom)}.mci textarea{flex:1;resize:none}
-body.dk .mcl{background:#0F2038;border-color:#1d3354}body.dk .mcb{background:#16304f;color:#E6F1FB}body.dk .mcb.me{background:#1f4a75}body.dk .mcb small,body.dk .mcp small{color:#9DB0C6}body.dk .mcb b,body.dk .mch{color:#85B7EB}
-/* station */
-#stv{max-width:760px;margin:0 auto;padding:8px 12px 60px}
-.stb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.stb button{flex:1;border-radius:12px;padding:9px}.stb .on{background:var(--pri);color:#fff}
-.warn{background:#ffd6d6;color:#8a0000;border:2px solid #d64545;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:800;text-align:center}
-.offl{background:#b00020;color:#fff;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:800;text-align:center}
-.sfc{background:#fff;border:1px solid #D6E4F3;border-radius:14px;margin:8px 0;padding:10px 12px;border-inline-start:6px solid #3aa655}.sfc.sec{border-inline-start-color:var(--amb);background:#FFF9EC}
-.sfc .nm{font-weight:800;color:var(--pri);margin-bottom:6px}.sfc .fr{display:grid;grid-template-columns:96px 1fr auto;gap:6px;align-items:center}.sfc .fr2{margin-top:6px}
-.sfc button.go{background:#d92d20;border-color:#a01c12;color:#fff}.sfc button.rt{background:#92d050;border-color:#5f9c28;color:#000}
-.arc{background:#f1f6ec;border:1px solid #cfe0bd;border-radius:12px;padding:6px 10px;margin:5px 0;font-size:.9em}
-.stf{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:6px 0;align-items:center}
-body.dk .sfc{background:#12243d;border-color:#1d3354;color:#E6F1FB}body.dk .sfc.sec{background:#2a1f08}body.dk .arc{background:#10241a;border-color:#1d3354;color:#E6F1FB}
-body.dk .warn{background:#3a1414;color:#ff9b9b;border-color:#8a2a2a}
-.sfc.on{background:#e4f6df;border-color:#3aa655}.sfc.off{background:#ffe3e0;border-color:#d92d20}.sfc.na{border-inline-start-color:#9aa9ba}
-.sfc .nm .sp{float:left}.sfc.old{opacity:.72}
-.gsec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:var(--pri);margin:16px 0 4px;padding-bottom:4px;border-bottom:2px solid #D6E4F3}.gsec b{flex:1;font-size:1.05em}
-.sp.na{background:#e9edf2;color:#4a5a70}
-/* control link */
-#toast{pointer-events:none;width:max-content}
-#ctlb{max-width:760px;margin:0 auto;padding:0 12px}.clk{border-radius:12px;padding:6px 12px;margin:6px 0;font-weight:700;font-size:.9em;text-align:center}.clk.g{background:#d9f2c4;color:#2c5a0b}.clk.r{background:#ffd6d6;color:#8a0000;border:1px solid #d64545;line-height:1.7}
-body.dk .sfc.on{background:#10341f;border-color:#2f8f52}body.dk .sfc.off{background:#3a1414;border-color:#c24040}body.dk .sfc.sec{border-color:#5c4412}body.dk .gsec{color:#85B7EB;border-color:#1d3354}body.dk .sp.na{background:#1d3354;color:#B5D4F4}body.dk .clk.g{background:#10341f;color:#6fd68f}body.dk .clk.r{background:#3a1414;color:#ff9b9b;border-color:#8a2a2a}
+@font-face{font-family:Cairo;src:url(fonts/cairo-arabic-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Cairo;src:url(fonts/cairo-latin-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2012-206F,U+2190-2193,U+2212}
+:root{--co:#2340d8;--co2:#2340d8;--on:#fff;--sub:#dfe4ff;--bg:#eff0f6;--cd:#fff;--ink:#141a3a;--mut:#5d6484;--ln:#e0e3ef;--fl:#eceefa;--lk:#2340d8;--dk:#141a3a;--dkt:#fff;--gr:#1b9b52;--grt:#137a3e;--grb:#ddf4e5;--rd:#d83a2e;--rdt:#c42b20;--rdb:#fde5e2;--am:#ffd98a;--amb:#ffe9bd;--amt:#6d4300;--sh:0 2px 8px #1a237012}
+body.dk{--co2:#1c2f9e;--bg:#0d1129;--cd:#191f42;--ink:#eef0fb;--mut:#a7aecf;--ln:#2c3462;--fl:#262e5a;--lk:#aebcff;--dk:#eef0fb;--dkt:#141a3a;--gr:#1f8a4c;--grt:#74dc9d;--grb:#123a2a;--rd:#cf3f34;--rdt:#ff9a90;--rdb:#451d26;--am:#5a4210;--amb:#4a3a14;--amt:#ffd98a;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;font:500 16px/1.6 Cairo,"Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+.hide{display:none!important}
+.ic{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none;vertical-align:-.32em}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;background:var(--fl);color:var(--lk);border-radius:15px;padding:8px 16px;min-height:44px}
+button:disabled{opacity:.5;cursor:default}button.pri{background:var(--co);color:#fff}button.ok,button.rt{background:var(--gr);color:#fff}button.go,button.cxa{background:var(--rd);color:#fff}
+:focus-visible{outline:3px solid #7b90ff;outline-offset:2px}
+input,select,textarea{font:inherit;font-weight:600;font-size:16px;color:var(--ink);background:var(--fl);border:2px solid transparent;border-radius:15px;padding:8px 13px;width:100%;min-height:46px}
+input:focus,select:focus,textarea:focus{border-color:var(--co);outline:0}input::placeholder,textarea::placeholder{color:var(--mut);font-weight:500}
+select{appearance:none;padding-inline-end:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237681b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px;background-position:left 10px center;text-overflow:ellipsis}
+option{background:var(--cd);color:var(--ink)}
+label{display:block;font-weight:700;font-size:14px;color:var(--mut);margin:12px 0 5px}a{color:var(--lk)}
+.err{color:var(--rdt);font-size:14px;font-weight:600;min-height:1.4em;margin-top:6px}.bad{color:var(--rdt)}.okm{color:var(--grt)}
+.card{background:var(--cd);border-radius:22px;padding:16px;margin:0 16px 12px;box-shadow:var(--sh)}
+/* الدخول */
+#v-auth,#v-wait{min-height:100dvh;background:var(--co2);display:grid;align-content:center;padding:24px 16px}
+.center{width:100%;max-width:420px;margin:0 auto;padding:26px 22px;border-radius:30px;box-shadow:0 20px 50px #0a124a55}.center h2{margin:0 0 6px;font-size:25px;font-weight:800;text-align:center}
+.brand{color:#fff;text-align:center;margin-bottom:18px;font-size:15px;color:var(--sub)}.brand .ic{width:58px;height:58px;display:block;margin:0 auto 8px;padding:13px;border-radius:20px;background:#ffffff26;color:#fff}.brand b{display:block;font-size:27px;font-weight:800;color:#fff;line-height:1.3}
+#a-go{width:100%;margin-top:6px;font-size:17px;min-height:52px}
+/* الرأس الأزرق */
+header{position:sticky;top:0;z-index:5;background:var(--co2);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(20px,calc(50vw - 360px)) 2px;min-height:58px;display:flex;align-items:center;gap:10px}
+header h1{flex:1;margin:0;font-size:24px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}header button{background:#ffffff26;color:#fff;border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
+.bl{background:var(--co2);color:#fff;display:flow-root;border-radius:0 0 28px 28px;padding:0 max(20px,calc(50vw - 360px)) 28px}
+.hx{background:var(--co2);color:#fff;border-radius:0 0 28px 28px;margin:-28px calc(50% - 50vw) 14px;padding:4px max(20px,calc(50vw - 360px)) 20px}
+.hx .big{display:flex;align-items:center;gap:16px;margin-top:4px}.hx .big b{font-size:56px;font-weight:800;line-height:1.05}.hx .big span{font-size:18px;font-weight:700;line-height:1.5}.hx small{display:block;font-size:14px;font-weight:500;color:var(--sub)}
+.prog{height:12px;border-radius:6px;display:flex;gap:3px;overflow:hidden;margin-top:12px}.prog i{min-width:2px}.lg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:14px;font-weight:600;margin-top:6px}.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--k);margin-inline-end:6px}
+.srch{position:relative;margin-top:14px}.srch .ic{position:absolute;inset:14px 14px auto auto;width:20px;height:20px;color:var(--mut)}.srch input{background:var(--cd);padding-inline-start:44px;border-radius:17px;min-height:50px}
+.upd{font-size:13.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}.upd b{font-weight:700;color:#fff}.upd b::before,.clk.g::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#7df0a8;margin-inline-end:7px}.upd.a b::before{background:#ffc857}.upd.r b::before{background:#ff8478}
+.clk.g{font-size:14px;color:var(--sub)}.clk.r{background:var(--rdb);color:var(--rdt);border-radius:16px;padding:9px 14px;margin:6px 0 2px;font-weight:700;font-size:14.5px;line-height:1.65}
+#newb{width:100%;background:#fff;color:#2340d8;border-radius:17px;min-height:50px;font-size:17px;font-weight:800;margin-top:12px}
+/* الشريط السفلي */
+.tabs,.stb{position:fixed;inset:auto 0 0;z-index:6;margin:0 auto;max-width:760px;display:flex;background:var(--cd);border-radius:26px 26px 0 0;box-shadow:0 -4px 18px #1a237022;padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+.tabs button,.stb button{flex:1;background:none;color:var(--mut);font-size:12.5px;font-weight:600;line-height:1.4;padding:0 1px;min-height:54px;border-radius:14px;white-space:nowrap}
+.nb{position:relative;display:grid;place-items:center;width:52px;height:30px;border-radius:15px;margin:0 auto 1px}.nb .ic{width:24px;height:24px}.tabs .on,.stb .on{color:var(--lk);font-weight:800}.on .nb{background:var(--fl)}
+.bdg{position:absolute;top:-4px;left:3px;min-width:19px;height:19px;border-radius:10px;background:var(--rd);color:#fff;font-size:12px;line-height:19px;font-weight:700;text-align:center;padding:0 5px}
+#app,#fdv,#mcv,#stv,#acc,#admw{max-width:760px;margin:0 auto;padding:0 16px calc(100px + env(safe-area-inset-bottom))}#app{padding:0 0 calc(100px + env(safe-area-inset-bottom))}#mcv,#acc,#admw{padding-top:14px}
+.tools,.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 10px;max-width:760px;margin:0 auto}.chips{padding:0 0 12px}.tools button,.chips button{background:var(--cd);color:var(--ink);border-radius:22px;padding:4px 16px;font-size:14.5px;min-height:40px}.tools .on,.chips .on{background:var(--dk);color:var(--dkt)}
+/* التبليغات */
+.day{text-align:center;margin:12px 0 10px}.day span{font-size:13.5px;font-weight:700;color:var(--mut)}
+.row{padding:0 16px 0 46px;margin-bottom:12px}.row.me{padding:0 46px 0 16px}
+.bub{--nc:color-mix(in srgb,var(--c) 72%,var(--ink));background:var(--cd);border-radius:24px 24px 24px 8px;padding:13px 17px;box-shadow:var(--sh)}.row.me .bub{border-radius:24px 24px 8px 24px;background:var(--co2);color:#fff;--nc:#fff;--mut:#dfe4ff;--fl:#ffffff2b;--lk:#fff;--ink:#fff;--rdt:#ffc9c3;--grt:#a8f5c5}.bub.al:not(.x){background:var(--am);--nc:var(--ink)}.row.me .bub.al{background:var(--co2);--nc:#fff}
+.bub.closed{opacity:.78}.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:13.5px;font-weight:600}.hd .nm{font-size:16.5px;font-weight:800;color:var(--nc)}.hd time{margin-inline-start:auto}.hd .k{font-weight:800}
+.body{font-size:16.5px;font-weight:600;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 4px}.tgl{font-weight:700;font-size:15px}.tgl .ic{width:18px;height:18px}.note{font-size:14px;color:var(--mut);margin:2px 0}
+.reps{display:grid;gap:5px;margin-top:6px}.rb{background:color-mix(in srgb,var(--cd) 35%,var(--fl));border-radius:12px;padding:4px 12px;font-size:14.5px;overflow-wrap:anywhere}.al .rb{background:#ffffff8c}body.dk .al .rb{background:#ffffff1f}.row.me .rb{background:#ffffff26}.rb b{font-weight:800}.rb small{opacity:.8;margin-inline-end:8px}
+.meta{font-size:13.5px;font-weight:700;margin-top:6px}.meta .ck{color:var(--grt)}.meta .cxl{color:var(--rdt)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.acts button{min-height:40px;padding:3px 17px;font-size:14.5px;border-radius:14px}.bub.al:not(.x) .acts [data-tg]{background:#141a3a14;color:var(--ink)}.row.me .acts [data-tg]{background:#ffffff2e;color:#fff}.acts .cxa{background:var(--rd)}
+.rrow{display:flex;gap:8px;margin-top:9px}.rrow input{background:var(--cd);color:var(--ink)}.row.me .rrow input{background:#ffffff26}.row.me .rrow input::placeholder{color:#dfe4ff}.row.me .rrow .pri{background:#fff;color:#2340d8}
+.empty{text-align:center;color:var(--mut);margin:34px 16px}
+/* نافذة الإرسال */
+#shade{position:fixed;inset:0;background:#0a0f2a80;z-index:7}
+#comp{position:fixed;inset:auto 0 0;z-index:8;max-width:760px;margin:0 auto;background:var(--cd);border-radius:28px 28px 0 0;padding:16px 20px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;box-shadow:0 -10px 40px #0a0f2a55}
+#comp h2{margin:0;font-size:21px;font-weight:800;flex:1}#comp .r{display:flex;gap:9px;margin-top:10px}#comp .r>*{flex:1}#comp textarea{resize:vertical;min-height:96px}#comp #c-go{min-height:52px;font-size:17px}.xb{width:44px;padding:0;flex:none!important;display:grid;place-items:center;border-radius:50%}
+#comp .srch{margin-top:0}#comp .srch input{background:var(--fl)}#comp .r label{margin-top:0}
+.pks{display:flex;flex-wrap:wrap;gap:7px}.pks:not(:empty){margin-bottom:9px}.pks button{background:var(--co);color:#fff;border-radius:22px;min-height:40px;padding:4px 14px;font-size:14.5px;text-align:start}.pks .ic{width:16px;height:16px;margin-inline-start:6px}
+.pkl{max-height:196px;overflow:auto;margin-top:6px}.pkl button{display:block;width:100%;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--ln);text-align:start;padding:6px 10px;line-height:1.45}.pkl small{display:block;color:var(--mut);font-weight:500;font-size:13.5px}
+/* المغذيات */
+.fc,.sfc{background:var(--cd);border-radius:22px;margin-bottom:10px;box-shadow:var(--sh);overflow:hidden}
+.hd2{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer}.nm2{flex:1}.nm2 b{display:block;font-size:17.5px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}.nm2 small{display:block;font-size:13.5px;color:var(--mut)}
+.hrs2{text-align:center;font-size:12.5px;line-height:1.35;color:var(--mut);flex:none}.hrs2 b{display:block;font-size:17.5px;color:var(--ink)}
+.sp{font-weight:700}.sp.on{color:var(--grt)}.sp.off{color:var(--rdt)}.sp.mn,.sp.na{color:var(--mut)}
+.det{display:none;padding:2px 16px 14px;font-size:14.5px}.open .det{display:block}.kv{display:grid;grid-template-columns:1fr 1fr;gap:3px 14px;background:var(--fl);border-radius:15px;padding:10px 14px;margin-bottom:10px}.kv span{color:var(--mut)}
+.pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0 10px}.pairs div{border-radius:10px;text-align:center;font-size:13px;font-weight:700;padding:3px 1px}.pairs .a{background:var(--grb);color:var(--grt)}.pairs .b{background:var(--rdb);color:var(--rdt)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:5px}.days div{background:var(--fl);border-radius:9px;text-align:center;font-size:12.5px;font-weight:700;padding:2px 0}.days i{display:block;font-style:normal;font-size:11.5px;font-weight:500;color:var(--mut)}
+#fmore{width:100%}
+/* المحطة */
+.sfc .top{width:100%;background:none;color:inherit;border-radius:0;display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:start}.sfc .nm{flex:1}.sfc .nm b{display:block;font-size:18px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}.sfc .nm .sp,.sfc .nm small{display:block;font-size:14px}.sfc .nm small{color:var(--mut);font-weight:500}
+.si{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:#6d7492;color:#fff}.si .ic{width:23px;height:23px}.sfc.on .si{background:var(--gr)}.sfc.off .si{background:var(--rd)}.sfc.old .si{opacity:.55}
+.sfc .ctl{padding:0 16px 14px}.fr{display:grid;grid-template-columns:auto 1fr auto;gap:8px}.fr input[type=time]{width:auto;min-width:108px;text-align:center;padding-inline:8px}.fr2{margin-top:8px}.fr button{padding-inline:20px}.sec1 .fr{grid-template-columns:1fr 1.3fr}.fr label{margin:0;grid-column:1/-1;font-size:14px}.sec1 .fr input{width:100%}.top>.ic{width:20px;height:20px;color:var(--mut);transition:transform .15s}.top[aria-expanded=true]>.ic{transform:rotate(180deg)}.grp{align-items:center;padding-top:2px}.grp button{min-width:46px;padding-inline:14px}[data-sadd]{background:var(--cd)}
+.tag{display:inline-block;border-radius:14px;padding:2px 12px;font-size:13.5px;font-weight:700;background:var(--amb);color:var(--amt);margin-top:3px}
+.gsec{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:16px 4px 8px;font-size:14px}.gsec b{flex:1;font-size:18px;font-weight:800;white-space:nowrap}
+.sec{font-size:18px;font-weight:800;margin:22px 4px 8px}.arc{background:var(--cd);border-radius:18px;padding:10px 16px;margin-bottom:8px;font-size:14.5px}.arc.rj{background:var(--rdb)}
+.warn,.offl,.rjb{border-radius:18px;padding:11px 16px;margin:0 0 10px;font-weight:700;font-size:15px}.warn{background:var(--amb);color:var(--amt)}.offl{background:var(--rd);color:#fff}.rjb{background:var(--rdb);color:var(--rdt);display:grid;gap:5px}.rjb button{justify-self:start;background:var(--rd);color:#fff}
+.stf{display:grid;grid-template-columns:1fr 1fr 46px;gap:8px;margin-bottom:8px}.stf input{background:var(--cd)}.stf button{padding:0;color:var(--rdt)}
+/* المحادثة */
+.mcp{display:grid;grid-template-columns:44px 1fr auto;gap:0 12px;align-items:center;width:100%;text-align:start;background:var(--cd);color:var(--ink);border-radius:20px;margin-bottom:8px;padding:10px 14px;box-shadow:var(--sh)}.mcp .av{grid-row:1/3;width:44px;height:44px;border-radius:50%;background:var(--fl);color:var(--lk);display:grid;place-items:center}.mcp i{font-style:normal;background:var(--rd);color:#fff;border-radius:11px;min-width:22px;text-align:center;font-size:13px;padding:0 6px}.mcp small{grid-column:2/4;color:var(--mut);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mch{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-bottom:10px}.mch button{background:var(--cd)}
+.mcl{display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 350px);min-height:230px;overflow:auto;padding:2px 0}.mcb{align-self:flex-end;max-width:84%;background:var(--cd);border-radius:20px 20px 20px 7px;padding:8px 15px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:var(--sh)}.mcb.me{align-self:flex-start;background:var(--co2);color:#fff;border-radius:20px 20px 7px 20px}.mcb b{display:block;font-size:13.5px;font-weight:800;color:var(--lk)}.mcb.me b,.mcb.me small{color:var(--sub)}.mcb small{font-size:12.5px;color:var(--mut)}
+.mci{display:flex;gap:8px;margin-top:10px;align-items:end}.mci textarea{resize:none;background:var(--cd);min-height:52px}.mci button{min-height:52px;flex:none;padding-inline:22px}
+/* حسابي وإدارة الحسابات */
+.mecard{text-align:center;padding:20px 16px}.mecard .av{width:66px;height:66px;border-radius:50%;background:var(--co);color:#fff;display:grid;place-items:center;font-size:29px;font-weight:800;margin:0 auto 8px}.mecard #who{font-size:18px;font-weight:800}
+.mrow{display:flex;align-items:center;gap:14px;width:100%;background:var(--cd);color:var(--ink);border-radius:18px;padding:10px 16px;min-height:58px;margin-bottom:8px;box-shadow:var(--sh);font-size:16.5px;text-align:start}.mrow .ic{width:24px;height:24px;color:var(--lk)}#b-out,#b-out .ic{color:var(--rdt)}#acc .card{margin:0 0 12px}
+#admw>button{background:var(--cd);margin-bottom:4px}
+.u-card{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--cd);border-radius:20px;padding:12px 15px;margin-bottom:8px;box-shadow:var(--sh)}.u-card.pend{background:var(--amb)}.u-card .info{flex:1 1 190px}.u-card .info b{display:block;font-weight:800;line-height:1.5}.u-card .info small{color:var(--mut)}.u-card select{width:auto;flex:1 1 130px}.u-card button{min-width:44px;padding-inline:12px;font-size:14.5px}.u-card [data-del],.u-card [data-bl]{color:var(--rdt)}
+.rchip{display:inline-block;border-radius:11px;padding:0 10px;font-size:13px;font-weight:700;background:var(--fl);color:var(--lk)}.rchip.admin{background:var(--co);color:#fff}.rchip.operator{background:var(--grb);color:var(--grt)}.rchip.pending{background:var(--am);color:var(--amt)}.rchip.blocked{background:var(--rdb);color:var(--rdt)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#adm .card{margin:0 0 8px}.wide{width:100%;margin-top:8px}.legend{font-size:14px;color:var(--mut);line-height:1.8;margin:16px 4px}
+table{width:100%;border-collapse:collapse;margin:6px 0}td,th{border-bottom:1px solid var(--ln);padding:6px;text-align:center;font-size:14.5px}
+#toast{position:fixed;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;background:#137a3e;color:#fff;border-radius:18px;padding:11px 20px;font-weight:700;font-size:15.5px;line-height:1.6;box-shadow:0 8px 26px #0a0f2a66;width:max-content;max-width:92vw;text-align:center;display:none;pointer-events:none}#toast.bad{background:#b3261b}
+@media(max-width:350px){.tabs button,.stb button{font-size:11.5px}.nb{width:44px}.hx .big b{font-size:46px}}
+@media(prefers-reduced-motion:no-preference){#comp{animation:up .22s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 </style></head><body>
-<div id="v-auth" class="hide"><div class="card center">
- <h2>🔔 تبليغات السيطرة</h2>
- <div id="nmw" class="hide"><label>الاسم (يظهر مع تبليغاتك)</label><input id="a-name" autocomplete="name"></div>
- <label>رقم الهاتف أو البريد الإلكتروني (أو اسم المحطة)</label><input id="a-mail" type="text" autocomplete="username" dir="ltr" inputmode="email">
- <label>كلمة السر</label><input id="a-pw" type="password" autocomplete="current-password" dir="ltr">
- <div class="err" id="a-err"></div>
- <button class="pri" id="a-go" style="width:100%;margin-top:6px">دخول</button>
- <p style="text-align:center"><a href="#" id="a-sw">ليس لديك حساب؟ إنشاء حساب</a></p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0"/></symbol><symbol id="i-belloff" viewBox="0 0 24 24"><path d="M8 4.6A6 6 0 0 1 18 9c0 6 2.500 7 2.500 7H8M6.200 8C6 15 3.500 16 3.500 16M10 20a2.200 2.200 0 0 0 4 0M3 3l18 18"/></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.500 5 13.500h6l-1 8 8-11h-6z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.500 2.500 20h19zM12 10v4.500M12 17v.4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c.6-4.400 4-6 8-6s7.400 1.600 8 6"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.500 6.500a4 4 0 0 1 5-1.500l-2.700 2.700 1.500 1.500L21 6.500a4.500 4.500 0 0 1-6 5.500l-7.500 8-3-3 8-7.500a4 4 0 0 1 2-3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5.500l3.500 2"/></symbol><symbol id="i-team" viewBox="0 0 24 24"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2.500 20c.5-4 3-5.500 6.500-5.500s6 1.500 6.500 5.500M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.800c2 .7 3.200 2.300 3.500 5.200"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M7 21 12 3l5 18M8.500 15h7M4 8h16M4 8v2M20 8v2"/></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M6.500 7a8 8 0 1 0 11 0"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21M12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM10 12h4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M8 19a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9M11.300 11.300 20 3M16 6.500l3 3"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M4 12h11M8 8l-4 4 4 4"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M5 19l1.700-1.700M17.300 6.700 19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol><symbol id="i-trf" viewBox="0 0 24 24"><path d="M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 21a5 5 0 1 0 0-10 5 5 0 0 0 0 10"/></symbol><symbol id="i-plant" viewBox="0 0 24 24"><path d="M4 20V9l5 3V9l5 3V4h5v16zM3 20h18"/></symbol></defs></svg>
+<div id="v-auth" class="hide"><div class="brand"><svg class="ic"><use href="#i-bolt"/></svg><b>تبليغات السيطرة</b>المحطات والمسؤولون والسيطرة في مكان واحد</div><div class="card center">
+ <h2 id="a-h">تسجيل الدخول</h2>
+ <div id="nmw" class="hide"><label for="a-name">الاسم (يظهر مع تبليغاتك)</label><input id="a-name" autocomplete="name"></div>
+ <label for="a-mail">رقم الهاتف أو البريد الإلكتروني (أو اسم المحطة)</label><input id="a-mail" type="text" autocomplete="username" dir="ltr" inputmode="email">
+ <label for="a-pw">كلمة السر</label><input id="a-pw" type="password" autocomplete="current-password" dir="ltr">
+ <div class="err" id="a-err" role="alert"></div>
+ <button class="pri" id="a-go">دخول</button>
+ <p style="text-align:center;margin:16px 0 0"><a href="#" id="a-sw">ليس لديك حساب؟ إنشاء حساب</a></p>
 </div></div>
-<div id="v-wait" class="hide"><div class="card center"><h2>⏳ بانتظار الموافقة</h2><p style="text-align:center">تم إنشاء حسابك. يحتاج موافقة المدير قبل ما تقدر ترسل أو تشوف التبليغات.</p><p style="text-align:center"><button id="w-out">تسجيل الخروج</button> <button id="w-re">تحديث</button></p></div></div>
-<div id="toast"></div>
+<div id="v-wait" class="hide"><div class="card center"><h2>بانتظار الموافقة</h2><p style="text-align:center">تم إنشاء حسابك. يحتاج موافقة المدير قبل أن ترسل التبليغات أو تراها.</p><p style="text-align:center"><button id="w-out">تسجيل الخروج</button> <button class="pri" id="w-re">تحديث</button></p></div></div>
+<div id="toast" role="status"></div>
 <div id="v-app" class="hide">
- <header><h1>🔔 تبليغات السيطرة</h1><span class="who" id="who"></span><button id="thb" title="الوضع الفاتح / الداكن">🌙</button><button id="b-adm" class="hide">👥</button><button id="b-ntf" title="تفعيل الإشعارات">🔕</button><button id="b-pw" title="تغيير كلمة السر">🔑</button><button id="b-out">خروج</button></header>
- <div id="adm" class="card hide"></div>
- <div class="tabs hide" id="tabs"><button id="t-chat" class="on">💬 التبليغات</button><button id="t-msg" class="hide">✉ المحادثة<span id="n-msg" class="bdg hide"></span></button><button id="t-inc">🚨 الحوادث<span id="n-inc" class="bdg hide"></span></button><button id="t-fd">⚡ المغذيات</button></div>
- <div id="ctlb" role="status"></div>
+ <header><h1 id="ttl">التبليغات</h1><button id="b-arc" class="hide" title="الأرشيف" aria-label="الأرشيف"><svg class="ic"><use href="#i-box"/></svg></button><button id="b-ntf" title="تفعيل الإشعارات" aria-label="تفعيل الإشعارات"><svg class="ic"><use href="#i-belloff"/></svg></button></header>
+ <div class="bl"><div id="ctlb" role="status"></div><button id="newb" class="hide"></button></div>
+ <div class="tabs hide" id="tabs"><button id="t-chat" class="on"><span class="nb"><svg class="ic"><use href="#i-bell"/></svg></span>التبليغات</button><button id="t-inc"><span class="nb"><svg class="ic"><use href="#i-warn"/></svg><span id="n-inc" class="bdg hide"></span></span>الحوادث</button><button id="t-fd"><span class="nb"><svg class="ic"><use href="#i-bolt"/></svg></span>المغذيات</button><button id="t-msg" class="hide"><span class="nb"><svg class="ic"><use href="#i-chat"/></svg><span id="n-msg" class="bdg hide"></span></span>المحادثة</button><button id="t-me"><span class="nb"><svg class="ic"><use href="#i-user"/></svg></span>حسابي</button></div>
  <div class="tools"><button id="f-open" class="on">المفتوحة <span id="n-open"></span></button><button id="f-all">الكل</button></div>
  <div id="fdv" class="hide"></div>
  <div id="stv" class="hide"></div>
  <div id="mcv" class="hide"></div>
  <div id="app"><div id="list"></div></div>
- <div id="comp"><div class="in" id="cin">
+ <div id="acc" class="hide"><div class="card mecard"><div class="av" id="me-av"></div><div id="who"></div></div>
+  <button class="mrow hide" id="b-adm"><svg class="ic"><use href="#i-team"/></svg>إدارة الحسابات</button><button class="mrow" id="thb"></button><button class="mrow" id="b-pw"><svg class="ic"><use href="#i-key"/></svg>تغيير كلمة السر</button><button class="mrow" id="b-out"><svg class="ic"><use href="#i-out"/></svg>تسجيل الخروج</button></div>
+ <div id="admw" class="hide"><button id="adm-b">رجوع إلى حسابي</button><div id="adm"></div></div>
+ <div id="shade" class="hide"></div>
+ <div id="comp" class="hide" role="dialog" aria-labelledby="c-h"><div class="r" style="margin:0;align-items:center"><h2 id="c-h"></h2><button class="xb" id="c-x" aria-label="إغلاق"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div id="ctlc"></div>
-  <div class="r"><select id="c-k"><option>تبليغ</option><option>تنبيه</option></select><select id="c-c"></select></div>
-  <div class="r hide" id="c-tw"><select id="c-sub"><option>محطة</option><option>مغذي</option></select><input id="c-tg" placeholder="اسم المحطة أو المغذي"></div>
-  <div class="r hide" id="c-lw"><input id="c-ln" placeholder="رقم الخط"><input id="c-al" placeholder="رقم خط التغذية البديلة (إن وجد)"></div>
-  <div class="r"><input id="c-tx" placeholder="اكتب التبليغ هنا…" style="flex:3"><button class="pri" id="c-go">إرسال</button></div>
- </div></div>
+  <div class="r"><select id="c-k" aria-label="النوع"><option>تبليغ</option><option>تنبيه</option></select><select id="c-c" aria-label="الصنف"></select></div>
+  <div class="r hide" id="c-tw"><select id="c-sub" aria-label="محطة أو مغذي"><option>محطة</option><option>مغذي</option></select><input id="c-tg" placeholder="اسم المحطة أو المغذي"></div>
+  <div class="r hide" id="c-lw"><input id="c-ln" placeholder="رقم الخط"><input id="c-al" placeholder="خط بديل (إن وجد)"></div>
+  <div class="hide" id="c-pk"><label for="c-fq">المغذي</label><div class="pks" id="c-sel"></div><div class="srch"><svg class="ic"><use href="#i-search"/></svg><input id="c-fq" autocomplete="off" placeholder="ابحث باسم المغذي أو المحطة"></div><div class="pkl" id="c-fl"></div>
+   <div class="r"><div><label for="c-t1">من الساعة</label><input type="time" id="c-t1"></div><div><label for="c-t2">إلى الساعة</label><input type="time" id="c-t2"></div></div></div>
+  <div class="r"><textarea id="c-tx" rows="3" placeholder="اكتب التبليغ هنا…" aria-label="نص التبليغ"></textarea></div>
+  <div class="err" id="c-er" role="alert"></div>
+  <div class="r" style="margin-top:4px"><button class="pri" id="c-go">إرسال</button></div>
+ </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script>
-const $=s=>document.querySelector(s),CATS=['حوادث','إطفاءات','تبليغات عامة','حرف حمل','استثناءات'],ROLE_L={station:'محطة',admin:'مدير',operator:'السيطرة',supervisor:'مسؤول',viewer:'مشاهد',pending:'بانتظار الموافقة',blocked:'موقوف'};
+const $=s=>document.querySelector(s),ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`,CATS=['حوادث','إطفاءات','تبليغات عامة','حرف حمل','استثناءات'],ROLE_L={station:'محطة',admin:'مدير',operator:'السيطرة',supervisor:'مسؤول',viewer:'مشاهد',pending:'بانتظار الموافقة',blocked:'موقوف'};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toMail=v=>v.includes('@')?v:v.replace(/\s+/g,'')+'@users.notices.local',disp=e=>String(e||'').replace('@users.notices.local','');
 const dg=s=>String(s||'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6F0),MINPW=8;
@@ -180,14 +150,25 @@ const stIs=(u,s)=>u.station_id&&s.id?u.station_id===s.id:stNorm(u.station)===stN
 const newPw=()=>Array.from(crypto.getRandomValues(new Uint32Array(8)),x=>x%10).join('');
 let stPw=[];
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let sPoll=null,me=null,prof=null,notices=[],replies={},filt='open',mode='in',ch=null,seen=new Set(),first=true,poll=null;
+let lastU='',compOn=false,sPoll=null,me=null,prof=null,notices=[],replies={},filt='open',mode='in',ch=null,seen=new Set(),first=true,poll=null;
 const pad=n=>String(n).padStart(2,'0'),nowD=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())},nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 function show(id){['v-auth','v-wait','v-app'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id))}
 const INC=['حوادث','إطفاءات'],isInc=n=>INC.includes(n.cat);
 function fillCats(){const L=tab==='inc'?INC:CATS.filter(c=>!INC.includes(c));$('#c-c').innerHTML=L.map(c=>`<option${c==='تبليغات عامة'||(tab==='inc'&&c==='حوادث')?' selected':''}>${c}</option>`).join('');cc()}
-function cc(){const h=$('#c-c').value==='حوادث';$('#c-tw').classList.toggle('hide',!h);$('#c-lw').classList.toggle('hide',!(h&&$('#c-sub').value==='محطة'))}
-$('#c-c').onchange=cc;$('#c-sub').onchange=cc;
-$('#a-sw').onclick=e=>{e.preventDefault();mode=mode==='in'?'up':'in';$('#nmw').classList.toggle('hide',mode==='in');$('#a-go').textContent=mode==='in'?'دخول':'إنشاء حساب';$('#a-sw').textContent=mode==='in'?'ليس لديك حساب؟ إنشاء حساب':'لديك حساب؟ تسجيل الدخول';$('#a-err').textContent=''};
+function cc(){const h=$('#c-c').value==='حوادث';$('#c-tw').classList.toggle('hide',!h);$('#c-lw').classList.toggle('hide',!(h&&$('#c-sub').value==='محطة'));const k=isPk();$('#c-pk').classList.toggle('hide',!k);$('#c-tx').rows=k?1:3;$('#c-tx').placeholder=k?'ملاحظة (اختياري)':'اكتب التبليغ هنا…';$('#c-er').textContent='';if(k){pkDraw();if(!snap)fLoad().then(pkDraw,pkDraw)}}
+const PK=['حرف حمل','استثناءات'],isPk=()=>PK.includes($('#c-c').value);let pkSel=[];
+const pkKey=r=>r[0]+' — '+r[1];
+function pkDraw(){
+  $('#c-sel').innerHTML=pkSel.map((k,i)=>`<button data-pkx="${i}" aria-label="إزالة ${esc(k)}">${esc(k)}${ic('x')}</button>`).join('');
+  const q=$('#c-fq').value.trim(),n=stNorm(q),el=$('#c-fl');
+  if(!snap){el.innerHTML='<div class="note">لم تصل قائمة المغذيات من برنامج السيطرة بعد.</div>';return}
+  if(!q&&pkSel.length){el.innerHTML='';return}
+  const L=snap.F.map((r,i)=>[r,i]).filter(([r])=>!pkSel.includes(pkKey(r))&&(!n||stNorm(r[0]).includes(n)||stNorm(r[1]).includes(n)));
+  el.innerHTML=L.slice(0,60).map(([r,i])=>`<button data-pk="${i}">${esc(r[0])}<small>${esc(r[1])}، مجموعة ${esc(r[2])}</small></button>`).join('')+(L.length>60?'<div class="note">اكتب جزءاً من الاسم لتظهر البقية.</div>':'')||'<div class="note">لا توجد نتائج</div>'
+}
+
+$('#c-c').onchange=cc;$('#c-fq').oninput=pkDraw;$('#c-pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pk){pkSel.push(pkKey(snap.F[+b.dataset.pk]));$('#c-fq').value='';$('#c-er').textContent=''}else pkSel.splice(+b.dataset.pkx,1);pkDraw()};$('#c-sub').onchange=cc;
+$('#a-sw').onclick=e=>{e.preventDefault();mode=mode==='in'?'up':'in';$('#nmw').classList.toggle('hide',mode==='in');$('#a-h').textContent=mode==='in'?'تسجيل الدخول':'حساب جديد';$('#a-go').textContent=mode==='in'?'دخول':'إنشاء حساب';$('#a-sw').textContent=mode==='in'?'ليس لديك حساب؟ إنشاء حساب':'لديك حساب؟ تسجيل الدخول';$('#a-err').textContent=''};
 $('#a-go').onclick=async()=>{
   const raw=$('#a-mail').value.trim(),password=$('#a-pw').value;$('#a-err').textContent='';
   if(!raw||password.length<6){$('#a-err').textContent='اكتب رقم الهاتف أو البريد (أو اسم المحطة) وكلمة سر لا تقل عن 6 أحرف';return}
@@ -203,13 +184,13 @@ $('#b-out').onclick=$('#w-out').onclick=()=>sb.auth.signOut({scope:'local'});   
 $('#w-re').onclick=()=>boot();
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();me=session&&session.user;
-  if(!me){stop();show('v-auth');return}
+  if(!me){stop();lastU='';compOn=false;show('v-auth');return}
   const {data:p}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();prof=p;
-  if(!p||['pending','blocked'].includes(p.role)){stop();show('v-wait');$('#v-wait h2').textContent=p&&p.role==='blocked'?'⛔ الحساب موقوف':'⏳ بانتظار الموافقة';return}
-  show('v-app');$('#who').textContent=p.name+' — '+ROLE_L[p.role];
-  if(p.role==='station'){stop();['tabs','adm','comp'].forEach(i=>$('#'+i).classList.add('hide'));$('.tools').classList.add('hide');$('#app').classList.add('hide');$('#fdv').classList.add('hide');$('#b-adm').classList.add('hide');$('#b-ntf').classList.add('hide');$('#stv').classList.remove('hide');mcReset();ctlStart();stBoot();return}
-  $('#stv').classList.add('hide');
-  const canSend=['admin','operator','supervisor'].includes(p.role);canSendG=canSend;$('#tabs').classList.remove('hide');$('#t-fd').classList.toggle('hide',!canSend);if(!canSend&&tab!=='chat'&&tab!=='inc')setTab('chat');fixComp();mcReset();
+  if(!p||['pending','blocked'].includes(p.role)){stop();show('v-wait');$('#v-wait h2').textContent=p&&p.role==='blocked'?'الحساب موقوف':'بانتظار الموافقة';return}
+  show('v-app');$('#who').textContent=p.name+(p.role==='station'?'':'، '+ROLE_L[p.role]);$('#me-av').innerHTML=p.role==='station'?ic('plant'):esc(ini(p.name));const nu=lastU!==me.id;lastU=me.id;
+  if(p.role==='station'){stop();if(nu)sTab='fd';['tabs','acc','admw','comp','shade','newb'].forEach(i=>$('#'+i).classList.add('hide'));$('.tools').classList.add('hide');$('#app').classList.add('hide');$('#fdv').classList.add('hide');$('#b-adm').classList.add('hide');$('#b-ntf').classList.add('hide');$('#stv').classList.remove('hide');mcReset();ctlStart();stBoot();return}
+  $('#stv').classList.add('hide');$('#b-arc').classList.add('hide');$('#b-ntf').classList.remove('hide');
+  const canSend=['admin','operator','supervisor'].includes(p.role);canSendG=canSend;$('#tabs').classList.remove('hide');$('#t-fd').classList.toggle('hide',!canSend);if(nu||(!canSend&&tab==='fd'))setTab('chat');fixComp();mcReset();
   $('#b-adm').classList.toggle('hide',p.role!=='admin');
   await load();subscribe();ctlStart();mcLoad();
 }
@@ -237,25 +218,25 @@ const ucol=(id,nm)=>me&&id===me.id?'#378ADD':colOf(nm),ini=x=>(String(x||'?').tr
 const hm=d=>new Date(d).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const dayL=d=>{const t=new Date(d),k=x=>x.toDateString();return k(t)===k(new Date())?'اليوم':k(t)===k(new Date(Date.now()-864e5))?'أمس':t.toLocaleDateString('ar-IQ',{weekday:'long',day:'numeric',month:'long'})};
 let openR=new Set(),stick=true;
-function tst(m,bad,ms){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(tst.h);tst.h=setTimeout(()=>t.style.display='none',ms||4500)}
+function tst(m,bad,ms){const t=$('#toast');t.textContent=String(m).replace(/^(?:\p{Extended_Pictographic}\uFE0F?\s*)+/u,'');t.className=bad?'bad':'';t.style.display='block';clearTimeout(tst.h);tst.h=setTimeout(()=>t.style.display='none',ms||4500)}
 function render(){
   const dr={};document.querySelectorAll('[id^="r-"]').forEach(i=>{if(i.value)dr[i.id]=i.value});
-  const inc=tab==='inc',NL=notices.filter(n=>isInc(n)===inc),op=NL.filter(n=>!n.closed);$('#n-open').textContent=op.length?'('+op.length+')':'';
+  const inc=tab==='inc',NL=notices.filter(n=>isInc(n)===inc),op=NL.filter(n=>!n.closed);$('#n-open').textContent=op.length||'';
   const ni=notices.filter(n=>isInc(n)&&!n.closed).length;$('#n-inc').textContent=ni;$('#n-inc').classList.toggle('hide',!ni);
-  const L=filt==='open'?op:NL;
+  const L=(filt==='open'?op:NL).slice().reverse();
   const canClose=prof&&prof.role==='admin',canRep=prof&&['admin','operator','supervisor'].includes(prof.role);
   let last='';
   $('#list').innerHTML=L.length?L.map(n=>{const rs=replies[n.id]||[],mine=n.sender_id===me.id,al=n.kind==='تنبيه',dk=new Date(n.created_at).toDateString();
    const sep=dk!==last?`<div class="day"><span>${esc(dayL(n.created_at))}</span></div>`:'';last=dk;
-   return sep+`<div class="row${mine?' me':''}"><div class="av" style="--c:${ucol(n.sender_id,n.sender_name)}">${esc(ini(n.sender_name))}</div><div class="bub${al?' al':''}${n.closed?' closed':''}" style="--c:${ucol(n.sender_id,n.sender_name)}">
-   <div class="hd"><span class="nm">${esc(n.sender_name||'—')}</span><span class="pill${al?' al':''}">${al?'🔔 تنبيه':'📢 تبليغ'}</span><span class="pill cat">${esc(n.cat)}</span></div>
-   ${n.target?`<div class="tgl">📍 ${esc(n.sub)}: ${esc(n.target)}</div>`:''}<div class="body">${esc(n.body)}</div>${n.note?`<div class="note">📝 ${esc(n.note)}</div>`:''}
-   ${rs.length?`<div class="reps">${rs.map(r=>`<div class="rb${r.sender_id===me.id?' me':''}" style="--c:${ucol(r.sender_id,r.sender_name)}"><b>${esc(r.sender_name)}</b> ${esc(r.body)}<small dir="ltr">${hm(r.created_at)}</small></div>`).join('')}</div>`:''}
-   <div class="meta">${n.closed?`<span class="${n.cancelled?'cxl':'ck'}">${n.cancelled?'✖ ألغاه المرسل':isInc(n)?'✔ أُعيد':'✔ أُغلق'} — ${esc(n.closed_by)} <span dir="ltr">${esc(n.d2)} ${esc(n.t2)}</span></span>`:''}<span dir="ltr">${hm(n.created_at)}</span></div>
-   ${canRep?`<div class="acts"><button data-tg="${n.id}">💬 رد${rs.length?' ('+rs.length+')':''}</button>${canClose&&!n.closed?`<button class="ok" data-cl="${n.id}">✔ ${isInc(n)?'إعادة':'إغلاق'}</button>`:''}${mine&&!n.closed?`<button class="cxa" data-cx="${n.id}">✖ إلغاء التبليغ</button>`:''}</div>
-   <div class="rrow${openR.has(n.id)?'':' hide'}" id="rw-${n.id}"><input id="r-${n.id}" placeholder="اكتب رداً…"><button class="pri" data-rep="${n.id}">إرسال</button></div>`:''}</div></div>`}).join(''):'<div class="empty">لا توجد تبليغات'+(filt==='open'?' مفتوحة':'')+'</div>';
+   return sep+`<div class="row${mine?' me':''}"><div class="bub${al?' al':''}${n.closed?' closed':''}" style="--c:${ucol(n.sender_id,n.sender_name)}">
+   <div class="hd"><span class="nm">${esc(n.sender_name||'—')}</span><span${al?' class="k"':''}>${al?'تنبيه':'تبليغ'}، ${esc(n.cat)}</span><time dir="ltr">${hm(n.created_at)}</time></div>
+   ${n.target?`<div class="tgl">${ic('pin')} ${esc(n.sub)}: ${esc(n.target)}</div>`:''}<div class="body">${PK.includes(n.cat)&&n.sub==='مغذي'&&/^من \d\d:\d\d إلى \d\d:\d\d/.test(n.body)?ic('clock')+' '+esc(n.body.split(': ')[0]):esc(n.body)}</div>${n.note?`<div class="note">ملاحظة: ${esc(n.note)}</div>`:''}
+   ${rs.length?`<div class="reps">${rs.map(r=>`<div class="rb${r.sender_id===me.id?' me':''}"><b>${esc(r.sender_name)}</b> ${esc(r.body)}<small dir="ltr">${hm(r.created_at)}</small></div>`).join('')}</div>`:''}
+   ${n.closed?`<div class="meta"><span class="${n.cancelled?'cxl':'ck'}">${n.cancelled?'ألغاه المرسل':isInc(n)?'أُعيد':'أُغلق'}: ${esc(n.closed_by)} <span dir="ltr">${esc(n.d2)} ${esc(n.t2)}</span></span></div>`:''}
+   ${canRep?`<div class="acts"><button data-tg="${n.id}">رد${rs.length?' ('+rs.length+')':''}</button>${canClose&&!n.closed?`<button class="ok" data-cl="${n.id}">${isInc(n)?'إعادة':'إغلاق'}</button>`:''}${mine&&!n.closed?`<button class="cxa" data-cx="${n.id}">إلغاء التبليغ</button>`:''}</div>
+   <div class="rrow${openR.has(n.id)?'':' hide'}" id="rw-${n.id}"><input id="r-${n.id}" placeholder="اكتب رداً…"><button class="pri" data-rep="${n.id}">إرسال</button></div>`:''}</div></div>`}).join(''):'<div class="empty">'+(inc?'لا توجد حوادث':'لا توجد تبليغات')+(filt==='open'?' مفتوحة':'')+'</div>';
   Object.keys(dr).forEach(k=>{const i=document.getElementById(k);if(i)i.value=dr[k]});
-  if(stick){window.scrollTo(0,document.body.scrollHeight);stick=false}
+  if(stick){window.scrollTo(0,0);stick=false}
 }
 $('#list').onclick=async e=>{
   const r=e.target.dataset.rep,c=e.target.dataset.cl,tg=e.target.dataset.tg;
@@ -268,16 +249,20 @@ $('#f-open').onclick=()=>{filt='open';$('#f-open').classList.add('on');$('#f-all
 $('#f-all').onclick=()=>{filt='all';$('#f-all').classList.add('on');$('#f-open').classList.remove('on');render()};
 $('#c-go').onclick=async()=>{
   let body=$('#c-tx').value.trim();const cat=$('#c-c').value,tg=$('#c-tg').value.trim();
-  if(!body){return}if(cat==='حوادث'&&!tg){alert('اكتب اسم المحطة أو المغذي');return}
+  const pk=isPk();let note='';$('#c-er').textContent='';
+  if(pk){const a=$('#c-t1').value,b=$('#c-t2').value,er=!pkSel.length?'اختر المغذي من القائمة':!a||!b?'حدد الوقت من وإلى':a===b?'وقت البداية والنهاية متساويان':'';if(er){$('#c-er').textContent=er;return}note=body;body='من '+a+' إلى '+b+(b<a?' (اليوم التالي)':'')+': '+pkSel.map(k=>k.split(' — ')[0]).join('، ')}
+  if(!body){$('#c-er').textContent='اكتب نص التبليغ';return}if(cat==='حوادث'&&!tg){alert('اكتب اسم المحطة أو المغذي');return}
   if(cat==='حوادث'&&$('#c-sub').value==='محطة'){const ln=$('#c-ln').value.trim(),al=$('#c-al').value.trim();if(ln)body+=' — الخط: '+ln;body+=al?' — تغذية بديلة: خط '+al:' — لا توجد تغذية بديلة'}
-  const row={kind:$('#c-k').value,cat,sub:cat==='حوادث'?$('#c-sub').value:'',target:cat==='حوادث'?tg:'',body,sender_name:prof.name,src:'site',d:nowD(),t:nowT()};
+  const row={kind:$('#c-k').value,cat,sub:pk?'مغذي':cat==='حوادث'?$('#c-sub').value:'',target:pk?pkSel.join('، '):cat==='حوادث'?tg:'',body,note,sender_name:prof.name,src:'site',d:nowD(),t:nowT()};
   $('#c-go').disabled=true;const {error}=await sb.from('notices').insert(row);$('#c-go').disabled=false;
-  if(error){alert('تعذر الإرسال: '+error.message);return}$('#c-tx').value='';$('#c-tg').value='';$('#c-ln').value='';$('#c-al').value='';stick=true;load();ctlSay('حُفظ تبليغك')
+  if(error){alert('تعذر الإرسال: '+error.message);return}$('#c-tx').value='';$('#c-tg').value='';$('#c-ln').value='';$('#c-al').value='';if(pk){pkSel=[];$('#c-t1').value=$('#c-t2').value=$('#c-fq').value='';pkDraw()}compOn=false;fixComp();stick=true;load();ctlSay('حُفظ تبليغك')
 };
-$('#c-tx').addEventListener('keydown',e=>{if(e.key==='Enter')$('#c-go').click()});
-$('#b-ntf').onclick=async()=>{if(!('Notification' in window)){alert('المتصفح لا يدعم الإشعارات');return}const p=await Notification.requestPermission();$('#b-ntf').textContent=p==='granted'?'🔔':'🔕'};
-if('Notification' in window&&Notification.permission==='granted')$('#b-ntf').textContent='🔔';
-$('#b-adm').onclick=async()=>{const a=$('#adm');if(!a.classList.contains('hide')){a.classList.add('hide');fixComp();return}a.classList.remove('hide');fixComp();await admLoad()};
+$('#c-tx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('#c-go').click()}});
+$('#newb').onclick=()=>{compOn=true;fixComp();if(isPk())pkDraw();else $('#c-tx').focus()};$('#c-x').onclick=$('#shade').onclick=()=>{compOn=false;fixComp()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&compOn){compOn=false;fixComp()}});
+$('#b-arc').onclick=()=>{const a=$('#arc-h');if(a)a.scrollIntoView({block:'start'})};
+$('#b-ntf').onclick=async()=>{if(!('Notification' in window)){alert('المتصفح لا يدعم الإشعارات');return}const p=await Notification.requestPermission();ntfIc()};
+function ntfIc(){const g='Notification' in window&&Notification.permission==='granted',b=$('#b-ntf');b.innerHTML=ic(g?'bell':'belloff');b.title=g?'الإشعارات مفعّلة':'تفعيل الإشعارات';b.setAttribute('aria-label',b.title)}ntfIc();
+$('#b-adm').onclick=async()=>{$('#acc').classList.add('hide');$('#admw').classList.remove('hide');$('#ttl').textContent='إدارة الحسابات';window.scrollTo(0,0);await admLoad()};$('#adm-b').onclick=()=>setTab('me');
 async function fn(body){const {data,error}=await sb.functions.invoke('manage-users',{body});
   if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(e){}return{error:m}}
   return data&&data.error?{error:data.error}:{ok:1,d:data}}
@@ -286,16 +271,16 @@ const rsel=(cur,att)=>`<select ${att}>${['admin','operator','supervisor','viewer
 async function admLoad(){
   const {data}=await sb.from('profiles').select('*').order('created_at',{ascending:false}),AU=data||[],U=AU.filter(u=>!u.station),pe=U.filter(u=>u.role==='pending'),ot=U.filter(u=>u.role!=='pending');const SU=AU.filter(u=>u.station);const SN=await stAll(),allSt=[...SN.map(s=>s.n),...SU.filter(u=>!SN.some(s=>stIs(u,s))).map(u=>u.station)];
   const card=u=>`<div class="u-card${u.role==='pending'?' pend':''}"><div class="info"><b>${esc(u.name)} ${u.id===me.id?'<small>(أنت)</small>':''}</b><small>${esc(disp(u.email))}</small> <span class="rchip ${u.role}">${ROLE_L[u.role]}</span></div>`+
-   (u.role==='pending'?`${rsel('supervisor','id="ap-'+u.id+'"')}<button class="ok" data-ap="${u.id}">✅ موافقة</button><button data-bl="${u.id}">⛔ رفض</button>`:
-   `${rsel(u.role,'data-u="'+u.id+'"'+(u.id===me.id?' disabled':''))}${u.id===me.id?'':`<button data-pw="${u.id}" title="كلمة سر جديدة">🔑</button><button data-del="${u.id}" title="حذف">🗑</button>`}`)+'</div>';
-  $('#adm').innerHTML=`<div class="sec">⏳ طلبات تنتظر موافقتك (${pe.length})</div>${pe.length?pe.map(card).join(''):'<small>لا توجد طلبات.</small>'}
-  <div class="sec">➕ إنشاء حساب جديد</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><input id="u-name" placeholder="الاسم"><input id="u-login" dir="ltr" placeholder="رقم الهاتف أو البريد"><input id="u-pw" dir="ltr" placeholder="كلمة السر (8 أحرف+)">${rsel('supervisor','id="u-role"')}</div>
-  <button class="pri" id="u-go" style="width:100%;margin-top:6px">إنشاء الحساب</button><div class="err" id="u-err"></div>
-  <div class="sec">👥 الحسابات (${ot.length})</div>${ot.map(card).join('')}
-  <div class="sec">🏭 حسابات المحطات (${SU.length} من ${allSt.length})</div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="pri" id="st-mk">➕ إنشاء حسابات كل المحطات الناقصة</button></div>${stPw.length?`<div class="u-card pend" style="display:block"><b>كلمات السر الجديدة، سجّلها الآن فلن تظهر مرة أخرى</b><table><tr><th>اسم الدخول</th><th>كلمة السر</th></tr>${stPw.map(x=>`<tr><td>${esc(x.n)}</td><td dir="ltr"><b>${esc(x.p)}</b></td></tr>`).join('')}</table><button id="st-hide">سجّلتُها، أخفِها</button></div>`:''}
+   (u.role==='pending'?`${rsel('supervisor','id="ap-'+u.id+'"')}<button class="ok" data-ap="${u.id}">موافقة</button><button data-bl="${u.id}">رفض</button>`:
+   `${rsel(u.role,'data-u="'+u.id+'"'+(u.id===me.id?' disabled':''))}${u.id===me.id?'':`<button data-pw="${u.id}" title="كلمة سر جديدة" aria-label="كلمة سر جديدة">${ic('key')}</button><button data-del="${u.id}" title="حذف" aria-label="حذف">${ic('trash')}</button>`}`)+'</div>';
+  $('#adm').innerHTML=`<div class="sec">طلبات تنتظر موافقتك (${pe.length})</div>${pe.length?pe.map(card).join(''):'<small>لا توجد طلبات.</small>'}
+  <div class="sec">إنشاء حساب جديد</div><div class="card"><div class="g2"><input id="u-name" placeholder="الاسم"><input id="u-login" dir="ltr" placeholder="رقم الهاتف أو البريد"><input id="u-pw" dir="ltr" placeholder="كلمة السر (8+)">${rsel('supervisor','id="u-role"')}</div>
+  <button class="pri wide" id="u-go">إنشاء الحساب</button><div class="err" id="u-err"></div></div>
+  <div class="sec">الحسابات (${ot.length})</div>${ot.map(card).join('')}
+  <div class="sec">حسابات المحطات (${SU.length} من ${allSt.length})</div>
+  <div><button class="pri wide" id="st-mk" style="margin:0 0 8px">إنشاء حسابات كل المحطات الناقصة</button></div>${stPw.length?`<div class="u-card pend" style="display:block"><b>كلمات السر الجديدة، سجّلها الآن فلن تظهر مرة أخرى</b><table><tr><th>اسم الدخول</th><th>كلمة السر</th></tr>${stPw.map(x=>`<tr><td>${esc(x.n)}</td><td dir="ltr"><b>${esc(x.p)}</b></td></tr>`).join('')}</table><button id="st-hide">سجّلتُها، أخفِها</button></div>`:''}
   <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:6px"><input id="st-new" placeholder="اسم محطة جديدة (اختياري)"><button id="st-add">إضافة</button></div><div class="err" id="st-err"></div>
-  ${allSt.map(n=>{const s0=SN.find(x=>x.n===n)||{n,id:''},u=SU.find(x=>stIs(x,s0));return `<div class="u-card"><div class="info"><b>${esc(n)}</b><small>الدخول باسم: ${esc(stShort(u?u.name:n))}</small> ${u?`<span class="rchip ${u.role==='blocked'?'blocked':'operator'}">${u.role==='blocked'?'موقوف':'فعّال'}</span>`:'<span class="rchip pending">لا يوجد حساب</span>'}</div>${u?`<button data-pw="${u.id}" title="تغيير الرمز">🔑 الرمز</button><button data-sblk="${u.id}" data-to="${u.role==='blocked'?'station':'blocked'}">${u.role==='blocked'?'تفعيل':'إيقاف'}</button><button data-del="${u.id}" title="حذف">🗑</button>`:`<button data-mk1="${esc(n)}">إنشاء حساب</button>`}</div>`}).join('')}
+  ${allSt.map(n=>{const s0=SN.find(x=>x.n===n)||{n,id:''},u=SU.find(x=>stIs(x,s0));return `<div class="u-card"><div class="info"><b>${esc(n)}</b><small>الدخول باسم: ${esc(stShort(u?u.name:n))}</small> ${u?`<span class="rchip ${u.role==='blocked'?'blocked':'operator'}">${u.role==='blocked'?'موقوف':'فعّال'}</span>`:'<span class="rchip pending">لا يوجد حساب</span>'}</div>${u?`<button data-pw="${u.id}" title="تغيير الرمز">تغيير الرمز</button><button data-sblk="${u.id}" data-to="${u.role==='blocked'?'station':'blocked'}">${u.role==='blocked'?'تفعيل':'إيقاف'}</button><button data-del="${u.id}" title="حذف" aria-label="حذف">${ic('trash')}</button>`:`<button data-mk1="${esc(n)}">إنشاء حساب</button>`}</div>`}).join('')}
   <div class="legend">${Object.values(RDESC).join('<br>')}<br>الحساب الجديد من صفحة التسجيل يبقى «بانتظار الموافقة» حتى تمنحه صلاحية.</div>`;
 }
 async function setRole(id,role){
@@ -329,13 +314,14 @@ $('#adm').onchange=e=>{const u=e.target.dataset.u;if(u)setRole(u,e.target.value)
 /* ===== المغذيات (قراءة فقط من لقطة البرنامج) ===== */
 let tab='chat',snap=null,snapAt=null,fq='',ff='all',fOpen=new Set(),fMax=60,fPoll=null,canSendG=false;
 const hmm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0'),hh=h=>hmm(Math.round(h*60));
-function fixComp(){$('#comp').classList.toggle('hide',(tab!=='chat'&&tab!=='inc')||!canSendG||!$('#adm').classList.contains('hide'))}
+function fixComp(){const ok=(tab==='chat'||tab==='inc')&&canSendG,w=tab==='inc'?'حادث جديد':'تبليغ جديد';if(!ok)compOn=false;$('#comp').classList.toggle('hide',!compOn);$('#shade').classList.toggle('hide',!compOn);$('#newb').classList.toggle('hide',!ok);$('#newb').innerHTML=ic('plus')+' '+w;$('#c-h').textContent=w}
+const TTL={chat:'التبليغات',inc:'الحوادث',fd:'المغذيات',msg:'المحادثة',me:'حسابي'};
 function setTab(t){
-  tab=t;$('#t-chat').classList.toggle('on',t==='chat');$('#t-inc').classList.toggle('on',t==='inc');$('#t-fd').classList.toggle('on',t==='fd');
+  if(t!==tab)compOn=false;tab=t;$('#ttl').textContent=TTL[t];$('#t-me').classList.toggle('on',t==='me');$('#acc').classList.toggle('hide',t!=='me');$('#admw').classList.add('hide');window.scrollTo(0,0);$('#t-chat').classList.toggle('on',t==='chat');$('#t-inc').classList.toggle('on',t==='inc');$('#t-fd').classList.toggle('on',t==='fd');
   const lst=t==='chat'||t==='inc';$('.tools').classList.toggle('hide',!lst);$('#app').classList.toggle('hide',!lst);$('#fdv').classList.toggle('hide',t!=='fd');$('#t-msg').classList.toggle('on',t==='msg');$('#mcv').classList.toggle('hide',t!=='msg');if(t==='msg')mcRender(1);fixComp();if(lst){fillCats();stick=true;render()}
   clearInterval(fPoll);if(t==='fd'){fLoad();fPoll=setInterval(fLoad,60000)}
 }
-$('#t-chat').onclick=()=>setTab('chat');$('#t-msg').onclick=()=>setTab('msg');$('#t-inc').onclick=()=>setTab('inc');$('#t-fd').onclick=()=>setTab('fd');fillCats();
+$('#t-chat').onclick=()=>setTab('chat');$('#t-msg').onclick=()=>setTab('msg');$('#t-inc').onclick=()=>setTab('inc');$('#t-fd').onclick=()=>setTab('fd');$('#t-me').onclick=()=>setTab('me');fillCats();
 async function fLoad(){
   const {data,error}=await sb.from('snap').select('data,updated_at').eq('id',1).maybeSingle();
   if(error){$('#fdv').innerHTML='<div class="empty">تعذر تحميل البيانات: '+esc(error.message)+'</div>';return}
@@ -355,17 +341,18 @@ function fRender(){
   const card=f=>{const c=st(f),o=fOpen.has(f.i),cells=f.rows.split(','),pairs=[];
     for(let k=0;k<11;k++)if(cells[2*k]||cells[2*k+1])pairs.push(`<div class="a">ON ${esc(cells[2*k]||'—')}</div><div class="b">OFF ${esc(cells[2*k+1]||'—')}</div>`);
     const dv=(f.days||'').split(','),nd=snap.nd,dn=dv.filter(v=>v!=='').length;
-    return `<div class="fc ${c}${o?' open':''}" data-f="${f.i}"><div class="hd2" data-f="${f.i}"><div class="nm2" data-f="${f.i}"><b data-f="${f.i}">${esc(f.n)}</b><small data-f="${f.i}">${esc(f.s)} · <span class="gch">مج ${f.g}</span>${f.last?' · آخر: '+esc(f.last):''}</small></div>
-     <span class="sp ${c}">${c==='on'?'🟢 يعمل':c==='off'?'🔴 مطفأ':'🛠 صيانة'}</span><div class="hrs2" data-f="${f.i}"><b>${hmm(f.min)}</b>اليوم</div><div class="hrs2" data-f="${f.i}"><b>${hh(f.mon)}</b>الشهر</div></div>
+    return `<div class="fc ${c}${o?' open':''}" data-f="${f.i}"><div class="hd2"><div class="nm2"><b>${esc(f.n)}</b><small>${esc(f.s)}، مجموعة ${f.g}</small><small><span class="sp ${c}">${c==='on'?'يعمل':c==='off'?'مطفأ':'صيانة'}</span>${f.last?'، آخر: <span dir="ltr">'+esc(f.last)+'</span>':''}</small></div>
+     <div class="hrs2"><b>${hmm(f.min)}</b>اليوم</div><div class="hrs2"><b>${hh(f.mon)}</b>الشهر</div></div>
      <div class="det"><div class="kv"><div><span>المحطة:</span> ${esc(f.s)}</div><div><span>المجموعة:</span> ${f.g}</div><div><span>الحمل:</span> ${f.ld} MW</div><div><span>الحالة:</span> ${c==='on'?'يعمل':c==='off'?'مطفأ':'قيد الصيانة'}</div>
       <div><span>ساعات اليوم:</span> ${hmm(f.min)}</div><div><span>مجموع الشهر:</span> ${hh(f.mon)}</div><div><span>معدل يومي:</span> ${dn?hh(f.mon/dn):'—'}</div><div><span>أيام محسوبة:</span> ${dn}</div></div>
-      <b>جدول اليوم</b>${pairs.length?`<div class="pairs">${pairs.join('')}</div>`:'<div style="color:#6a7f99;margin:4px 0">لا توجد تبديلات اليوم</div>'}
+      <b>جدول اليوم</b>${pairs.length?`<div class="pairs">${pairs.join('')}</div>`:'<div class="note">لا توجد تبديلات اليوم</div>'}
       <b>ساعات كل يوم (${esc(snap.mon)})</b><div class="days">${dv.map((v,k)=>`<div><i>${k+1}</i>${v===''?'·':hh(+v)}</div>`).join('')}</div></div></div>`};
-  $('#fdv').innerHTML=`<div class="fdh"><span class="upd ${uc}">⏱ آخر تحديث ${esc(ago(snapAt))}</span><span>📅 ${esc(snap.date||'—')} ${esc(snap.day||'')}</span>${snap.q?`<span>الحصة: ${esc(snap.q)}</span>`:''}${m>15?'<span class="bad">البرنامج غير متصل أو متوقف</span>':''}</div>
-   <div class="fsum"><div><b>${wk.length}</b>يعمل</div><div><b>${F.length-wk.length-cnt('mn')}</b>مطفأ</div><div><b>${Math.round(mw*10)/10}</b>MW شغّال</div></div>
-   <input id="fq" placeholder="🔍 ابحث باسم المغذي أو المحطة" value="${esc(fq)}">
-   <div class="chips">${[['all','الكل ('+F.length+')'],['on','يعمل ('+cnt('on')+')'],['off','مطفأ ('+cnt('off')+')'],['mn','صيانة ('+cnt('mn')+')']].map(([k,t])=>`<button data-ff="${k}" class="${ff===k?'on':''}">${t}</button>`).join('')}</div>
-   ${L.length?L.slice(0,fMax).map(card).join('')+(L.length>fMax?`<button id="fmore" style="width:100%;margin-top:6px">عرض المزيد (${L.length-fMax})</button>`:''):'<div class="empty">لا توجد نتائج</div>'}`;
+  $('#fdv').innerHTML=`<div class="hx"><div class="upd ${uc}"><b>آخر تحديث ${esc(ago(snapAt))}</b><span>${esc(snap.date||'—')} ${esc(snap.day||'')}</span>${snap.q?`<span>الحصة: ${esc(snap.q)}</span>`:''}</div>${m>15?'<div class="clk r">البرنامج غير متصل أو متوقف</div>':''}
+   <div class="big"><b>${Math.round(mw*10)/10}</b><span>ميغاواط<small>الحمل العامل الآن</small></span></div>
+   <div class="prog"><i style="flex:${wk.length};background:#5fe096"></i><i style="flex:${cnt('off')};background:#ff8478"></i><i style="flex:${cnt('mn')};background:#c6ccee"></i></div><div class="lg"><span style="--k:#5fe096">يعمل ${wk.length}</span><span style="--k:#ff8478">مطفأ ${cnt('off')}</span><span style="--k:#c6ccee">صيانة ${cnt('mn')}</span></div>
+   <div class="srch">${ic('search')}<input id="fq" placeholder="ابحث باسم المغذي أو المحطة" value="${esc(fq)}"></div></div>
+   <div class="chips">${[['all','الكل '+F.length],['on','يعمل'],['off','مطفأ'],['mn','صيانة']].map(([k,t])=>`<button data-ff="${k}" class="${ff===k?'on':''}">${t}</button>`).join('')}</div>
+   ${L.length?L.slice(0,fMax).map(card).join('')+(L.length>fMax?`<button id="fmore">عرض المزيد (${L.length-fMax})</button>`:''):'<div class="empty">لا توجد نتائج</div>'}`;
   if(keep){const i=$('#fq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
 $('#fdv').addEventListener('input',e=>{if(e.target.id==='fq'){fq=e.target.value;fMax=60;fRender()}});
@@ -386,9 +373,9 @@ async function ctlLoad(){
   ctlPaint()
 }
 function ctlPaint(){
-  const b=$('#ctlb'),c=$('#ctlc'),net=navigator.onLine!==false,off=net&&ctlOff(),red=off?`<div class="clk r">⚠ ${esc(ctlTx())}. ما ترسله يُحفظ ويصل إلى السيطرة عند رجوع الاتصال، وللأمر العاجل اتصل بها هاتفياً.</div>`:'';
-  const h=!ctlOk()?'':!net?(prof.role==='station'?'':'<div class="clk r">⚠ لا يوجد إنترنت في جهازك الآن</div>'):off?red:ctl?'<div class="clk g">🟢 جهاز السيطرة مربوط بالإنترنت</div>':'';
-  if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}const k=off&&prof.role!=='station'?'<div class="clk r">⚠ جهاز السيطرة غير مربوط بالإنترنت الآن</div>':'';if(c.dataset.h!==k){c.innerHTML=k;c.dataset.h=k}
+  const b=$('#ctlb'),c=$('#ctlc'),net=navigator.onLine!==false,off=net&&ctlOff(),red=off?`<div class="clk r">${esc(ctlTx())}. ما ترسله يُحفظ ويصل إلى السيطرة عند رجوع الاتصال، وللأمر العاجل اتصل بها هاتفياً.</div>`:'';
+  const h=!ctlOk()?'':!net?(prof.role==='station'?'':'<div class="clk r">لا يوجد إنترنت في جهازك الآن</div>'):off?red:ctl?'<div class="clk g">جهاز السيطرة مربوط بالإنترنت</div>':'';
+  if(b.dataset.h!==h){b.innerHTML=h;b.dataset.h=h}const k=off&&prof.role!=='station'?'<div class="clk r">جهاز السيطرة غير مربوط بالإنترنت الآن</div>':'';if(c.dataset.h!==k){c.innerHTML=k;c.dataset.h=k}
 }
 /* بعد كل إرسال: من أرسل يعرف إن كانت السيطرة لن ترى رسالته الآن */
 async function ctlSay(w){await ctlLoad();if(ctlOff())tst('⚠ '+(w||'حُفظت رسالتك')+'، لكن '+ctlTx()+'. ستصل عند رجوع الاتصال.',1,7000)}
@@ -413,9 +400,9 @@ function mcRender(go){
   const v=$('#mcv');if(!v||v.classList.contains('hide'))return;
   if(!mcOn){v.innerHTML='<div class="empty">جاري تحميل المحادثة…</div>';v.dataset.k='';return}
   if(mcCtl()&&!mcP.some(p=>p.id===mcSel))mcSel='';
-  if(!mcSel){const last={};mcM.forEach(x=>last[x.peer]=x);const L=mcP.slice().sort((a,b)=>(mcUn(b.id)>0)-(mcUn(a.id)>0)||((last[b.id]||{}).created_at||'').localeCompare((last[a.id]||{}).created_at||'')),row=p=>{const x=last[p.id],n=mcUn(p.id);return `<button class="mcp" data-mcp="${p.id}"><span>${p.role==='station'?'🏭':'👤'} ${esc(p.name)}</span>${n?`<i>${n}</i>`:'<span></span>'}<small>${x?esc((x.from_ctl?'السيطرة: ':'')+x.body.slice(0,70)):'لا توجد رسائل'}</small></button>`};
+  if(!mcSel){const last={};mcM.forEach(x=>last[x.peer]=x);const L=mcP.slice().sort((a,b)=>(mcUn(b.id)>0)-(mcUn(a.id)>0)||((last[b.id]||{}).created_at||'').localeCompare((last[a.id]||{}).created_at||'')),row=p=>{const x=last[p.id],n=mcUn(p.id);return `<button class="mcp" data-mcp="${p.id}"><span class="av">${ic(p.role==='station'?'plant':'user')}</span><span>${esc(p.name)}</span>${n?`<i>${n}</i>`:'<span></span>'}<small>${x?esc((x.from_ctl?'السيطرة: ':'')+x.body.slice(0,70)):'لا توجد رسائل'}</small></button>`};
     const g=(t,r)=>{const z=L.filter(p=>p.role===r);return z.length?`<div class="sec">${t}</div>`+z.map(row).join(''):''};const y=window.scrollY;v.innerHTML=g('المسؤولون','supervisor')+g('المحطات','station')||'<div class="empty">لا توجد حسابات مسؤولين أو محطات</div>';v.dataset.k='';window.scrollTo(0,y);return}
-  if(v.dataset.k!==mcSel){const p=mcP.find(x=>x.id===mcSel);v.innerHTML=`<div class="mch">${mcCtl()?'<button data-mcb="1">→ رجوع</button>':''}<span>${mcCtl()?esc(p.name):'محادثة خاصة مع السيطرة'}</span></div><div class="mcl" id="mc-l" aria-live="polite"></div><div class="mci"><textarea id="mc-t" rows="2" maxlength="2000" placeholder="اكتب رسالة…" aria-label="نص الرسالة"></textarea><button class="pri" id="mc-s">إرسال</button></div><div class="err" id="mc-e"></div>`;v.dataset.k=mcSel;$('#mc-t').value=mcD[mcSel]||'';go=1}
+  if(v.dataset.k!==mcSel){const p=mcP.find(x=>x.id===mcSel);v.innerHTML=`<div class="mch">${mcCtl()?'<button data-mcb="1">رجوع</button>':''}<span>${mcCtl()?esc(p.name):'محادثة خاصة مع السيطرة'}</span></div><div class="mcl" id="mc-l" aria-live="polite"></div><div class="mci"><textarea id="mc-t" rows="2" maxlength="2000" placeholder="اكتب رسالة…" aria-label="نص الرسالة"></textarea><button class="pri" id="mc-s">إرسال</button></div><div class="err" id="mc-e"></div>`;v.dataset.k=mcSel;$('#mc-t').value=mcD[mcSel]||'';go=1}
   const l=$('#mc-l'),h=mcM.filter(x=>x.peer===mcSel).map(x=>{const mine=!mcIn(x);return `<div class="mcb${mine?' me':''}"><b>${esc(!mcCtl()&&x.from_ctl?'السيطرة — '+x.sender_name:x.sender_name)}</b>${esc(x.body)}<br><small dir="ltr">${mcTm(x.created_at)}${mine?x.read_at?' ✓✓':' ✓':''}</small></div>`}).join('')||'<div class="empty">لا توجد رسائل بعد. اكتب أول رسالة.</div>';
   if(l.dataset.h!==h){const end=go||l.scrollHeight-l.scrollTop-l.clientHeight<60;l.innerHTML=h;l.dataset.h=h;if(end)l.scrollTop=l.scrollHeight}
   if(mcUn(mcSel)&&!mcRd&&document.visibilityState==='visible'){mcRd=true;sb.rpc('chat_read',{p_peer:mcSel}).then(({error})=>{mcRd=false;if(!error)mcLoad()},()=>{mcRd=false})}
@@ -432,7 +419,7 @@ $('#mcv').addEventListener('keydown',e=>{if(e.target.id==='mc-t'&&e.key==='Enter
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me&&mcCan())mcLoad()});
 /* ===== صفحة المحطة ===== */
 const REASONS=['صيانة','ارث فولت','سوء أحوال جوية','بالحمل','غير معلوم','غير ذلك'];
-let sHv=[],sHvEv=[],sFd=[],sEv=[],sStaff=[],sRows=[],sDraft={},sTab='fd',sOnline=true,sLoaded=false,sStaffDirty=false,sStaffKey='';
+let sHv=[],sHvEv=[],sFd=[],sEv=[],sStaff=[],sRows=[],sDraft={},sTab='fd',sOnline=true,sLoaded=false,sStaffDirty=false,sStaffKey='',sOp='',sGrp='';const SIC={on:'bolt',off:'power',mn:'tool',na:'clock'};
 const dayKey=()=>{const d=new Date(Date.now()-9*3600e3);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function entDate(t){const d=new Date(),[h,m]=t.split(':').map(Number);if(h*60+m>d.getHours()*60+d.getMinutes()+10)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 async function stBoot(){clearInterval(sPoll);sLoaded=false;sKnown=null;mcSub();await stLoad();sPoll=setInterval(stLoad,15000)}
@@ -444,12 +431,12 @@ function rjBeep(){try{const c=new (window.AudioContext||window.webkitAudioContex
 let sRejKnown=null,sKnown=null;
 /* حالة كل مغذٍ كما في برنامج السيطرة: on يعمل، off مطفأ، mn في الصيانة، na لم يبدأ سجل اليوم */
 const sfSt=x=>x.m?'mn':x.w?'on':ctl.any?'off':'na';
-function sfTx(x){const c=sfSt(x),m=/^(ON|OFF) (.+)$/.exec(x.l||''),t=m&&(c==='on')===(m[1]==='ON')?' منذ '+m[2]:'';return c==='on'?'🟢 يعمل'+t:c==='off'?'🔴 مطفأ'+t:c==='mn'?'🛠 في الصيانة':'⚪ لم يبدأ سجل اليوم'}
+function sfTx(x){const c=sfSt(x),m=/^(ON|OFF) (.+)$/.exec(x.l||''),t=m&&(c==='on')===(m[1]==='ON')?' منذ '+m[2]:'';return c==='on'?'يعمل'+t:c==='off'?'مطفأ'+t:c==='mn'?'في الصيانة':'لم يبدأ سجل اليوم'}
 /* ما شغّلته السيطرة أو أطفأته منذ آخر تحديث يُقال باسمه */
 function sfNews(){
   if(!ctl||!ctl.f)return;const w=new Map(ctl.f.map(x=>[x.u,x.w?1:0]));if(!w.size)return;
   if(sKnown){const nm=v=>sFd.filter(f=>w.get(f.uid)===v&&sKnown.has(f.uid)&&sKnown.get(f.uid)!==v).map(f=>f.name),a=nm(1),b=nm(0),L=x=>x.slice(0,6).join('، ')+(x.length>6?' و'+(x.length-6)+' غيرها':'');
-    const t=[a.length?'🟢 شغّلت السيطرة: '+L(a):'',b.length?'🔴 أطفأت السيطرة: '+L(b):''].filter(Boolean).join(' — ');
+    const t=[a.length?'شغّلت السيطرة: '+L(a):'',b.length?'أطفأت السيطرة: '+L(b):''].filter(Boolean).join(' — ');
     if(t){rjBeep();tst(t,!a.length,9000);try{if('Notification' in window&&Notification.permission==='granted'&&document.visibilityState!=='visible')new Notification('تبليغات السيطرة',{body:t})}catch(e){}}}
   sKnown=w
 }
@@ -474,40 +461,48 @@ function stRender(poll){
   const open={};sEv.filter(e=>!e.returned).forEach(e=>open[e.feeder_uid]=e);
   const arch=sEv.filter(e=>e.returned);
   const noStaff=!sStaff.length;
-  let h=`<div class="fdh"><b>🏭 ${esc(prof.name||prof.station)}</b></div>`;
-  if(!sOnline)h+='<div class="offl">⚠ لا يوجد اتصال بالإنترنت — لا يمكن تنفيذ أي عملية حتى يعود الاتصال</div>';
-  if(noStaff)h+='<div class="warn">⚠ أدخلوا أسماء المشغلين (تُفرَّغ كل يوم الساعة 9:00 صباحاً)</div>';
-  rejNew().forEach(e=>{h+=`<div class="rjb"><b>❌ رفضت السيطرة طلب تأمين مغذي ${esc(e.feeder_name)}</b><div>${esc(e.d1)} ${esc(e.t1)} — ${esc(e.reason)}</div>${e.status_note?`<div>السبب: <b>${esc(e.status_note)}</b></div>`:''}<button data-rjok="${e.id}">اطّلعت</button></div>`});
-  h+=`<div class="stb"><button data-stt="fd" class="${sTab==='fd'?'on':''}">⚡ المغذيات</button><button data-stt="hv" class="${sTab==='hv'?'on':''}">🔌 صيانات 33KV</button><button data-stt="op" class="${sTab==='op'?'on':''}">👷 أسماء المشغلين${noStaff?' ⚠':''}</button><button data-stt="ch" class="${sTab==='ch'?'on':''}">✉ محادثة السيطرة${mcUn()?`<span class="bdg">${mcUn()}</span>`:''}</button></div>`;
+  const SS=new Map((ctl&&ctl.f||[]).map(x=>[x.u,x]));$('#ttl').textContent=prof.name||prof.station;let h='';
+  if(sTab==='fd'&&sFd.length){const n=sFd.filter(f=>SS.has(f.uid)&&sfSt(SS.get(f.uid))==='on').length,kn=SS.size&&ctl.any;h+=`<div class="hx"><div class="big"><b>${kn?n:sFd.length}</b><span>${!kn?'عدد مغذيات المحطة':ctlOff()?'يعمل حسب آخر تحديث':'يعمل الآن'}${kn?`<small>من أصل ${sFd.length} في المحطة</small>`:''}</span></div></div>`}else h+='<div style="height:14px"></div>';
+  if(!sOnline)h+='<div class="offl">لا يوجد اتصال بالإنترنت، ولا يمكن تنفيذ أي عملية حتى يعود الاتصال</div>';
+  if(noStaff)h+='<div class="warn">أدخلوا أسماء المشغلين (تُفرَّغ كل يوم الساعة 9:00 صباحاً)</div>';
+  rejNew().forEach(e=>{h+=`<div class="rjb"><b>رفضت السيطرة طلب تأمين مغذي ${esc(e.feeder_name)}</b><div>${esc(e.d1)} ${esc(e.t1)} — ${esc(e.reason)}</div>${e.status_note?`<div>السبب: <b>${esc(e.status_note)}</b></div>`:''}<button data-rjok="${e.id}">اطّلعت</button></div>`});
+  const nb=(k,i,t,x)=>`<button data-stt="${k}" class="${sTab===k?'on':''}"><span class="nb">${ic(i)}${x?`<span class="bdg">${x}</span>`:''}</span>${t}</button>`;
+  h+=`<div class="stb">${nb('fd','bolt','المغذيات')}${nb('hv','line','صيانات 33')}${nb('op','team','المشغلون',noStaff?'!':'')}${nb('ch','chat','السيطرة',mcUn()||'')}${nb('me','user','حسابي')}</div>`;
+  $('#b-arc').classList.toggle('hide',sTab!=='fd'&&sTab!=='hv');$('#acc').classList.toggle('hide',sTab!=='me');
   $('#mcv').classList.toggle('hide',sTab!=='ch');if(sTab==='ch'){if(v.dataset.h!==h){v.innerHTML=h;v.dataset.h=h}mcRender();return}
+  if(sTab==='me'){if(v.dataset.h!==h){v.innerHTML=h;v.dataset.h=h}return}
   if(sTab==='fd'){
     if(!sFd.length)h+='<div class="empty">لم تصل قائمة مغذيات المحطة بعد — يجب أن يكون برنامج السيطرة متصلاً بالإنترنت.</div>';
-    const SS=new Map((ctl&&ctl.f||[]).map(x=>[x.u,x])),old=ctlOff()?' old':'';
+    const old=ctlOff()?' old':'';
     if(SS.size&&(old||!ctl.any))h+=`<div class="note">${old?'الحالة كما وصلت آخر مرة '+esc(mcTm(ctl.at))+'، وقد تكون تغيرت بعدها.':'لم تسجّل السيطرة أي تشغيل أو إطفاء في سجل اليوم بعد.'}</div>`;
-    const fdc=f=>{const e=open[f.uid],d=sDraft[f.uid]||{},x=SS.get(f.uid),sc=x?' '+sfSt(x)+old:'',sp=x?`<span class="sp ${sfSt(x)}">${sfTx(x)}</span>`:'';
-      if(e)return `<div class="sfc sec"><div class="nm">⚡ ${esc(f.name)} ${sp}<span class="pill al">${e.status==='pending'?'⏳ بانتظار تنفيذ السيطرة منذ ':e.status==='sent'?'📨 أُرسل للسيطرة منذ ':'🛠 مؤمَّن منذ '}${esc(e.t1)}</span></div><div class="note">السبب: <b>${esc(e.reason)}</b>${e.note?' — '+esc(e.note):''} · ${esc(e.d1)}</div>
-       <div class="fr fr2"><input type="time" id="rt-${e.id}" value="${esc(d.rt||nowT())}" data-rt="${e.id}"><span class="note">وقت إعادة المغذي</span><button class="rt" data-ret="${e.id}" data-fn="${esc(f.name)}"${sOnline?'':' disabled'}>إعادة المغذي</button></div></div>`;
-      return `<div class="sfc${sc}"><div class="nm">⚡ ${esc(f.name)} ${sp}</div><div class="fr"><input type="time" id="t-${f.uid}" data-dt="${f.uid}" value="${esc(d.t||nowT())}"><select id="r-${f.uid}" data-dr="${f.uid}"><option value="">— سبب التأمين / الانفصال —</option>${REASONS.map(r=>`<option${d.r===r?' selected':''}>${r}</option>`).join('')}</select><button class="go" data-go="${f.uid}"${sOnline?'':' disabled'}>نفذ</button></div>
-       ${d.r==='غير ذلك'?`<div class="fr2"><input id="n-${f.uid}" data-dn="${f.uid}" placeholder="اكتب السبب" value="${esc(d.n||'')}"></div>`:''}</div>`};
+    if(sFd.length)h+='<div class="note" style="margin:0 4px 8px">اضغط على المغذي لتأمينه.</div>';
+    const fdc=f=>{const e=open[f.uid],d=sDraft[f.uid]||{},x=SS.get(f.uid),sc=x?' '+sfSt(x)+old:'',sp=x?`<span class="sp ${sfSt(x)}">${sfTx(x)}</span>`:'',si=`<span class="si">${ic(x?SIC[sfSt(x)]:'bolt')}</span>`;
+      if(e)return `<div class="sfc sec1${sc}"><div class="top"><div class="nm"><b>${esc(f.name)}</b> ${sp}<span class="tag">${e.status==='pending'?'بانتظار تنفيذ السيطرة منذ ':e.status==='sent'?'أُرسل للسيطرة منذ ':'مؤمَّن منذ '}${esc(e.t1)}</span><small>السبب: ${esc(e.reason)}${e.note?'، '+esc(e.note):''}، ${esc(e.d1)}</small></div>${si}</div>
+       <div class="ctl fr"><label for="rt-${e.id}">وقت الإعادة</label><input type="time" id="rt-${e.id}" value="${esc(d.rt||nowT())}" data-rt="${e.id}"><button class="rt" data-ret="${e.id}" data-fn="${esc(f.name)}"${sOnline?'':' disabled'}>إعادة المغذي</button></div></div>`;
+      const o=sOp==='f'+f.uid;
+      return `<div class="sfc${sc}"><button class="top" data-op="f${f.uid}" aria-expanded="${o}"><div class="nm"><b>${esc(f.name)}</b> ${sp}</div>${ic('down')}${si}</button>${o?`<div class="ctl"><div class="fr"><input type="time" id="t-${f.uid}" data-dt="${f.uid}" value="${esc(d.t||nowT())}" aria-label="الوقت"><select id="r-${f.uid}" data-dr="${f.uid}" aria-label="السبب"><option value="">سبب التأمين أو الانفصال</option>${REASONS.map(r=>`<option${d.r===r?' selected':''}>${r}</option>`).join('')}</select><button class="go" data-go="${f.uid}"${sOnline?'':' disabled'}>نفذ</button></div>
+       ${d.r==='غير ذلك'?`<div class="fr2"><input id="n-${f.uid}" data-dn="${f.uid}" placeholder="اكتب السبب" value="${esc(d.n||'')}"></div>`:''}</div>`:''}</div>`};
     if(!SS.size)h+=sFd.map(fdc).join('');
     else{const G=new Map();sFd.forEach(f=>{const x=SS.get(f.uid),g=x&&+x.g||0;if(!G.has(g))G.set(g,[]);G.get(g).push(f)});
-      h+=[...G.keys()].sort((a,b)=>(a||999)-(b||999)).map(g=>{const L=G.get(g),n=k=>L.filter(f=>SS.has(f.uid)&&sfSt(SS.get(f.uid))===k).length,c=(k,t)=>n(k)?`<span class="sp ${k}">${t} ${n(k)}</span>`:'';
-        return `<div class="gsec" data-g="${g}"><b>${g?'مجموعة '+g:'بلا مجموعة'}</b>${c('on','🟢 يعمل')}${c('off','🔴 مطفأ')}${c('mn','🛠 صيانة')}</div>`+L.map(fdc).join('')}).join('')}
-    h+=`<div class="sec">📦 الأرشيف (مغذيات أُعيدت)</div>`+(arch.length?arch.slice(0,60).map(e=>e.status==='rejected'?`<div class="arc" style="background:#ffe3e3;border-color:#d98a8a"><b>${esc(e.feeder_name)}</b> — ✖ رفضته السيطرة${e.status_note?': '+esc(e.status_note):''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)}</span> — ${esc(e.reason)}</div>`:`<div class="arc"><b>${esc(e.feeder_name)}</b> — ${esc(e.reason)}${e.note?' ('+esc(e.note)+')':''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)} ← ${esc(e.d2)} ${esc(e.t2)}</span></div>`).join(''):'<div class="note">لا يوجد شيء في الأرشيف.</div>');
+      const K=[...G.keys()].sort((a,b)=>(a||999)-(b||999)),gn=g=>g?'مجموعة '+g:'بلا مجموعة';if(!K.some(g=>String(g)===sGrp))sGrp='';
+      if(K.length>1)h+=`<div class="chips grp"><b>المجموعة</b><button data-gr="" class="${sGrp===''?'on':''}">الكل</button>${K.map(g=>`<button data-gr="${g}" class="${sGrp===String(g)?'on':''}" aria-label="${gn(g)}">${g||'بلا'}</button>`).join('')}</div>`;
+      h+=K.filter(g=>sGrp===''||String(g)===sGrp).map(g=>{const L=G.get(g),n=k=>L.filter(f=>SS.has(f.uid)&&sfSt(SS.get(f.uid))===k).length,c=(k,t)=>n(k)?`<span class="sp ${k}">${t} ${n(k)}</span>`:'';
+        return `<div class="gsec" data-g="${g}"><b>${g?'مجموعة '+g:'بلا مجموعة'}</b>${c('on','يعمل')}${c('off','مطفأ')}${c('mn','صيانة')}</div>`+L.map(fdc).join('')}).join('')}
+    h+=`<div class="sec" id="arc-h">الأرشيف: مغذيات أُعيدت</div>`+(arch.length?arch.slice(0,60).map(e=>e.status==='rejected'?`<div class="arc rj"><b>${esc(e.feeder_name)}</b> — رفضته السيطرة${e.status_note?': '+esc(e.status_note):''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)}</span> — ${esc(e.reason)}</div>`:`<div class="arc"><b>${esc(e.feeder_name)}</b> — ${esc(e.reason)}${e.note?' ('+esc(e.note)+')':''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)} ← ${esc(e.d2)} ${esc(e.t2)}</span></div>`).join(''):'<div class="note">لا يوجد شيء في الأرشيف.</div>');
   }else if(sTab==='hv'){
     const hopen={};sHvEv.filter(e=>!e.returned).forEach(e=>hopen[e.kind+':'+e.idx]=e);
     const harch=sHvEv.filter(e=>e.returned);
     if(!sHv.length)h+='<div class="empty">لم تصل قائمة خطوط ومحولات المحطة بعد — يجب أن يكون برنامج السيطرة متصلاً بالإنترنت.</div>';
-    h+=sHv.map(f=>{const k=f.kind+':'+f.idx,e=hopen[k],d=sDraft['h'+k]||{},ic=f.kind==='line'?'🔌':'🔆';
-      if(e)return `<div class="sfc sec"><div class="nm">${ic} ${esc(f.label)} <span class="pill al">🛠 مؤمَّن منذ ${esc(e.t1)}</span></div><div class="note">السبب: <b>${esc(e.reason)}</b>${e.note?' — '+esc(e.note):''} · ${esc(e.d1)}</div>
-       <div class="fr fr2"><input type="time" id="hrt-${e.id}" value="${esc(d.rt||nowT())}" data-hrt="${e.id}"><span class="note">وقت الإعادة</span><button class="rt" data-hret="${e.id}" data-fn="${esc(f.label)}"${sOnline?'':' disabled'}>إعادة</button></div></div>`;
-      return `<div class="sfc"><div class="nm">${ic} ${esc(f.label)}</div><div class="fr"><input type="time" id="ht-${k}" data-hdt="${k}" value="${esc(d.t||nowT())}"><select data-hdr="${k}"><option value="">— سبب التأمين / الانفصال —</option>${REASONS.map(r=>`<option${d.r===r?' selected':''}>${r}</option>`).join('')}</select><button class="go" data-hgo="${k}"${sOnline?'':' disabled'}>نفذ</button></div>
-       ${d.r==='غير ذلك'?`<div class="fr2"><input data-hdn="${k}" placeholder="اكتب السبب" value="${esc(d.n||'')}"></div>`:''}</div>`}).join('');
-    h+=`<div class="sec">📦 الأرشيف (أُعيدت)</div>`+(harch.length?harch.slice(0,60).map(e=>`<div class="arc"><b>${esc(e.label)}</b> — ${esc(e.reason)}${e.note?' ('+esc(e.note)+')':''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)} ← ${esc(e.d2)} ${esc(e.t2)}</span></div>`).join(''):'<div class="note">لا يوجد شيء في الأرشيف.</div>');
+    h+=sHv.map(f=>{const k=f.kind+':'+f.idx,e=hopen[k],d=sDraft['h'+k]||{},o=sOp==='h'+k,si=`<span class="si">${ic(e?'tool':f.kind==='line'?'line':'trf')}</span>`;
+      if(e)return `<div class="sfc sec1"><div class="top"><div class="nm"><b>${esc(f.label)}</b> <span class="tag">مؤمَّن منذ ${esc(e.t1)}</span><small>السبب: ${esc(e.reason)}${e.note?'، '+esc(e.note):''}، ${esc(e.d1)}</small></div>${si}</div>
+       <div class="ctl fr"><label for="hrt-${e.id}">وقت الإعادة</label><input type="time" id="hrt-${e.id}" value="${esc(d.rt||nowT())}" data-hrt="${e.id}"><button class="rt" data-hret="${e.id}" data-fn="${esc(f.label)}"${sOnline?'':' disabled'}>إعادة</button></div></div>`;
+      return `<div class="sfc"><button class="top" data-op="h${k}" aria-expanded="${o}"><div class="nm"><b>${esc(f.label)}</b><small>${f.kind==='line'?'خط':'محولة'}</small></div>${ic('down')}${si}</button>${o?`<div class="ctl"><div class="fr"><input type="time" id="ht-${k}" data-hdt="${k}" value="${esc(d.t||nowT())}" aria-label="الوقت"><select data-hdr="${k}" aria-label="السبب"><option value="">سبب التأمين أو الانفصال</option>${REASONS.map(r=>`<option${d.r===r?' selected':''}>${r}</option>`).join('')}</select><button class="go" data-hgo="${k}"${sOnline?'':' disabled'}>نفذ</button></div>
+       ${d.r==='غير ذلك'?`<div class="fr2"><input id="hn-${k}" data-hdn="${k}" placeholder="اكتب السبب" value="${esc(d.n||'')}"></div>`:''}</div>`:''}</div>`}).join('');
+    h+=`<div class="sec" id="arc-h">الأرشيف: ما أُعيد</div>`+(harch.length?harch.slice(0,60).map(e=>`<div class="arc"><b>${esc(e.label)}</b> — ${esc(e.reason)}${e.note?' ('+esc(e.note)+')':''}<br><span dir="ltr">${esc(e.d1)} ${esc(e.t1)} ← ${esc(e.d2)} ${esc(e.t2)}</span></div>`).join(''):'<div class="note">لا يوجد شيء في الأرشيف.</div>');
   }else{
     h+=`<div class="note">أسماء المشغلين الموجودين اليوم ووصفهم الوظيفي. تُفرَّغ تلقائياً كل يوم الساعة 9:00 صباحاً.</div><datalist id="jobs"><option>مشغل</option><option>مراقب محطة</option><option>مهندس</option><option>فني</option><option>مسؤول وجبة</option></datalist>`;
-    h+=sRows.map((r,i)=>`<div class="stf"><input data-sn="${i}" id="sn-${i}" placeholder="اسم الموظف" value="${esc(r.name)}"><input data-sj="${i}" id="sj-${i}" list="jobs" placeholder="الوصف الوظيفي" value="${esc(r.job)}"><button data-sdel="${i}">🗑</button></div>`).join('');
-    h+=`<div style="display:flex;gap:6px;margin-top:8px"><button data-sadd="1">＋ إضافة موظف</button><button class="ok" data-ssave="1"${sOnline?'':' disabled'}>💾 حفظ الأسماء</button></div><div class="err" id="s-err"></div>`;
+    h+=sRows.map((r,i)=>`<div class="stf"><input data-sn="${i}" id="sn-${i}" placeholder="اسم الموظف" value="${esc(r.name)}"><input data-sj="${i}" id="sj-${i}" list="jobs" placeholder="الوصف الوظيفي" value="${esc(r.job)}"><button data-sdel="${i}" aria-label="حذف">${ic('trash')}</button></div>`).join('');
+    h+=`<div style="display:flex;gap:6px;margin-top:8px"><button data-sadd="1">إضافة موظف</button><button class="ok" data-ssave="1"${sOnline?'':' disabled'}>حفظ الأسماء</button></div><div class="err" id="s-err"></div>`;
   }
   if(poll&&v.dataset.h===h)return;v.innerHTML=h;v.dataset.h=h;   // لا يُعاد الرسم بلا تغيير، فلا تُغلق قائمة مفتوحة
   if(keepId){const i=document.getElementById(keepId);if(i&&i.focus){i.focus();try{if(keepSel!=null&&i.type!=='time')i.setSelectionRange(keepSel,keepSel)}catch(e){}}}
@@ -525,7 +520,9 @@ $('#stv').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.dr!=nu
 $('#stv').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.rjok){const s=rjSeen();s.push(d.rjok);try{localStorage.setItem(RJK(),JSON.stringify(s.slice(-200)))}catch(x){}sRejKnown=rejNew().map(e=>e.id);stRender();return}
-  if(d.stt){sTab=d.stt;stRender();return}
+  if(d.stt){sTab=d.stt;stRender();window.scrollTo(0,0);return}
+  if(d.op){sOp=sOp===d.op?'':d.op;stRender();return}
+  if(d.gr!=null){sGrp=d.gr;stRender();return}
   if(d.sadd){sRows.push({name:'',job:''});sStaffDirty=true;stRender();return}
   if(d.sdel!=null){sRows.splice(+d.sdel,1);sStaffDirty=true;stRender();return}
   if(d.ssave){await stSaveStaff();return}
@@ -582,8 +579,8 @@ async function stSaveStaff(){
 setInterval(()=>{if(prof&&prof.role==='station'&&sLoaded){if(sStaffKey!==dayKey())stLoad();else stRender()}},60000);
 setInterval(()=>{if(prof&&prof.role==='station'&&sLoaded&&navigator.onLine!==false&&!document.hidden)stLoad()},15000);
 
-let TH='dk';try{TH=localStorage.getItem('ctl.theme')||'dk'}catch(e){}
-function applyTh(){document.body.classList.toggle('dk',TH==='dk');$('#thb').textContent=TH==='dk'?'☀️':'🌙';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TH==='dk'?'#0A1628':'#0C447C'}
+let TH='lt';try{TH=localStorage.getItem('ctl.theme')||'lt'}catch(e){}
+function applyTh(){document.body.classList.toggle('dk',TH==='dk');$('#thb').innerHTML=TH==='dk'?ic('sun')+'الوضع الفاتح':ic('moon')+'الوضع الداكن';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=TH==='dk'?'#1c2f9e':'#2340d8'}
 $('#thb').onclick=()=>{TH=TH==='dk'?'lt':'dk';try{localStorage.setItem('ctl.theme',TH)}catch(e){}applyTh()};applyTh();
 sb.auth.onAuthStateChange(()=>{setTimeout(boot,0)});boot();
 </script></body></html>
