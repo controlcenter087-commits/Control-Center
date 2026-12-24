@@ -446,6 +446,9 @@ body.dark .acb,body.dark .acc,body.dark .chl,body.dark .chr,body.dark .chp{backg
 .fhb{display:flex;align-items:flex-end;gap:2px;height:84px;margin:4px 0}.fhb>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:#5b7083}.fhb i{display:block;width:100%;background:var(--pri);border-radius:3px 3px 0 0}.fhb span{height:14px;line-height:14px}
 .fhb>div{padding:0}.fhb i{flex:none;max-height:calc(100% - 14px)}
 /* سطر الحالة في الرئيسية */
+.syt td,.syt th{text-align:center}.syt .sydf td{background:#fff1d2;color:#5f3d00;font-weight:700}body.dark .syt .sydf td{background:#33260a;color:#ffd48a}#lt input.syv{animation:syv 2.4s ease-out}@keyframes syv{0%,45%{box-shadow:inset 0 0 0 2px #ef9f27;background:#fff1b8}100%{box-shadow:none}}@media (prefers-reduced-motion:reduce){#lt input.syv{animation:none}}
+.cnl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:7px 14px;border-radius:12px;border:1px solid;font-size:1em}.cnl .cnd{width:13px;height:13px;border-radius:50%;flex:none}.cnl small{margin-inline-start:auto;font-size:.88em}.cnl .btn{margin-inline-start:auto}.cnl.g{background:#dff5d6;border-color:#79c257;color:#1f4d0a}.cnl.g .cnd{background:#2fa84f;box-shadow:0 0 8px #2fa84f}.cnl.a{background:#fff1d2;border-color:#e3a63a;color:#5f3d00}.cnl.a .cnd{background:#ef9f27}.cnl.r{background:#fde3e1;border-color:#dd7a72;color:#7d1309}.cnl.r .cnd{background:#d92d20}
+body.dark .cnl.g{background:#10341f;border-color:#2f8f52;color:#a6ecb9}body.dark .cnl.a{background:#33260a;border-color:#8a6420;color:#ffd48a}body.dark .cnl.r{background:#3a1414;border-color:#8a2a2a;color:#ffb4ae}@media print{.cnl{display:none!important}}
 .hstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.6em,1fr));gap:8px;padding:0 6px;margin:0 0 12px}
 .hstat .hsi{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;margin:0;padding:7px 6px;background:#fff;border:.5px solid #D6E4F3;border-radius:14px;color:#17334d;font:inherit;cursor:pointer;line-height:1.35;box-shadow:0 1px 2px rgba(12,68,124,.06)}
 .hstat .hsi:hover{border-color:#85B7EB;background:#F4F9FE}.hstat small{font-size:.8em;color:#5b7083}.hstat b{font-size:1.22em;color:var(--pri);font-variant-numeric:tabular-nums}.hstat .good b{color:#147a4b}.hstat .bad b{color:#c62828}.hstat .warn b{color:#9a5b00}
@@ -2771,8 +2774,10 @@ function idLoad() {
   return REG;
 }
 function idWrite() { const raw = JSON.stringify(REG); if (raw === IDRAW) return true; if (!trySet(IDKEY, raw)) return false; IDRAW = raw; return true; }
+/* رقم عنصر جديد: لكل حاسبة من الحاسبات المشتركة أرقامها، فلا يأخذ عنصران جديدان على حاسبتين الرقم نفسه */
+function syNo(n) { let m = null; try { m = JSON.parse(localStorage.getItem('feederApp.sy.m')); } catch (e) { } if (!m || !m.e || !(m.slot >= 0)) return n + 1; let x = n + 1; while (x % 16 !== m.slot % 16) x++; return x; }
 /* رقم مغذٍ جديد: لا يعود إلى رقم سبق استعماله ولو أُرجعت الشبكة إلى نسخة أقدم */
-const nextUid = () => (S.uidN = Math.max(S.uidN || 0, !IDARC && REG ? REG.n.FD || 0 : 0) + 1);
+const nextUid = () => (S.uidN = syNo(Math.max(S.uidN || 0, !IDARC && REG ? REG.n.FD || 0 : 0)));
 const idKnown = (e, n) => !!e && (e.n === n || e.a.some(a => a[0] === n));
 /* الاسم الذي كان للعنصر في تاريخ معين */
 function idNameAt(e, d) { if (d && e.c && d < e.c) return null; if (d) for (const a of e.a) if (a[2] && d < a[2]) return a[0]; return e.n; }
@@ -2826,12 +2831,12 @@ function idSync(first) {
       free.forEach(id => { const e = REG.e[id]; by[e.n] = id; });
       need.forEach(x => { const id = by[nm(x)]; if (id && !seen.has(id)) { x.id = id; seen.set(id, x); } });
       if (bulk) { free.forEach(id => { if (!seen.has(id)) new Set(REG.e[id].a.map(a => a[0])).forEach(n => { (al[n] = al[n] || []).push(id); }); }); need.forEach(x => { const c = x.id ? [] : al[nm(x)] || []; if (c.length === 1 && !seen.has(c[0])) { x.id = c[0]; seen.set(c[0], x); } }); }
-      need.forEach(x => { if (!x.id) { x.id = idF(k, REG.n[k] = (REG.n[k] || 0) + 1); seen.set(x.id, x); } });
+      need.forEach(x => { if (!x.id) { x.id = idF(k, REG.n[k] = syNo(REG.n[k] || 0)); seen.set(x.id, x); } });
     }
     L.forEach(x => { live.add(x.id); idTouch(x.id, nm(x), '', day, first); });
   });
   /* المحولات */
-  { const s0 = new Set(), tr = (k, id) => { if (!idOk(k, id) || s0.has(id)) id = idF(k, REG.n[k] = (REG.n[k] || 0) + 1); else REG.n[k] = Math.max(REG.n[k] || 0, idNo(id)); s0.add(id); return id; };
+  { const s0 = new Set(), tr = (k, id) => { if (!idOk(k, id) || s0.has(id)) id = idF(k, REG.n[k] = syNo(REG.n[k] || 0)); else REG.n[k] = Math.max(REG.n[k] || 0, idNo(id)); s0.add(id); return id; };
     const top = (k, ids) => ids.forEach(id => { if (idOk(k, id)) REG.n[k] = Math.max(REG.n[k] || 0, idNo(id)); });
     S.stations.forEach(s => top('T33', (s.trs || []).map(x => x.id))); (S.lines || []).forEach(l => top('T132', l.tid || []));
     S.stations.forEach(s => (s.trs || []).forEach(x => { x.id = tr('T33', x.id); }));
@@ -3068,12 +3073,12 @@ let MK = WIN.k || '11', remTab = (WIN.mode === 'pg' && WIN.t === 'rem' && WIN.k 
 function doSave() {
   if (WIN.mode === 'arc') {
     const a = getArc(), k = a.findIndex(x => x.t === WIN.t);
-    if (k >= 0) { let w = null; try { w = chSnap(a[k].data); } catch (e) { } a[k].data = JSON.parse(JSON.stringify(S)); a[k].date = S.date || a[k].date; a[k].day = S.day || a[k].day; a[k].data = arcSlim(a[k].data); if (store.set(AKEY, JSON.stringify(a))) { storeOk(); chPut(w, S, null, a[k].date || a[k].day || 'بلا تاريخ'); } }
+    if (k >= 0) { let w = null; try { w = chSnap(a[k].data); } catch (e) { } arcMix(JSON.stringify(a[k].data)); a[k].data = JSON.parse(JSON.stringify(S)); a[k].date = S.date || a[k].date; a[k].day = S.day || a[k].day; a[k].data = arcSlim(a[k].data); if (store.set(AKEY, JSON.stringify(a))) { arcRaw = JSON.stringify(a[k].data); storeOk(); chPut(w, S, null, a[k].date || a[k].day || 'بلا تاريخ'); } }
     return;
   }
   /* حفظ تبويب آخر ولم يصل بعد: يُدمج تعديله مع تعديل هذا التبويب بدل أن يُكتب فوقه */
   const cur = store.get(KEY), was = chBase(cur);
-  if (syncRaw && cur && cur !== syncRaw) { const g = mixState(syncRaw, S, cur); if (g) { S = g; normalizeS(); histFollow(); setTimeout(() => { if (!CU) return; if (onScreen()) drawAll(); else drawLate = true; }, 0); } }
+  if (syncRaw && cur && cur !== syncRaw) { const g = kyMix(syncRaw, S, cur), o = kyO || S; if (g) { S = g; normalizeS(); histFollow(); kyO = null; setTimeout(() => { if (!CU) return; if (onScreen()) kyDraw(o); else drawLate = true; }, 0); } }
   const nj = njCatch(cur), raw = JSON.stringify(S);
   if (trySet(KEY, raw) || (chFree() && trySet(KEY, raw))) { syncRaw = raw; storeOk(); chPut(was, S, raw); njSaved(nj, raw); }
   else { const h = S.hist; delete S.hist; const r2 = JSON.stringify(S); if (store.set(KEY, r2)) { syncRaw = r2; storeOk(); chPut(was, S, r2); njSaved(nj, r2); } else { S.hist = h; njUnsaved(nj); } }   // خطوات التراجع آخر ما يُضحّى به لحفظ سجل اليوم
@@ -3107,7 +3112,7 @@ function mixState(bRaw, m, tRaw) {
     const sq = s => (s.stations || []).map(x => x.id || x.name), sb = sq(b), pre = l => sb.every((x, i) => x === l[i]), net = s => J([s.feeders, s.hidF, s.l33, s.lines, s.stations]);
     const lm = sq(m), lt = sq(t), mv = l => J(l) !== J(sb);
     if ((mv(lm) || mv(lt)) && net(m) !== net(b) && net(t) !== net(b) && !(pre(lm) && pre(lt) && !(mv(lm) && mv(lt)))) return null;   // المغذي يشير إلى محطته بترتيبها، فلا يُدمج ترتيبان
-    if ((m.date !== b.date || t.date !== b.date) && J(m.rows) !== J(b.rows) && J(t.rows) !== J(b.rows)) return null;   // يوم جديد في أحدهما: لا تنتقل أوقات يوم إلى يوم آخر
+    if ((m.date !== b.date || t.date !== b.date || m.dk !== b.dk || t.dk !== b.dk) && J(m.rows) !== J(b.rows) && J(t.rows) !== J(b.rows)) return null;   // يوم جديد في أحدهما: لا تنتقل أوقات يوم إلى يوم آخر
     const pack = s => { const o = Object.assign({}, s), r = {}; s.feeders.forEach((f, i) => { r[f.uid] = s.rows[i]; }); if (Object.keys(r).length !== s.feeders.length) throw new Error('uid'); o.rows = r; delete o.hist; return o; };
     const o = mix3(pack(b), pack(m), pack(t)), h = J(t.hist) !== J(b.hist) ? t.hist : m.hist; if (h) o.hist = h;
     o.rows = o.feeders.map(f => o.rows[f.uid] || Array(NP * 2).fill(''));
@@ -4583,7 +4588,7 @@ document.addEventListener('change', e => {
   else if (t.dataset.pn != null) { S.periods[+t.dataset.pn][0] = t.value; buildHeader(); refresh(); }
   else if (t.dataset.pp != null) { const v = num(t.value); S.periods[+t.dataset.pp][1] = v / 100; refresh(); }
   else if (t.dataset.sn != null) { S.stations[+t.dataset.sn].name = t.value; buildHeader(); buildPanel(); buildTable(); refresh(); }
-  else if (t.dataset.sfn != null || t.dataset.sfj != null) { const [a, b] = (t.dataset.sfn != null ? t.dataset.sfn : t.dataset.sfj).split(':'), x = (S.stations[+a].staff || [])[+b]; if (x) { if (t.dataset.sfn != null) x.n = t.value; else x.j = t.value; x.dirty = 1; stfObs(S.stations[+a]); save(); } }
+  else if (t.dataset.sfn != null || t.dataset.sfj != null) { const [a, b] = (t.dataset.sfn != null ? t.dataset.sfn : t.dataset.sfj).split(':'), x = (S.stations[+a].staff || [])[+b]; if (x) { if (t.dataset.sfn != null) x.n = t.value; else x.j = t.value; x.dirty = 1; x.dv = cnDev(); stfObs(S.stations[+a]); save(); } }
   else if (t.dataset.so != null) { const [a, b] = t.dataset.so.split(':'); S.stations[+a].obs[+b] = t.value; save(); }
   else if (t.dataset.fg != null) { const gi = +t.dataset.fg, g = +t.value, mem = ovMembers(gi); mem.forEach(j => { S.feeders[j].g = g; }); buildTable(); refresh(); renderGrp(); if (mem.length > 1) toast('نُقل ' + mem.length + ' مغذيات متداخلة معاً إلى المجموعة ' + g); }
   else if (t.dataset.fp != null) { const [fi, fk] = t.dataset.fp.split(':').map(Number); const v = t.value.trim(); const f = S.feeders[fi]; f.pl = f.pl || S.periods.map(() => ''); f.pl[fk] = v === '' ? '' : num(v); refresh(); }
@@ -4657,7 +4662,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.act === 'addf') addFeeder();
   else if (t.dataset.act === 'adds') addStation();
   else if (t.dataset.act === 'stdel') delStation(+t.dataset.i);
-  else if (t.dataset.act === 'sfadd') { const st = S.stations[+t.dataset.i]; st.staff = st.staff || []; st.staff.push({ n: '', j: '', cid: null, dirty: 0 }); renderObs(); }
+  else if (t.dataset.act === 'sfadd') { const st = S.stations[+t.dataset.i]; st.staff = st.staff || []; st.staff.push({ n: '', j: '', cid: null, dirty: 0, dv: cnDev() }); renderObs(); }
   else if (t.dataset.act === 'sfdel') { const st = S.stations[+t.dataset.i], x = (st.staff || [])[+t.dataset.k]; if (x) { if (x.cid) { S.stDel = S.stDel || []; S.stDel.push(x.cid); } st.staff.splice(+t.dataset.k, 1); stfObs(st); save(); renderObs(); } }
   else if (t.dataset.act === 'l33add') {
     { const n = ($('#l3-n').value || '').trim(); if (!n) { toast('اكتب اسم الخط'); return; } const stv = $('#l3-s').value, trv = $('#l3-t').value; const nx = { name: n, no: ($('#l3-no').value || '').trim(), st: stv, tr: trv, from: $('#l3-f').value, ftr: $('#l3-ft').value || '1', fd: l33F.fd.slice() }; if (S.l33.some(z => l3key(z) === l3key(nx))) { toast('هذا الاسم مع هذا الرقم موجود — غيّر الرقم'); return; } S.l33.push(nx); const stn = S.stations[+stv]; if (stn && stn.trs[+trv - 1] && !stn.trs[+trv - 1].l33) stn.trs[+trv - 1].l33 = l3key(nx); l33F = { name: '', no: '', st: stv, tr: '1', from: '', ftr: '1', fd: [] }; save(); renderL33(); toast('أُضيف الخط ' + n); return; }
@@ -4744,12 +4749,12 @@ function restoreFile(d) {
   if (d && d.type === 'feederApp.net') { toast(njAdopt(d.e) ? 'أُضيف سجل الشبكة' : 'ملف سجل الشبكة غير صالح'); return; }
   if (Array.isArray(d)) {
     if (!d.every(a => a && a.data)) throw 0;
-    if (!confirm('هذا ملف أرشيف (' + d.length + ' يوم). سيُستبدل الأرشيف الحالي (' + getArc().length + ' يوم) به، وتُنزَّل نسخة كاملة من الوضع الحالي قبل ذلك. متابعة؟')) return;
+    if (!confirm('هذا ملف أرشيف (' + d.length + ' يوم). سيُستبدل الأرشيف الحالي (' + getArc().length + ' يوم) به، وتُنزَّل نسخة كاملة من الوضع الحالي قبل ذلك.' + syNote() + ' متابعة؟')) return;
     fullBackup('قبل_الاستعادة_'); if (arcSave(d)) toast('تم استرجاع الأرشيف (' + d.length + ' يوم)'); else alert('لم يُسترجع الأرشيف: الذاكرة لا تكفي. بقي الأرشيف الحالي كما هو.'); return;
   }
   if (d && d.type === 'feederApp.full') {
     if (!stateOk(d.state) || !Array.isArray(d.archive)) throw 0;
-    if (!confirm('نسخة كاملة بتاريخ ' + String(d.at || '').slice(0, 10) + ': ' + d.state.feeders.length + ' مغذٍ و' + d.archive.length + ' يوم مؤرشف وأحمال الأشهر.\nستحل محل البيانات الحالية، وتُنزَّل نسخة كاملة من الوضع الحالي قبل ذلك. متابعة؟')) return;
+    if (!confirm('نسخة كاملة بتاريخ ' + String(d.at || '').slice(0, 10) + ': ' + d.state.feeders.length + ' مغذٍ و' + d.archive.length + ' يوم مؤرشف وأحمال الأشهر.\nستحل محل البيانات الحالية، وتُنزَّل نسخة كاملة من الوضع الحالي قبل ذلك.' + syNote() + ' متابعة؟')) return;
     fullBackup('قبل_الاستعادة_');
     if (!arcSave(d.archive)) { alert('لم تتم الاستعادة: الذاكرة لا تكفي. لم يتغير شيء.'); return; }
     if (d.loads && typeof d.loads === 'object') { LM = d.loads; saveLM(); }
@@ -4757,7 +4762,7 @@ function restoreFile(d) {
     applyState(d.state); toast('تمت استعادة النسخة الكاملة'); setTimeout(appRefresh, 1200); return;
   }
   if (!stateOk(d)) throw 0;
-  if (!confirm('هذه نسخة للوضع الحالي فقط (' + d.feeders.length + ' مغذٍ). ستحل محل سجل اليوم والشبكة، ويبقى الأرشيف. تُنزَّل نسخة كاملة قبل ذلك. متابعة؟')) return;
+  if (!confirm('هذه نسخة للوضع الحالي فقط (' + d.feeders.length + ' مغذٍ). ستحل محل سجل اليوم والشبكة، ويبقى الأرشيف. تُنزَّل نسخة كاملة قبل ذلك.' + syNote() + ' متابعة؟')) return;
   fullBackup('قبل_الاستعادة_'); applyState(d); toast('تم الاسترجاع');
 }
 /* سجلات الأرشيف التي لها التاريخ نفسه (بالقاعدة التي تعتمدها التقارير)، عدا السجل t */
@@ -4781,10 +4786,11 @@ $('#b-new').onclick = () => {
 };
 /* d تاريخ السجل الذي يُغلق. لا يتغير شيء قبل تأكيد المستخدم */
 function newDay(d) {
-  if (denyLog()) return;
+  if (denyLog()) return; kyNow();
   if (!arcDupOk(d, null, 'الأرشفة')) { toast('لم يُؤرشف اليوم، وسجله باقٍ كما هو'); return; }
   const gap = dayGap(d);
   if (!confirm('يُحفظ السجل بتاريخ: ' + d + (gap > 1 ? '\n⚠ هذا التاريخ أقدم من اليوم ' + dayN(gap) + '. إن كان خطأ فاضغط «إلغاء» وصحّحه.' : gap < 0 ? '\n⚠ هذا التاريخ لم يأتِ بعد. إن كان خطأ فاضغط «إلغاء» وصحّحه.' : '') + '\n\nيحفظ سجل اليوم الحالي في الأرشيف (إن لم تحدد وقت الإغلاق يُعتمد 24:00) ثم يبدأ يوماً جديداً، والمغذيات الشغّالة تبدأ ON عند 00:00. هل تريد المتابعة؟')) return;
+  if (syOn()) { let k = S; try { k = JSON.parse(store.get(KEY)) || S; } catch (e) { } if (k.dk !== S.dk) { kyNow(); toast('بدأت الحاسبة الأخرى يوماً جديداً قبل لحظات'); return; } }
   const was = { date: S.date, closure: S.closure };
   const rawA = store.get(AKEY); if (rawA) { try { JSON.parse(rawA); } catch (e) { dl('أرشيف_تعذرت_قراءته.json', rawA); alert('الأرشيف المحفوظ غير سليم. نُزّل أصله في ملف ولم يبدأ يوم جديد.'); return; } }
   S.date = d;
@@ -4804,7 +4810,7 @@ function newDay(d) {
   S.cutL = (S.cutL || []).filter(x => !x.hid).map(x => { const u = cutU.get(x.id); return Object.assign({}, x, { uids: u, nd: 1 }); }).filter(x => x.uids && x.uids.length);   // ما بقي مطفأً ينتقل بقائمته إلى اليوم الجديد
   S.qlog = String(S.quota || '').trim() ? [{ id: 'Q' + Date.now().toString(36), t: '00:00', v: String(S.quota).trim(), by: '' }] : [];
   if (S.altF) S.altF = altOn(); S.hand = []; if (S.mv) S.mv = []; if (S.sched) S.sched = null; CHD = { d: S.date, n: carry.filter(Boolean).length };
-  S.closure = ''; S.day = ''; S.date = '';
+  S.closure = ''; S.day = ''; S.date = ''; if (syMeta().e) S.dk = syDk();
   buildHeader(); buildTable(); refresh(); undoStack = []; redoStack = [];
   const nc = carry.filter(Boolean).length;
   toast('تم حفظ اليوم في الأرشيف وبدء يوم جديد — ' + nc + ' مغذٍ شغّال انتقل بـ ON عند 00:00');
@@ -8009,7 +8015,7 @@ function initWin() {
   if (WIN.mode === 'arc') {
     const a = getArc().find(x => x.t === WIN.t);
     if (!a) { toast('السجل المؤرشف غير موجود'); return; }
-    S = JSON.parse(JSON.stringify(a.data)); normalizeS(); fixOvColors(); ensureColors();
+    arcRaw = JSON.stringify(a.data); S = JSON.parse(arcRaw); normalizeS(); fixOvColors(); ensureColors();
     buildHeader(); buildPanel(); buildTable(); applyCols(); refresh(); updateHeader();
     $('#b-new').style.display = 'none';
     document.title = 'تعديل أرشيف ' + (S.date || S.day || '');
@@ -8204,19 +8210,7 @@ window.addEventListener('message', e => { if (!inFrame && e.data && e.data.appRe
 window.addEventListener('storage', e => {
   if (e.key === UIKEY && e.newValue) { try { Object.assign(UI, JSON.parse(e.newValue)); applyUI(); } catch (x) { } return; }
   if (e.key !== KEY || WIN.mode === 'arc' || !e.newValue) return;
-  const raw = store.get(KEY) || e.newValue; if (raw === syncRaw) return;
-  let got; try { got = JSON.parse(raw); } catch (x) { return; }
-  if (CU && syncRaw && (saveT || rafT)) { try { histCheck(); } catch (x) { } got = mixState(syncRaw, S, raw) || got; }   // تعديل هنا لم يُحفظ بعد: يُدمج مع ما وصل ثم يُحفظ في موعده
-  S = got; syncRaw = raw; njFlush();
-  normalizeS(); fixOvColors(); ensureColors();
-  if (!CU) return;
-  if (curPage === 'log') {   // السجل يُكمل الترتيب والأرقام، ولا يحفظ إلا إذا تغيّر شيء فعلاً
-    try { if (S.feeders.length && S.rows.length === S.feeders.length) sortByGroup(); emgSync(); autoAlt33(); idSyncSafe(); } catch (x) { console.error(x); }
-    histFollow();
-    if (JSON.stringify(S) !== raw) { clearTimeout(saveT); saveT = setTimeout(() => { saveT = null; doSave(); }, 250); }
-  } else histFollow();
-  ntfBadge();
-  if (onScreen()) drawAll(); else { drawLate = true; if (isRoot) aggregate(); }   // أرقام شريط التبويبات تأتي من الحساب في النافذة الرئيسية
+  kyIn();
 });
 /* البيانات تصل إلى كل تبويب فوراً، والرسم للمعروض فقط. التبويب المخفي يُرسم لحظة إظهاره */
 let drawLate = false;
@@ -8362,7 +8356,7 @@ function renderHome() {
       <div class="hero-title"><h2>نظام تشغيل وتحكم المغذيات</h2><p>منصة متابعة الأحمال وسجل تشغيل وإطفاء المغذيات الكهربائية</p></div>
     </div>
   </section>`;
-  $('#p-home').innerHTML = `${hero}${homeStat()}<button type="button" class="hsr" data-gs>🔍 ابحث عن مغذٍ أو محطة أو خط أو قسم <kbd>Ctrl+K</kbd></button><div class="hgrid">${cards.map(([k, n, ic, d, tag]) => `<div class="hcard" data-go="${k}"><div class="ic">${ic}</div><div class="tt">${n}</div>${['rem', 'cht', 'usr'].includes(k) && tag ? `<span class="hbadge">${tag}</span>` : ''}</div>`).join('')}</div>${CREDIT(1, 0, 'home')}`;
+  $('#p-home').innerHTML = `<div id="cn-lamp" class="cnl" role="status" style="display:none"></div>${hero}${homeStat()}<button type="button" class="hsr" data-gs>🔍 ابحث عن مغذٍ أو محطة أو خط أو قسم <kbd>Ctrl+K</kbd></button><div class="hgrid">${cards.map(([k, n, ic, d, tag]) => `<div class="hcard" data-go="${k}"><div class="ic">${ic}</div><div class="tt">${n}</div>${['rem', 'cht', 'usr'].includes(k) && tag ? `<span class="hbadge">${tag}</span>` : ''}</div>`).join('')}</div>${CREDIT(1, 0, 'home')}`; cnLampPaint();
 }
 
 
@@ -8639,7 +8633,7 @@ function ntfClick(t) {
     nF.tx = ''; nF.n = ''; nF.tg = ''; nF.t = ''; nF.d = ''; nF.pr = ''; nF.fd = ''; nF.ft = ''; nF.alt = 'لا'; nF.altn = ''; nF.line = ''; renderNtf(); toast('تمت الإضافة');
   } else if (a === 'ntrp') {
     const u = +t.dataset.u, x = (S.ntf || []).find(z => z.id === u), v = (($('#nr-' + u) || {}).value || '').trim(); if (!x || !v) return;
-    (x.rp = x.rp || []).push({ lid: Date.now() + '' + Math.floor(Math.random() * 999), by: CU.name, tx: v, at: new Date().toISOString() }); save(); renderNtf();
+    (x.rp = x.rp || []).push({ lid: Date.now() + '' + Math.floor(Math.random() * 999), dv: cnDev(), by: CU.name, tx: v, at: new Date().toISOString() }); save(); renderNtf();
   } else if (a === 'ntcnin') {
     const em = ($('#cn-em').value || '').trim(), pw = $('#cn-pw').value; if (!em || !pw) { toast('اكتب البريد وكلمة السر'); return; }
     cnSend({ a: 'login', email: em, pw }); $('#cn-pw').value = ''; toast('جاري الربط…');
@@ -8686,9 +8680,9 @@ function cnMove() {
 }
 function cnStatus(st, msg) { store.set(CN_ST, JSON.stringify({ st, msg: msg || '', role: CNT.role, name: CNT.name, uid: CNT.uid, at: Date.now() })); cnPaint(); }
 function cnPaint() {
-  const el = document.getElementById('cn-st'); if (!el) return;
+  cnLampPaint(); const el = document.getElementById('cn-st'); if (!el) return;
   let o = {}; try { o = JSON.parse(store.get(CN_ST)) || {}; } catch (e) { }
-  const c = cnGet(), lbl = !c.on ? '⚪ غير مفعّل' : o.st === 'ok' ? '🟢 متصل' + (o.role ? ' — ' + (CN_ROLE[o.role] || o.role) : '') : o.st === 'auth' ? '🟠 سجّل الدخول من جديد' : o.st === 'role' ? '🟠 الحساب بلا صلاحية (' + (CN_ROLE[o.role] || '') + ')' : '🔴 غير متصل' + (o.msg ? ' — ' + o.msg : '');
+  const c = cnGet(), lbl = !c.on ? '⚪ غير مفعّل' : o.st === 'ok' ? '🟢 متصل' + (o.role ? ' — ' + (CN_ROLE[o.role] || o.role) : '') : o.st === 'wait' ? '🟡 جاري الربط…' : o.st === 'auth' ? '🟠 ' + (o.msg || 'سجّل الدخول من جديد') : o.st === 'role' ? '🟠 الحساب بلا صلاحية (' + (CN_ROLE[o.role] || '') + ')' : '🔴 غير متصل' + (o.msg ? ' — ' + o.msg : '');
   el.textContent = lbl;
 }
 async function cnApi(path, opt) {
@@ -8697,11 +8691,11 @@ async function cnApi(path, opt) {
   const tx = await r.text();
   if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; try { e.msg = JSON.parse(tx).message || ''; } catch (x) { } throw e; } return tx ? JSON.parse(tx) : null;
 }
-async function cnAuth(grant, body, who) {
+async function cnAuth(grant, body, who, cur) {
   const r = await fetch(CN_URL + '/auth/v1/token?grant_type=' + grant, { signal: AbortSignal.timeout(20000), method: 'POST', headers: { apikey: CN_ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json(); if (!r.ok) { const e = new Error(j.error_description || j.msg || 'auth'); e.status = r.status; throw e; }
   CNT.tok = j.access_token; CNT.exp = Date.now() + (j.expires_in - 60) * 1000; CNT.uid = j.user.id;
-  const k = who || CU && CU.u; if (k) cnKeep(k, j.refresh_token, grant === 'password');
+  const k = who || CU && CU.u; if (k) cnKeep(k, j.refresh_token, cur == null ? grant === 'password' : cur);
   return j;
 }
 async function cnProfile() { const p = await cnApi('/rest/v1/profiles?id=eq.' + CNT.uid + '&select=name,role'); CNT.role = p && p[0] ? p[0].role : ''; CNT.name = p && p[0] ? p[0].name : ''; }
@@ -8711,17 +8705,11 @@ async function cnUsers() {
   await cnVer(); const f = 'id,name,email,role,station,created_at' + (CNT.ver >= 2 ? ',station_id' : ''), j = JSON.stringify(await cnApi('/rest/v1/profiles?select=' + f + '&order=created_at.desc') || []);
   if (j !== store.get(CN_USR)) store.set(CN_USR, j);
 }
-async function cnEnsure() {
-  if (CNT.tok && Date.now() < CNT.exp) return true;
-  const l = CU && cnLink(CU.u); if (!l || !l.rt) return false;
-  try { await cnAuth('refresh_token', { refresh_token: l.rt }, l.k); } catch (e) { if ([400, 401, 403].includes(e.status)) cnDrop(l.k); return false; }   // رفض الرمز وحده يلغيه، لا انقطاع الشبكة
-  try { await cnProfile(); return true; } catch (e) { return false; }
-}
 async function cnCmd(c) {
   if (!CU || !c || (c.t && Date.now() - c.t > 60000)) return; let out = null;
   try {
-    if (c.a === 'login') { const em = cnDg(String(c.email || '').trim()), mail = em.includes('@') ? em : em.replace(/\s+/g, '') + '@users.notices.local'; CNT.ver = 0; CNT.stAcc = null; await cnAuth('password', { email: mail, password: c.pw }); await cnProfile(); if (CNT.role === 'admin') await cnUsers(); cnSet({ email: c.email, on: 1 }); if (CU) { reloadUsers(); CU.cl = Object.assign(CU.cl || {}, { email: c.email }); saveUsers(); } cnStatus('ok'); cnSync(); cnRes('✔ تم الربط وسيتم تلقائياً عند كل تسجيل دخول لهذا الحساب'); }
-    else if (c.a === 'logout') { cnSet({ on: 0 }); if (CU) { const l = cnLink(CU.u), o = l && l.k; if (o) cnDrop(o); reloadUsers(); USERS.forEach(x => { if (x === CU || x.u.trim().toLowerCase() === o) delete x.cl; }); saveUsers(); } CNT = Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0, stAcc: null, prAt: 0 }); [CN_USR, CN_PEER, CN_CH].forEach(k => store.set(k, '')); chBadge(); cnStatus('off'); }
+    if (c.a === 'login') { const em = cnDg(String(c.email || '').trim()), mail = em.includes('@') ? em : em.replace(/\s+/g, '') + '@users.notices.local'; CNT.ver = 0; CNT.stAcc = null; await cnAuth('password', { email: mail, password: c.pw }); await cnProfile(); if (CNT.role === 'admin') await cnUsers(); cnSet({ email: c.email, on: 1 }); if (CU) { reloadUsers(); CU.cl = Object.assign(CU.cl || {}, { email: c.email }); saveUsers(); cnPw = { u: CU.u, em: mail, pw: c.pw }; } CNT.dv = null; cnStatus('wait'); cnSync(); cnRes('✔ تم الربط وسيتم تلقائياً عند كل تسجيل دخول لهذا الحساب'); }
+    else if (c.a === 'logout') { cnPw = null; cnSet({ on: 0 }); if (CU) { const l = cnLink(CU.u), o = l && l.k; if (o) cnDrop(o); reloadUsers(); USERS.forEach(x => { if (x === CU || x.u.trim().toLowerCase() === o) delete x.cl; }); saveUsers(); } CNT = Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0, stAcc: null, prAt: 0, dv: null, pgAt: 0 }); [CN_USR, CN_PEER, CN_CH].forEach(k => store.set(k, '')); chBadge(); cnStatus('off'); }
     else if (c.a === 'create' || c.a === 'setpw' || c.a === 'del') {
       if (!await cnEnsure()) { store.set(CN_RES, JSON.stringify({ m: 'سجّل الدخول أولاً', n: Date.now() })); store.set(CN_CMD, ''); return; }
       const body = c.a === 'create' ? { action: 'create', name: c.name, login: c.login, password: c.password, role: c.role, station: c.station, station_id: c.station_id } : c.a === 'setpw' ? { action: 'setpw', id: c.id, password: c.password } : { action: 'delete', id: c.id };
@@ -8758,23 +8746,15 @@ async function cnCmd(c) {
 }
 const cnDg = s => String(s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0);   // الأرقام العربية في رقم الهاتف
 function cnRes(m) { try { store.set(CN_RES, JSON.stringify({ m, n: Date.now() })); } catch (e) { } if (!inFrame) toast(m); }
-async function cnAutoLink(user, pw) {
-  if (inFrame || WIN.mode) return;
-  CNT = Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0, stAcc: null, prAt: 0 });
-  if (cnLink(user.u)) { cnSet({ on: 1 }); cnStatus('auth'); setTimeout(cnSync, 300); return; }
-  const u = String(user.u || '').trim(), em = acMail(u);
-  if (!em || !pw) return;
-  try { await cnAuth('password', { email: em, password: pw }); await cnProfile(); cnSet({ email: u, on: 1 }); reloadUsers(); { const me = USERS.find(x => x.u === user.u); if (me) { me.cl = Object.assign(me.cl || {}, { email: u }); saveUsers(); } } cnStatus('ok'); toast('🌐 تم الربط بالإنترنت تلقائياً' + (CNT.role ? ' — ' + (CN_ROLE[CNT.role] || '') : '')); cnSync(); } catch (e) { }
-}
 function cnBeep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = .15; o.start(); setTimeout(() => { o.stop(); a.close(); }, 350); } catch (e) { } }
-/* لقطة المغذيات للموقع (قراءة فقط): تُرسل عند التغيير وبفاصل 30 ثانية، ونبضة صغيرة كل دقيقتين */
+/* لقطة المغذيات للموقع (قراءة فقط): تُرسل عند التغيير وبفاصل 8 ثوانٍ، ونبضة صغيرة كل دقيقتين */
 function cnSnap() {
   const p = parseDate(S.date), mm = p ? monthMatrix(p.y, p.m) : null, mt = new Set((S.maint || []).filter(m => !m.t2).map(m => m.uid));
   const F = S.feeders.map((f, i) => {
     const st = rowStats(i), r = S.rows[i]; let last = '';
     for (let k = 2 * NP - 1; k >= 0; k--) if (r[k]) { last = (k % 2 ? 'OFF ' : 'ON ') + r[k]; break; }
     const hr = mm ? mm.hrs[i] : [], tot = hr.reduce((a, v, d) => d && v != null ? a + v : a, 0);
-    return [f.n, S.stations[f.s].name, f.g, +f.load || 0, st.working ? 1 : 0, last, r.join(','), Math.round(st.min), Math.round(tot * 10) / 10, mt.has(f.uid) ? 1 : 0, mm ? hr.slice(1).map(v => v == null ? '' : Math.round(v * 10) / 10).join(',') : ''];
+    return [f.n, S.stations[f.s].name, f.g, +f.load || 0, st.working ? 1 : 0, last, r.join(','), Math.round(st.min), Math.round(tot * 10) / 10, mt.has(f.uid) ? 1 : 0, mm ? hr.slice(1).map(v => v == null ? '' : Math.round(v * 10) / 10).join(',') : '', f.uid];
   });
   const M = (S.maint || []).filter(m => !m.t2).map(m => [m.n, m.s, m.y || '', m.d1, m.t1, m.note || '']);
   return { v: 1, t: Date.now(), date: S.date, day: S.day || '', cl: S.closure || '', q: S.quota || '', mon: p ? p.y + '-' + two(p.m) : '', nd: mm ? mm.nd : 0, F, M };
@@ -8786,28 +8766,41 @@ async function cnSnapPush() {
     if (now - (CNT.snapTouch || 0) > 120000) { try { await cnApi('/rest/v1/snap?id=eq.1', { m: 'PATCH', prefer: 'return=minimal', b: { updated_at: new Date().toISOString() } }); CNT.snapTouch = now; } catch (e) { } }
     return;
   }
-  if (now - (CNT.snapAt || 0) < 30000) return;
+  if (now - (CNT.snapAt || 0) < (CNT.ver >= 3 ? 8000 : 30000)) return;   // المحطة ترى التشغيل والإطفاء خلال ثوانٍ
   CNT.snapAt = now;
   try { await cnApi('/rest/v1/snap?on_conflict=id', { m: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', b: { id: 1, data: cnSnap(), updated_at: new Date().toISOString() } }); CNT.snapK = key; CNT.snapFull = now; CNT.snapTouch = now; } catch (e) { }
+}
+/* ما كُتب على حاسبة ترسله هي وحدها، وإن وصلت نسخته إلى الحاسبة الأخرى */
+const cnOwn = x => !x.dv || x.dv === cnDev() || !syOn();
+/* رقم التبليغ الوارد من رقمه في الخدمة، فهو واحد على كل حاسبة */
+const cnNid = r => { let h = 0; for (const c of String(r.id)) h = (h * 31 + c.charCodeAt(0)) % 100000; return (Date.parse(r.created_at) || 0) + h; };
+/* ما نُبّه إليه على هذه الحاسبة. تبليغ وصل أولاً مع البيانات المشتركة يُنبَّه إليه هنا أيضاً */
+let cnSeen = null; function cnKnow() { if (!cnSeen) cnSeen = new Set((S.ntf || []).map(z => z.cid).filter(Boolean)); }
+const cnNew = r => !cnSeen.has(r.id) && !!cnSeen.add(r.id);
+/* تُقرأ جداول الخدمة حين يتغير فيها شيء، أو يتغير شيء هنا، أو كل دقيقتين. وما عدا ذلك سؤال صغير واحد */
+async function cnTick() {
+  if (!(CNT.ver >= 5) || !['admin', 'operator'].includes(CNT.role)) return ''; const n = Date.now();
+  const k = SY.tick && n - SY.okAt < 4500 ? SY.tick : await cnApi('/rest/v1/rpc/cn_tick', { m: 'POST', b: {} }), id = CNT.uid + (cnMain() ? '|m|' : '|s|') + k;
+  return id === CNT.tk && n - CNT.tkAt < 120000 && store.get(KEY) === CNT.tkS ? null : id;
 }
 async function cnSync() {
   if (!CU || CNT.busy || inFrame || WIN.mode) return;
   const c = cnGet(); if (!c.on) return;
   CNT.busy = true;
   try {
-    if (!await cnEnsure()) { cnStatus('auth'); return; }
+    if (!await cnEnsure()) { if (CNT.why === 'net') cnStatus('err', cnNoNet); else cnStatus('auth', CNT.why === 'pw' ? 'كلمة مرورك في البرنامج تختلف عن كلمة سر الموقع' : ''); return; }
     if (!['admin', 'operator', 'supervisor'].includes(CNT.role)) { cnStatus('role'); return; }
-    await cnSnapPush();
-    await cnVer(); try { await stnSync(); } catch (e) { }
-    try { await cnChat(); } catch (e) { }
+    await cnVer(); await cnPing(); if (cnMain()) await cnSnapPush(); const tk = await cnTick(); if (tk === null) { cnStatus('ok'); return; } let part = 0;
+    try { await stnSync(); } catch (e) { part = 1; }
+    try { await cnChat(); } catch (e) { part = 1; }
     S.ntf = S.ntf || [];
     const mine = S.ntf.filter(z => z.cid).map(z => z.cid).slice(-150);
-    const newOnes = S.ntf.filter(z => !z.cid).map(z => ({ lid: z.id, row: { client_id: String(z.id), kind: z.k, cat: z.c, sub: z.sub || '', target: z.tg || '', body: z.tx || '', note: z.n || '', src: z.auto ? 'auto' : 'app', sender_name: z.by || CNT.name || (CU && CU.name) || '', d: z.d, t: z.t, closed: !!z.closed, d2: z.d2 || '', t2: z.t2 || '', closed_by: z.cb || '' } }));
-    const repNew = []; S.ntf.filter(z => z.cid).forEach(z => (z.rp || []).filter(r => !r.cid).forEach(r => repNew.push({ lid: z.id, rl: r.lid, row: { notice_id: z.cid, body: r.tx, sender_name: r.by || CNT.name } })));
+    const newOnes = S.ntf.filter(z => !z.cid && (cnMain() || !z.auto)).map(z => ({ lid: z.id, row: { client_id: String(z.id), kind: z.k, cat: z.c, sub: z.sub || '', target: z.tg || '', body: z.tx || '', note: z.n || '', src: z.auto ? 'auto' : 'app', sender_name: z.by || CNT.name || (CU && CU.name) || '', d: z.d, t: z.t, closed: !!z.closed, d2: z.d2 || '', t2: z.t2 || '', closed_by: z.cb || '' } }));
+    const repNew = []; S.ntf.filter(z => z.cid).forEach(z => (z.rp || []).filter(r => !r.cid && cnOwn(r)).forEach(r => repNew.push({ lid: z.id, rl: r.lid, row: { notice_id: z.cid, body: r.tx, sender_name: r.by || CNT.name } })));
     const since = encodeURIComponent(new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 19) + 'Z');
     const rows = await cnApi('/rest/v1/notices?select=*&or=(closed.eq.false,created_at.gt.' + since + ')&order=created_at.asc&limit=500') || [];
     const cids = new Set(rows.map(r => r.id)), reps = rows.length ? (await cnApi('/rest/v1/replies?select=*&order=created_at.asc&notice_id=in.(' + rows.map(r => r.id).slice(-150).join(',') + ')') || []) : [];
-    const pushed = [];
+    cnKnow(); const pushed = [];
     for (const n of newOnes) { try { const r = await cnApi('/rest/v1/notices', { m: 'POST', b: n.row }); pushed.push([n.lid, r[0].id]); } catch (e) { if (e.status === 409) { const r = await cnApi('/rest/v1/notices?client_id=eq.' + encodeURIComponent(n.row.client_id) + '&select=id'); if (r && r[0]) pushed.push([n.lid, r[0].id]); } else throw e; } }
     const closes = S.ntf.filter(z => z.cid && z.closed && rows.some(r => r.id === z.cid && !r.closed));
     for (const z of closes) await cnApi('/rest/v1/notices?id=eq.' + z.cid + '&closed=eq.false', { m: 'PATCH', b: { closed: true, closed_at: new Date().toISOString(), d2: z.d2 || '', t2: z.t2 || '', closed_by: z.cb || CNT.name } });
@@ -8820,7 +8813,8 @@ async function cnSync() {
     rows.forEach(r => {
       if (S.ntfx.includes(r.id)) return;
       let z = S.ntf.find(y => y.cid === r.id) || S.ntf.find(y => String(y.id) === r.client_id);
-      if (!z) { if (r.closed) return; z = { id: Date.now() + Math.floor(Math.random() * 100000), cid: r.id, k: r.kind, c: r.cat, sub: r.sub, tg: r.target, tx: r.body, n: r.note, d: r.d, t: r.t, closed: 0, d2: '', t2: '', by: r.sender_name, rp: [], hid: r.src === 'auto' ? 1 : 0 }; S.ntf.push(z); ch = true; if (!z.hid) fresh.push(z); return; }
+      if (!z) { if (r.closed) return; z = { id: cnNid(r), cid: r.id, k: r.kind, c: r.cat, sub: r.sub, tg: r.target, tx: r.body, n: r.note, d: r.d, t: r.t, closed: 0, d2: '', t2: '', by: r.sender_name, rp: [], hid: r.src === 'auto' ? 1 : 0 }; S.ntf.push(z); ch = true; if (!z.hid && cnNew(r)) fresh.push(z); return; }
+      if (cnNew(r) && !r.closed && !z.hid && r.sender_id !== CNT.uid && !pushed.some(p => p[1] === r.id)) fresh.push(z);
       if (!z.cid) { z.cid = r.id; ch = true; }
       if (r.closed && !z.closed) { z.closed = 1; z.d2 = r.d2; z.t2 = r.t2; z.cb = r.closed_by; ch = true; if (r.cancelled) { z.cx = 1; if (r.sender_id !== CNT.uid && !z.hid) { z.cxn = 1; gone.push(z); } } }
       else if (r.cancelled && !z.cx) { z.cx = 1; ch = true; }
@@ -8829,9 +8823,9 @@ async function cnSync() {
     if (ch) { save(); ntfBadge(); }
     if (fresh.length) { cnBeep(); const f = fresh[0]; toast('🔔 ' + (f.by || '') + ': ' + (f.tx || '').slice(0, 60)); try { if (window.Notification && Notification.permission === 'granted') new Notification('تبليغ جديد', { body: (f.by || '') + ': ' + (f.tx || '') }); } catch (e) { } }
     if (gone.length) { cnBeep(); const f = gone[0], tx = '✖ ألغى ' + (f.by || 'المرسل') + ' تبليغه: ' + (f.tx || '').slice(0, 60) + (gone.length > 1 ? ' (و' + (gone.length - 1) + ' غيره)' : ''); toast(tx); try { if (window.Notification && Notification.permission === 'granted') new Notification('إلغاء تبليغ', { body: tx }); } catch (e) { } }
-    cnStatus('ok');
-    if (CNT.role === 'admin' && (CNT.uc = (CNT.uc || 0) + 1) % 4 === 1) { try { await cnUsers(); } catch (x) { } }
-  } catch (e) { cnStatus('err', e.status ? 'خطأ ' + e.status : 'لا يوجد اتصال'); }
+    cnStatus('ok'); if (tk && !part) { window.flushSave(); CNT.tk = tk; CNT.tkAt = Date.now(); CNT.tkS = store.get(KEY); }
+    if (CNT.role === 'admin' && (tk || (CNT.uc = (CNT.uc || 0) + 1) % 4 === 1)) { try { await cnUsers(); } catch (x) { } }
+  } catch (e) { cnStatus('err', e.status ? 'خطأ ' + e.status : cnNoNet); }
   finally { CNT.busy = false; }
 }
 /* ===== حسابات المحطات: مغذيات + بلاغات + أسماء المشغلين ===== */
@@ -8841,9 +8835,9 @@ function stfObs(s) { const L = (s.staff || []).map(x => (x.n || '').trim() ? (x.
 function stfRestoreHold(X) { const H = S.obsHold; if (!H || H.date !== S.date || !X.stations) return; X.stations.forEach(s => { const e = REG && s.id ? REG.e[s.id] : null, h = H.st[s.name] || (e ? H.st[Object.keys(H.st).find(n => idKnown(e, idT(n)))] : null); if (h && !(s.staff || []).length && !(s.obs || []).some(Boolean)) { s.staff = h.staff; s.obs = h.obs; } }); }
 /* 9:00 صباحاً: تفريغ الأسماء وطلب إدخالها من جديد */
 function stnDayCheck() {
-  if (!S || !S.stations) return; const key = stnDay();
+  if (!S || !S.stations || (syOn() && !isRoot)) return; const key = syOn() ? new Date(syNow() - 9 * 3600e3).toLocaleDateString('sv-SE') : stnDay();   // حاسبتان لا تتطابق ساعتاهما: اليوم لا يرجع إلى الوراء
   if (!S.staffDay) { S.staffDay = key; save(); return; }
-  if (S.staffDay === key) return;
+  if (S.staffDay === key || (syOn() && S.staffDay > key)) return;
   if (S.date) { S.obsHold = { date: S.date, st: {} }; S.stations.forEach(s => { if ((s.staff || []).length || (s.obs || []).some(Boolean)) S.obsHold.st[s.name] = { staff: JSON.parse(JSON.stringify(s.staff || [])), obs: (s.obs || []).slice() }; }); }
   S.stations.forEach(s => { s.staff = []; s.obs = ['', '', '']; });
   S.stDel = []; S.staffDay = key; save();
@@ -8938,7 +8932,7 @@ async function stfSync() {
   for (const id of S.stDel.slice()) { try { await cnApi('/rest/v1/station_staff?id=eq.' + id, { m: 'DELETE', prefer: 'return=minimal' }); S.stDel = S.stDel.filter(x => x !== id); } catch (e) { if (e.status && e.status < 500) S.stDel = S.stDel.filter(x => x !== id); else throw e; } }
   const before = JSON.stringify(S.stations.map(s => s.staff || []));
   for (const s of S.stations) for (const x of (s.staff || [])) {
-    if (!(x.n || '').trim()) continue;
+    if (!(x.n || '').trim() || !cnOwn(x)) continue;
     if (!x.cid) { const r = await cnApi('/rest/v1/station_staff', { m: 'POST', b: { station: stnSrv(s.name), day: key, name: x.n.trim(), job: (x.j || '').trim() } }); if (r && r[0]) { x.cid = r[0].id; x.dirty = 0; } }
     else if (x.dirty) { await cnApi('/rest/v1/station_staff?id=eq.' + x.cid, { m: 'PATCH', prefer: 'return=minimal', b: { name: x.n.trim(), job: (x.j || '').trim() } }); x.dirty = 0; }
   }
@@ -8955,6 +8949,7 @@ async function stnSync() {
   if (!['admin', 'operator'].includes(CNT.role) || !S.stations) return;
   const now = Date.now();
   if (!CNT.stAcc || now - (CNT.stAccAt || 0) > 600000) { const r = await cnApi('/rest/v1/profiles?station=not.is.null&select=station' + (CNT.ver >= 2 ? ',station_id' : '')); CNT.stAcc = (r || []).map(x => ({ n: x.station, id: x.station_id || '' })); CNT.stAccAt = now; }
+  if (!cnMain()) { await stfSync(); return; }
   const sid = i => CNT.ver >= 2 ? { station_id: (S.stations[i] || {}).id || '' } : {};
   { const rows = S.feeders.map((f, i) => ({ station: stnSrv(S.stations[f.s].name), uid: f.uid, name: f.n, ord: i, ...sid(f.s) })), key = JSON.stringify(rows.map(r => [r.station, r.uid, r.name, r.station_id]));
     if (key !== CNT.sfK || now - (CNT.sfAt || 0) > 1800000) {
@@ -8991,7 +8986,7 @@ function cnStart() {
   try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { }
   CNT.timer = setInterval(cnSync, 5000); setTimeout(cnSync, 1500);
 }
-setTimeout(() => { try { if (!inFrame && !WIN.mode && cnGet().on) { cnStart(); cnStatus('auth'); } } catch (e) { } }, 1200);
+setTimeout(() => { try { if (!inFrame && !WIN.mode && cnGet().on) { cnStart(); if (!CU) cnStatus('wait'); } } catch (e) { } }, 1200);
 window.addEventListener('storage', e => { if (e.key === CN_RES && e.newValue && inFrame) { try { const m = JSON.parse(e.newValue).m; const b = document.getElementById('cn-msg'); if (b) { b.textContent = m; b.style.display = ''; b.style.background = m[0] === '✖' ? '#fde0e0' : '#d9f2c4'; } } catch (x) { } } if (e.key === CN_ST) cnPaint(); });
 let cnOpen = false;
 document.addEventListener('toggle', e => { if (e.target && e.target.id === 'cn-det') cnOpen = e.target.open; }, true);
@@ -8999,7 +8994,7 @@ function cnBox() {
   if (!CU || !CU.admin) return '';
   return `<details id="cn-det" class="mnf" style="display:block" ${cnGet().on && !cnOpen ? '' : 'open'}><summary style="cursor:pointer;font-weight:800">🌐 الربط عبر الإنترنت — <span id="cn-st"></span></summary>
    ${cnRow()}<div class="acr"><button class="btn" data-ac="open" style="background:#ffc000">👥 إدارة الحسابات</button><span class="note">حسابات المسؤولين والمشاهدين والسيطرة والمحطات صارت في تبويب «الحسابات» من الصفحة الرئيسية.</span></div>
-   ${acMsg()}<div class="note">يتم الربط تلقائياً عند تسجيل الدخول إذا كان اسم المستخدم رقم هاتف الحساب نفسه وكلمة السر نفسها.</div></details>`;
+   ${acMsg()}<div class="note">يكفي ربط هذه الحاسبة مرة واحدة، ثم يعود الربط تلقائياً عند كل دخول وعند رجوع الإنترنت.</div></details>`;
 }
 /* الأمر يُسلَّم إلى الصفحة الرئيسية مباشرة، فلا تمر كلمة السر بالتخزين */
 async function cnSend(o) { const w = isRoot ? window : inFrame ? window.parent : window.opener; try { return await w.cnCmd(Object.assign({ t: Date.now() }, o)); } catch (e) { toast('افتح الحسابات من النافذة الرئيسية'); } }
@@ -9066,7 +9061,7 @@ function userAct(act, i) {
     if (x === CU) { toast('لا يمكنك حذف حسابك الحالي'); return; }
     if (x.admin && USERS.filter(y => y.admin).length === 1) { toast('يجب أن يبقى مدير واحد على الأقل'); return; }
     const own = SEC && SEC.linkOwner() === x.u.trim().toLowerCase();
-    if (confirm('حذف الحساب ' + x.name + '؟' + (own ? '\nهذا الحساب صاحب الربط بالإنترنت على هذه الحاسبة، وسيتوقف الربط بحذفه.' : ''))) { if (SEC) { SEC.linkDel(x.u); SEC.oldDel(x.u); } USERS.splice(i, 1); saveUsers(); renderUsers(); }
+    if (confirm('حذف الحساب ' + x.name + '؟' + (own ? '\nهذا الحساب صاحب الربط بالإنترنت على هذه الحاسبة، ويُلغى ربطه بحذفه.' : ''))) { if (SEC) { SEC.linkDel(x.u); SEC.oldDel(x.u); } USERS.splice(i, 1); saveUsers(); renderUsers(); }
   }
 }
 
@@ -9086,7 +9081,7 @@ function askWord(word) {
 async function resetSystem(mode) {
   if (!CU || !CU.admin) { toast('التصفير للمدير فقط'); return; }
   const what = { both: 'مدخلات سجل التشغيل الحالي + كل الأرشيف', log: 'مدخلات سجل التشغيل الحالي فقط', arc: 'كل الأرشيف فقط' }[mode];
-  if (!confirm('سيتم مسح: ' + what + '.\nقاعدة البيانات (المحطات/المغذيات/الأحمال/المجموعات/الحسابات) لا تُمس.\nستُنزَّل نسخة احتياطية قبل المسح. متابعة؟')) return;
+  if (!confirm('سيتم مسح: ' + what + '.\nقاعدة البيانات (المحطات/المغذيات/الأحمال/المجموعات/الحسابات) لا تُمس.\nستُنزَّل نسخة احتياطية قبل المسح.' + syNote() + ' متابعة؟')) return;
   if (!(await askWord('تصفير'))) { toast('أُلغي التصفير'); return; }
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
   dl('قبل_التصفير_سجل_' + stamp + '.json', JSON.stringify(S));
@@ -10076,6 +10071,7 @@ function chPut(a, X, raw, arc) {
     let D = null; const was = localStorage.getItem(K); try { D = JSON.parse(was); } catch (e) { } if (!D || !Array.isArray(D.e)) { D = { v: 1, nm: [], e: [] }; chTrim(); }
     if (was && was.length > CH_ONE) D.e.splice(0, Math.ceil(D.e.length / 5));   // يوم فيه تعديلات بلا حد: يُسقط أقدمها
     const at0 = new Map(D.nm.map((x, i) => [x, i])), ix = x => { if (!x) return -1; if (!at0.has(x)) { at0.set(x, D.nm.length); D.nm.push(x); } return at0.get(x); };
+    syChg(E.map(([c, l, it]) => [at.toISOString(), who, c, l, arc || '', it.slice(0, CH_IT), it.length]));
     E.forEach(([c, l, it]) => D.e.push([at.toISOString(), who, c, l, arc || '', it.slice(0, CH_IT).map(x => [ix(x[0]), x[1], x[2], x[3]]), it.length]));
     const tx = JSON.stringify(D); if (!trySet(K, tx)) { chFree(1); trySet(K, tx); }
   } catch (e) { console.error('chg', e); }
@@ -11158,7 +11154,7 @@ function ntxAsk(T) {
 }
 /* الحفظ: سجل التراجع، ثم الحالة ومعها قيد السجل في كتابة واحدة، ثم السجل الدائم. فشل أي خطوة قبل حفظ الحالة يعيد كل شيء كما كان */
 function ntxCommit(T) {
-  window.flushSave(); const g0 = ntxG(), hl = histLast, fail = tx => { ntxP(g0); histLast = hl; delete S.netJ; if (keepJ) S.netJ = keepJ; ntxDraw(); askBox(`<h3>لم يُحفظ شيء</h3><div>${esc(tx)}</div><div class="bts"><button class="btn go" data-ab="no">حسناً</button></div>`, '[data-ab=no]', () => { }); return false; };
+  kyNow(); const g0 = ntxG(), hl = histLast, fail = tx => { ntxP(g0); histLast = hl; delete S.netJ; if (keepJ) S.netJ = keepJ; ntxDraw(); askBox(`<h3>لم يُحفظ شيء</h3><div>${esc(tx)}</div><div class="bts"><button class="btn go" data-ab="no">حسناً</button></div>`, '[data-ab=no]', () => { }); return false; };
   const keepJ = S.netJ ? S.netJ.slice() : null, now = Object.assign({}, S); delete now.hist; let g = T.g1, d = T.d, it = T.it, slot = '', raw0 = null;
   try {
     if (JSON.stringify(now) !== T.base || JSON.stringify(idLoad()) !== T.r0) {   // تغيّر شيء أثناء المعاينة (وقت سُجّل في تبويب آخر مثلاً): يُطبَّق الفرق وحده على الحالة الجديدة
@@ -12182,8 +12178,8 @@ function acOnline() {
   const G = [['admin', 'المدراء'], ['operator', 'السيطرة'], ['supervisor', 'المسؤولون'], ['viewer', 'المشاهدون'], ['blocked', 'الموقوفون']].map(([r, t]) => { const L = us.filter(u => u.role === r); return L.length ? `<h4 class="ach">${t} (${L.length})</h4>${L.map(card).join('')}` : ''; }).join('');
   return `${pe.length ? `<div class="fbox acx acp"><h4>⏳ طلبات تنتظر موافقتك (${pe.length})</h4>${pe.map(u => `<div class="acc"><b class="acn">${esc(u.name)} <bdi dir="ltr">${esc(acShow(u.email))}</bdi></b><select id="cnap-${esc(u.id)}" aria-label="الصلاحية">${op('supervisor', AC_R)}</select><button class="btn" data-cnap="${esc(u.id)}" style="background:#92d050;color:#12304f">✅ موافقة</button><button class="btn" data-ac="no" data-id="${esc(u.id)}">⛔ رفض</button></div>`).join('')}</div>` : ''}
   <div class="fbox acx"><h4>➕ حساب أونلاين جديد</h4><div class="acr"><label>الاسم<input id="ac-name" data-acf="name" value="${esc(acF.name)}"></label><label>رقم الهاتف أو البريد<input id="ac-login" data-acf="login" dir="ltr" value="${esc(acF.login)}"></label><label>كلمة السر (${AC_MIN} أحرف على الأقل)<span class="acg"><input id="ac-pw" data-acf="pw" dir="ltr" value="${esc(acF.pw)}" autocomplete="off"><button class="btn" data-ac="gen" title="توليد كلمة سر">🎲</button></span></label><label>الصلاحية<select id="ac-role" data-acf="role">${op(acF.role, AC_R)}</select></label><button class="btn" data-ac="mk" style="background:#ffc000;color:#12304f"${acBusy ? ' disabled' : ''}>إنشاء</button></div><div class="note">${AC_R.map(r => '<b>' + CN_ROLE[r] + ':</b> ' + AC_NOTE[r]).join(' · ')}</div></div>
-  ${G || '<div class="note">لا توجد حسابات بعد.</div>'}
-  <details class="acd"><summary>ربط هذه الحاسبة</summary>${cnRow()}<div class="note">يتم الربط تلقائياً عند الدخول إذا كان اسم المستخدم رقم هاتف الحساب نفسه وكلمة السر نفسها.</div></details>`;
+  ${syPanel()}${G || '<div class="note">لا توجد حسابات بعد.</div>'}
+  <details class="acd"><summary>ربط هذه الحاسبة</summary>${cnRow()}<div class="note">يكفي الربط مرة واحدة، ثم يعود تلقائياً لكل حسابات هذه الحاسبة عند كل دخول وعند رجوع الإنترنت.</div></details>`;
 }
 function acStations() {
   if (!acOn()) return acNeed();
@@ -12317,6 +12313,488 @@ document.addEventListener('keydown', e => { if (e.target.id === 'ch-t' && e.key 
 window.addEventListener('focus', () => { if (curPage === 'cht') chPaint(); });
 window.addEventListener('storage', e => { if (e.key === CN_CH || e.key === CN_PEER) { if (curPage === 'cht') chPaint(); } else if (e.key === CN_USR || e.key === CN_ST && e.newValue) { if (e.key === CN_USR) acRe(); else { const s = acSt(), k = s.st + s.role; if (k !== acRe.k) { acRe.k = k; acRe(); if (curPage === 'cht') chPaint(); } } } });
 
+/* ---------- الربط التلقائي بالأونلاين، وعلامته أعلى الصفحة الرئيسية، والحاسبة الرئيسية بين حاسبات السيطرة ---------- */
+const CN_DEV = 'feederApp.cnDev';
+/* كلمة مرور الدخول في ذاكرة النافذة الرئيسية فقط إلى الخروج: يعود بها الربط إن فُتح البرنامج بلا إنترنت أو أُلغي رمزه */
+let cnPw = null;
+const cnOwner = () => SEC ? SEC.linkOwner() : cnMem.rt ? cnMem.k : '';
+const cnNoNet = 'لا يوجد إنترنت، ويعود الربط تلقائياً';
+/* رمز الحساب نفسه، ثم كلمة مروره، ثم ربط هذه الحاسبة. الرمز المرفوض يُحذف، وانقطاع الشبكة لا يحذف شيئاً */
+async function cnLogin() {
+  CNT.why = '';
+  for (let n = 0; n < 6 && CU; n++) {
+    const me = CU.u.trim().toLowerCase(), l = cnLink(CU.u), pw = cnPw && cnPw.u === CU.u && !cnPw.bad ? cnPw : null, tok = l && l.rt && (l.k === me || !pw);
+    if (!tok && !pw) { CNT.why = cnPw && cnPw.bad ? 'pw' : ''; return false; }
+    try { if (tok) await cnAuth('refresh_token', { refresh_token: l.rt }, l.k, !cnOwner()); else await cnAuth('password', { email: pw.em, password: pw.pw }, CU.u, !cnOwner()); }
+    catch (e) {
+      if (!CU) return false; if (![400, 401, 403, 422].includes(e.status)) { CNT.why = 'net'; return false; }
+      CNT.tok = ''; if (tok) cnDrop(l.k); else { pw.bad = 1; CNT.why = 'pw'; } continue;
+    }
+    try { await cnProfile(); } catch (e) { CNT.why = 'net'; return false; }
+    if (!CU) return false; if (tok) return true;
+    if (!['admin', 'operator'].includes(CNT.role)) { pw.bad = 1; const own = cnLink(CU.u); cnDrop(CU.u); if (cnLink(CU.u)) continue; if (own) cnKeep(own.k, own.rt, true); }   // حسابه في الموقع ليس للسيطرة: ربط الحاسبة أولى
+    cnSet({ email: acShow(pw.em) }); reloadUsers(); { const x = USERS.find(z => z.u === CU.u); if (x) { x.cl = Object.assign(x.cl || {}, { email: acShow(pw.em) }); saveUsers(); } } return true;
+  }
+  return false;
+}
+function cnEnsure() {
+  if (CNT.tok && Date.now() < CNT.exp && CNT.role) return Promise.resolve(true);
+  return CNT.en || (CNT.en = cnLogin().finally(() => { CNT.en = null; }));   // طلب واحد مهما تعدد السائلون، فلا يُستعمل الرمز مرتين
+}
+function cnAutoLink(user, pw) {
+  if (inFrame || WIN.mode) return; SY.asked = false; SY.at = 0; SY.back = 0; cnSeen = null;
+  CNT = Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0, stAcc: null, prAt: 0, dv: null, pgAt: 0, why: '' });
+  const em = acMail(user.u) || acMail(user.cl && user.cl.email); cnPw = pw && em ? { u: user.u, em, pw } : null;
+  if (!cnPw && !cnLink(user.u)) { cnStatus('auth'); return; }
+  cnSet({ on: 1 }); cnStatus('wait'); setTimeout(cnSync, 300);
+}
+/* حين يرجع الإنترنت يُزامن فوراً ولا ينتظر الدورة التالية */
+window.addEventListener('online', () => { if (isRoot && CU) cnSync(); });
+window.addEventListener('offline', () => { if (isRoot && CU && cnGet().on) cnStatus('err', cnNoNet); });
+
+/* الحاسبة الرئيسية وحدها ترسل صورة المغذيات وقوائم المحطات وتستلم طلباتها. التبليغات والمحادثات تعمل على كل حاسبة */
+function cnDev() { let d = store.get(CN_DEV); if (!d) { d = 'pc-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join(''); store.set(CN_DEV, d); } return d; }
+const cnMain = () => !(CNT.ver >= 3) || !['admin', 'operator'].includes(CNT.role) || !!(CNT.dv && CNT.dv.main);
+async function cnPing(take) {
+  if (!(CNT.ver >= 3) || !['admin', 'operator'].includes(CNT.role)) { CNT.dv = null; return; }
+  if (!take && CNT.dv && Date.now() - CNT.pgAt < 12000) return;
+  const was = CNT.dv, d = await cnApi('/rest/v1/rpc/ctl_ping', { m: 'POST', b: { p_dev: cnDev(), p_label: CU.name || '', p_ver: (/FeederControl\/([\d.]+)/i.exec(navigator.userAgent) || [])[1] || '', p_take: !!take } });
+  CNT.pgAt = Date.now(); CNT.dv = d || { main: true };
+  if (CNT.dv.main && (!was || !was.main)) { CNT.snapK = CNT.sfK = CNT.hvK = ''; CNT.snapAt = 0; if (take) CNT.reAt = Date.now() + 25000; }   // الحاسبة السابقة قد ترسل مرة أخيرة قبل أن تعلم
+  else if (was && was.main && !CNT.dv.main && !syOn()) { cnBeep(); toast('الحاسبة «' + (CNT.dv.label || '') + '» صارت الرئيسية. هذه الحاسبة لا ترسل صورة المغذيات الآن'); }
+  if (!CNT.dv.main && !CNT.dv.on && !take && syOn() && SY.st === 'ok' && Date.now() - SY.okAt < 20000) { if (++CNT.aw > 1) { CNT.aw = 0; CNT.pgAt = 0; return cnPing(true); } } else CNT.aw = 0;
+  if (CNT.reAt && Date.now() > CNT.reAt) { CNT.reAt = 0; CNT.snapK = CNT.sfK = CNT.hvK = ''; }
+}
+function cnTake() {
+  const d = CNT.dv || {};
+  askBox(`<h3>جعل هذه الحاسبة الرئيسية؟</h3><div class="mut">ما تراه المحطات والمسؤولون في الموقع سيأتي من سجل هذه الحاسبة، وطلبات المحطات تصل إليها. تتوقف «${esc(d.label || 'الحاسبة الأخرى')}» عن الإرسال. تأكد أولاً أن سجل التشغيل هنا هو الصحيح.</div><div class="bts"><button class="btn" data-ab="ok" style="background:#92d050;color:#12304f">نعم، هذه هي الرئيسية</button><button class="btn" data-ab="no">إلغاء</button></div>`, '[data-ab=no]', (b, box, end) => {
+    if (b.dataset.ab !== 'ok') return; end(async () => { try { if (!await cnEnsure()) throw 0; await cnPing(true); toast('✔ صارت هذه الحاسبة الرئيسية'); cnPaint(); cnSync(); } catch (e) { toast('تعذر ذلك الآن: لا يوجد اتصال'); } });
+  });
+}
+
+/* العلامة: خضراء حين تتم المزامنة فعلاً، ولا تبقى خضراء إن توقفت */
+function cnLamp() {
+  if (!CU || inFrame || WIN.mode || !(CU.admin || can('log', 'edit'))) return null;
+  const c = cnGet(), o = acSt(), age = Date.now() - (o.at || 0), d = CNT.dv, go = CU.admin ? '<button type="button" class="btn" data-cnl="go">ربط الآن</button>' : '', ask = CU.admin ? '' : '. يدخل المدير مرة واحدة على هذه الحاسبة، فيبقى الربط لكل الحسابات';
+  if (!c.on || o.st === 'off') return ['r', 'غير مربوط بالأونلاين' + ask, go];
+  if (o.st === 'ok' && age < 45000) {
+    const y = CNT.ver >= 4 ? SY.st : '', on = SY.others.filter(x => x.j && x.ago < 60).map(x => '«' + x.l + '»').join(' و'), tm = '<small>آخر مزامنة <bdi dir="ltr">' + new Date(o.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</bdi></small>';
+    if (y === 'full') return ['r', 'مربوط بالأونلاين، لكن ذاكرة هذه الحاسبة ممتلئة ولا تدخلها تعديلات الحاسبة الأخرى', '']; if (y === 'data') return ['r', 'مربوط بالأونلاين، لكن مشاركة البيانات متوقفة', ''];
+    if (y === 'join') return ['a', 'مربوط بالأونلاين، وبيانات هذه الحاسبة غير مشتركة مع «' + (SY.join && SY.join.label || '') + '»' + (CU.admin ? '' : '. يدخل المدير مرة واحدة على هذه الحاسبة'), CU.admin ? '<button type="button" class="btn" data-sy="ask">مشاركة البيانات</button>' : ''];
+    if (syOn() && (y === 'ok' || y === 'err')) return ['g', on ? 'مربوط بالأونلاين، والبيانات مشتركة مع ' + on : 'مربوط بالأونلاين' + (SY.others.some(x => x.j) ? '. الحاسبة الأخرى غير مربوطة الآن، وتصلها التعديلات حين تُربط' : ''), tm];
+    if (d && !d.main) return ['a', 'مربوط بالأونلاين. الحاسبة الرئيسية هي «' + (d.label || '') + '»' + (d.on ? '، وهي التي ترسل حالة المغذيات' : '، وهي غير مربوطة الآن'), '<button type="button" class="btn" data-cnl="take">اجعل هذه الحاسبة الرئيسية</button>'];
+    return ['g', 'مربوط بالأونلاين', '<small>آخر مزامنة <bdi dir="ltr">' + new Date(o.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</bdi></small>'];
+  }
+  if (o.st === 'ok' || o.st === 'wait') return ['a', 'جاري الربط بالأونلاين…', ''];
+  if (o.st === 'role') return ['r', 'الحساب المربوط بلا صلاحية في الموقع (' + (CN_ROLE[o.role] || '') + ')' + ask, go];
+  if (o.st === 'auth') return ['r', 'غير مربوط بالأونلاين' + (o.msg ? ': ' + o.msg : '') + ask, go];
+  return ['r', 'غير مربوط بالأونلاين: ' + (o.msg || 'لا يوجد اتصال'), syOn() && SY.pend ? '<small>ينتظر الإرسال: ' + syN(SY.pend) + '</small>' : ''];
+}
+const cnLampH = () => { const l = cnLamp(); return l ? `<span class="cnd"></span><b>${esc(l[1])}</b>${l[2]}` : ''; };
+function cnLampPaint() { const e = document.getElementById('cn-lamp'); if (!e) return; const l = cnLamp(), h = cnLampH(); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } e.className = 'cnl ' + (l ? l[0] : ''); e.style.display = l ? '' : 'none'; }
+setInterval(() => { if (curPage === 'home' && CU) cnLampPaint(); }, 5000);
+function cnAsk() {
+  askBox(`<h3>ربط هذه الحاسبة بالأونلاين</h3><div class="mut">مرة واحدة. بعدها يعود الربط تلقائياً عند كل دخول وعند رجوع الإنترنت.</div><div class="nxt"><label>رقم الهاتف أو البريد<input id="cl-em" dir="ltr" value="${esc(cnGet().email || '')}"></label><label>كلمة السر في الموقع<input id="cl-pw" type="password" dir="ltr" autocomplete="off"></label></div><div class="cwn" id="cl-er" style="display:none"></div><div class="bts"><button class="btn" data-ab="ok" style="background:#92d050;color:#12304f">ربط</button><button class="btn" data-ab="no">إلغاء</button></div>`, cnGet().email ? '#cl-pw' : '#cl-em', (b, box, end) => {
+    if (b.dataset.ab !== 'ok') return; const em = box.querySelector('#cl-em').value.trim(), pw = box.querySelector('#cl-pw').value;
+    if (!em || !pw) { const e = box.querySelector('#cl-er'); e.style.display = ''; e.textContent = 'اكتب الرقم وكلمة السر'; return; }
+    end(() => { toast('جاري الربط…'); cnSend({ a: 'login', email: em, pw }); });
+  });
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-cnl]'); if (t) t.dataset.cnl === 'take' ? cnTake() : cnAsk(); });
+
+/* ================= مزامنة بيانات حاسبات السيطرة =================
+   كل عنصر (مغذٍ، صف أوقاته، محطة، خط، صيانة، تبليغ، يوم مؤرشف…) نص مستقل بمفتاح ثابت، وللخدمة رقم مراجعة واحد متسلسل.
+   base: ما اتفقت عليه هذه الحاسبة مع الخدمة آخر مرة. ما اختلف عنه هنا تعديل محلي يُرسل، وما اختلف عنه هناك تعديل من الحاسبة الأخرى.
+   ما غيّره طرف واحد يُؤخذ منه، وإن غيّر الاثنان الخانة نفسها فالأحدث وقتاً، ويُذكر التعارض في سجل التغييرات.
+   تُكتب البيانات أولاً ثم base في الذاكرة نفسها، فلا يصير ما وصل يوماً تعديلاً محلياً يُرجع ما فعلته الحاسبة الأخرى. */
+const SYM = 'feederApp.sy.m', SYB = 'feederApp.sy.b.', SYQ = 'feederApp.sy.q', SYO = 'feederApp.sy.o.', SY_PART = 700000;
+const SY_ARR = new Set(['feeders', 'hidF', 'stations', 'lines', 'l33', 'l132', 'st400', 'emg', 'maint', 'ntf', 'mv', 'stAl', 'remote', 'cutL', 'qlog', 'hand', 'altF', 'plan', 'stSt']);
+const SY_NET = new Set(['feeders', 'hidF', 'stations', 'lines', 'l33', 'l132', 'st400', 'emg']), SY_SET = new Set(['ntfx', 'stDone', 'stDel', 'gapX', 'mtypes', 'mtypes33', 'mtypes132', 'srcTypes', 'fd', 'fl', 'fd132', 'uids', 'sf', 'ov', 'ovu', 'fu', 'lines_st']);
+const SY_DAY = /^(R\/|S\/(date|day|closure|ops|quota|emerg|rutba|sched|prev|dk|obsHold)$|[AO]\/(qlog|mv|hand)(\/|$))/;
+const SY_SEC = { S: 's', O: 's', A: 's', R: 's', a: 'a', l: 'l', i: 'i', n: 'n' }, syOwn = f => f === 'hist' || f === 'netJ' || f === 'fresh' || f === 'rows' || /Bak$/.test(f), syPer = X => X.perType === 'hr' || X.perAuto !== 0;
+const syP = t => t == null ? undefined : JSON.parse(t), syObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+const syCan = x => JSON.stringify(x, (k, v) => syObj(v) ? Object.keys(v).sort().reduce((o, q) => { o[q] = v[q]; return o; }, {}) : v);
+/* مقارنة نصين: الأصل، أو بصمته (#) لما يكبر حجمه، وترتيب الحقول لا يُعد فرقاً */
+const syEq = (a, b) => { if (a == null || b == null) return a == null && b == null; if (a === b) return true; if (a[0] === '#') return b[0] !== '#' && a === syHs(b); if (b[0] === '#') return b === syHs(a); return a.length === b.length && syCan(JSON.parse(a)) === syCan(JSON.parse(b)); };
+const syHc = new Map(), syHs = t => { const k = t.length + '|' + t.slice(0, 90), c = syHc.get(k); if (c && c[0] === t) return c[1]; const h = '#' + njHash(syCan(JSON.parse(t))); syHc.set(k, [t, h]); if (syHc.size > 4000) syHc.delete(syHc.keys().next().value); return h; };
+const syMeta = () => { try { const m = JSON.parse(store.get(SYM)); return m && typeof m === 'object' ? m : {}; } catch (e) { return {}; } }, syOn = () => { const m = syMeta(); return !!m.e && !m.off; };
+
+/* ---------- الحالة إلى عناصر والعكس ---------- */
+function syKey(x, f) {
+  if (!syObj(x)) return 'p' + x; if (f === 'maint') return 'm' + [x.uid, x.d1 || '', x.t1 || ''].join('|');
+  if (f === 'staff') return x.cid ? 'c' + x.cid : 'n' + (x.n || '') + '|' + (x.j || ''); if (f === 'rp') return x.lid ? 'l' + x.lid : 'c' + x.cid;
+  return x.id != null ? 'i' + x.id : x.uid != null ? 'u' + x.uid : '';
+}
+const syIsArr = (f, v) => Array.isArray(v) && (SY_ARR.has(f) || (v.length > 0 && v.every(syObj)));
+function syFlat(X, M) {
+  M = M || new Map(); const J = JSON.stringify, ST = X.stations || [], enc = i => i === '' || i == null || !ST[+i] || !ST[+i].id ? i : (typeof i === 'string' ? '@s:' : '@n:') + ST[+i].id;
+  Object.keys(X).forEach(f => {
+    const v = X[f]; if (v === undefined || syOwn(f) || (f === 'period' && syPer(X))) return; if (!syIsArr(f, v)) { M.set('S/' + f, J(v)); return; }
+    const ord = [], n = {}; v.forEach((x, i) => {
+      let k = syKey(x, f) || '#' + i; if (n[k]) k += '~' + n[k]++; else n[k] = 1; ord.push(k); let o = x;
+      if (f === 'feeders' || f === 'hidF') o = Object.assign({}, x, { s: enc(x.s) }); else if (f === 'l33') o = Object.assign({}, x, { st: enc(x.st) });
+      else if (f === 'l132' && x.toSt != null) o = Object.assign({}, x, { toSt: enc(x.toSt) }); else if (f === 'lines' && Array.isArray(x.stations)) o = Object.assign({}, x, { stations: x.stations.map(enc) });
+      M.set('A/' + f + '/' + k, J(o));
+    }); M.set('O/' + f, J(ord));
+  });
+  (X.feeders || []).forEach((f, i) => M.set('R/' + f.uid, J(X.rows[i]))); return M;
+}
+function syUnflat(M, keep) {
+  const o = {}, G = {}, R = new Map(), g = f => G[f] || (G[f] = { e: new Map(), o: [] }); if (keep) Object.keys(keep).forEach(f => { if (syOwn(f) && f !== 'rows') o[f] = keep[f]; });
+  M.forEach((t, k) => { if (t == null) return; const c = k[0]; if (c === 'S') o[k.slice(2)] = JSON.parse(t); else if (c === 'R') R.set(k.slice(2), JSON.parse(t)); else if (c === 'O') g(k.slice(2)).o = JSON.parse(t); else if (c === 'A') { const i = k.indexOf('/', 2); g(k.slice(2, i)).e.set(k.slice(i + 1), JSON.parse(t)); } });
+  Object.keys(G).forEach(f => { const x = G[f], s = new Set(), l = []; x.o.forEach(k => { if (x.e.has(k) && !s.has(k)) { s.add(k); l.push(x.e.get(k)); } }); x.e.forEach((v, k) => { if (!s.has(k)) l.push(v); }); o[f] = l; });
+  const at = new Map((o.stations || []).map((s, i) => [s.id, i])), dec = v => { const m = typeof v === 'string' && /^@([sn]):(.*)$/.exec(v); if (!m) return v; const i = at.get(m[2]); return i == null ? undefined : m[1] === 's' ? String(i) : i; };
+  (o.feeders || []).concat(o.hidF || []).forEach(f => { f.s = dec(f.s); }); (o.l33 || []).forEach(z => { z.st = dec(z.st); if (z.st === undefined) z.st = ''; });
+  (o.l132 || []).forEach(z => { if (z.toSt != null) { z.toSt = dec(z.toSt); if (z.toSt === undefined) delete z.toSt; } }); (o.lines || []).forEach(l => { if (Array.isArray(l.stations)) l.stations = l.stations.map(dec).filter(v => v !== undefined); });
+  o.rows = (o.feeders || []).map(f => { const r = R.get(String(f.uid)); return Array.isArray(r) && r.length === NP * 2 ? r : Array(NP * 2).fill(''); });
+  if (o.period === undefined) o.period = keep && keep.period != null ? keep.period : 0;
+  if (!stateOk(o) || !o.feeders.concat(o.hidF || []).every(f => o.stations[f.s])) throw new Error('sync-state'); return o;
+}
+
+/* ---------- الدمج ---------- */
+/* b الأصل المشترك، m هنا، t من الحاسبة الأخرى. mine: تعديل هذه الحاسبة أحدث وقتاً. C يجمع التعارضات */
+function syMix(b, m, t, mine, C, path) {
+  const sm = syCan(m), st = syCan(t); if (sm === st) return m; const sb = syCan(b); if (sb === sm) return t; if (sb === st) return m;
+  const ar = Array.isArray, last = path[path.length - 1], win = () => { if (C) C.push([path, m, t, mine]); return mine ? m : t; };
+  if (last === 'prev' || last === 'obsHold' || last === 'cut') return mine ? m : t; if (last === 'uidN') return Math.max(+m || 0, +t || 0);
+  if (syObj(m) && syObj(t)) { const B = syObj(b) ? b : {}, o = {}; new Set(Object.keys(t).concat(Object.keys(m))).forEach(k => { const v = k in m && k in t ? syMix(B[k], m[k], t[k], mine, C, path.concat(k)) : k in m ? (k in B ? (syCan(B[k]) === syCan(m[k]) ? undefined : m[k]) : m[k]) : k in B ? (syCan(B[k]) === syCan(t[k]) ? undefined : t[k]) : t[k]; if (v !== undefined) o[k] = v; }); return o; }
+  if (ar(m) && ar(t)) {
+    const B = ar(b) ? b : [], flat = l => l.every(x => !x || typeof x !== 'object');
+    if ((SY_SET.has(last) || path[path.length - 2] === 'tf' || (last === 'stations' && path.length > 1)) && flat(m) && flat(t)) { const M = new Set(m), Bs = new Set(B); return t.filter(x => M.has(x) || !Bs.has(x)).concat(m.filter(x => !Bs.has(x) && !t.includes(x))); }
+    const mp = l => { const q = new Map(); for (const x of l) { const k = syObj(x) ? syKey(x, last) : ''; if (!k || q.has(k)) return null; q.set(k, x); } return q; }, kb = mp(B), km = mp(m), kt = mp(t);
+    if (kb && km && kt && (m.length || t.length)) {
+      const sq = q => [...q.keys()].join('\n'), p = sq(km) === sq(kb) ? kt : km, q = p === kt ? km : kt, out = [];
+      const one = k => { if (km.has(k) && kt.has(k)) return syMix(kb.get(k), km.get(k), kt.get(k), mine, C, path.concat(k)); const x = km.has(k) ? km.get(k) : kt.get(k); return kb.has(k) && syCan(kb.get(k)) === syCan(x) ? undefined : x; };
+      p.forEach((x, k) => { const v = one(k); if (v !== undefined) out.push(v); }); q.forEach((x, k) => { if (!p.has(k)) { const v = one(k); if (v !== undefined) out.push(v); } }); return out;
+    }
+    if (m.length === t.length) return m.map((x, i) => syMix(B[i], x, t[i], mine, C, path.concat(i)));
+    const add = l => l.length >= B.length && B.every((x, i) => syCan(x) === syCan(l[i])); if (add(m) && add(t)) return t.concat(m.slice(B.length));
+  }
+  return win();
+}
+/* ترتيب قائمة: يُؤخذ ممن غيّر الترتيب، ولا يسقط عنصر أضافه أي منهما */
+function syOrd(b, m, t, mine) {
+  const B = b || [], sb = new Set(B), rel = l => l.filter(k => sb.has(k)).join('\n'), base = l => { const s = new Set(l); return B.filter(k => s.has(k)).join('\n'); }, mv = rel(m) !== base(m), tv = rel(t) !== base(t);
+  const p = mv && (!tv || mine) ? m : t, q = p === m ? t : m, sp = new Set(p), sq = new Set(q), out = p.filter(k => sq.has(k) || !sb.has(k));
+  q.forEach((k, i) => { if (sp.has(k) || sb.has(k)) return; let j = i - 1; while (j >= 0 && !out.includes(q[j])) j--; out.splice(j < 0 ? 0 : out.indexOf(q[j]) + 1, 0, k); }); return out;
+}
+const syPath = k => { const i = k.indexOf('/', 2); return k[0] === 'A' ? [k.slice(2, i), k.slice(i + 1)] : k[0] === 'S' ? [k.slice(2)] : k[0] === 'R' ? ['rows', k.slice(2)] : [k]; };
+/* عنصر واحد عُدّل في الطرفين. حذف طرف وتعديل الآخر: يبقى التعديل */
+function syOne(k, b, l, r, mine, C) {
+  if (l == null || r == null) { const kp = l == null ? r : l; if (C && k[0] === 'A') C.push([syPath(k).concat('حذف'), l == null ? 'محذوف' : 'معدّل', r == null ? 'محذوف' : 'معدّل', l != null]); return kp; }
+  const B = b && b[0] !== '#' ? JSON.parse(b) : undefined, m = JSON.parse(l), t = JSON.parse(r);
+  if (k[0] === 'O') return JSON.stringify(syOrd(B, m, t, mine)); if (k === 'i/n') { const o = Object.assign({}, t); Object.keys(m).forEach(q => { o[q] = Math.max(+o[q] || 0, +m[q] || 0); }); return JSON.stringify(o); }
+  if (k.startsWith('i/e/')) { const o = syMix(B, m, t, mine, null, ['e']); if (Array.isArray(m.a) && Array.isArray(t.a)) { const s = new Set(t.a.map(syCan)); o.a = t.a.concat(m.a.filter(x => !s.has(syCan(x)))).sort((x, y) => (x[2] || '') < (y[2] || '') ? -1 : (x[2] || '') > (y[2] || '') ? 1 : 0); } return JSON.stringify(o); }
+  if (k[0] === 'n') return r; if (k[0] === 'a') return JSON.stringify(syArc(m, t, mine)); return JSON.stringify(syMix(B, m, t, mine, C, syPath(k)));
+}
+/* يوم مؤرشف عُدّل في الطرفين: خانة فارغة عند أحدهما تأخذ وقت الآخر، والمختلف يأخذ الأحدث */
+function syArc(m, t, mine) {
+  const A = syFlat(m.data), Z = syFlat(t.data), w = mine ? A : Z, o = new Map(w); Z.forEach((v, k) => { if (!A.has(k)) o.set(k, v); }); A.forEach((v, k) => { if (!Z.has(k)) o.set(k, v); });
+  A.forEach((v, k) => { if (k[0] !== 'R' || !Z.has(k)) return; const x = JSON.parse(v), y = JSON.parse(Z.get(k)); o.set(k, JSON.stringify(x.map((c, i) => c && y[i] ? (mine ? c : y[i]) : c || y[i] || ''))); });
+  return Object.assign({}, mine ? m : t, { data: syUnflat(o, (mine ? m : t).data) });
+}
+const syCarry = r => { let on = 0, off = 0; for (let k = 0; k < NP; k++) { if (tmin(r[2 * k]) != null) on++; if (tmin(r[2 * k + 1]) != null) off++; } return on > off; };
+/* b أصل، l هنا، d ما وصل {المفتاح: النص أو null}. تعيد ما يجب أن يتغير هنا، والتعارضات. at(k): وقت تعديل هذه الحاسبة، rt(k): وقت تعديل الأخرى */
+function syMerge(B, L, D, at, rt) {
+  const P = new Map(), C = [], R = k => D.has(k) ? D.get(k) : B.get(k), v = (m, k) => { const t = m.get(k); return t == null ? undefined : JSON.parse(t); }, set = (k, t) => { if (syEq(L.get(k), t)) P.delete(k); else P.set(k, t == null ? null : t); };
+  const newer = k => (at(k) || 0) >= (rt(k) || 0), plain = k => { const b = B.get(k), l = L.get(k), r = D.get(k); if (syEq(l, r) || syEq(b, r)) return; if (syEq(b, l)) { P.set(k, r == null ? null : r); return; } set(k, syOne(k, b, l, r, newer(k), C)); };
+  /* مغذٍ حذفه طرف وكتب الآخر أوقاته: يبقى */
+  const keep = () => { const now = k => P.has(k) ? P.get(k) : L.get(k), uk = new Map(); B.forEach((t, k) => { if (t != null && /^A\/(feeders|hidF)\//.test(k)) uk.set(String(JSON.parse(t).uid), k); });
+    new Set([...L.keys(), ...D.keys()]).forEach(k => { if (k[0] !== 'R') return; const r = now(k), f = uk.get(k.slice(2)); if (r == null || !f || syEq(r, B.get(k)) || now(f) != null || now(f.replace('feeders', 'hidF')) != null || now(f.replace('hidF', 'feeders')) != null || !JSON.parse(r).some(Boolean)) return; set(f, B.get(f)); C.push([syPath(f).concat('حذف'), 'معدّل', 'محذوف', true]); }); return { P, C }; };
+  const b0 = v(B, 'S/dk'), l0 = v(L, 'S/dk'), r0 = D.has('S/dk') ? v(D, 'S/dk') : b0, there = r0 !== b0 && r0 !== l0, here = l0 !== b0 && r0 !== l0, day = k => SY_DAY.test(k);
+  const recs = (m, dk) => { const o = []; m.forEach((t, k) => { if (k[0] !== 'a' || t == null || t[0] === '#' || syEq(B.get(k), t)) return; const x = JSON.parse(t); if (x.data && (x.data.dk || undefined) === dk) o.push([k, x]); }); return o; };
+  const news = m => { let n = 0; m.forEach((t, k) => { if (k[0] === 'a' && t != null && B.get(k) == null) n++; }); return n; }, dayLv = m => { const s = new Set(); m.forEach((t, k) => { if (day(k) || /^[AO]\/(maint|cutL)/.test(k)) s.add(k); }); return s; };
+  if (!there && !here) { D.forEach((t, k) => plain(k)); return keep(); }
+  D.forEach((t, k) => { if (!day(k)) plain(k); });
+  /* تعديلات طرف بقي على اليوم القديم تذهب إلى ذلك اليوم في الأرشيف، ومغذٍ أُطفئ أو شُغّل في آخره يتغير انتقاله إلى اليوم الجديد */
+  const late = (old, dif, X, one, cur) => {
+    const A = syFlat(X.data); dif.forEach(k => { const b = B.get(k), o = old.get(k), a = A.get(k); if (syEq(a, o)) return; const c0 = k[0] === 'R' && a ? syCarry(JSON.parse(a)) : null; A.set(k, syEq(a, b) ? o : syOne(k, b, o, a, false, C));
+      if (c0 == null || !one) return; const c1 = syCarry(JSON.parse(A.get(k))), t = cur(k); if (c1 === c0 || !t) return; const w = JSON.parse(t); if (c0 && w[0] === '00:00' && !w.slice(1).some(Boolean)) w[0] = ''; else if (c1 && !w.some(Boolean)) w[0] = '00:00'; else return; set(k, JSON.stringify(w)); });
+    X.data = syUnflat(A, X.data); return X;
+  };
+  /* يوم لا مكان له: يُدمج مع السجل المؤرشف بالتاريخ نفسه إن وُجد، وإلا يُحفظ سجلاً مستقلاً */
+  const stray = (M, why) => { const X = arcSlim(syUnflat(M, null)), t = new Date().toISOString(); let hit = null; if (X.date) [L, D, P].forEach(m => m.forEach((v, k) => { if (k[0] === 'a' && v != null && v[0] !== '#' && !(P.has(k) && P.get(k) == null)) { const a = JSON.parse(P.get(k) || v); if (a.date === X.date) hit = [k, a]; } }));
+    if (hit) { P.set(hit[0], JSON.stringify(syArc({ data: X }, hit[1], false))); C.push([['يوم'], why + '، ودُمج مع سجل التاريخ نفسه', X.date, true]); return; } P.set('a/' + t, JSON.stringify({ t, day: X.day || '', date: X.date || '', data: X })); C.push([['يوم'], why, X.date || 'بلا تاريخ', true]); };
+  const dR = k => { const r = R(k); set(k, r); }, over = m => { const M = new Map(); B.forEach((t, k) => { if (SY_SEC[k[0]] === 's') M.set(k, t); }); m.forEach((t, k) => { if (SY_SEC[k[0]] === 's') { if (t == null) M.delete(k); else M.set(k, t); } }); return M; };
+  const all = new Set(); [B, L, D].forEach(m => m.forEach((t, k) => { if (day(k)) all.add(k); }));
+  if (there && !here) {
+    const dif = [...new Set([...dayLv(L), ...dayLv(B)])].filter(k => k !== 'S/dk' && !syEq(L.get(k), B.get(k))), mine = dif.filter(day), rc = recs(D, b0)[0]; all.forEach(dR);
+    if (mine.length) { if (rc) { const X = late(L, dif.filter(k => L.get(k) != null || day(k)), rc[1], news(D) === 1, k => R(k)); set(rc[0], JSON.stringify(X)); if (!P.has(rc[0])) P.set(rc[0], JSON.stringify(X)); } else stray(over(L), 'أوقات كُتبت هنا بعد بدء يوم جديد'); }
+  } else if (here && !there) {
+    const dif = [...dayLv(D)].filter(k => k !== 'S/dk' && !syEq(D.get(k), B.get(k))), rc = recs(L, b0)[0];
+    if (dif.some(day)) { if (rc) { const X = late(D, dif.filter(k => D.get(k) != null || day(k)), rc[1], news(L) === 1, k => P.has(k) ? P.get(k) : L.get(k)); P.set(rc[0], JSON.stringify(X)); } else stray(over(D), 'أوقات وصلت بعد بدء يوم جديد'); }
+  } else {
+    /* بدأ كل طرف يوماً جديداً والاتصال مقطوع: سجل واحد لليوم الذي أُغلق، ثم يُدمج اليومان الجديدان إن كانا اليوم نفسه */
+    const x = recs(L, b0)[0], y = recs(D, b0)[0]; let st = new Map(), cl = st, cr0 = st;
+    if (x && y && x[0] !== y[0]) { const A = syFlat(x[1].data), Z = syFlat(y[1].data), W = new Map(Z); A.forEach((t, k) => { const b = B.get(k), z = Z.get(k); if (syEq(t, z) || k[0] === 'S') return; W.set(k, syEq(b, t) ? z : syEq(b, z) || z == null ? t : syOne(k, b, t, z, newer(k), C)); }); const q = Object.assign({}, y[1], { data: syUnflat(new Map([...W].filter(e => e[1] != null)), y[1].data) }); P.set(y[0], JSON.stringify(q)); P.set(x[0], null); const cr = X => new Map(X.feeders.map((f, i) => ['R/' + f.uid, syCarry(X.rows[i])])); st = cr(q.data); cl = cr(x[1].data); cr0 = cr(y[1].data); }
+    const dl = v(L, 'S/date') || '', dr = (D.has('S/date') ? v(D, 'S/date') : v(B, 'S/date')) || '', nl = news(L), nr = news(D);
+    if (nl === nr && (!dl || !dr || dl === dr)) all.forEach(k => {
+      /* 00:00 في أول اليوم الجديد من آخر اليوم المدموج، لا من نسخة كل طرف */
+      const c0 = (t, own) => { if (k[0] !== 'R' || t == null || !st.has(k) || !own.has(k) || own.get(k) === st.get(k)) return t; const w = JSON.parse(t); if (st.get(k) && !w.some(Boolean)) w[0] = '00:00'; else if (!st.get(k) && w[0] === '00:00' && !w.slice(1).some(Boolean)) w[0] = ''; else return t; return JSON.stringify(w); };
+      const l = c0(L.get(k), cl), r = c0(R(k), cr0); if (k === 'S/dk' || k === 'S/prev') { set(k, r); return; } if (syEq(l, r)) { set(k, l); return; } if (l == null || r == null) { set(k, l == null ? r : l); return; }
+      let b; if (k[0] === 'R') { b = Array(NP * 2).fill(''); if (st.get(k)) b[0] = '00:00'; b = JSON.stringify(b); } else b = k === 'S/ops' ? JSON.stringify(Array(7).fill('')) : k[0] === 'S' ? '""' : undefined; set(k, syOne(k, b, l, r, newer(k), C)); });
+    else if (dl > dr || (!dl && nl > nr)) stray(over(D), 'يوم فتحته الحاسبة الأخرى'); else { stray(over(L), 'يوم فُتح هنا'); all.forEach(dR); }
+  }
+  return { P, C };
+}
+/* محطة حذفها طرف وما زال عند الآخر مغذٍ عليها تبقى. ومغذٍ على محولتين بعد الدمج يبقى على واحدة */
+function syFix(M, L, B, put) {
+  const ids = new Set(), need = new Set(); let two = 0; const at = new Map(); M.forEach((t, k) => { if (t == null) return; if (k.startsWith('A/stations/')) { const x = JSON.parse(t); ids.add(x.id); (x.trs || []).forEach(y => (y.fd || []).forEach(u => { if (at.has(u)) two++; at.set(u, 1); })); } else if (k.startsWith('A/feeders/') || k.startsWith('A/hidF/')) { const m = /^@n:(.*)$/.exec(JSON.parse(t).s); if (m) need.add(m[1]); } });
+  need.forEach(id => { if (ids.has(id)) return; const k = 'A/stations/i' + id, t = L.get(k) || B.get(k); if (!t) return; put(k, t); const o = JSON.parse(M.get('O/stations') || '[]'); if (!o.includes('i' + id)) put('O/stations', JSON.stringify(o.concat('i' + id))); });
+  if (two) { const s = new Set(), of = new Map(); M.forEach((t, k) => { if (t != null && k.startsWith('A/feeders/')) { const f = JSON.parse(t); of.set(f.uid, f.s); } }); const go = own => M.forEach((t, k) => { if (t == null || !k.startsWith('A/stations/')) return; const x = JSON.parse(t); let c = 0; (x.trs || []).forEach(y => { if (!Array.isArray(y.fd)) return; const n = y.fd.filter(u => { const mine = of.get(u) === '@n:' + x.id; if (mine !== own) return true; if (s.has(u)) return false; s.add(u); return true; }); if (n.length !== y.fd.length) { y.fd = n; c = 1; } }); if (c) put(k, JSON.stringify(x)); }); go(true); go(false); }
+}
+
+/* ---------- النافذة الرئيسية: ما في الذاكرة، والإرسال والاستلام ---------- */
+const SY = { B: null, Lx: {}, dirty: { s: 1, a: 1, l: 1, i: 1, n: 1 }, q: {}, busy: false, at: 0, okAt: 0, back: 0, off: 0, others: [], st: '', join: null, asked: false, pend: 0, raws: {}, seenAt: 0, mv: 0 };
+const syBad = m => { const e = new Error(m); e.sy = m; return e; };
+function syMark(k) { if (k === KEY) SY.dirty.s = 1; else if (k === AKEY) SY.dirty.a = 1; else if (k === LKEY) SY.dirty.l = 1; else if (k === IDKEY) SY.dirty.i = 1; else if (k && k.startsWith(NJK + '.')) SY.dirty.n = 1; else return; SY.seenAt = Date.now(); }
+if (isRoot) { const f0 = Storage.prototype.setItem, d0 = Storage.prototype.removeItem; Storage.prototype.setItem = function (k, v) { f0.call(this, k, v); if (this === localStorage) syMark(k); }; Storage.prototype.removeItem = function (k) { d0.call(this, k); if (this === localStorage) syMark(k); }; window.addEventListener('storage', e => syMark(e.key)); }
+/* عناصر كل قسم كما هي محفوظة الآن */
+function sySec(c) {
+  const M = new Map();
+  if (c === 's') { const raw = store.get(KEY); SY.raws.s = raw; if (raw) syFlat(JSON.parse(raw), M); }
+  else if (c === 'a') getArc().forEach(a => { let k = 'a/' + a.t; while (M.has(k)) k += '~'; M.set(k, JSON.stringify(a)); });
+  else if (c === 'l') { const o = syP(store.get(LKEY)) || {}; Object.keys(o).forEach(m => Object.keys(o[m] || {}).forEach(k => M.set('l/' + m + '/' + k, JSON.stringify(o[m][k])))); }
+  else if (c === 'i') { const r = syP(store.get(IDKEY)); if (r) { Object.keys(r).forEach(k => { if (k !== 'e' && k !== 'f') M.set('i/' + k, JSON.stringify(r[k])); }); Object.keys(r.e).forEach(id => M.set('i/e/' + id, JSON.stringify(r.e[id]))); } }
+  else if (c === 'n') njAll().forEach(e => M.set('n/' + e.id, JSON.stringify(e)));
+  return M;
+}
+function syLocal() { Object.keys(SY.dirty).forEach(c => { if (SY.dirty[c] || !SY.Lx[c]) { SY.dirty[c] = 0; SY.Lx[c] = sySec(c); } }); const L = new Map(); ['s', 'i', 'l', 'n', 'a'].forEach(c => SY.Lx[c].forEach((v, k) => L.set(k, v))); return L; }
+function syLoadB() { const B = new Map(); let ok = true; ['s', 'i', 'l', 'n', 'a'].forEach(c => { let o = null; try { o = JSON.parse(store.get(SYB + c)); } catch (e) { } if (!Array.isArray(o)) ok = false; else o.forEach(x => B.set(x[0], x[1])); }); try { SY.q = JSON.parse(store.get(SYQ)) || {}; } catch (e) { SY.q = {}; } return ok ? B : null; }
+/* base على القرص أقدم مما يجب لا يضر، والأحدث يضر. لذلك يُكتب بعد البيانات، وإن لم يتسع له المكان يبقى القديم */
+function sySaveB(cs) { const by = {}; cs.forEach(c => { by[c] = []; }); SY.B.forEach((v, k) => { const c = SY_SEC[k[0]]; if (by[c]) by[c].push([k, v]); }); cs.forEach(c => { trySet(SYB + c, JSON.stringify(by[c])); }); }
+const syBv = (k, t) => (k[0] === 'a' || k[0] === 'n') && t[0] !== '#' ? syHs(t) : t, sySetM = o => { const m = Object.assign(syMeta(), o); trySet(SYM, JSON.stringify(m)); return m; };
+const syNow = () => Date.now() + SY.off;
+/* الفرق بين ما هنا وما اتُّفق عليه: ما ينتظر الإرسال. وقت كل تعديل يُثبَّت عند رؤيته أول مرة */
+function syDiff(L) {
+  const out = [], q = {}, now = syNow(), add = (k, v) => { const w = SY.q[k], h = v == null ? '-' : v.length > 60 ? njHash(v) : v, at = w && w[1] === h ? w[0] : now; q[k] = [at, h]; out.push([k, v, at]); };
+  L.forEach((v, k) => { const b = SY.B.get(k); if (b == null || !syEq(b, v)) add(k, v); }); SY.B.forEach((b, k) => { if (!L.has(k)) add(k, null); });
+  const s = JSON.stringify(q); if (s !== SY.qs) { SY.qs = s; SY.q = q; trySet(SYQ, s); } SY.pend = out.length; return out;
+}
+const syOutK = () => { const l = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(SYO)) l.push(k); } return l.sort(); };
+/* كل قيد في سجل التغييرات يذهب إلى الحاسبة الأخرى أيضاً */
+function syChg(E) { if (!syOn()) return; E.forEach(e => { try { localStorage.setItem(SYO + e[0] + '|' + Math.random().toString(36).slice(2, 8), JSON.stringify(e)); } catch (x) { } }); }
+function syChgIn(L) {
+  const by = {}; L.forEach(e => { const d = new Date(e[0]).toLocaleDateString('sv-SE'); (by[d] = by[d] || []).push(e); });
+  Object.keys(by).forEach(d => { const K = CHK + d; let D = null; try { D = JSON.parse(localStorage.getItem(K)); } catch (e) { } if (!D || !Array.isArray(D.e)) D = { v: 1, nm: [], e: [] };
+    const at = new Map(D.nm.map((x, i) => [x, i])), ix = x => { if (!x) return -1; if (!at.has(x)) { at.set(x, D.nm.length); D.nm.push(x); } return at.get(x); };
+    by[d].forEach(e => D.e.push([e[0], e[1], e[2], e[3], e[4], e[5].map(x => [ix(x[0]), x[1], x[2], x[3]]), e[6]])); D.e.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); trySet(K, JSON.stringify(D)); });
+}
+const SY_T = { feeders: 'مغذٍ', hidF: 'مغذٍ مخفي', stations: 'محطة', lines: 'محطة 132', l33: 'خط 33', l132: 'خط 132', st400: 'مصدر', emg: 'طوارئ', maint: 'صيانة', ntf: 'تبليغ' }, SY_F = { load: 'أعلى حمل', g: 'المجموعة', n: 'الاسم', name: 'الاسم', s: 'المحطة', date: 'تاريخ السجل', day: 'اليوم', closure: 'وقت الإغلاق', quota: 'الحصة', rutba: 'الرطبة', ops: 'المناوبون', note: 'الملاحظة', t2: 'وقت الانتهاء', t1: 'الوقت', y: 'النوع', no: 'الرقم', from: 'من', staff: 'أسماء المشغلين' };
+/* التعارض: القيمة المتروكة والقيمة المعتمدة، في سجل التغييرات على الحاسبتين */
+function syClash(C, S1) {
+  const it = [], fd = new Map((S1.feeders || []).map(f => [String(f.uid), f.n + ' — ' + ((S1.stations[f.s] || {}).name || '')]));
+  C.forEach(([p, m, t, mine]) => { if (p[0] === 'يوم') { it.push(['سجل يوم مستقل', m, '', t]); return; } if (/^(id|idr|dv|seen|cid|loss|at|cont|arc)$/.test(p[p.length - 1])) return; const keep = mine ? m : t, drop = mine ? t : m, w = x => x === '' || x == null ? '' : typeof x === 'object' ? 'قيمة أخرى' : String(x).replace(/^@[sn]:/, '');
+    const nm = p[0] === 'rows' ? fd.get(p[1]) || 'مغذٍ' : p.length > 1 && SY_T[p[0]] ? SY_T[p[0]] + ': ' + (() => { const a = S1[p[0]] || [], x = a.find(z => p[1] === syKey(z, p[0])); return x ? x.n || x.name || x.tx || '' : ''; })() : 'سجل اليوم'; const f = p[p.length - 1];
+    it.push([nm, p[0] === 'rows' ? +f : SY_F[f] || SY_F[p[0]] || String(f), w(drop), w(keep)]); });
+  if (!it.length) return; const e = [new Date().toISOString(), 'المزامنة', 't', 'عُدّلت الخانة نفسها على الحاسبتين، واعتُمد الأحدث', '', it.slice(0, 100), it.length]; syChgIn([e]); syChg([e]);
+  toast('عُدّلت الخانة نفسها على الحاسبتين (' + it.length + ')، واعتُمد الأحدث. التفاصيل في سجل التغييرات');
+}
+/* خطوات التراجع هنا تخص تعديلات هذه الحاسبة: يدخل ما وصل في نسخها، فلا يُرجع التراجع تعديل الحاسبة الأخرى */
+function syHist(h, P, L) {
+  const nk = [...P.keys()].filter(k => /^[AO]\//.test(k) && SY_NET.has(k.split('/')[1])); if (!h || !nk.length) return h; const F = ['stations', 'feeders', 'lines', 'l33', 'st400', 'l132', 'emg', 'uidN', 'hidF'];
+  const one = str => { const o = JSON.parse(str), X = {}; F.forEach(f => { if (o[f] !== undefined) X[f] = o[f]; }); X.rows = X.feeders.map(() => []); const M = syFlat(X); nk.forEach(k => { const b = L.get(k), t = P.get(k), m = M.get(k); if (syEq(m, b)) { if (t == null) M.delete(k); else M.set(k, t); } else if (m != null && t != null) M.set(k, syOne(k, b, m, t, false, null)); }); const Y = syUnflat(M, null), r = {}; Object.keys(o).forEach(f => { r[f] = f === 'rb' ? o.rb : Y[f] === undefined ? o[f] : Y[f]; }); return JSON.stringify(r); };
+  try { return { u: (h.u || []).map(one), r: (h.r || []).map(one) }; } catch (e) { console.error('sync undo', e); return { u: [], r: [] }; }
+}
+/* يكتب ما وصل. البيانات كلها أو لا شيء: إن ضاقت الذاكرة يعود كل مفتاح إلى ما كان */
+function syWrite(P, L) {
+  const by = {}; P.forEach((v, k) => { const c = SY_SEC[k[0]]; if (c) (by[c] = by[c] || []).push([k, v]); }); const old = {}, put = (k, v) => { if (!(k in old)) old[k] = localStorage.getItem(k); if (localStorage.getItem(k) === v) return; if (!trySet(k, v) && !(chFree(1) && trySet(k, v)) && !(chFree() && trySet(k, v))) throw syBad('full'); };
+  let raw = null, net = false, S1 = null;
+  try {
+    if (by.s) {
+      const cur = JSON.parse(SY.raws.s), M = new Map(SY.Lx.s), up = (k, v) => { if (v == null) M.delete(k); else M.set(k, v); }; by.s.forEach(([k, v]) => up(k, v)); syFix(M, L, SY.B, up);
+      S1 = syUnflat(M, cur); if (cur.hist) S1.hist = syHist(cur.hist, P, L); net = by.s.some(([k]) => /^[AO]\//.test(k) && SY_NET.has(k.split('/')[1]) || k === 'S/srcTypes' || k === 'S/gapX' || k === 'S/perType'); raw = JSON.stringify(S1);
+    }
+    if (by.i) { const r = syP(store.get(IDKEY)) || { v: 1, e: {} }; by.i.forEach(([k, v]) => { if (k.startsWith('i/e/')) { if (v == null) delete r.e[k.slice(4)]; else r.e[k.slice(4)] = JSON.parse(v); } else if (v == null) delete r[k.slice(2)]; else r[k.slice(2)] = JSON.parse(v); }); put(IDKEY, JSON.stringify(r)); }
+    if (by.l) { const o = syP(store.get(LKEY)) || {}; by.l.forEach(([k, v]) => { const m = k.slice(2).split('/')[0], q = k.slice(3 + m.length); if (v == null) { if (o[m]) { delete o[m][q]; if (!Object.keys(o[m]).length) delete o[m]; } } else (o[m] = o[m] || {})[q] = JSON.parse(v); }); put(LKEY, JSON.stringify(o)); LM = o; }
+    if (by.n) { const add = {}, del = new Set(by.n.map(([k]) => k.slice(2))); by.n.forEach(([k, v]) => { if (v != null) { const e = JSON.parse(v), m = /^\d{4}-\d{2}/.exec(e.t || ''), q = NJK + '.' + (m ? m[0] : todayS().slice(0, 7)); (add[q] = add[q] || []).push(e); } });
+      new Set(njKeys().concat(Object.keys(add))).forEach(q => { const raw0 = localStorage.getItem(q), e = raw0 ? njRead(q) : []; if (!e) return; const x = e.filter(z => !del.has(z.id)).concat(add[q] || []); if (x.length === e.length && !add[q]) return; x.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); put(q, JSON.stringify({ v: 1, e: x })); }); LTC.k = null; }
+    if (by.a) { const m = new Map(by.a), A = []; const n = {}; getArc().forEach(a => { let k = 'a/' + a.t; while (n[k]) k += '~'; n[k] = 1; if (!m.has(k)) A.push(a); else { if (m.get(k) != null) A.push(JSON.parse(m.get(k))); m.delete(k); } });
+      m.forEach(v => { if (v == null) return; const a = JSON.parse(v); let i = A.findIndex(z => (z.t || '') < (a.t || '')); A.splice(i < 0 ? A.length : i, 0, a); }); put(AKEY, JSON.stringify(A)); }
+    if (raw) { if (!(k => { if (!(k in old)) old[k] = localStorage.getItem(k); return trySet(k, raw); })(KEY)) { delete S1.hist; raw = JSON.stringify(S1); put(KEY, raw); } if (net) njSeal(JSON.stringify(njPick(S1))); }
+  } catch (e) { Object.keys(old).forEach(k => { if (old[k] == null) localStorage.removeItem(k); else trySet(k, old[k]); }); if (by.l) try { LM = JSON.parse(store.get(LKEY)) || {}; } catch (x) { } throw e; }
+  if (raw) { try { idLoad(); kyIn(); } catch (e) { console.error('sync draw', e); } }
+}
+/* ما وصل من الخدمة: يُدمج مع آخر ما حُفظ هنا، ثم يُكتب، ثم يصير هو الأصل المشترك */
+function syTake(items, rev) {
+  if (items.length) SY.mv = Date.now(); const D = new Map(), T = {}, chg = [], me = cnDev(); items.forEach(([k, v, at, dev]) => { if (k[0] === 'c') { if (dev !== me && v) chg.push(JSON.parse(v)); } else if (SY_SEC[k[0]]) { D.set(k, v); T[k] = at; } });
+  try { window.flushSave(); } catch (e) { } const L = syLocal(); syDiff(L); const old = SY.Lx.s; const { P, C } = syMerge(SY.B, L, D, k => (SY.q[k] || [])[0], k => T[k]); if (P.size) syWrite(P, L); if (chg.length) syChgIn(chg);
+  const cs = new Set(); D.forEach((v, k) => { cs.add(SY_SEC[k[0]]); if (v == null) SY.B.delete(k); else SY.B.set(k, syBv(k, v)); }); sySaveB([...cs]); sySetM({ r: rev }); if (C.length) syClash(C, S); if (P.size) syTell(old, P); return P.size;
+}
+/* طلب محطة وصل عن طريق الحاسبة الأخرى: تنبيه هنا أيضاً */
+function syTell(L, P) {
+  let x = null; P.forEach((v, k) => { if (v == null || !k.startsWith('A/stAl/') || L.has(k)) return; const a = JSON.parse(v); if (!a.seen) x = a; }); if (!x || !CU) return;
+  stnBadge(); cnBeep(); toast((x.pend ? '⏳ طلب إطفاء من ' : '🔔 بلاغ من ') + (x.s || '') + ': ' + (x.n || '') + (x.pend ? ' — بانتظار التنفيذ' : ''));
+}
+const syApi = (f, b) => cnApi('/rest/v1/rpc/' + f, { m: 'POST', b });
+async function syParts(items) { let n = 0, cur = [], sz = 0; const go = async () => { await syApi('sync_part', { p_dev: cnDev(), p_n: n++, p_items: cur }); cur = []; sz = 0; }; for (const x of items) { const l = (x[1] || '').length + x[0].length; if (cur.length && sz + l > SY_PART) await go(); cur.push(x); sz += l; } if (cur.length) await go(); return n; }
+async function syPull(epoch, rev, n) { const out = []; for (let i = 0; i < 400; i++) { const r = await syApi('sync_get', { p_epoch: epoch, p_rev: rev, p_n: n }); if (r.join) throw syBad('join'); r.items.forEach(x => out.push(x)); if (!r.c) return { items: out, rev: r.rev, lr: rev, ln: n }; rev = r.lr; n = r.ln; } throw syBad('long'); }
+const syReady = () => isRoot && !!CU && cnGet().on && CNT.ver >= 4 && ['admin', 'operator'].includes(CNT.role) && !!idLoad() && !S.fresh;
+/* دورة واحدة. إن عدّلت الحاسبة الأخرى في هذه اللحظة تُعاد فوراً بعد الدمج */
+async function syGo() {
+  if (SY.busy || !syReady()) return; const m = syMeta(); if (m.off) { SY.st = 'off'; return; } SY.busy = true; SY.at = Date.now();
+  try {
+    if (!await cnEnsure()) return; if (m.e && !SY.B) { SY.B = syLoadB(); if (!SY.B) { sySetM({ e: null }); m.e = null; } }
+    for (let n = 0; n < 8; n++) {
+      const e = syMeta().e || null, r0 = syMeta().r || 0, d = e ? syDiff(syLocal()) : [], ok = e ? syOutK().slice(0, 200) : [], c = ok.map(k => ['c/' + k.slice(SYO.length), localStorage.getItem(k), syNow()]), all = d.concat(c), big = all.reduce((a, x) => a + (x[1] || '').length, 0) > SY_PART;
+      const parts = big ? await syParts(all) : 0, t0 = Date.now(), r = await syApi('sync_x', { p_dev: cnDev(), p_epoch: e, p_rev: r0, p_items: !big && all.length ? all : null, p_parts: parts, p_label: CU ? CU.name || CU.u : '', p_pend: d.length });
+      SY.off = r.now - Math.round((t0 + Date.now()) / 2); SY.others = r.others || []; if (r.tick) SY.tick = r.tick; if (r.slot != null && r.slot !== syMeta().slot) sySetM({ slot: r.slot });
+      if (r.none) { SY.join = null; await syFirst(); return; } if (r.join) { await syJoin(r); return; } SY.join = null; if (r.again) continue;
+      if (r.ok) { SY.mv = Date.now(); const cs = new Set(); d.forEach(([k, v]) => { cs.add(SY_SEC[k[0]]); if (v == null) SY.B.delete(k); else SY.B.set(k, syBv(k, v)); }); if (cs.size) sySaveB([...cs]); sySetM({ r: r.rev }); ok.forEach(k => localStorage.removeItem(k)); syDiff(syLocal()); if (cs.has('a') || cs.has('s') && d.some(x => x[0] === 'S/date')) syInfoUp(e); break; }
+      if (r.big) { const p = await syPull(e, r0, 2147483647); syTake(p.items, p.rev); continue; } if (r.items) { syTake(r.items, r.rev); if (!syDiff(syLocal()).length && !syOutK().length) break; continue; }
+      if (r.rev === r0) break;
+    }
+    SY.okAt = Date.now(); SY.st = 'ok'; SY.err = '';
+  } catch (e) { if (e.sy === 'join') return; SY.err = e.sy || (e.status ? 'HTTP ' + e.status : 'net'); SY.st = e.sy === 'full' ? 'full' : e.message === 'sync-state' ? 'data' : 'err'; SY.back = Date.now() + (e.status || e.sy || SY.st === 'data' ? 15000 : 4000); if (SY.st !== 'err' || e.status) console.error('sync', e); }
+  finally { SY.busy = false; cnLampPaint(); syPaint(); }
+}
+/* كل ثانيتين أثناء العمل على إحدى الحاسبتين، وكل أربع حين تهدآن، وبعد كل تعديل هنا مباشرة */
+if (isRoot) { setInterval(() => { if (!CU || SY.busy || Date.now() < SY.back || !syReady()) return; const n = Date.now(), m = syMeta(), d = Object.values(SY.dirty).some(Boolean) || syOutK().length, live = SY.others.some(o => o.ago < 60); if ((m.e && d && n - SY.seenAt > 250) || n - SY.at > (m.e ? live ? n - SY.mv < 60000 ? 2000 : 4000 : 8000 : 10000)) syGo(); }, 500); window.addEventListener('online', () => { SY.back = 0; setTimeout(syGo, 800); }); }
+
+/* ---------- أول ربط ---------- */
+const syCount = X => ({ st: (X.stations || []).length, fd: (X.feeders || []).length + (X.hidF || []).length, l1: (X.l132 || []).length, l3: (X.l33 || []).length, date: X.date || '', on: (X.rows || []).filter(r => r.some(Boolean)).length });
+const syInfo = () => Object.assign(syCount(S), { arc: getArc().length, at: new Date(syNow()).toISOString(), by: (CU && CU.name) || '' }), syInfoUp = e => { syApi('sync_info', { p_epoch: e, p_info: syInfo() }).catch(() => { }); };
+async function sySeed(old) {
+  if (!S.dk) { S.dk = syDk(); doSave(); } window.flushSave(); SY.dirty = { s: 1, a: 1, l: 1, i: 1, n: 1 }; const L = syLocal(), now = syNow(), it = []; L.forEach((v, k) => it.push([k, v, now]));
+  const n = await syParts(it), r = await syApi('sync_new', { p_dev: cnDev(), p_parts: n, p_label: CU ? CU.name || CU.u : '', p_info: syInfo(), p_old: old || null }); if (!r.ok) return false;
+  SY.B = new Map(it.map(([k, v]) => [k, syBv(k, v)])); sySaveB(['s', 'i', 'l', 'n', 'a']); sySetM({ e: r.epoch, r: r.rev, slot: r.slot, since: Date.now() }); syOutK().forEach(k => localStorage.removeItem(k)); SY.join = null; SY.pull = null; SY.okAt = Date.now(); SY.st = 'ok'; return true;
+}
+/* لا توجد بيانات مشتركة بعد: الحاسبة الرئيسية ترفع بياناتها، ولا يتغير فيها شيء */
+async function syFirst() { SY.st = 'none'; if (syMeta().e) sySetM({ e: null }); if (!(CNT.dv && CNT.dv.main) || !S.feeders.length || !(CU.admin || can('log', 'edit'))) return; if (await sySeed(null)) toast('✔ بيانات هذه الحاسبة صارت مشتركة مع حاسبات السيطرة'); }
+/* توجد بيانات مشتركة وهذه الحاسبة ليست منها: إن تطابقت انضمت بصمت، وإلا يختار المدير */
+async function syJoin(r) {
+  SY.join = r; SY.st = 'join'; if (SY.pull && SY.pull.e === r.epoch && SY.pull.rev !== r.rev) { const p = await syPull(r.epoch, SY.pull.lr, SY.pull.ln); p.items.forEach(x => SY.pull.M.set(x[0], x)); Object.assign(SY.pull, { rev: p.rev, lr: p.lr, ln: p.ln }); }
+  if (!SY.pull || SY.pull.e !== r.epoch) { const p = await syPull(r.epoch, 0, -1); SY.pull = { e: r.epoch, rev: p.rev, lr: p.lr, ln: p.ln, M: new Map(p.items.map(x => [x[0], x])) }; }
+  const L = syLocal(), M = SY.pull.M; let same = true; for (const [k, x] of M) { if (/^(c|n|i)\/|^S\/(dk|staffDay|perIdx)$/.test(k)) continue; if (!syEq(L.has(k) ? L.get(k) : null, x[1])) { same = false; break; } } if (same) for (const k of L.keys()) if (!/^[in]\/|^S\/(dk|staffDay|perIdx)$/.test(k) && !M.has(k)) { same = false; break; }
+  if (same) { if (syAdopt()) toast('✔ بيانات هذه الحاسبة مشتركة الآن'); return; }
+  if (CU && CU.admin && !SY.asked && !LOCKED && !document.getElementById('askb') && $('#modal').style.display !== 'flex' && curTab === 'home') { SY.asked = true; syAsk(); }
+}
+function syAsk() {
+  const r = SY.join; if (!r || !SY.pull) { toast('لم تصل البيانات المشتركة بعد، أعد المحاولة بعد لحظات'); syGo(); return; } const a = syInfo(), b = Object.assign({}, r.info || {}), M = SY.pull.M, live = p => [...M].filter(([k, x]) => k.startsWith(p) && x[1] != null).length, dt = M.get('S/date');
+  Object.assign(b, { st: live('A/stations/'), fd: live('A/feeders/') + live('A/hidF/'), l1: live('A/l132/'), l3: live('A/l33/'), arc: live('a/'), date: dt && dt[1] ? JSON.parse(dt[1]) : '', on: [...M].filter(([k, x]) => k.startsWith('R/') && x[1] && JSON.parse(x[1]).some(Boolean)).length });
+  const L = syLocal(); let df = 0; M.forEach((x, k) => { if (/^[sSOARal]/.test(k) && !/^S\/(dk|staffDay|perIdx)$/.test(k) && !syEq(L.has(k) ? L.get(k) : null, x[1])) df++; }); L.forEach((v, k) => { if (!/^[in]\/|^S\/(dk|staffDay|perIdx)$/.test(k) && !M.has(k)) df++; });
+  const row = (n, k) => `<tr${String(a[k] || '') !== String(b[k] || '') ? ' class="sydf"' : ''}><td>${n}</td><td><bdi>${esc(String(a[k] || (k === 'date' ? 'بلا تاريخ' : 0)))}</bdi></td><td><bdi>${esc(String(b[k] || (k === 'date' ? 'بلا تاريخ' : 0)))}</bdi></td></tr>`;
+  askBox(`<h3>مشاركة البيانات بين حاسبات السيطرة</h3><div>توجد بيانات مشتركة من الحاسبة «${esc(r.label || '')}»، وبيانات هذه الحاسبة تختلف عنها. عدد المواضع المختلفة: <b>${df}</b>. اختر أي البيانات تُعتمد، مرة واحدة فقط. بعدها ينتقل كل تعديل بين الحاسبتين وحده.</div>
+   <table class="gen syt" style="margin:10px 0"><thead><tr><th></th><th>هذه الحاسبة</th><th>المشتركة</th></tr></thead><tbody>${row('المحطات', 'st')}${row('المغذيات', 'fd')}${row('خطوط 132KV', 'l1')}${row('خطوط 33KV', 'l3')}${row('تاريخ السجل المفتوح', 'date')}${row('مغذيات لها أوقات اليوم', 'on')}${row('أيام الأرشيف', 'arc')}</tbody></table>
+   <div class="mut">قبل أخذ البيانات المشتركة تُحفظ نسخة كاملة من بيانات هذه الحاسبة في مجلد التنزيلات وفي مجلد البرنامج. حسابات الدخول لا تتغير.</div>
+   <div class="bts"><button class="btn go" data-ab="take">خذ البيانات المشتركة</button><button class="btn" data-ab="mine">اعتمد بيانات هذه الحاسبة</button><button class="btn" data-ab="no">ليس الآن</button></div>`, '[data-ab=take]', (b, box, end) => {
+    if (b.dataset.ab === 'take') end(async () => { toast('جاري أخذ البيانات المشتركة…'); try { while (SY.busy) await new Promise(z => setTimeout(z, 100)); SY.busy = true; const p = await syPull(r.epoch, SY.pull.lr, SY.pull.ln); p.items.forEach(x => SY.pull.M.set(x[0], x)); Object.assign(SY.pull, { rev: p.rev, lr: p.lr, ln: p.ln }); if (syAdopt(1)) { toast('✔ أُخذت البيانات المشتركة. يُعاد فتح البرنامج'); setTimeout(appRefresh, 900); } } catch (e) { console.error('sync', e); toast('لم يتغير شيء: ' + (e.sy === 'full' ? 'ذاكرة هذه الحاسبة لا تكفي' : e.sy === 'bak' ? 'تعذر حفظ النسخة الاحتياطية' : 'تعذر الاتصال')); } finally { SY.busy = false; } });
+    else if (b.dataset.ab === 'mine') { if (!confirm('تصير بيانات هذه الحاسبة هي المشتركة.\nالحاسبات الأخرى تُسأل قبل أن تأخذها، وتُحفظ فيها نسخة كاملة أولاً. متابعة؟')) return; end(async () => { toast('جاري رفع بيانات هذه الحاسبة…'); try { while (SY.busy) await new Promise(z => setTimeout(z, 100)); SY.busy = true; toast(await sySeed(r.epoch) ? '✔ بيانات هذه الحاسبة صارت المشتركة' : 'تغيّرت البيانات المشتركة قبل لحظات، أعد المحاولة'); } catch (e) { console.error('sync', e); toast('تعذر الاتصال، ولم يتغير شيء'); } finally { SY.busy = false; cnLampPaint(); } }); }
+  });
+}
+/* أخذ البيانات المشتركة كلها: نسخة احتياطية تُقرأ للتحقق، ثم كتابة كل شيء أو لا شيء */
+function syAdopt(bak) {
+  const M = SY.pull.M, was = bak ? [] : njAll(), get = c => [...M].filter(([k, x]) => SY_SEC[k[0]] === c && x[1] != null); window.flushSave(); const old = {}, NK = njKeys();
+  if (bak) { const f = window.nativeFS && nativeFS.syncBak, tx = JSON.stringify({ type: 'feederApp.full', v: 1, at: new Date().toISOString(), state: S, archive: getArc(), loads: syP(store.get(LKEY)) || {}, ids: idLoad() || undefined, net: njAll() }); if (f) { const r = f(tx); if (!r || !r.ok) throw syBad('bak'); sySetM({ bak: r.file }); } dl('قبل_المشاركة_' + todayS() + '.json', tx); }
+  const st = new Map(get('s').map(([k, x]) => [k, x[1]])), S1 = syUnflat(st, { period: S.period }), reg = { v: 1, e: {} }; get('i').forEach(([k, x]) => { if (k.startsWith('i/e/')) reg.e[k.slice(4)] = JSON.parse(x[1]); else reg[k.slice(2)] = JSON.parse(x[1]); });
+  const lo = {}; get('l').forEach(([k, x]) => { const m = k.slice(2).split('/')[0]; (lo[m] = lo[m] || {})[k.slice(3 + m.length)] = JSON.parse(x[1]); }); const ar = get('a').map(([k, x]) => JSON.parse(x[1])).sort((a, b) => a.t < b.t ? 1 : a.t > b.t ? -1 : 0), nl = {}; get('n').forEach(([k, x]) => { const e = JSON.parse(x[1]), q = NJK + '.' + String(e.t || todayS()).slice(0, 7); (nl[q] = nl[q] || []).push(e); });
+  if (!reg.k || !reg.n) throw syBad('ids'); const put = (k, v) => { old[k] = localStorage.getItem(k); if (v == null) localStorage.removeItem(k); else if (!trySet(k, v) && !(chFree() && trySet(k, v))) throw syBad('full'); };
+  try { [SYB + 's', SYB + 'a', SYB + 'l', SYB + 'i', SYB + 'n', SYQ].forEach(k => put(k, null)); NJU.concat(NK).forEach(k => put(k, null)); Object.keys(nl).forEach(k => put(k, JSON.stringify({ v: 1, e: nl[k].sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0) }))); put(AKEY, JSON.stringify(ar)); put(LKEY, JSON.stringify(lo)); put(IDKEY, JSON.stringify(reg)); put(KEY, JSON.stringify(S1)); }
+  catch (e) { Object.keys(old).forEach(k => localStorage.removeItem(k)); Object.keys(old).forEach(k => { if (old[k] != null) trySet(k, old[k]); }); idLoad(); throw e; }
+  stFlush(); clearTimeout(saveT); saveT = null; if (was.length) njAppend(was); LM = lo; LTC.k = null; idLoad(); njSeal(JSON.stringify(njPick(S1))); SY.B = new Map([...get('s'), ...get('i'), ...get('l'), ...get('n'), ...get('a')].map(([k, x]) => [k, syBv(k, x[1])])); sySaveB(['s', 'i', 'l', 'n', 'a']);
+  syOutK().forEach(k => localStorage.removeItem(k)); sySetM({ e: SY.pull.e, r: SY.pull.rev, since: Date.now() }); const ch = [...M].filter(([k, x]) => k[0] === 'c' && x[1] && x[3] !== cnDev()).map(([k, x]) => JSON.parse(x[1])); if (ch.length) syChgIn(ch);
+  SY.dirty = { s: 1, a: 1, l: 1, i: 1, n: 1 }; SY.join = null; SY.pull = null; SY.st = 'ok'; SY.okAt = Date.now(); kyIn(); stFlush(); return true;
+}
+const syDk = () => 'D' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- لوحة المشاركة في بطاقة الحسابات ---------- */
+const SY_ST = 'feederApp.sy.st', syN = n => n === 1 ? 'تعديل واحد' : n === 2 ? 'تعديلان' : n + (n < 11 ? ' تعديلات' : ' تعديلاً');
+function syPaint() { if (!isRoot) return; const m = syMeta(), o = { st: m.off ? 'off' : SY.st, pend: SY.pend, at: SY.okAt, ot: SY.others.map(x => [x.l, x.ago < 60 ? 1 : 0, x.j ? 1 : 0, x.p]), e: m.e ? 1 : 0, bak: m.bak || '' }, s = JSON.stringify(o); if (s !== store.get(SY_ST)) store.set(SY_ST, s); }
+function syPanel() {
+  let o = null; try { o = JSON.parse(store.get(SY_ST)); } catch (e) { } if (!cnGet().on || !o) return '';
+  const T = { ok: ['g', 'البيانات مشتركة، وكل تعديل ينتقل وحده'], join: ['a', 'بيانات هذه الحاسبة غير مشتركة بعد'], none: ['a', 'لم تبدأ مشاركة البيانات بعد'], full: ['r', 'توقفت المشاركة: ذاكرة هذه الحاسبة ممتلئة'], data: ['r', 'توقفت المشاركة: بيانات وصلت غير مكتملة، ولم يُكتب منها شيء'], err: ['a', 'لا يوجد اتصال الآن، وتُكمل المشاركة وحدها حين يرجع'], off: ['a', 'أوقفت مشاركة البيانات على هذه الحاسبة'] }, x = T[o.st]; if (!x) return '';
+  return `<div id="sy-box" class="cnl ${x[0]}" style="margin-top:10px"><span class="cnd"></span><b>${x[1]}</b>${o.pend && o.e ? `<span>ينتظر الإرسال: ${syN(o.pend)}</span>` : ''}${o.ot.map(z => `<span>«${esc(z[0])}»: ${z[1] ? 'مربوطة الآن' : 'غير مربوطة الآن'}${z[2] ? '' : '، وبياناتها غير مشتركة'}</span>`).join('')}
+   ${CU.admin ? (o.st === 'join' ? '<button class="btn" data-sy="ask">مشاركة البيانات</button>' : o.st === 'none' ? '<button class="btn" data-sy="seed">ابدأ المشاركة ببيانات هذه الحاسبة</button>' : o.st === 'off' ? '<button class="btn" data-sy="on">تشغيل المشاركة</button>' : o.e ? '<button class="btn" data-sy="off">إيقاف المشاركة</button>' : '') : ''}</div>`;
+}
+/* يُنفَّذ في النافذة الرئيسية */
+function syAct(a) {
+  if (a === 'ask') { tabGo('home'); syAsk(); } else if (a === 'seed') { if (confirm('ترفع هذه الحاسبة بياناتها لتشاركها مع حاسبات السيطرة الأخرى. لا يتغير فيها شيء. متابعة؟')) (async () => { try { if (SY.busy) return; SY.busy = true; toast(await sySeed(null) ? '✔ بدأت المشاركة' : 'توجد بيانات مشتركة بالفعل'); } catch (e) { toast('تعذر الاتصال، ولم يتغير شيء'); } finally { SY.busy = false; syGo(); } })(); }
+  else if (a === 'off') { if (confirm('إيقاف مشاركة البيانات على هذه الحاسبة؟\nلا تصلها تعديلات الحاسبة الأخرى، ولا تخرج تعديلاتها. عند تشغيلها ثانية يُدمج ما تغيّر في الطرفين.')) { sySetM({ off: 1 }); SY.st = 'off'; syPaint(); cnLampPaint(); } } else if (a === 'on') { sySetM({ off: 0 }); SY.back = 0; SY.st = ''; syGo(); }
+}
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-sy]'); if (t) { const r = chRoot(); if (r && r.syAct) r.syAct(t.dataset.sy); } });
+window.addEventListener('storage', e => { if (e.key === SY_ST) { const b = document.getElementById('sy-box'), h = syPanel(); if (b && h) b.outerHTML = h; else if (curPage === 'usr') acRe(); } });
+const syNote = () => syOn() ? '\nالبيانات مشتركة: ينتقل هذا إلى حاسبات السيطرة الأخرى أيضاً.' : '';
+
+/* ---------- وصول تعديل إلى نافذة مفتوحة ---------- */
+/* أثناء الكتابة أو أمام نافذة سؤال مفتوحة تدخل البيانات فوراً ويتأخر الرسم وحده، فتُحسب كل عملية على آخر ما وصل.
+   وإن تغيّر معها ترتيب القوائم أو عددها ينتظر ما وصل كله، لأن الخانات المعروضة تشير إلى مواضعها، وما يُكتب خلالها يُدمج معه عند حفظه */
+const KY_AT = ['feeders', 'hidF', 'stations', 'lines', 'l33', 'l132', 'st400', 'emg', 'maint', 'ntf', 'stAl', 'mv', 'cutL', 'qlog', 'hand', 'altF', 'plan', 'remote'];
+const kySt = X => KY_AT.map(f => (Array.isArray(X[f]) ? X[f] : []).map(x => x && x.id != null ? x.id : x && x.uid != null ? x.uid : '-').join()).concat((X.periods || []).length, X.stations.map(s => (s.trs || []).length + '.' + (s.staff || []).length).join()).join('|');
+let kyW = false, kyT = 0, kyO = null;   // kyW ما وصل ينتظر، kyO دخل ما وصل ولم يُرسم بعد: الحالة المعروضة
+document.addEventListener('input', e => { kyT = Date.now(); if (e.target) e.target.__ty = 1; }, true); document.addEventListener('change', e => { const t = e.target; if (t && t.tagName === 'SELECT') kyT = 0; if (t && t.closest && t.closest('#top,#lt')) t.__ty = 0; }, true); document.addEventListener('pointerdown', e => { const t = e.target; if (t && t.closest && t.closest('select,input,textarea')) kyT = Date.now() + (t.closest('select') ? 5300 : 800); }, true);   // قائمة مفتوحة تُغلقها إعادة الرسم
+const kyDlg = () => ['modal', 'lastdlg-bg'].some(i => { const e = document.getElementById(i); return e && e.style.display && e.style.display !== 'none'; }) || ['askb', 'ask-t', 'mx-ov', 'sch-ov', 'days-dd'].some(i => document.getElementById(i));
+const kyEd = () => { const a = document.activeElement; return a && a.matches && a.matches('input,textarea,select') && !['checkbox', 'radio', 'button', 'range'].includes(a.type) ? a : null; };
+const kyBusy = () => NTX || gIn || dragging || kyDlg() || (!!kyEd() && Date.now() - kyT < 700);
+function kyIn() { const raw = store.get(KEY); if (!raw || raw === syncRaw || WIN.mode === 'arc') { kyW = false; return; } kyW = !(CU && kyBusy() ? !NTX && !gIn && !dragging && kyTake(raw, true) : kyTake(raw)); }
+setInterval(() => { if (kyW) kyIn(); if (kyO && !kyBusy()) kyShow(kyO); }, 300);
+/* السجل يُكمل الترتيب والأرقام، ولا يحفظ إلا إذا تغيّر شيء فعلاً. ثم الرسم */
+function kyShow(o) {
+  kyO = null; if (!CU) return;
+  if (curPage === 'log') {
+    try { if (S.feeders.length && S.rows.length === S.feeders.length) sortByGroup(); emgSync(); autoAlt33(); idSyncSafe(); } catch (x) { console.error(x); }
+    histFollow(); if (JSON.stringify(S) !== syncRaw && !saveT) saveT = setTimeout(() => { saveT = null; doSave(); }, 250);
+  }
+  if (onScreen()) kyDraw(o); else { drawLate = true; if (isRoot) aggregate(); }   // أرقام شريط التبويبات تأتي من الحساب في النافذة الرئيسية
+}
+/* رسم ما وصل مع بقاء ما كُتب ولم يُحفظ، والمؤشر، وموضع التمرير، والتفاصيل المفتوحة */
+/* إعادة الرسم تحت من يكتب ليست انتهاءً من الكتابة: لا يُحفظ نصف وقت */
+let kyH = false; ['change', 'blur', 'focusout'].forEach(n => window.addEventListener(n, e => { if (kyH) { e.stopImmediatePropagation(); e.stopPropagation(); } }, true));
+function kyKeep(fn, o) {
+  const lt = e => e.closest && e.closest('#lt') && e.dataset.r != null, pth = e => { const p = []; if (lt(e) && o) return ['lt', (o.feeders[+e.dataset.r] || {}).uid, +e.dataset.c]; for (let x = e; x && x !== document.body && x.parentElement; x = x.parentElement) { if (x.id) { p.unshift('#' + x.id); break; } p.unshift([...x.parentElement.children].indexOf(x)); } return p; }, at = p => { if (p[0] === 'lt') { const i = S.feeders.findIndex(f => f.uid === p[1]), t = $('#lt tbody').rows[i]; return i < 0 || !t ? null : t.querySelectorAll('input')[p[2]]; } let e = document.body; for (const k of p) { e = typeof k === 'string' ? document.getElementById(k.slice(1)) : e && e.children[k]; if (!e) return null; } return e; };
+  const def = e => e.tagName === 'SELECT' ? String([...e.options].findIndex(o => o.defaultSelected)) : e.type === 'checkbox' || e.type === 'radio' ? String(e.defaultChecked) : e.defaultValue, val = e => e.tagName === 'SELECT' ? e.value : e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value, ctx = e => e.id || lt(e) ? '' : ((e.closest('tr') || e.parentElement).textContent || '').slice(0, 200);
+  const pg = document.querySelector('.page.act') || document.body, a = document.activeElement, F = [...pg.querySelectorAll('input,textarea,select')].filter(e => e.__ty).map(e => ({ p: pth(e), d: def(e), v: val(e), x: ctx(e) })), ap = a && a !== document.body && pg.contains(a) ? { p: pth(a), s: (() => { try { return [a.selectionStart, a.selectionEnd]; } catch (e) { return null; } })() } : null;
+  const sc = [pg, ...pg.querySelectorAll('*')].concat(document.scrollingElement || []).filter(e => e.scrollTop > 0 || e.scrollLeft).map(e => [pth(e), e.scrollTop, e.scrollLeft, e === document.scrollingElement]), op = [...pg.querySelectorAll('details')].filter(e => e.open !== e.hasAttribute('open') || e.open).map(e => [pth(e), (e.querySelector('summary') || {}).textContent]);
+  kyH = true; try { fn(); } finally { kyH = false; } op.forEach(([p, t]) => { const e = at(p); if (e && e.tagName === 'DETAILS' && (e.querySelector('summary') || {}).textContent === t) e.open = true; });
+  F.forEach(x => { const e = at(x.p); if (!e || !e.matches('input,textarea,select') || def(e) !== x.d || ctx(e) !== x.x || (val(e) !== x.v && String(val(e)) !== x.d)) return; if (typeof x.v === 'boolean') e.checked = x.v; else e.value = x.v; e.__ty = 1; }); sc.forEach(([p, t, l, r]) => { const e = r ? document.scrollingElement : at(p); if (e) { e.scrollTop = t; e.scrollLeft = l; } });
+  if (ap && document.activeElement !== a) { const e = at(ap.p); if (e && e.focus) { e.focus({ preventScroll: true }); try { if (ap.s && ap.s[0] != null) e.setSelectionRange(ap.s[0], ap.s[1]); } catch (x) { } } }
+}
+/* السجل المعروض: تُحدَّث الخانات التي تغيرت وحدها بلا إعادة بناء الجدول، وتُلوَّن لحظات */
+function kyLog(o) {
+  const J = JSON.stringify, st = X => J(X.stations.map(s => [s.id, s.name, s.hide, s.gl, s.trs])); if (!ltOn || o.feeders.length !== S.feeders.length || J(o.feeders) !== J(S.feeders) || st(o) !== st(S) || J([o.periods, o.lines, o.l33, o.l132]) !== J([S.periods, S.lines, S.l33, S.l132])) return false;
+  const tr = $('#lt tbody').rows, hd = X => J([X.ops, X.day, X.date, X.closure, X.quota, X.emerg, X.rutba, X.qlog, X.perAuto, X.perType]), all = J([o.closure, o.maint]) !== J([S.closure, S.maint]), ed = kyEd(); aggregate(); if (hd(o) !== hd(S)) kyKeep(buildHeader, o); updateHeader();
+  S.rows.forEach((r, i) => { const w = o.rows[i]; if (r.join() !== w.join()) { const inp = tr[i].querySelectorAll('input'); r.forEach((v, c) => { if (v === w[c]) return; const e = inp[c]; if (!(e === ed && e.__ty && e.value !== w[c])) e.value = v; e.classList.remove('syv'); void e.offsetWidth; e.classList.add('syv'); }); paintRow(i); } else if (all) paintRow(i); });
+  if ($('#qm').value || gTab !== 'all') applyFilter(); return true;
+}
+/* صفحات لا يدخل فيها ما تغير لا يُعاد رسمها */
+const KY_NO = { per: 1, stg: 1, net: 1, emg: 1, obs: 1 };
+function kyDraw(o) {
+  drawLate = false; if (curPage === 'log' && WIN.mode !== 'cards' && kyLog(o)) return;
+  if (KY_NO[curPage]) { const J = JSON.stringify, f = X => J([X.feeders, X.hidF, X.stations, X.lines, X.l33, X.l132, X.st400, X.emg, X.periods, X.perSets, X.perType, X.srcTypes, X.gapX, curPage === 'per' ? X.period : 0]); if (f(o) === f(S)) { aggregate(); return; } }
+  if (['rep', 'set', 'usr', 'cht'].includes(curPage)) { aggregate(); if (curPage !== 'rep' || (o.date === S.date && o.stations.length === S.stations.length)) return; } kyKeep(drawAll, o);
+}
+/* ما حفظته نافذة أخرى أو وصل من حاسبة أخرى يُدمج مع تعديل هنا لم يُحفظ. الدمج العام أولاً، ثم دمج العناصر حين يبدأ أحدهما يوماً جديداً أو يغيّر ترتيب المحطات */
+function kyMix(bRaw, m, tRaw) {
+  const g = mixState(bRaw, m, tRaw); if (g || !syOn()) return g;
+  try {
+    const b = JSON.parse(bRaw), t = JSON.parse(tRaw), B = syFlat(b), L = syFlat(m), T = syFlat(t), D = new Map(); T.forEach((v, k) => { if (!syEq(B.get(k), v)) D.set(k, v); }); B.forEach((v, k) => { if (!T.has(k)) D.set(k, null); });
+    if (m.dk !== b.dk || t.dk !== b.dk) getArc().forEach(a => { if (a.data && a.data.dk === b.dk) (m.dk !== b.dk ? L : D).set('a/' + a.t, JSON.stringify(a)); });
+    const { P } = syMerge(B, L, D, () => 1, () => 0), A = [...P].filter(([k]) => k[0] === 'a'); P.forEach((v, k) => { if (k[0] === 'a') return; if (v == null) L.delete(k); else L.set(k, v); }); [...L.keys()].forEach(k => { if (k[0] === 'a') L.delete(k); });
+    if (A.length) { let l = getArc(); A.forEach(([k, v]) => { const i = l.findIndex(x => 'a/' + x.t === k); if (v == null) { if (i >= 0) l.splice(i, 1); } else if (i >= 0) l[i] = JSON.parse(v); else l.unshift(JSON.parse(v)); }); if (!trySet(AKEY, JSON.stringify(l))) return null; }
+    const o = syUnflat(L, m); o.hist = t.hist && JSON.stringify(t.hist) !== JSON.stringify(b.hist) ? t.hist : m.hist; if (!o.hist) delete o.hist; return o;
+  } catch (e) { console.error('mix', e); return null; }
+}
+/* late: تدخل البيانات ويبقى المعروض كما هو حتى تنتهي الكتابة. تعيد false إن وجب الانتظار */
+function kyTake(raw, late) {
+  if (raw === syncRaw) return true; let got; try { got = JSON.parse(raw); } catch (x) { return true; } const was = S;
+  if (late && (got.dk !== was.dk || got.date !== was.date || kySt(got) !== kySt(was))) return false;
+  if (CU && syncRaw && (saveT || rafT)) { try { histCheck(); } catch (x) { } got = kyMix(syncRaw, S, raw) || got; }   // تعديل هنا لم يُحفظ بعد: يُدمج مع ما وصل ثم يُحفظ في موعده
+  if (got.dk !== was.dk) { undoStack = []; redoStack = []; undoBtns(); }   // خطوات التراجع تخص يوماً أُغلق
+  S = got; syncRaw = raw; njFlush();
+  normalizeS(); fixOvColors(); ensureColors();
+  if (!CU) return true; histFollow(); ntfBadge();
+  if (late) { kyO = kyO || was; aggregate(); } else kyShow(kyO || was);
+  return true;
+}
+/* كل ما وصل يدخل الآن، قبل عملية تعتمد على السجل كله */
+function kyNow() { try { window.flushSave(); const r = store.get(KEY); kyW = false; if (r && r !== syncRaw && WIN.mode !== 'arc') kyTake(r); else if (kyO) kyShow(kyO); } catch (e) { console.error(e); } }
+/* نافذة يوم مؤرشف: اليوم نفسه قد تعدّله نافذة أو حاسبة أخرى */
+let arcRaw = null;
+function arcMix(cur) { if (!arcRaw || cur === arcRaw) return; const g = mixState(arcRaw, S, cur); if (g) { S = g; normalizeS(); setTimeout(() => { if (CU) drawAll(); }, 0); } }
+window.addEventListener('storage', e => {
+  if (e.key === LKEY && e.newValue) { try { LM = JSON.parse(e.newValue) || {}; } catch (x) { } if (CU && curPage === 'lod' && onScreen() && !kyBusy()) kyKeep(drawAll, S); }
+  if (e.key === AKEY && WIN.mode === 'arc' && arcRaw && !saveT && !rafT && !kyBusy()) { const a = getArc().find(x => x.t === WIN.t), r = a && JSON.stringify(a.data); if (r && r !== arcRaw) { const o = S; S = JSON.parse(r); arcRaw = r; normalizeS(); fixOvColors(); ensureColors(); if (CU && !kyLog(o)) kyKeep(drawAll, o); } }
+});
+
 /* ---------- صلاحية كل وظيفة تنفيذ (مكان واحد) ---------- */
 {
   const R = Object.keys(RENDER).map(k => [k, RENDER[k].name]);
@@ -12333,7 +12811,7 @@ window.addEventListener('storage', e => { if (e.key === CN_CH || e.key === CN_PE
     net: ['netExport', 'xpXlsx'], tree: ['treeOpenWin'], lod: ['lodXlsx', 'lodXExport'], 'mnt m33 rem': ['mntReport'], 'log hrs lod mnt m33 rem': ['smXlsx']
   }, 'view');
   guardAll({
-    log: ['cutFeeders', 'cutStation', 'cutLine', 'cutL33', 'cutSel', 'setCells', 'fillSelected', 'grpOp', 'swapCells', 'arcSave', 'arcPut', 'arcSaveAsk', 'arcDupOk', 'cutAsk', 'cutAskSel', 'xpAsk', 'cutAskSt', 'cutKeep', 'cutHide', 'cutRestAsk', 'qlogAdd', 'qlogTime', 'dayFix', 'newDay', 'hdSave', 'altAsk', 'altPut', 'altEnd', 'sgAsk', 'sgRun', 'sdSave', 'sdDrop'],
+    log: ['cutFeeders', 'cutStation', 'cutLine', 'cutL33', 'cutSel', 'setCells', 'fillSelected', 'grpOp', 'swapCells', 'arcSave', 'arcPut', 'arcSaveAsk', 'arcDupOk', 'cutAsk', 'cutAskSel', 'xpAsk', 'cutAskSt', 'cutKeep', 'cutHide', 'cutRestAsk', 'qlogAdd', 'qlogTime', 'dayFix', 'newDay', 'hdSave', 'altAsk', 'altPut', 'altEnd', 'sgAsk', 'sgRun', 'sdSave', 'sdDrop', 'cnTake'],
     'log rem': ['lnRestore', 'xpRest'], 'log rem ntf': ['lnNtfRestore'], any: ['ntfAdd'],
     per: ['perSwitch', 'perLoadsImport'], rem: ['remBack', 'remAdd'], ntf: ['ntfClick', 'ntfFu', 'ntfMaxSet', 'chPost', 'chSeen', 'chSend'], lod: ['lodApplyLive', 'lodXImport'],
     obs: ['stfObs'], grp: ['autoDistribute', 'autoUndo'], 'grp net': ['openOv', 'leaveOv'],
@@ -12341,7 +12819,7 @@ window.addEventListener('storage', e => { if (e.key === CN_CH || e.key === CN_PE
     net: ['addFeeder', 'addStation', 'delFeeder', 'feederToEmg', 'emgToFeeder', 'openL3Pick', 'l3rekey', 'importLoads', 'importUndo', 'applyDiagram', 'diagUndo', 'netImport', 'netUndo', 'hitFix', 'hitUndo', 'delStation', 'simMergeFd', 'simStRemove', 'simMergeSt', 'simMergeLn', 'simMergeS4', 'simMergeL33', 'simMergeL132',
       ['simMerge', () => simCur && simCur.kind === 'emg' ? 'emg' : 'net'], 'staCardRemove', 'schApply', 'schUndo', 'netCommit', 'netHide', 'netShow', 'netStHide', 'netUnhideAll', 'netSetTr', 's132Dlg', 'netRenameSrc', 'netRename132', 'netRekey132', 'netRekey33', 'netDelS33', 'netDel132', 'netDelFd', 'netAdd', 'netDel', 'netTr', 'netField',
       'netImportFile', 'netPreviewJ', 'netImportCsv', 'netApplyFileOverlaps', 'netApplyFileLoads', 'netApplyFileOrder', 's33Reorder', 'netSortFeeders', 'delUndo', 'histStep', 'histRestore', 'linkDirect', 'st132Of', 'openDirect132', 'xlLink', 'xlUndo', 'lnToggle', 'lnFcSave', 'lnApply33', 'lnClick', 'taiApplyFeeder', 'taiApplyStation', 'gapSkip', 'xpSet', 'adNew', 'mvFd', 'mvFeeders', 'trSet', 'trNew', 'lkSet33', 'lkSet132', 'lkSrc33', 'lkFix', 'lkTr3', 'lkTr1', 'lkS1'],
-    adm: ['njAdopt', 'hdDel', 'idReUid', 'idMigrate', 'netEmptyAll', 'netZero', 'netZeroUndo', 'netSeed', 'netEmpty', 'netEmptyUndo', 'netRebuild', 'emgMaintWipe', 'applyState', 'fullBackup', 'restoreFile', 'idAdopt', 'idFile', 'accRestore', 'gdRestoreList', 'gdRestore', 'cloudPick', 'resetSystem', 'userAct', 'aboutEdit', 'recShow', 'pwBack', 'cnSend', 'acRun', 'acBulk', 'appRefresh', 'setIdle']
+    adm: ['njAdopt', 'hdDel', 'idReUid', 'idMigrate', 'netEmptyAll', 'netZero', 'netZeroUndo', 'netSeed', 'netEmpty', 'netEmptyUndo', 'netRebuild', 'emgMaintWipe', 'applyState', 'fullBackup', 'restoreFile', 'idAdopt', 'idFile', 'accRestore', 'gdRestoreList', 'gdRestore', 'cloudPick', 'resetSystem', 'userAct', 'aboutEdit', 'recShow', 'pwBack', 'cnSend', 'cnAsk', 'syAct', 'syAsk', 'acRun', 'acBulk', 'appRefresh', 'setIdle']
   }, 'edit');
   R.forEach(([k, n]) => { RENDER[k] = window[n]; });
   /* عمليات الشبكة: معاينة وتأكيد قبل الحفظ. فتح نافذة إضافة محطة 132KV ليس عملية بعد */

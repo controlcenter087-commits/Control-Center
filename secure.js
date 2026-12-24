@@ -51,7 +51,7 @@ function register() {
   // الرمز الخاص بالحساب إن وُجد، وإلا ربط هذه الحاسبة
   on('cn:get', null, u => { const x = link.get(), k = has(x.links, key(u)) ? key(u) : x.cur; return k && has(x.links, k) ? { k, rt: x.links[k] } : null; });
   on('cn:set', false, (u, rt, cur) => change(link, x => { x.links[key(u)] = String(rt); if (cur) x.cur = key(u); }));
-  on('cn:del', false, u => has(link.get().links, key(u)) && change(link, x => { delete x.links[key(u)]; if (x.cur === key(u)) x.cur = ''; }));
+  on('cn:del', false, u => has(link.get().links, key(u)) && change(link, x => { delete x.links[key(u)]; if (x.cur === key(u)) x.cur = Object.keys(x.links)[0] || ''; }));   // حساب آخر مربوط على هذه الحاسبة يحمل ربطها
   on('cn:owner', '', () => link.get().cur);
   on('cn:move', false, d => { if (!can()) return false; return change(link, x => { Object.keys(d.links).forEach(u => { x.links[key(u)] = String(d.links[u]); }); if (d.cur) x.cur = key(d.cur); }); });
   on('old:put', false, (u, salt, hash) => change(old, x => { x.users[key(u)] = { salt, hash }; }));

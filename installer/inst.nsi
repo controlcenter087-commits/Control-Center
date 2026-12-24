@@ -1,13 +1,13 @@
-; ملف واحد: نسخة احتياطية، فحص معزول، تثبيت 1.6.0، فحص بعد التثبيت، وإرجاع تلقائي عند أي فشل
+; ملف واحد: نسخة احتياطية، فحص معزول، تثبيت 1.7.0، فحص بعد التثبيت، وإرجاع تلقائي عند أي فشل
 Unicode true
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
-!define D "$EXEDIR\FeederControl-1.6.0"
+!define D "$EXEDIR\FeederControl-1.7.0"
 !define BASE "$LOCALAPPDATA\Programs\FeederControl"
 !define EXE "FeederControl.exe"
 !define UKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\FeederControl"
-Name "تثبيت وفحص 1.6.0"
-Caption "تثبيت وفحص 1.6.0"
+Name "تثبيت وفحص 1.7.0"
+Caption "تثبيت وفحص 1.7.0"
 OutFile "${OUT}"
 Icon "${ICO}"
 RequestExecutionLevel user
@@ -52,11 +52,11 @@ Section
     Abort
   ${EndIf}
   ReadRegStr $OLDV HKCU "${UKEY}" "DisplayVersion"
-  ${If} $OLDV == "1.6.0"
-    MessageBox MB_OK|MB_ICONINFORMATION "الإصدار 1.6.0 مثبّت أصلاً." /SD IDOK
+  ${If} $OLDV == "1.7.0"
+    MessageBox MB_OK|MB_ICONINFORMATION "الإصدار 1.7.0 مثبّت أصلاً." /SD IDOK
     Abort
   ${EndIf}
-  MessageBox MB_OKCANCEL|MB_ICONINFORMATION "سيأخذ هذا الملف نسخة احتياطية من البرنامج وبياناتك، ثم يفحص 1.6.0 على نسخة معزولة، ثم يثبّته ويفحصه.$\r$\n$\r$\nأغلق البرنامج أولاً. ستفتح نوافذه وتُغلق وحدها عدة مرات، فلا تكتب فيها ولا تغلقها حتى تظهر رسالة الانتهاء.$\r$\n$\r$\nإن فشل أي فحص يبقى برنامجك وبياناتك كما هي الآن." /SD IDOK IDOK go
+  MessageBox MB_OKCANCEL|MB_ICONINFORMATION "سيأخذ هذا الملف نسخة احتياطية من البرنامج وبياناتك، ثم يفحص 1.7.0 على نسخة معزولة، ثم يثبّته ويفحصه.$\r$\n$\r$\nأغلق البرنامج أولاً. ستفتح نوافذه وتُغلق وحدها عدة مرات، فلا تكتب فيها ولا تغلقها حتى تظهر رسالة الانتهاء.$\r$\n$\r$\nإن فشل أي فحص يبقى برنامجك وبياناتك كما هي الآن." /SD IDOK IDOK go
   Abort
 go:
   !insertmacro WaitClosed
@@ -77,7 +77,7 @@ go:
   Delete "${D}\app-test\Uninstall.exe"
   SetOutPath "${D}\runner"
   File "${SRC}/run.js"
-  File "/oname=app-1.6.0.bin" "${ASAR}"
+  File "/oname=app-1.7.0.bin" "${ASAR}"
   SetOutPath "${D}\runner\node_modules\playwright-core"
   File /r "${PW}/*"
   SetOutPath "${D}"
@@ -85,18 +85,18 @@ go:
   !insertmacro Runner pre
   ${If} $RC != 0
     !insertmacro Clean
-    MessageBox MB_OK|MB_ICONEXCLAMATION "لم ينجح الفحص، فلم يُثبَّت 1.6.0. برنامجك وبياناتك كما كانا.$\r$\n$\r$\nالتفاصيل محفوظة في مجلد FeederControl-1.6.0." /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "لم ينجح الفحص، فلم يُثبَّت 1.7.0. برنامجك وبياناتك كما كانا.$\r$\n$\r$\nالتفاصيل محفوظة في مجلد FeederControl-1.7.0." /SD IDOK
     Abort
   ${EndIf}
   !insertmacro WaitClosed
-  DetailPrint "تثبيت 1.6.0..."
+  DetailPrint "تثبيت 1.7.0..."
   ClearErrors
   SetOverwrite try
   SetOutPath "${BASE}\resources"
   File "/oname=app.asar" "${ASAR}"
   SetOutPath "${D}"
   ${IfNot} ${Errors}
-    WriteRegStr HKCU "${UKEY}" "DisplayVersion" "1.6.0"
+    WriteRegStr HKCU "${UKEY}" "DisplayVersion" "1.7.0"
     DetailPrint "فحص البرنامج بعد التثبيت..."
     !insertmacro Runner post
   ${Else}
@@ -108,14 +108,14 @@ go:
     ${If} $RC == 0
       WriteRegStr HKCU "${UKEY}" "DisplayVersion" "$OLDV"
       !insertmacro Clean
-      MessageBox MB_OK|MB_ICONEXCLAMATION "ظهرت مشكلة بعد التثبيت، فأُعيد البرنامج وبياناتك إلى ما كانا عليه.$\r$\n$\r$\nالتفاصيل محفوظة في مجلد FeederControl-1.6.0." /SD IDOK
+      MessageBox MB_OK|MB_ICONEXCLAMATION "ظهرت مشكلة بعد التثبيت، فأُعيد البرنامج وبياناتك إلى ما كانا عليه.$\r$\n$\r$\nالتفاصيل محفوظة في مجلد FeederControl-1.7.0." /SD IDOK
     ${Else}
-      MessageBox MB_OK|MB_ICONSTOP "ظهرت مشكلة بعد التثبيت ولم يكتمل الإرجاع. لا تفتح البرنامج، وأخبر Claude. نسختك الاحتياطية محفوظة في مجلد FeederControl-1.6.0." /SD IDOK
+      MessageBox MB_OK|MB_ICONSTOP "ظهرت مشكلة بعد التثبيت ولم يكتمل الإرجاع. لا تفتح البرنامج، وأخبر Claude. نسختك الاحتياطية محفوظة في مجلد FeederControl-1.7.0." /SD IDOK
     ${EndIf}
     Abort
   ${EndIf}
   !insertmacro Clean
-  MessageBox MB_YESNO|MB_ICONINFORMATION "اكتمل تثبيت 1.6.0 ونجحت كل الفحوص.$\r$\n$\r$\nهل تريد فتح البرنامج الآن؟" /SD IDNO IDNO end
+  MessageBox MB_YESNO|MB_ICONINFORMATION "اكتمل تثبيت 1.7.0 ونجحت كل الفحوص.$\r$\n$\r$\nهل تريد فتح البرنامج الآن؟" /SD IDNO IDNO end
   Exec '"${BASE}\${EXE}"'
 end:
 SectionEnd

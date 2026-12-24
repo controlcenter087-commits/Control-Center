@@ -70,7 +70,8 @@ app.on('window-all-closed', () => app.quit());
 /* نسخ الملفات إلى مجلد يختاره المستخدم (مثلاً مجلد Google Drive المزامن) */
 const cfgFile = () => path.join(app.getPath('userData'), 'cloud-folder.json');
 const getDir = () => { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')).dir || ''; } catch (e) { return ''; } };
-ipcMain.handle('app:relaunch', () => { app.relaunch(); app.exit(0); });
+// ما حُفظ قبل لحظات يُكتب على القرص أولاً
+ipcMain.handle('app:relaunch', () => { try { session.defaultSession.flushStorageData(); } catch (e) { } setTimeout(() => { app.relaunch(); app.exit(0); }, 500); });
 ipcMain.handle('fs:get', () => getDir());
 // يكتب ما حفظته الصفحات على القرص فوراً بدل انتظار موعده
 ipcMain.handle('store:flush', () => { try { session.defaultSession.flushStorageData(); return true; } catch (e) { return false; } });
@@ -91,15 +92,18 @@ ipcMain.handle('fs:write', (e, rel, bytes) => {
 });
 
 /* نسخة كاملة قبل تجهيز المعرفات الثابتة: تُكتب ثم تُقرأ للتحقق، ولا يبدأ التجهيز بدونها */
-ipcMain.on('ids:premig', (e, text) => {
+const safeCopy = (e, text, sub, name) => {
   try {
-    const dir = path.join(app.getPath('userData'), 'ids-backup'), file = path.join(dir, 'before-ids_' + new Date().toLocaleDateString('sv-SE') + '.json'), tmp = file + '.tmp';
+    const dir = path.join(app.getPath('userData'), sub), file = path.join(dir, name + '.json'), tmp = file + '.tmp';
     fs.mkdirSync(dir, { recursive: true });
     const fd = fs.openSync(tmp, 'w'); try { fs.writeFileSync(fd, String(text), 'utf8'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
     if (fs.readFileSync(tmp, 'utf8') !== String(text)) throw new Error('verify');
     fs.renameSync(tmp, file); e.returnValue = { ok: true, file };
   } catch (x) { e.returnValue = { ok: false, err: 'backup' }; }
-});
+};
+ipcMain.on('ids:premig', (e, text) => safeCopy(e, text, 'ids-backup', 'before-ids_' + new Date().toLocaleDateString('sv-SE')));
+// نسخة كاملة قبل أن تأخذ هذه الحاسبة البيانات المشتركة
+ipcMain.on('sync:bak', (e, text) => safeCopy(e, text, 'sync-backup', 'before-share_' + new Date().toLocaleString('sv-SE').replace(/[ :]/g, '-')));
 
 /* عند تسجيل الخروج: تُغلق كل نافذة عدا الرئيسية */
 function closeOthers() { BrowserWindow.getAllWindows().forEach(w => { if (w !== win && !w.isDestroyed()) w.close(); }); }
