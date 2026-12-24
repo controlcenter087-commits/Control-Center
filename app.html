@@ -7878,7 +7878,7 @@ const CREDIT = (fix, about, where) => { const c = crGet(); if (!about && ((where
 function aboutShow() {
   const c = crGet();
   $('#modal-in').classList.remove('big');
-  $('#modal-in').innerHTML = '<h3>حول البرنامج</h3>' + (c.desc ? `<p style="text-align:center;line-height:1.9;max-width:520px;margin:6px auto">${esc(c.desc)}</p>` : '') + CREDIT(0, 1) + `<p style="text-align:center;color:#666;font-size:.85em">رقم الإصدار: ${esc((updGet() || {}).v || '1.7.2')}</p><p>${CU && CU.admin ? '<button class="btn" id="cr-edit">✏️ تعديل</button> ' : ''}<button class="btn" id="m-close">إغلاق</button></p>`;
+  $('#modal-in').innerHTML = '<h3>حول البرنامج</h3>' + (c.desc ? `<p style="text-align:center;line-height:1.9;max-width:520px;margin:6px auto">${esc(c.desc)}</p>` : '') + CREDIT(0, 1) + `<p style="text-align:center;color:#666;font-size:.85em">رقم الإصدار: ${esc((updGet() || {}).v || '1.7.3')}</p><p>${CU && CU.admin ? '<button class="btn" id="cr-edit">✏️ تعديل</button> ' : ''}<button class="btn" id="m-close">إغلاق</button></p>`;
   $('#modal').style.display = 'flex';
   const eb = $('#cr-edit'); if (eb) eb.onclick = aboutEdit;
 }
@@ -12372,7 +12372,7 @@ const cnMain = () => !(CNT.ver >= 3) || !['admin', 'operator'].includes(CNT.role
 async function cnPing(take) {
   if (!(CNT.ver >= 3) || !['admin', 'operator'].includes(CNT.role)) { CNT.dv = null; return; }
   if (!take && CNT.dv && Date.now() - CNT.pgAt < 12000) return;
-  const was = CNT.dv, d = await cnApi('/rest/v1/rpc/ctl_ping', { m: 'POST', b: { p_dev: cnDev(), p_label: CU.name || '', p_ver: (/FeederControl\/([\d.]+)/i.exec(navigator.userAgent) || [])[1] || '', p_take: !!take } });
+  const was = CNT.dv, d = await cnApi('/rest/v1/rpc/ctl_ping', { m: 'POST', b: { p_dev: cnDev(), p_label: CU.name || '', p_ver: (updGet() || {}).v || '', p_take: !!take } });
   CNT.pgAt = Date.now(); CNT.dv = d || { main: true };
   if (CNT.dv.main && (!was || !was.main)) { CNT.snapK = CNT.sfK = CNT.hvK = ''; CNT.snapAt = 0; if (take) CNT.reAt = Date.now() + 25000; }   // الحاسبة السابقة قد ترسل مرة أخيرة قبل أن تعلم
   else if (was && was.main && !CNT.dv.main && !syOn()) { cnBeep(); toast('الحاسبة «' + (CNT.dv.label || '') + '» صارت الرئيسية. هذه الحاسبة لا ترسل صورة المغذيات الآن'); }
