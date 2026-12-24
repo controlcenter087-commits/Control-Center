@@ -65,7 +65,7 @@ function createWindow() {
   win.on('closed', () => { win = null; closeOthers(); });   // إغلاق النافذة الرئيسية ينهي البرنامج، فلا تبقى نافذة بصلاحية من أغلقها
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-app.whenReady().then(() => { if (!primary || !dataReady()) return; gdrive.register(); secure.register(); update.register((c, d) => { if (win && !win.isDestroyed()) win.webContents.send(c, d); }); createWindow(); });
+app.whenReady().then(() => { if (!primary || !dataReady()) return; gdrive.register(); secure.register(isMain); update.register((c, d) => { if (win && !win.isDestroyed()) win.webContents.send(c, d); }); createWindow(); });
 app.on('window-all-closed', () => app.quit());
 
 /* نسخ الملفات إلى مجلد يختاره المستخدم (مثلاً مجلد Google Drive المزامن) */
@@ -113,7 +113,7 @@ ipcMain.on('win:closeOthers', e => { if (isMain(e)) { locked = false; hidden = [
 /* قفل الخمول: تُخفى النوافذ المستقلة ثم تعود كما كانت عند فتح القفل */
 let locked = false, hidden = [];
 ipcMain.on('win:lock', (e, on) => {
-  if (!isMain(e)) return; locked = !!on;
+  if (!isMain(e)) return; locked = !!on; try { secure.remHold(locked); } catch (x) { }
   if (locked) { hidden = BrowserWindow.getAllWindows().filter(w => w !== win && !(ask && w === ask.w) && w.isVisible()); hidden.forEach(w => w.hide()); }
   else { hidden.forEach(w => { if (!w.isDestroyed()) w.showInactive(); }); hidden = []; }
 });

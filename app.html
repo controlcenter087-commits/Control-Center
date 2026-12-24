@@ -164,6 +164,12 @@ body.home #bar{padding:10px 16px}
 .lcard input{border:1px solid #888;border-radius:6px;padding:8px 10px;text-align:center;background:#fffbe6}
 .lbtn{background:var(--pri);color:var(--onpri,#fff);padding:9px;font-size:1.05em;border-color:var(--pri)}.lbtn:hover{background:var(--pri);filter:brightness(1.15)}
 #login.idle{z-index:2147483646}
+.lcard:has(.svd){max-height:calc(100vh - 16px);box-sizing:border-box;overflow:auto}.lcard:has(.svd)>*{flex-shrink:0}.svd{display:flex;flex-direction:column;gap:8px;max-height:clamp(7.2em,calc(100vh - 40em),15.5em);overflow:auto;text-align:right}.svd>div{display:flex;align-items:stretch;gap:6px}
+.svd button{font:inherit;cursor:pointer;border:1px solid #B5D4F4;border-radius:10px;background:#F4F8FC;color:inherit}.svd button:hover,.svd button:focus-visible{border-color:#0C447C;background:#E3EFFB;outline:none}
+.svg-go{flex:1;display:flex;align-items:center;gap:10px;padding:8px 12px;text-align:right;min-width:0}.svg-go i{flex:none;width:2.2em;height:2.2em;border-radius:50%;background:var(--pri);color:var(--onpri,#fff);display:grid;place-items:center;font-style:normal;font-weight:700}.svg-go span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.svg-go b,.svg-go small{display:block;overflow:hidden;text-overflow:ellipsis}.svg-go small{opacity:.75}
+.svd .svg-x{flex:none;width:2.6em;font-size:.95em}.svor{display:flex;align-items:center;gap:10px;font-size:.9em;opacity:.75}.svor::before,.svor::after{content:"";flex:1;border-top:1px solid currentColor;opacity:.35}
+.lcard label.lrem{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}.lcard label.lrem input{width:1.1em;height:1.1em;margin:0}
+body.dark .svd button{background:#16304f;border-color:#27426a}body.dark .svd button:hover,body.dark .svd button:focus-visible{background:#1d3e66;border-color:#5b8fc9}
 .lerr{color:#c00;min-height:1.3em}
 .hello{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:6px 4px 16px}
 .hello h2{margin:0;font-size:1.7em}.hello small{font-size:1em}
@@ -7907,20 +7913,43 @@ function aboutEdit() {
   };
 }
 function crRefresh() { try { if (curPage === 'home' && typeof RENDER !== 'undefined') RENDER.home(); } catch (e) { } }
+/* ---------- الحسابات المحفوظة على هذه الحاسبة ---------- */
+/* كلمة المرور محفوظة بحماية ويندوز في secure.js. null تعني أن الحفظ غير متاح هنا */
+const remAll = () => { if (!isRoot || !SEC || !SEC.remList) return null; try { return SEC.remList(); } catch (e) { return null; } };
+const remKey = u => String(u || '').trim().toLowerCase();
+function remHtml(l) {
+  const it = l.map(r => ({ r, x: USERS.find(x => remKey(x.u) === r.k) })).filter(o => o.x); if (!it.length) return '';
+  return `<div class="svd">${it.map(({ r, x }) => `<div><button type="button" class="svg-go" data-rem="${esc(r.k)}"><i>${esc((x.name || x.u).replace(/^[\s\u0621-\u064Aa-z]{1,2}[.\/]\s*/i, '').trim()[0] || '؟')}</i><span><b>${esc(x.name || x.u)}</b><small>${r.hold ? 'اكتب كلمة المرور بعد القفل' : 'اضغط للدخول'}</small></span></button><button type="button" class="svg-x" data-remx="${esc(r.k)}" title="نسيان هذا الحساب" aria-label="نسيان حساب ${esc(x.name || x.u)}">✕</button></div>`).join('')}</div><div class="svor">أو حساب آخر</div>`;
+}
+/* تُكتب كلمة المرور بيد صاحبها: يُجهَّز الاسم فقط */
+function remAsk(x, m) { $('#l-user').value = x.u; remTick(); $('#l-pw').value = ''; $('#l-pw').focus(); loginErr(m); }
+function remTick() { const c = $('#l-rem'); if (c) c.checked = (remAll() || []).some(r => r.k === remKey($('#l-user').value)); }
+function remGo(k) {
+  if (CU || lgBusy()) return; reloadUsers(); const x = USERS.find(z => remKey(z.u) === k); if (!x) { renderLogin(); return; }
+  const p = SEC.remGet(k); if (!p) return remAsk(x, 'اكتب كلمة المرور للمتابعة');
+  if (!pwOk(x, p)) { SEC.remDel(k); renderLogin(); $('#l-rem').checked = true; $('#l-user').value = x.u; $('#l-pw').focus(); return loginErr('تغيّرت كلمة مرور هذا الحساب، اكتبها من جديد'); }
+  pwUp(x, p); passOk = x; enter(x, p);
+}
+function remForget(k) { const x = USERS.find(z => remKey(z.u) === k); if (!confirm('نسيان حساب ' + (x ? x.name || x.u : k) + ' على هذه الحاسبة؟ الحساب نفسه لا يُحذف.')) return; SEC.remDel(k); renderLogin(); }
+/* بعد دخول بكلمة مرور مكتوبة */
+function remSave(x, p) { const c = $('#l-rem'); if (!c) return; if (c.checked) { if (!SEC.remSet(x.u, p)) setTimeout(() => toast('تعذّر حفظ الحساب على هذه الحاسبة'), 1200); } else { SEC.remTyped(x.u); SEC.remDel(x.u); } }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#login [data-rem],#login [data-remx]'); if (!b) return; if (b.dataset.rem) remGo(b.dataset.rem); else remForget(b.dataset.remx); });
+document.addEventListener('input', e => { if (e.target.id === 'l-user') remTick(); });
 function renderLogin() {
   lockUI(true); accCheck(); if (ACC === 'lost') { updUp(); recForm(); return; }
   { const hm = document.getElementById('hmark'); if (hm) hm.innerHTML = MARK(26); }
-  const first = !USERS.length;
+  const first = !USERS.length, sv = first ? null : remAll(), svh = sv ? remHtml(sv) : '';
   $('#login').innerHTML = `<div class="lcard"><div class="lic">${MARK(72)}</div><h2>تشغيل وتحكم</h2>
    <p class="note">${first ? 'إعداد أول مرة: أنشئ حساب المدير' : 'سجّل الدخول للمتابعة'}</p>
-   ${first ? '<input id="l-name" placeholder="الاسم الكامل">' : ''}
+   ${svh}${first ? '<input id="l-name" placeholder="الاسم الكامل">' : ''}
    <input id="l-user" placeholder="اسم المستخدم" autocomplete="off">
    <input id="l-pw" type="password" placeholder="كلمة المرور">
    ${first ? '<input id="l-pw2" type="password" placeholder="تأكيد كلمة المرور">' : ''}
+   ${sv ? '<label class="lrem"><input type="checkbox" id="l-rem"> احفظ هذا الحساب على هذه الحاسبة</label>' : ''}
    <div id="l-err" class="lerr"></div>
    <button class="btn lbtn" id="l-go">${first ? 'إنشاء الحساب والدخول' : 'دخول'}</button>${first && SEC && isRoot ? '<button type="button" class="btn" id="l-join">لديّ حسابات على حاسبة أخرى</button>' : ''}${!first && recGet() ? '<button type="button" class="btn" id="l-rec">نسيت كلمة المرور؟</button>' : ''}${CREDIT(0, 0, 'login')}</div>`;
   $('#login').style.display = 'flex'; document.documentElement.classList.remove('prelogin'); updUp();
-  setTimeout(() => { const f = $(first ? '#l-name' : '#l-user'); if (f) f.focus(); }, 50);
+  setTimeout(() => { const a = document.activeElement; if (a && a.id === 'l-pw') return; const f = $(first ? '#l-name' : svh ? '#login [data-rem]' : '#l-user'); if (f) f.focus(); }, 50);
 }
 function loginErr(m) { const e = $('#l-err'); e.textContent = m; e.style.color = m[0] === '✔' ? '#1b6e2c' : ''; }
 /* ---------- استرداد حساب المدير ---------- */
@@ -7996,7 +8025,7 @@ function doLogin() {
     /* قد يكون الحساب أُضيف أو تغيّر على حاسبة أخرى قبل قليل */
     loginErr('جاري التحقق من الحسابات المشتركة…'); Promise.race([usGate(), new Promise(z => setTimeout(z, 8000, 0))]).then(c => { if (CU || !$('#l-user') || !$('#l-pw')) return; if (c > 0 && $('#l-user').value.trim().toLowerCase() === u && $('#l-pw').value === p) doLogin(); else loginErr(bad); }); return;
   }
-  lgOk(); pwUp(user, p); passOk = user; enter(user, p);
+  lgOk(); pwUp(user, p); remSave(user, p); passOk = user; enter(user, p);
 }
 /* بيانات موجودة: لا يُطبَّق عليها ترتيب الملف وتداخلاته وأحماله تلقائياً (زرّا الترتيب والتداخلات باقيان في بطاقة الشبكة) */
 function keepFileFlags() { if (!S.feeders.length) return; let c = 0; ['fileOrd1', 'fileOrd2', 'ovFile3', 'fileLoad1'].forEach(k => { if (!S[k]) { S[k] = 'kept'; c = 1; } }); if (c) save(); }
@@ -8277,6 +8306,7 @@ function idleOpen() {
   lockSide(false); actNow(true); TABS.forEach(x => { try { x.f.contentWindow.lockSide && x.f.contentWindow.lockSide(false); } catch (e) { } });
   try { localStorage.removeItem(LOCKK); } catch (e) { }
   if (window.nativeFS && nativeFS.lockWins) nativeFS.lockWins(false);
+  if (SEC && SEC.remTyped) SEC.remTyped(me.u);
 }
 if (isRoot) {
   try { localStorage.removeItem(LOCKK); } catch (e) { }
@@ -9199,7 +9229,7 @@ document.addEventListener('click', e => {
     if (!pwOk(CU, op)) { toast('كلمة المرور الحالية غير صحيحة'); return; }
     if (np.length < 8) { toast('كلمة المرور الجديدة 8 أحرف على الأقل'); return; }
     if (np !== np2) { toast('كلمتا المرور غير متطابقتين'); return; }
-    setPw(CU, np); saveUsers(); toast('تم تغيير كلمة المرور'); renderSettings();
+    const sv = (SEC && SEC.remList && SEC.remList() || []).some(r => r.k === remKey(CU.u)); setPw(CU, np); saveUsers(); if (sv) SEC.remSet(CU.u, np); toast('تم تغيير كلمة المرور'); renderSettings();
   }
 });
 document.addEventListener('input', e => {
@@ -9232,7 +9262,7 @@ document.addEventListener('change', e => {
     rd.readAsDataURL(t.files[0]);
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('#login') && !['l-rec', 'r-back', 'r-file'].includes(e.target.id)) doLogin(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest && e.target.closest('#login') && !e.target.closest('.svd') && !['l-rec', 'r-back', 'r-file'].includes(e.target.id)) doLogin(); });
 
 /* ---------- modern touches: live clock + ripple ---------- */
 function homeHello() {

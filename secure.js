@@ -41,10 +41,24 @@ function sealed(name, empty) {
 const key = u => String(u || '').trim().toLowerCase(), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const link = sealed('link.dat', () => ({ links: {}, cur: '' }));    // رموز الربط بالإنترنت: كل رمز باسم الحساب الذي ربطه، وcur صاحب ربط هذه الحاسبة
 const old = sealed('accounts-old.dat', () => ({ users: {} }));      // بصمات ما قبل التشفير الجديد، للرجوع عند الحاجة
+const rem = sealed('saved-login.dat', () => ({ u: {}, hold: [] }));   // الحسابات المحفوظة في شاشة الدخول. hold: حسابات تُكتب كلمة مرورها مرة واحدة بعد قفل الخمول
 const change = (box, f) => { const x = JSON.parse(JSON.stringify(box.get())); f(x); return box.set(x); };
 
 const on = (ch, bad, fn) => ipcMain.on(ch, (e, ...a) => { let v = bad; try { v = fn(...a); } catch (x) { } e.returnValue = v; });
-function register() {
+/* لا يُحفظ حساب إلا بحماية ويندوز: إن تعذّرت الكتابة المحمية يُنسى فوراً ولا يبقى في الذاكرة */
+function remPut(u, pw) { if (!can() || !key(u) || !pw) return false; const ok = change(rem, x => { x.u[key(u)] = String(pw); x.hold = x.hold.filter(k => k !== key(u)); }); if (!ok) remDrop(u); return ok; }
+function remDrop(u) { const k = key(u); return has(rem.get().u, k) && change(rem, x => { delete x.u[k]; x.hold = x.hold.filter(y => y !== k); }); }
+/* القفل يوقف الدخول بضغطة لكل الحسابات المحفوظة، ويبقى ذلك بعد إغلاق البرنامج. فتح القفل يعيد ما كان قبله فقط، فلا يُفتح حساب ينتظر كلمة مروره من قفل سابق */
+let before = [];
+function remHold(on) { const x = rem.get(); if (on) before = x.hold.slice(); const h = on ? Object.keys(x.u) : before.filter(k => has(x.u, k)); if (JSON.stringify(h) !== JSON.stringify(x.hold)) change(rem, y => { y.hold = h; }); }
+function register(isMain) {
+  // النافذة الرئيسية وحدها تصل إلى الحسابات المحفوظة
+  const onM = (ch, bad, fn) => ipcMain.on(ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
+  onM('rem:list', null, () => can() ? Object.keys(rem.get().u).map(k => ({ k, hold: rem.get().hold.includes(k) })) : null);
+  onM('rem:get', '', u => { const x = rem.get(), k = key(u); return has(x.u, k) && !x.hold.includes(k) ? x.u[k] : ''; });
+  onM('rem:set', false, remPut); onM('rem:del', false, remDrop);
+  // كتب صاحب الحساب كلمة مروره بيده
+  onM('rem:typed', false, u => rem.get().hold.includes(key(u)) && change(rem, x => { x.hold = x.hold.filter(k => k !== key(u)); }));
   on('pw:hash', '', make);
   on('pw:check', false, check);
   on('lg:wait', 0, gWait); on('lg:fail', 0, () => { gFail(); return gWait(); }); on('lg:ok', 0, () => { gOk(); return 0; });
@@ -56,8 +70,8 @@ function register() {
   on('cn:move', false, d => { if (!can()) return false; return change(link, x => { Object.keys(d.links).forEach(u => { x.links[key(u)] = String(d.links[u]); }); if (d.cur) x.cur = key(d.cur); }); });
   on('old:put', false, (u, salt, hash) => change(old, x => { x.users[key(u)] = { salt, hash }; }));
   on('old:get', {}, () => old.get().users);
-  on('old:del', false, u => has(old.get().users, key(u)) && change(old, x => { delete x.users[key(u)]; }));
+  on('old:del', false, u => { remDrop(u); return has(old.get().users, key(u)) && change(old, x => { delete x.users[key(u)]; }); });
   // تغيير اسم المستخدم ينقل رمزه وبصمته معه
-  on('acc:rename', false, (a, b) => { const ka = key(a), kb = key(b); if (ka === kb) return true; if (has(link.get().links, ka)) change(link, x => { x.links[kb] = x.links[ka]; delete x.links[ka]; if (x.cur === ka) x.cur = kb; }); if (has(old.get().users, ka)) change(old, x => { x.users[kb] = x.users[ka]; delete x.users[ka]; }); return true; });
+  on('acc:rename', false, (a, b) => { const ka = key(a), kb = key(b); if (ka === kb) return true; if (has(rem.get().u, ka)) change(rem, x => { x.u[kb] = x.u[ka]; delete x.u[ka]; x.hold = x.hold.map(k => k === ka ? kb : k); }); if (has(link.get().links, ka)) change(link, x => { x.links[kb] = x.links[ka]; delete x.links[ka]; if (x.cur === ka) x.cur = kb; }); if (has(old.get().users, ka)) change(old, x => { x.users[kb] = x.users[ka]; delete x.users[ka]; }); return true; });
 }
-module.exports = { register };
+module.exports = { register, remHold };

@@ -23,6 +23,11 @@ contextBridge.exposeInMainWorld('nativeFS', {
     oldPut: (u, salt, hash) => ipcRenderer.sendSync('old:put', String(u), String(salt), String(hash)),
     oldGet: () => ipcRenderer.sendSync('old:get'),
     oldDel: u => ipcRenderer.sendSync('old:del', String(u)),
+    remList: () => ipcRenderer.sendSync('rem:list'),
+    remGet: u => ipcRenderer.sendSync('rem:get', String(u)),
+    remSet: (u, pw) => ipcRenderer.sendSync('rem:set', String(u), String(pw)),
+    remDel: u => ipcRenderer.sendSync('rem:del', String(u)),
+    remTyped: u => ipcRenderer.sendSync('rem:typed', String(u)),
     rename: (a, b) => ipcRenderer.sendSync('acc:rename', String(a), String(b))
   },
   closeOthers: () => ipcRenderer.send('win:closeOthers'),
