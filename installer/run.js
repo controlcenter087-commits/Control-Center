@@ -1,11 +1,11 @@
-// تثبيت 1.5.1: pre = نسخة احتياطية وفحص معزول، post = فحص البرنامج المثبّت، undo = إرجاع البرنامج والبيانات
+// تثبيت 1.6.0: pre = نسخة احتياطية وفحص معزول، post = فحص البرنامج المثبّت، undo = إرجاع البرنامج والبيانات
 process.noAsar = true;
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const MODE = process.argv[2], WIN = process.platform === 'win32', ROOT = path.dirname(__dirname);
 const { _electron } = require(path.join(__dirname, 'node_modules', 'playwright-core'));
 const BASE = WIN ? path.join(process.env.LOCALAPPDATA, 'Programs', 'FeederControl') : process.env.FT_BASE;
 const REAL = WIN ? path.join(process.env.APPDATA, 'FeederControl') : path.join(process.env.FT_APPDATA, 'FeederControl');
-const ASAR = path.join(BASE, 'resources', 'app.asar'), NEWA = path.join(__dirname, 'app-1.5.1.bin'), TEST = path.join(ROOT, 'app-test'), TD = path.join(ROOT, 'test-data');
+const ASAR = path.join(BASE, 'resources', 'app.asar'), NEWA = path.join(__dirname, 'app-1.6.0.bin'), TEST = path.join(ROOT, 'app-test'), TD = path.join(ROOT, 'test-data');
 const RF = path.join(ROOT, 'result.json'), LAST = path.join(ROOT, 'last-backup.json');
 const NOCOPY = new Set(['Cache', 'Code Cache', 'GPUCache', 'GPUPersistentCache', 'DawnCache', 'DawnGraphiteCache', 'DawnWebGPUCache', 'ShaderCache', 'GrShaderCache', 'Crashpad', 'lockfile', 'SingletonLock', 'SingletonCookie', 'SingletonSocket', 'DevToolsActivePort']);
 let R = { phase: MODE, started: new Date().toISOString(), tests: [], info: {} };
@@ -70,7 +70,7 @@ async function pre() {
   ok(G1, 'الفحص يعمل داخل مجلده فقط', path.resolve(x.ud).startsWith(path.resolve(ROOT) + path.sep), x.ud);
   R.info.before = x.ver; const s0 = await snap(x), had = (await ids(x)).on; await x.close();
   R.snap = s0; save();
-  x = await launch(TEST, swap(NEWA), d); ok(G1, 'الإصدار الجديد يفتح على ويندوز', x.ver === '1.5.1', x.ver);
+  x = await launch(TEST, swap(NEWA), d); ok(G1, 'الإصدار الجديد يفتح على ويندوز', x.ver === '1.6.0', x.ver);
   let i = await ids(x); ok(G1, 'اكتمل تجهيز المعرفات', i.err === '' && i.on, JSON.stringify(i)); okDiff(G1, s0, await snap(x));
   const bd = path.join(d, 'FeederControl', 'ids-backup'), bf = fs.existsSync(bd) ? fs.readdirSync(bd) : []; ok(G1, had ? 'المعرفات الموجودة بقيت ولم يُعَد تجهيزها' : 'كُتبت نسخة قبل التجهيز', bf.length === (had ? 0 : 1), bf.join()); await x.close();
   x = await launch(TEST, swap(NEWA), d); const s2 = await snap(x); i = await ids(x); ok(G1, 'بعد الإغلاق والفتح: البيانات والمعرفات ثابتة', !diff(s0, s2).length && i.on && (fs.existsSync(bd) ? fs.readdirSync(bd).length : 0) === bf.length); await x.close();
@@ -115,6 +115,13 @@ async function pre() {
   const rw = await until(() => f.evaluate(() => { const r = document.querySelector('#net-body tr.adn'), b = r && r.getBoundingClientRect(); return !!r && b.top >= 0 && b.bottom <= innerHeight + 1 && S.l132.some(z => z.name === 'خط فحص التثبيت' && z.id); })), ls = await until(() => p.evaluate(() => S.l132.some(z => z.name === 'خط فحص التثبيت'))); await f.evaluate(() => { netUndoLast(); }); const ua = await yes(f); const nb = await until(async () => await net() === n0);
   ok(G4, 'إضافة خط 132KV من النافذة تُحفظ ويظهر سطره، والتراجع يزيله', ad === 'ok' && rw && ls && ua === 'ok' && nb, JSON.stringify([ad, rw, ls, ua, nb]));
   const pg = await p.evaluate(() => { const o = []; for (const k of ['rep', 'sma', 'net', 'hrs', 'lod', 'mnt']) { try { RENDER[k](); const e = document.querySelector('#p-' + k); if (!e || e.innerHTML.length < 200) o.push(k); } catch (z) { o.push(k + ' ' + z.message); } } return o; }); ok(G4, 'صفحات التقارير والاقتراحات والشبكة والساعات والأحمال تُرسم', !pg.length, pg.join('، '));
+  // تبويب الحسابات والمحادثات: للمدير يفتحان، والمشغّل لا يصل إلى الحسابات. لا اتصال بالإنترنت هنا
+  const G5 = 'الحسابات والمحادثات', fr = async k => { await p.evaluate(k => showPage(k), k); return until(async () => { for (const z of p.frames().slice(1)) if (new RegExp('t=' + k + '($|&)').test(z.url()) && await z.evaluate(k => typeof CU !== 'undefined' && !!CU && curPage === k && document.querySelector('#p-' + k).innerHTML.length > 100, k).catch(() => 0)) return z; }); };
+  const au = await fr('usr'), a1 = au ? await au.evaluate(() => { const n = document.querySelectorAll('[data-ac=tab]').length, t = document.querySelector('#p-usr').innerText; return [n, t.includes('السيطرة والبرنامج'), t.includes('مدير تجربة')]; }) : [];
+  let a2 = []; if (au) for (const k of ['on', 'st']) { await au.click('[data-ac=tab][data-k=' + k + ']'); await sleep(400); a2.push(await au.evaluate(() => document.querySelector('#p-usr').innerText.length > 80)); }
+  ok(G5, 'تبويب الحسابات يفتح للمدير بأقسامه الثلاثة', a1[0] === 3 && a1[1] && a1[2] && a2.length === 2 && a2.every(Boolean), JSON.stringify([a1, a2]));
+  const ch = await fr('cht'), c5 = ch ? await ch.evaluate(() => document.querySelector('#p-cht').innerText.length) : 0; ok(G5, 'صفحة المحادثات تفتح', c5 > 20, c5);
+  const gt = await p.evaluate(() => { const k = CU, r = []; try { CU = { u: 'x', name: 'x', perms: permsFor('operator') }; r.push(pageOk('usr'), pageOk('cht'), pageOk('log')); } finally { CU = k; } return r; }); ok(G5, 'تبويب الحسابات للمدير فقط', gt[0] === false && gt[1] === true && gt[2] === true, gt.join());
   // تراجع السجل بعد حذف مغذٍ من الشبكة، والحفظ من تبويبين معاً
   await p.evaluate(() => showPage('log')); const lf = await until(async () => { for (const z of p.frames().slice(1)) if (/win=log/.test(z.url()) && await z.evaluate(() => typeof CU !== 'undefined' && !!CU && document.querySelectorAll('#lt tbody tr').length > 5).catch(() => 0)) return z; });
   const rowsOf = () => p.evaluate(() => { const s = JSON.parse(localStorage['feederApp.v1']), o = {}; s.feeders.forEach((f, i) => { o[f.uid] = s.rows[i].join(); }); return o; });
@@ -136,8 +143,8 @@ async function pre() {
   return R.tests.every(t => t.ok) ? 0 : 1;
 }
 async function post() {
-  const G = 'البرنامج بعد التثبيت', n = R.tests.length; ok(G, 'ملف البرنامج هو 1.5.1 المفحوص', sha(ASAR) === sha(NEWA));
-  let x = await launch(BASE, ASAR, null); ok(G, 'يفتح بالإصدار 1.5.1 وعلى بياناتك', x.ver === '1.5.1' && path.resolve(x.ud) === path.resolve(REAL), x.ver + ' ' + x.ud);
+  const G = 'البرنامج بعد التثبيت', n = R.tests.length; ok(G, 'ملف البرنامج هو 1.6.0 المفحوص', sha(ASAR) === sha(NEWA));
+  let x = await launch(BASE, ASAR, null); ok(G, 'يفتح بالإصدار 1.6.0 وعلى بياناتك', x.ver === '1.6.0' && path.resolve(x.ud) === path.resolve(REAL), x.ver + ' ' + x.ud);
   let i = await ids(x); ok(G, 'اكتمل تجهيز المعرفات', i.err === '' && i.on, JSON.stringify(i)); okDiff(G, R.snap, await snap(x)); await x.close();
   x = await launch(BASE, ASAR, null); i = await ids(x); const d = diff(R.snap, await snap(x)); ok(G, 'بعد الإغلاق والفتح ثانية: كل شيء محفوظ', i.on && !d.length, d.map(k => LAB[k]).join()); await x.close();
   ok(G, 'لا أخطاء برمجية', !errs.length, [...new Set(errs)].join(' | '));
@@ -150,7 +157,7 @@ function undo() {
   return ok('الإرجاع', 'عاد البرنامج والبيانات كما كانا قبل التثبيت', !same(h, hashes(REAL)).length && sha(ASAR) === R.info.asarBefore) ? 0 : 1;
 }
 function text(code) {
-  const f = R.tests.filter(t => !t.ok), L = ['تثبيت 1.5.1 والفحص التلقائي', '===========================', 'نجح ' + (R.tests.length - f.length) + ' من ' + R.tests.length]; let g = '';
+  const f = R.tests.filter(t => !t.ok), L = ['تثبيت 1.6.0 والفحص التلقائي', '===========================', 'نجح ' + (R.tests.length - f.length) + ' من ' + R.tests.length]; let g = '';
   for (const t of R.tests) { if (t.g !== g) { g = t.g; L.push('', '[' + g + ']'); } L.push((t.ok ? '✓ ' : '✗ ') + t.n + (t.ok ? '' : '  <<  ' + t.x)); }
   fs.writeFileSync(path.join(ROOT, 'result.txt'), '\ufeff' + L.join('\r\n')); R[MODE + 'Code'] = code; R[MODE + 'Ended'] = new Date().toISOString(); if (MODE === 'undo' || (MODE === 'pre') === !!code) delete R.snap; save();
 }
