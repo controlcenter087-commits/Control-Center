@@ -28,6 +28,12 @@ contextBridge.exposeInMainWorld('nativeFS', {
   closeOthers: () => ipcRenderer.send('win:closeOthers'),
   lockWins: on => ipcRenderer.send('win:lock', !!on),
   relaunch: () => ipcRenderer.invoke('app:relaunch'),
+  upd: {
+    up: () => ipcRenderer.send('upd:up'),
+    get: () => ipcRenderer.sendSync('upd:get'),
+    check: () => ipcRenderer.invoke('upd:check'),
+    on: f => ipcRenderer.on('upd:ready', (e, d) => f(d))
+  },
   openCards: () => ipcRenderer.invoke('cards:open'),
   openTree: () => ipcRenderer.invoke('tree:open'),
   gd: {

@@ -5312,7 +5312,17 @@ function appRefresh() {
     if (window.nativeFS && nativeFS.relaunch) nativeFS.relaunch(); else location.reload();
   }, 500);
 }
-document.getElementById('b-refresh').onclick = () => appRefresh();
+/* تحديث البرنامج: يبحث عن إصدار أحدث في الإنترنت وينزّله، ثم يعيد التشغيل كما كان. بلا إنترنت يعيد التشغيل فقط */
+let updBusy = 0;
+document.getElementById('b-refresh').onclick = async () => {
+  if (updBusy || inFrame || !window.nativeFS || !nativeFS.upd) return appRefresh(); updBusy = 1; const b = document.getElementById('b-refresh'), t = b.textContent; b.textContent = '↻ جاري البحث عن تحديث…';
+  try { await Promise.race([nativeFS.upd.check(), new Promise(r => setTimeout(r, 90000))]); } catch (e) { } updBusy = 0; b.textContent = t; appRefresh();
+};
+const updUp = () => { try { if (!inFrame && window.nativeFS && nativeFS.upd) nativeFS.upd.up(); } catch (e) { } };
+const updGet = () => { try { return !inFrame && window.nativeFS && nativeFS.upd ? nativeFS.upd.get() : null; } catch (e) { return null; } };
+function updBar() { const e = document.getElementById('upd-bar'); if (!e) return; const u = updGet(); e.style.display = u && u.ready ? '' : 'none'; if (u && u.ready) e.innerHTML = `<span class="cnd"></span><b>وصل التحديث ${esc(u.ready)}</b><span>${esc(u.n || '')}</span><button type="button" class="btn" id="upd-go">تشغيل التحديث الآن</button><small>أو يعمل وحده عند فتح البرنامج في المرة القادمة</small>`; }
+document.addEventListener('click', e => { if (e.target.id === 'upd-go') { e.target.disabled = true; appRefresh(); } });
+if (window.parent === window && window.nativeFS && nativeFS.upd) nativeFS.upd.on(() => { updBar(); if (typeof toast === 'function' && CU) toast('وصل تحديث جديد للبرنامج'); });
 $('#b-wclose').onclick = () => { window.flushSave && window.flushSave(); if (inFrame) { parent.postMessage({ tabClose: 1 }, '*'); return; } window.close(); setTimeout(() => toast('أغلق النافذة يدوياً'), 400); };
 $('#b-menu').onclick = e => {
   e.stopPropagation(); const m = $('#menu'); m.classList.toggle('open');
@@ -7868,7 +7878,7 @@ const CREDIT = (fix, about, where) => { const c = crGet(); if (!about && ((where
 function aboutShow() {
   const c = crGet();
   $('#modal-in').classList.remove('big');
-  $('#modal-in').innerHTML = '<h3>حول البرنامج</h3>' + (c.desc ? `<p style="text-align:center;line-height:1.9;max-width:520px;margin:6px auto">${esc(c.desc)}</p>` : '') + CREDIT(0, 1) + `<p style="text-align:center;color:#666;font-size:.85em">رقم الإصدار: 103 — 2026-12-22</p><p>${CU && CU.admin ? '<button class="btn" id="cr-edit">✏️ تعديل</button> ' : ''}<button class="btn" id="m-close">إغلاق</button></p>`;
+  $('#modal-in').innerHTML = '<h3>حول البرنامج</h3>' + (c.desc ? `<p style="text-align:center;line-height:1.9;max-width:520px;margin:6px auto">${esc(c.desc)}</p>` : '') + CREDIT(0, 1) + `<p style="text-align:center;color:#666;font-size:.85em">رقم الإصدار: ${esc((updGet() || {}).v || '1.7.2')}</p><p>${CU && CU.admin ? '<button class="btn" id="cr-edit">✏️ تعديل</button> ' : ''}<button class="btn" id="m-close">إغلاق</button></p>`;
   $('#modal').style.display = 'flex';
   const eb = $('#cr-edit'); if (eb) eb.onclick = aboutEdit;
 }
@@ -7892,7 +7902,7 @@ function aboutEdit() {
 }
 function crRefresh() { try { if (curPage === 'home' && typeof RENDER !== 'undefined') RENDER.home(); } catch (e) { } }
 function renderLogin() {
-  lockUI(true); accCheck(); if (ACC === 'lost') { recForm(); return; }
+  lockUI(true); accCheck(); if (ACC === 'lost') { updUp(); recForm(); return; }
   { const hm = document.getElementById('hmark'); if (hm) hm.innerHTML = MARK(26); }
   const first = !USERS.length;
   $('#login').innerHTML = `<div class="lcard"><div class="lic">${MARK(72)}</div><h2>تشغيل وتحكم</h2>
@@ -7903,7 +7913,7 @@ function renderLogin() {
    ${first ? '<input id="l-pw2" type="password" placeholder="تأكيد كلمة المرور">' : ''}
    <div id="l-err" class="lerr"></div>
    <button class="btn lbtn" id="l-go">${first ? 'إنشاء الحساب والدخول' : 'دخول'}</button>${first && SEC && isRoot ? '<button type="button" class="btn" id="l-join">لديّ حسابات على حاسبة أخرى</button>' : ''}${!first && recGet() ? '<button type="button" class="btn" id="l-rec">نسيت كلمة المرور؟</button>' : ''}${CREDIT(0, 0, 'login')}</div>`;
-  $('#login').style.display = 'flex'; document.documentElement.classList.remove('prelogin');
+  $('#login').style.display = 'flex'; document.documentElement.classList.remove('prelogin'); updUp();
   setTimeout(() => { const f = $(first ? '#l-name' : '#l-user'); if (f) f.focus(); }, 50);
 }
 function loginErr(m) { const e = $('#l-err'); e.textContent = m; e.style.color = m[0] === '✔' ? '#1b6e2c' : ''; }
@@ -8357,7 +8367,8 @@ function renderHome() {
       <div class="hero-title"><h2>نظام تشغيل وتحكم المغذيات</h2><p>منصة متابعة الأحمال وسجل تشغيل وإطفاء المغذيات الكهربائية</p></div>
     </div>
   </section>`;
-  $('#p-home').innerHTML = `<div id="cn-lamp" class="cnl" role="status" style="display:none"></div>${hero}${homeStat()}<button type="button" class="hsr" data-gs>🔍 ابحث عن مغذٍ أو محطة أو خط أو قسم <kbd>Ctrl+K</kbd></button><div class="hgrid">${cards.map(([k, n, ic, d, tag]) => `<div class="hcard" data-go="${k}"><div class="ic">${ic}</div><div class="tt">${n}</div>${['rem', 'cht', 'usr'].includes(k) && tag ? `<span class="hbadge">${tag}</span>` : ''}</div>`).join('')}</div>${CREDIT(1, 0, 'home')}`; cnLampPaint();
+  $('#p-home').innerHTML = `<div id="cn-lamp" class="cnl" role="status" style="display:none"></div><div id="upd-bar" class="cnl a" role="status" style="display:none"></div>${hero}${homeStat()}<button type="button" class="hsr" data-gs>🔍 ابحث عن مغذٍ أو محطة أو خط أو قسم <kbd>Ctrl+K</kbd></button><div class="hgrid">${cards.map(([k, n, ic, d, tag]) => `<div class="hcard" data-go="${k}"><div class="ic">${ic}</div><div class="tt">${n}</div>${['rem', 'cht', 'usr'].includes(k) && tag ? `<span class="hbadge">${tag}</span>` : ''}</div>`).join('')}</div>${CREDIT(1, 0, 'home')}`; cnLampPaint();
+  updBar();
 }
 
 

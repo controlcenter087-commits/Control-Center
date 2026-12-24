@@ -1,0 +1,83 @@
+/* التحديث من الإنترنت.
+   يُنزَّل الإصدار الجديد إلى مجلد بيانات البرنامج، ولا يُمس الملف المثبّت. يعمل به البرنامج عند الفتح التالي.
+   لا يُقبل ملف إلا بتوقيع مفتاح التحديث وبصمته الصحيحة، فلا أثر لمن يغيّر الملف في الطريق أو في مكان النشر.
+   إن لم تظهر شاشة الدخول مرتين متتاليتين بعد التحديث يعود البرنامج وحده إلى الإصدار الذي قبله. */
+const { app, ipcMain } = require('electron');
+const path = require('path'), crypto = require('crypto'), zlib = require('zlib');
+const fs = require('original-fs');   // ملفات asar تُعامل هنا كملفات عادية
+const PUB = '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAekyHkGLR4VL0c5IxIBNr8ItHRBDTaQ1ogriK3KvxYzA=\n-----END PUBLIC KEY-----\n';
+const REPO = 'controlcenter087-commits/Control-Center', BR = 'program-update';
+const SRC = [f => [`https://raw.githubusercontent.com/${REPO}/${BR}/${f}?t=${Math.floor(Date.now() / 60000)}`, {}], f => [`https://api.github.com/repos/${REPO}/contents/${f}?ref=${BR}`, { Accept: 'application/vnd.github.raw+json' }]];
+const DIR = path.join(process.env.FEEDER_DATA_ROOT || app.getPath('appData'), 'FeederControl', 'updates'), STATE = path.join(DIR, 'state.json');
+const OWN = require('./package.json').version, RUNS = path.dirname(__dirname) === DIR;   // RUNS: هذا الإصدار وصل من الإنترنت
+const cmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+const sha = b => crypto.createHash('sha256').update(b).digest('hex');
+const read = () => { try { const s = JSON.parse(fs.readFileSync(STATE, 'utf8')); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; } };
+const write = s => { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(STATE + '.tmp', JSON.stringify(s)); fs.renameSync(STATE + '.tmp', STATE); };
+const text = m => JSON.stringify([m.v, m.el, m.size, m.sha, m.file, m.n]);
+function signed(m) {
+  try { return !!m && /^\d+\.\d+\.\d+$/.test(m.v) && m.file === 'app-' + m.v + '.asar' && crypto.verify(null, Buffer.from(text(m)), PUB, Buffer.from(m.sig, 'base64')); } catch (e) { return false; }
+}
+const fits = m => String(m.el) === process.versions.electron.split('.')[0];   // تحديث يحتاج محرّكاً آخر يصل بمثبّت كامل
+const whole = m => { try { const b = fs.readFileSync(path.join(DIR, m.file)); return b.length === m.size && sha(b) === m.sha; } catch (e) { return false; } };
+
+/* عند الفتح: الأحدث أولاً، ثم الذي قبله */
+function pick() {
+  let s = read(); if (!s.cur) return null;
+  if (s.run && s.run.n >= 2 && !(s.bad || []).includes(s.run.v)) { refuse(s.run.v); s = read(); }
+  for (const m of [s.cur, s.prev]) if (signed(m) && fits(m) && cmp(m.v, OWN) > 0 && !(s.bad || []).includes(m.v) && whole(m)) return { v: m.v, dir: path.join(DIR, m.file) };
+  return null;
+}
+function refuse(v) { try { const s = read(); s.bad = (s.bad || []).filter(x => x !== v).concat(v).slice(-10); delete s.run; write(s); } catch (e) { } }
+
+/* يُستدعى مرة واحدة بعد التأكد أن البرنامج غير مفتوح، وقبل أن تُفتح البيانات */
+function started() {
+  try {
+    const s = read(); if (!s.cur && !RUNS) return;
+    if (RUNS) {
+      if (!s.run || s.run.v !== OWN) { keep(); s.run = { v: OWN, n: 0 }; }
+      s.run.n++; write(s);
+    }
+    const on = new Set([s.cur, s.prev].filter(m => m && (RUNS || cmp(m.v, OWN) > 0)).map(m => m.file)); fs.readdirSync(DIR).forEach(f => { if (/^app-.*\.asar(\.tmp)?$/.test(f) && !on.has(f)) try { fs.unlinkSync(path.join(DIR, f)); } catch (e) { } });
+  } catch (e) { }
+}
+/* نسخة من البيانات قبل أول فتح بإصدار جديد. تبقى آخر نسختين */
+function keep() {
+  try {
+    const src = path.dirname(DIR), out = path.join(DIR, 'data-before-' + OWN); fs.rmSync(out, { recursive: true, force: true });
+    const cp = (a, b) => { const t = fs.statSync(a); if (t.isDirectory()) { fs.mkdirSync(b, { recursive: true }); fs.readdirSync(a).forEach(f => { if (f !== 'LOCK') cp(path.join(a, f), path.join(b, f)); }); } else fs.copyFileSync(a, b); };
+    ['Local Storage', 'accounts-safe.json'].forEach(f => { if (fs.existsSync(path.join(src, f))) { fs.mkdirSync(out, { recursive: true }); cp(path.join(src, f), path.join(out, f)); } });
+    fs.readdirSync(DIR).filter(f => f.startsWith('data-before-')).sort((a, b) => cmp(b.slice(12), a.slice(12))).slice(2).forEach(f => fs.rmSync(path.join(DIR, f), { recursive: true, force: true }));
+  } catch (e) { }
+}
+const healthy = () => { try { const s = read(); if (RUNS && s.run && s.run.v === OWN && s.run.n) { s.run.n = 0; write(s); } } catch (e) { } };
+
+/* التنزيل */
+const St = { v: OWN, ready: '', n: '', at: 0, err: '' }; let busy = null, tell = () => { };
+async function get(f, ms) {
+  const { net } = require('electron'); let last;
+  for (const u of SRC) { try { const [url, headers] = u(f), r = await net.fetch(url, { headers, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error('http ' + r.status); return Buffer.from(await r.arrayBuffer()); } catch (e) { last = e; } }
+  throw last;
+}
+function check() {
+  return busy = busy || (async () => {
+    try {
+      const m = JSON.parse((await get('latest.json', 15000)).toString('utf8')), s = read(); St.at = Date.now(); St.err = '';
+      if (!signed(m)) { St.err = 'sign'; return St; }
+      if (!fits(m) || cmp(m.v, OWN) <= 0 || (s.bad || []).includes(m.v)) return St;
+      if (!(s.cur && s.cur.v === m.v && s.cur.sha === m.sha && whole(m))) {
+        const b = zlib.gunzipSync(await get(m.file + '.gz', 180000), { maxOutputLength: 64 << 20 }); if (b.length !== m.size || sha(b) !== m.sha) { St.err = 'file'; return St; }
+        const f = path.join(DIR, m.file); fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(f + '.tmp', b); fs.renameSync(f + '.tmp', f); if (!whole(m)) { St.err = 'disk'; return St; }
+        const z = read(); z.prev = RUNS && z.run && z.run.v === OWN ? (z.cur && z.cur.v === OWN ? z.cur : z.prev) : null; z.cur = { v: m.v, el: m.el, size: m.size, sha: m.sha, file: m.file, n: m.n, sig: m.sig }; write(z);
+      }
+      St.ready = m.v; St.n = String(m.n || ''); tell();
+    } catch (e) { St.err = 'net'; }
+    return St;
+  })().finally(() => { busy = null; });
+}
+function register(send) {
+  tell = () => send('upd:ready', { ...St });
+  ipcMain.on('upd:up', healthy); ipcMain.on('upd:get', e => { e.returnValue = { ...St }; }); ipcMain.handle('upd:check', async () => ({ ...await check() }));
+  setTimeout(check, 8000); setInterval(check, 30 * 60000);
+}
+module.exports = { pick, refuse, started, register };

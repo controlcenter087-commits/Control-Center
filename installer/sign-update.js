@@ -1,0 +1,7 @@
+// node sign.js <مجلد المصدر> <ملاحظة> <مجلد الناتج> [مفتاح]: يجهّز تحديث الإنترنت: ملف البرنامج مضغوطاً، ووصفه الموقّع
+const fs=require('fs'),path=require('path'),c=require('crypto'),z=require('zlib'),os=require('os'),A=require('@electron/asar');
+const [src,n,out,key=process.env.UPDATE_KEY]=process.argv.slice(2);(async()=>{
+const pk=JSON.parse(fs.readFileSync(path.join(src,'package.json'),'utf8')),v=pk.version,el=pk.devDependencies.electron.split('.')[0],file='app-'+v+'.asar',t=fs.mkdtempSync(path.join(os.tmpdir(),'upd-')),d=path.join(t,'s');fs.mkdirSync(d);
+for(const f of pk.build.files)fs.copyFileSync(path.join(src,f),path.join(d,f));fs.writeFileSync(path.join(d,'package.json'),JSON.stringify({name:pk.name,productName:pk.productName,version:v,description:pk.description,main:pk.main,author:pk.author,license:pk.license}));
+await A.createPackage(d,path.join(t,file));const b=fs.readFileSync(path.join(t,file)),m={v,el,size:b.length,sha:c.createHash('sha256').update(b).digest('hex'),file,n};
+m.sig=c.sign(null,Buffer.from(JSON.stringify([m.v,m.el,m.size,m.sha,m.file,m.n])),fs.readFileSync(key)).toString('base64');fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,file+'.gz'),z.gzipSync(b,{level:9}));fs.writeFileSync(path.join(out,'latest.json'),JSON.stringify(m,null,1)+'\n');fs.rmSync(t,{recursive:true});console.log(v,b.length,fs.statSync(path.join(out,file+'.gz')).size)})();
