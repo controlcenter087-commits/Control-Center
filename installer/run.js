@@ -1,11 +1,11 @@
-// تثبيت 1.7.0: pre = نسخة احتياطية وفحص معزول، post = فحص البرنامج المثبّت، undo = إرجاع البرنامج والبيانات
+// تثبيت 1.7.1: pre = نسخة احتياطية وفحص معزول، post = فحص البرنامج المثبّت، undo = إرجاع البرنامج والبيانات
 process.noAsar = true;
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const MODE = process.argv[2], WIN = process.platform === 'win32', ROOT = path.dirname(__dirname);
 const { _electron } = require(path.join(__dirname, 'node_modules', 'playwright-core'));
 const BASE = WIN ? path.join(process.env.LOCALAPPDATA, 'Programs', 'FeederControl') : process.env.FT_BASE;
 const REAL = WIN ? path.join(process.env.APPDATA, 'FeederControl') : path.join(process.env.FT_APPDATA, 'FeederControl');
-const ASAR = path.join(BASE, 'resources', 'app.asar'), NEWA = path.join(__dirname, 'app-1.7.0.bin'), TEST = path.join(ROOT, 'app-test'), TD = path.join(ROOT, 'test-data');
+const ASAR = path.join(BASE, 'resources', 'app.asar'), NEWA = path.join(__dirname, 'app-1.7.1.bin'), TEST = path.join(ROOT, 'app-test'), TD = path.join(ROOT, 'test-data');
 const RF = path.join(ROOT, 'result.json'), LAST = path.join(ROOT, 'last-backup.json');
 const NOCOPY = new Set(['Cache', 'Code Cache', 'GPUCache', 'GPUPersistentCache', 'DawnCache', 'DawnGraphiteCache', 'DawnWebGPUCache', 'ShaderCache', 'GrShaderCache', 'Crashpad', 'lockfile', 'SingletonLock', 'SingletonCookie', 'SingletonSocket', 'DevToolsActivePort']);
 let R = { phase: MODE, started: new Date().toISOString(), tests: [], info: {} };
@@ -70,7 +70,7 @@ async function pre() {
   ok(G1, 'الفحص يعمل داخل مجلده فقط', path.resolve(x.ud).startsWith(path.resolve(ROOT) + path.sep), x.ud);
   R.info.before = x.ver; const s0 = await snap(x), had = (await ids(x)).on; await x.close();
   R.snap = s0; save();
-  x = await launch(TEST, swap(NEWA), d); ok(G1, 'الإصدار الجديد يفتح على ويندوز', x.ver === '1.7.0', x.ver);
+  x = await launch(TEST, swap(NEWA), d); ok(G1, 'الإصدار الجديد يفتح على ويندوز', x.ver === '1.7.1', x.ver);
   let i = await ids(x); ok(G1, 'اكتمل تجهيز المعرفات', i.err === '' && i.on, JSON.stringify(i)); okDiff(G1, s0, await snap(x));
   const bd = path.join(d, 'FeederControl', 'ids-backup'), bf = fs.existsSync(bd) ? fs.readdirSync(bd) : []; ok(G1, had ? 'المعرفات الموجودة بقيت ولم يُعَد تجهيزها' : 'كُتبت نسخة قبل التجهيز', bf.length === (had ? 0 : 1), bf.join()); await x.close();
   x = await launch(TEST, swap(NEWA), d); const s2 = await snap(x); i = await ids(x); ok(G1, 'بعد الإغلاق والفتح: البيانات والمعرفات ثابتة', !diff(s0, s2).length && i.on && (fs.existsSync(bd) ? fs.readdirSync(bd).length : 0) === bf.length); await x.close();
@@ -135,6 +135,12 @@ async function pre() {
   const tx = 'فحص ' + Date.now(), bk = await p.evaluate(t => window.nativeFS && nativeFS.syncBak ? nativeFS.syncBak(t) : 0, tx); ok(G6, 'النسخة الاحتياطية قبل أول مشاركة تُكتب وتُقرأ', bk && bk.ok && path.resolve(bk.file).startsWith(path.resolve(e) + path.sep) && fs.readFileSync(bk.file, 'utf8') === tx, JSON.stringify(bk));
   await p.evaluate(`tabGo('home')`); const lp = () => p.evaluate(() => { const l = document.querySelector('#cn-lamp'); return l ? [l.className, getComputedStyle(l).display !== 'none', l.innerText.trim().slice(0, 80)] : 0; }), l1 = await until(async () => { const q = await lp(); return q && q[1] && q[2] && !/ g( |$)/.test(q[0]) ? q : 0; }, 25000);
   ok(G6, 'علامة الربط تظهر في الصفحة الرئيسية، ولا تكون خضراء بلا إنترنت', !!l1, JSON.stringify(l1 || await lp()));
+  // حسابات الدخول بين الحاسبتين: الدمج يُجرَّب في الذاكرة على حساب التجربة، ولا يُكتب شيء ولا يُرسل
+  const G7 = 'حسابات الدخول بين الحاسبتين', us = await p.evaluate(() => {
+    const raw = localStorage['feederApp.users.v1'], t = usT(USERS.find(z => z.u === 'adm')), z = () => JSON.parse(t), l = z(), r = z(), q = z(); setPw(l, 'Here1234'); r.name = 'اسم من الحاسبة الثانية'; setPw(q, 'There1234'); const a = usMix(z(), l, r), b = usMix(z(), l, q);
+    return { parts: a.name === r.name && pwOk(a, 'Here1234') && !pwOk(a, 'Test1234'), both: pwOk(b, 'Here1234') && pwOk(b, 'There1234') && !pwOk(b, 'Wrong1234'), safe: !/Test1234|Here1234|There1234|"cl"/.test(t + JSON.stringify(b)) && /"hash":"scrypt\$/.test(t), kept: localStorage['feederApp.users.v1'] === raw };
+  });
+  ok(G7, 'تعديل الحساب نفسه من حاسبتين يندمج، ولا يُقفل على صاحبه', us.parts && us.both && us.kept, JSON.stringify(us)); ok(G7, 'كلمة المرور نفسها لا تدخل في ما يُرسل', us.safe, JSON.stringify(us));
   // تراجع السجل بعد حذف مغذٍ من الشبكة، والحفظ من تبويبين معاً
   await p.evaluate(() => showPage('log')); const lf = await until(async () => { for (const z of p.frames().slice(1)) if (/win=log/.test(z.url()) && await z.evaluate(() => typeof CU !== 'undefined' && !!CU && document.querySelectorAll('#lt tbody tr').length > 5).catch(() => 0)) return z; });
   const rowsOf = () => p.evaluate(() => { const s = JSON.parse(localStorage['feederApp.v1']), o = {}; s.feeders.forEach((f, i) => { o[f.uid] = s.rows[i].join(); }); return o; });
@@ -144,20 +150,23 @@ async function pre() {
   await f.evaluate(u => netDelFd(S.feeders.find(z => z.uid === u)), pick.del); await yes(f); await wait(w => !(pick.del in w)); await sleep(600); await p.evaluate(`tabGo('log')`); await until(() => lf.evaluate(u => !S.feeders.some(z => z.uid === u), pick.del)); await sleep(600);
   await lf.click('#b-undo'); await wait(w => w[pick.u] === w0[pick.u]); await sleep(2000);
   const w2 = await rowsOf(), gone = Object.keys(w0).filter(k => !(k in w2)); ok(G2, 'التراجع في السجل بعد حذف مغذٍ لا يغيّر مغذياً آخر', same(w0, w1).length === 1 && gone.length === 1 && String(gone[0]) === String(pick.del) && !Object.keys(w2).some(k => w2[k] !== w0[k]), JSON.stringify({ edited: same(w0, w1).length, gone, del: pick.del, i: pick.i, u: pick.u, others: Object.keys(w2).filter(k => w2[k] !== w0[k]).slice(0, 5).map(k => [k, w0[k], w2[k]]) }));
-  await lf.evaluate(u => setCells([[S.feeders.findIndex(z => z.uid === u), 19, '23:43']], 'تجربة'), pick.u); await sleep(60); await p.evaluate(() => { S.staffDay = 'تجربة'; window.save(); });
-  const pair = () => p.evaluate(u => { const s = JSON.parse(localStorage['feederApp.v1']); return [s.rows[s.feeders.findIndex(z => z.uid === u)][19], s.staffDay]; }, pick.u); await until(async () => { const q = await pair(); return q[0] === '23:43' && q[1] === 'تجربة'; }); await sleep(2000); const two = await pair(); ok(G2, 'تعديلان من تبويبين في اللحظة نفسها يبقيان معاً', two[0] === '23:43' && two[1] === 'تجربة', two.join());
+  await lf.evaluate(u => setCells([[S.feeders.findIndex(z => z.uid === u), 19, '23:43']], 'تجربة'), pick.u); await sleep(60); await p.evaluate(() => { S.ftChk = 'تجربة'; window.save(); });
+  const pair = () => p.evaluate(u => { const s = JSON.parse(localStorage['feederApp.v1']); return [s.rows[s.feeders.findIndex(z => z.uid === u)][19], s.ftChk]; }, pick.u); await until(async () => { const q = await pair(); return q[0] === '23:43' && q[1] === 'تجربة'; }); await sleep(2000); const two = await pair(); ok(G2, 'تعديلان من تبويبين في اللحظة نفسها يبقيان معاً', two[0] === '23:43' && two[1] === 'تجربة', two.join());
   R.info.tabMs = await p.evaluate(async () => { const t = performance.now(); showPage('mnt'); const y = TABS[TABS.length - 1]; while (performance.now() - t < 15000) { try { const d = y.f.contentDocument; if (d.querySelector('.page.act') && !d.documentElement.classList.contains('boot')) break; } catch (z) { } await new Promise(r => setTimeout(r, 10)); } return Math.round(performance.now() - t); });
   await p.evaluate(`tabGo('home')`); await sleep(700); await p.click('#b-menu'); await sleep(500);
   const m = await p.evaluate(() => { const b = document.querySelector('#b-menu').getBoundingClientRect(), m = document.querySelector('#menu').getBoundingClientRect(), B = document.body; return { gap: Math.round(m.top - b.bottom), outer: B.scrollHeight - B.clientHeight }; }); ok(G2, 'القائمة تفتح تحت زرها وشريط تمرير واحد', m.gap >= 0 && m.gap <= 8 && m.outer <= 1, JSON.stringify(m));
   await p.evaluate(() => idleLock()); await sleep(900); const lk = await p.evaluate(() => [!!CU, getComputedStyle(document.querySelector('#login')).display]); ok(G3, 'القفل التلقائي يغلق البرنامج ويعرض شاشة الدخول', lk[1] === 'flex', lk.join()); await x.close();
   x = await launch(TEST, swap(NEWA), e); const t2 = await enter(x, 'Test1234'); await sleep(1500); const nm = await x.p.evaluate(() => S.stations[4].name); ok(G3, 'بعد الإغلاق والفتح: الدخول يعمل والتعديلات محفوظة', t2 > 0 && nm === 'محطة تجربة', t2 + ' ' + nm); R.info.loginMs2 = t2; await x.close();
+  // حاسبة جديدة بلا حسابات: زر أخذ الحسابات من الحاسبة الأخرى. على نسخة الفحص وحدها
+  x = await launch(TEST, swap(NEWA), e); await x.p.evaluate(() => { localStorage.removeItem('feederApp.users.v1'); localStorage.removeItem('feederApp.recov.v1'); localStorage['feederApp.first'] = '1'; }); fs.rmSync(ef('accounts-safe.json'), { force: true }); await x.p.reload(); await x.p.waitForSelector('#l-name');
+  const jn = [await x.p.isVisible('#l-join')]; if (jn[0]) { await x.p.click('#l-join'); jn.push(!!await until(() => x.p.isVisible('#j-em'), 5000)); await x.p.click('#r-back'); jn.push(!!await until(() => x.p.isVisible('#l-name'), 5000)); } ok(G7, 'حاسبة جديدة تعرض زر أخذ الحسابات من الحاسبة الأخرى', jn.length === 3 && jn.every(Boolean), jn.join()); await x.close();
   ok(G2, 'لا أخطاء برمجية في الصفحات', !errs.length, [...new Set(errs)].join(' | '));
   ok('البرنامج الأساسي', 'لم تتغير بياناته أثناء الفحص', !same(h0, hashes(REAL)).length && sha(ASAR) === R.info.asarBefore, same(h0, hashes(REAL)).join());
   return R.tests.every(t => t.ok) ? 0 : 1;
 }
 async function post() {
-  const G = 'البرنامج بعد التثبيت', n = R.tests.length; ok(G, 'ملف البرنامج هو 1.7.0 المفحوص', sha(ASAR) === sha(NEWA));
-  let x = await launch(BASE, ASAR, null); ok(G, 'يفتح بالإصدار 1.7.0 وعلى بياناتك', x.ver === '1.7.0' && path.resolve(x.ud) === path.resolve(REAL), x.ver + ' ' + x.ud);
+  const G = 'البرنامج بعد التثبيت', n = R.tests.length; ok(G, 'ملف البرنامج هو 1.7.1 المفحوص', sha(ASAR) === sha(NEWA));
+  let x = await launch(BASE, ASAR, null); ok(G, 'يفتح بالإصدار 1.7.1 وعلى بياناتك', x.ver === '1.7.1' && path.resolve(x.ud) === path.resolve(REAL), x.ver + ' ' + x.ud);
   let i = await ids(x); ok(G, 'اكتمل تجهيز المعرفات', i.err === '' && i.on, JSON.stringify(i)); okDiff(G, R.snap, await snap(x)); await x.close();
   x = await launch(BASE, ASAR, null); i = await ids(x); const d = diff(R.snap, await snap(x)); ok(G, 'بعد الإغلاق والفتح ثانية: كل شيء محفوظ', i.on && !d.length, d.map(k => LAB[k]).join()); await x.close();
   ok(G, 'لا أخطاء برمجية', !errs.length, [...new Set(errs)].join(' | '));
@@ -170,7 +179,7 @@ function undo() {
   return ok('الإرجاع', 'عاد البرنامج والبيانات كما كانا قبل التثبيت', !same(h, hashes(REAL)).length && sha(ASAR) === R.info.asarBefore) ? 0 : 1;
 }
 function text(code) {
-  const f = R.tests.filter(t => !t.ok), L = ['تثبيت 1.7.0 والفحص التلقائي', '===========================', 'نجح ' + (R.tests.length - f.length) + ' من ' + R.tests.length]; let g = '';
+  const f = R.tests.filter(t => !t.ok), L = ['تثبيت 1.7.1 والفحص التلقائي', '===========================', 'نجح ' + (R.tests.length - f.length) + ' من ' + R.tests.length]; let g = '';
   for (const t of R.tests) { if (t.g !== g) { g = t.g; L.push('', '[' + g + ']'); } L.push((t.ok ? '✓ ' : '✗ ') + t.n + (t.ok ? '' : '  <<  ' + t.x)); }
   fs.writeFileSync(path.join(ROOT, 'result.txt'), '\ufeff' + L.join('\r\n')); R[MODE + 'Code'] = code; R[MODE + 'Ended'] = new Date().toISOString(); if (MODE === 'undo' || (MODE === 'pre') === !!code) delete R.snap; save();
 }

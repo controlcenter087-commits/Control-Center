@@ -7724,13 +7724,13 @@ const hashPw = (pw, salt) => sha256(salt + '|' + pw);   // الصيغة السا
 /* كلمات المرور بصيغة scrypt البطيئة، ويجري حسابها في secure.js. الحساب القديم يُنقل عند أول دخول ناجح بكلمة المرور نفسها */
 const SEC = accFS && accFS.sec || null, PWOLD = 'feederApp.pwOld', isSlow = x => /^scrypt\$/.test(x && x.hash || '');
 const NOUSER = { salt: '0', hash: 'scrypt$15$8$3$' + '0'.repeat(64) };   // اسم غير موجود يأخذ الوقت نفسه، فلا يُعرف من سرعة الرد
-const pwOk = (x, pw) => SEC ? SEC.check(pw, x.salt, x.hash) : x.hash === hashPw(pw, x.salt);
+const pwHit = (pw, x) => SEC ? SEC.check(pw, x.salt, x.hash) : x.hash === hashPw(pw, x.salt), pwOk = (x, pw) => pwHit(pw, x) || (Array.isArray(x.alt) && x.alt.some(a => a && pwHit(pw, a)));
 function setPw(x, pw) {
   const salt = rndHex() + rndHex(), h = SEC && !store.get(PWOLD) ? SEC.hash(pw, salt) : '';
-  x.salt = salt; x.hash = h || hashPw(pw, salt); if (SEC && x.u) SEC.oldDel(x.u);   // كلمة مرور تغيّرت: لا تعود السابقة
+  x.salt = salt; x.hash = h || hashPw(pw, salt); delete x.alt; if (SEC && x.u) SEC.oldDel(x.u);   // كلمة مرور تغيّرت: لا تعود السابقة
 }
 function pwUp(x, pw) {
-  if (!SEC || isSlow(x) || store.get(PWOLD)) return;
+  if (!SEC || isSlow(x) || store.get(PWOLD) || !pwHit(pw, x)) return;
   const was = { salt: x.salt, hash: x.hash }, salt = rndHex() + rndHex(), h = SEC.hash(pw, salt);
   if (!h || !SEC.check(pw, salt, h) || !SEC.oldPut(x.u, was.salt, was.hash)) return;   // لا نقل قبل التحقق من الجديد وحفظ القديم
   x.salt = salt; x.hash = h; if (!saveUsers()) Object.assign(x, was);
@@ -7902,11 +7902,11 @@ function renderLogin() {
    <input id="l-pw" type="password" placeholder="كلمة المرور">
    ${first ? '<input id="l-pw2" type="password" placeholder="تأكيد كلمة المرور">' : ''}
    <div id="l-err" class="lerr"></div>
-   <button class="btn lbtn" id="l-go">${first ? 'إنشاء الحساب والدخول' : 'دخول'}</button>${!first && recGet() ? '<button type="button" class="btn" id="l-rec">نسيت كلمة المرور؟</button>' : ''}${CREDIT(0, 0, 'login')}</div>`;
+   <button class="btn lbtn" id="l-go">${first ? 'إنشاء الحساب والدخول' : 'دخول'}</button>${first && SEC && isRoot ? '<button type="button" class="btn" id="l-join">لديّ حسابات على حاسبة أخرى</button>' : ''}${!first && recGet() ? '<button type="button" class="btn" id="l-rec">نسيت كلمة المرور؟</button>' : ''}${CREDIT(0, 0, 'login')}</div>`;
   $('#login').style.display = 'flex'; document.documentElement.classList.remove('prelogin');
   setTimeout(() => { const f = $(first ? '#l-name' : '#l-user'); if (f) f.focus(); }, 50);
 }
-function loginErr(m) { $('#l-err').textContent = m; }
+function loginErr(m) { const e = $('#l-err'); e.textContent = m; e.style.color = m[0] === '✔' ? '#1b6e2c' : ''; }
 /* ---------- استرداد حساب المدير ---------- */
 const RABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', recNorm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const recNew = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => RABC[b & 31]).join('').replace(/(.{5})(?=.)/g, '$1-');
@@ -7960,7 +7960,7 @@ document.addEventListener('click', e => { const i = e.target.id; if (i === 'l-re
 document.addEventListener('change', e => { if (e.target.id === 'r-file' && e.target.files[0]) recFile(e.target.files[0]); });
 function doLogin() {
   if (LOCKED) { idleOpen(); return; }
-  if ($('#r-go')) { recGo(); return; } if (!$('#l-pw')) return;
+  if ($('#r-go')) { recGo(); return; } if ($('#j-go')) { usJoin(); return; } if (!$('#l-pw')) return;
   reloadUsers();
   if (!USERS.length) {
     if (ACC !== 'new' || !$('#l-pw2')) { renderLogin(); return; }
@@ -7976,8 +7976,9 @@ function doLogin() {
   const u = $('#l-user').value.trim().toLowerCase(), p = $('#l-pw').value;
   const user = USERS.find(x => x.u.toLowerCase() === u);
   if (!pwOk(user || NOUSER, p) || !user) {
-    lgFail();
-    return loginErr('اسم المستخدم أو كلمة المرور غير صحيحة');
+    lgFail(); const bad = 'اسم المستخدم أو كلمة المرور غير صحيحة'; if (!usLink() || Date.now() - US.at < 3000) return loginErr(bad);
+    /* قد يكون الحساب أُضيف أو تغيّر على حاسبة أخرى قبل قليل */
+    loginErr('جاري التحقق من الحسابات المشتركة…'); Promise.race([usGate(), new Promise(z => setTimeout(z, 8000, 0))]).then(c => { if (CU || !$('#l-user') || !$('#l-pw')) return; if (c > 0 && $('#l-user').value.trim().toLowerCase() === u && $('#l-pw').value === p) doLogin(); else loginErr(bad); }); return;
   }
   lgOk(); pwUp(user, p); passOk = user; enter(user, p);
 }
@@ -8281,7 +8282,7 @@ function logout(told) {
   const go = () => {
     try { window.flushSave(); } catch (e) { }
     TABS.splice(0).forEach(x => { try { x.f.contentWindow.flushSave && x.f.contentWindow.flushSave(); } catch (e) { } x.f.remove(); });
-    CU = null; try { ['feederApp.sess'].forEach(k => sessionStorage.removeItem(k)); [DETTOK, 'feederApp.treeTok'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    CU = null; if (US.kick) US.kick(); try { ['feederApp.sess'].forEach(k => sessionStorage.removeItem(k)); [DETTOK, 'feederApp.treeTok'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
     wipeUI(); lockUI(true);
     if (WIN.mode) { renderLogin(); window.close(); return; }
     if (accFS && accFS.closeOthers) { try { accFS.closeOthers(); } catch (e) { } }
@@ -9018,8 +9019,8 @@ function renderUsers() {
   const F = uForm;
   const rows = USERS.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.u)}</td><td>${AC_L[x.admin ? 'admin' : (x.role || 'custom')]}</td><td>${(o => o ? esc(CN_ROLE[o.role] || o.role) : '—')(acOn() && acOnl(x.u))}</td>
    <td class="wrap">${x.admin ? 'كل الصلاحيات + إدارة المستخدمين' : SECS.map(([k, n]) => n + ': ' + LV_L[permNorm(x.perms)[k]]).join(' — ')}</td>
-   <td><button class="btn" data-ua="ed" data-i="${i}">تعديل</button> <button class="btn" data-ua="del" data-i="${i}">حذف</button></td></tr>`).join('');
-  $('#p-usr').innerHTML = `<h3>👥 الحسابات</h3>${acBar()}${acMsg()}
+   <td><button class="btn" data-ua="ed" data-i="${i}" data-u="${esc(usK(x))}">تعديل</button> <button class="btn" data-ua="del" data-i="${i}" data-u="${esc(usK(x))}">حذف</button></td></tr>`).join('');
+  $('#p-usr').innerHTML = `<h3>👥 الحسابات</h3>${acBar()}${acMsg()}${usPanel()}
   <div class="fbox" style="margin:8px 0"><h4>${F.edit >= 0 ? 'تعديل الحساب' : 'إضافة حساب'}</h4>
    <div class="row"><input id="u-name" placeholder="الاسم الكامل" value="${esc(F.name)}" style="flex:1"><input id="u-user" placeholder="اسم المستخدم" value="${esc(F.u)}" style="flex:1"><input id="u-pw" type="password" placeholder="${F.edit >= 0 ? 'كلمة مرور جديدة (اتركها فارغة بلا تغيير)' : 'كلمة المرور'}" style="flex:1" value="${esc(F.pw)}"></div>
    <div class="row"><span>نوع الحساب:</span><select id="u-role">${['admin', 'operator', 'viewer', 'custom'].map(r => `<option value="${r}"${F.role === r ? ' selected' : ''}>${AC_L[r]}</option>`).join('')}</select>
@@ -9038,7 +9039,8 @@ function uPerms() {
   box.innerHTML = adm ? '<div class="note">المدير يملك كل الصلاحيات.</div>' : `<table class="gen"><thead><tr><th>القسم</th><th>الصلاحية</th></tr></thead><tbody>${SECS.map(([k, n]) => `<tr><td>${n}</td><td><select data-up="${k}">${['none', 'view', 'edit'].filter(l => l !== 'edit' || !VIEW_ONLY.includes(k)).map(l => `<option value="${l}"${F.perms[k] === l ? ' selected' : ''}>${LV_L[l]}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`;
 }
 function userAct(act, i) {
-  const F = uForm;
+  const F = uForm; if ((act === 'ed' || act === 'del') && !USERS[i]) { toast('لم يعد هذا الحساب موجوداً'); renderUsers(); return; }
+  if (act === 'save' && F.edit >= 0 && F.k != null) { F.edit = USERS.findIndex(x => usK(x) === F.k); if (F.edit < 0) { toast('حُذف هذا الحساب من حاسبة أخرى'); uForm = newUForm(); renderUsers(); return; } }
   if (act === 'save') {
     const name = F.name.trim(), u = F.u.trim();
     if (!name || !u) { toast('اكتب الاسم واسم المستخدم'); return; }
@@ -9055,13 +9057,13 @@ function userAct(act, i) {
     saveUsers(); toast('تم حفظ الحساب ' + name); uForm = newUForm(); renderUsers(); if (web) cnSend(web);
     if (CU === rec) applyChrome();
   } else if (act === 'cancel') { uForm = newUForm(); renderUsers(); }
-  else if (act === 'ed') { const x = USERS[i]; uForm = { edit: i, name: x.name, u: x.u, pw: '', role: x.admin ? 'admin' : (x.role || 'custom'), perms: permNorm(x.perms) }; renderUsers(); }
+  else if (act === 'ed') { const x = USERS[i]; uForm = { edit: i, k: usK(x), name: x.name, u: x.u, pw: '', role: x.admin ? 'admin' : (x.role || 'custom'), perms: permNorm(x.perms) }; renderUsers(); }
   else if (act === 'del') {
     const x = USERS[i];
     if (x === CU) { toast('لا يمكنك حذف حسابك الحالي'); return; }
     if (x.admin && USERS.filter(y => y.admin).length === 1) { toast('يجب أن يبقى مدير واحد على الأقل'); return; }
     const own = SEC && SEC.linkOwner() === x.u.trim().toLowerCase();
-    if (confirm('حذف الحساب ' + x.name + '؟' + (own ? '\nهذا الحساب صاحب الربط بالإنترنت على هذه الحاسبة، ويُلغى ربطه بحذفه.' : ''))) { if (SEC) { SEC.linkDel(x.u); SEC.oldDel(x.u); } USERS.splice(i, 1); saveUsers(); renderUsers(); }
+    if (confirm('حذف الحساب ' + x.name + '؟' + (usPanel() ? '\nيُحذف من حاسبات السيطرة الأخرى أيضاً.' : '') + (own ? '\nهذا الحساب صاحب الربط بالإنترنت على هذه الحاسبة، ويُلغى ربطه بحذفه.' : ''))) { if (SEC) { SEC.linkDel(x.u); SEC.oldDel(x.u); } USERS.splice(i, 1); saveUsers(); renderUsers(); }
   }
 }
 
@@ -9169,7 +9171,7 @@ document.addEventListener('click', e => {
   const go = t.closest && t.closest('[data-go]'); if (go) { showPage(go.dataset.go); return; }
   const th = t.closest && t.closest('[data-theme]'); if (th) { const v = THEMES[th.dataset.theme]; setUI({ skin: 'custom', theme: th.dataset.theme, pri: v[1], acc: v[2], bg: v[3], bgMode: 'color' }, true); return; }
   const gd = t.closest && t.closest('[data-grad]'); if (gd) { setUI({ bgMode: 'grad', grad: +gd.dataset.grad }, true); return; }
-  if (t.dataset && t.dataset.ua) { userAct(t.dataset.ua, +t.dataset.i); return; }
+  if (t.dataset && t.dataset.ua) { userAct(t.dataset.ua, t.dataset.u != null ? USERS.findIndex(x => usK(x) === t.dataset.u) : +t.dataset.i); return; }
   if (t.id === 'l-go') doLogin();
   else if (t.id === 'b-out') logout();
   else if (t.id === 's-reset') { store.set(BGKEY, ''); setUI(Object.assign({}, UI_DEF), true); }
@@ -12338,11 +12340,12 @@ async function cnLogin() {
   return false;
 }
 function cnEnsure() {
+  if (US.g) return US.g.then(() => { if (CU) Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0 }); return cnEnsure(); });   // قراءة الحسابات في شاشة الدخول تنتهي أولاً، فلا يُستعمل رمز الربط مرتين
   if (CNT.tok && Date.now() < CNT.exp && CNT.role) return Promise.resolve(true);
   return CNT.en || (CNT.en = cnLogin().finally(() => { CNT.en = null; }));   // طلب واحد مهما تعدد السائلون، فلا يُستعمل الرمز مرتين
 }
 function cnAutoLink(user, pw) {
-  if (inFrame || WIN.mode) return; SY.asked = false; SY.at = 0; SY.back = 0; cnSeen = null;
+  if (inFrame || WIN.mode) return; US.raw = null; US.rev = -1; US.back = 0; SY.asked = false; SY.at = 0; SY.back = 0; cnSeen = null;
   CNT = Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0, stAcc: null, prAt: 0, dv: null, pgAt: 0, why: '' });
   const em = acMail(user.u) || acMail(user.cl && user.cl.email); cnPw = pw && em ? { u: user.u, em, pw } : null;
   if (!cnPw && !cnLink(user.u)) { cnStatus('auth'); return; }
@@ -12378,9 +12381,9 @@ function cnLamp() {
   const c = cnGet(), o = acSt(), age = Date.now() - (o.at || 0), d = CNT.dv, go = CU.admin ? '<button type="button" class="btn" data-cnl="go">ربط الآن</button>' : '', ask = CU.admin ? '' : '. يدخل المدير مرة واحدة على هذه الحاسبة، فيبقى الربط لكل الحسابات';
   if (!c.on || o.st === 'off') return ['r', 'غير مربوط بالأونلاين' + ask, go];
   if (o.st === 'ok' && age < 45000) {
-    const y = CNT.ver >= 4 ? SY.st : '', on = SY.others.filter(x => x.j && x.ago < 60).map(x => '«' + x.l + '»').join(' و'), tm = '<small>آخر مزامنة <bdi dir="ltr">' + new Date(o.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</bdi></small>';
+    const y = CNT.ver >= 4 ? SY.st : '', on = SY.others.filter(x => x.j && x.ago < 60).map(x => usNm(x.l)).join(' و'), tm = '<small>آخر مزامنة <bdi dir="ltr">' + new Date(o.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</bdi></small>';
     if (y === 'full') return ['r', 'مربوط بالأونلاين، لكن ذاكرة هذه الحاسبة ممتلئة ولا تدخلها تعديلات الحاسبة الأخرى', '']; if (y === 'data') return ['r', 'مربوط بالأونلاين، لكن مشاركة البيانات متوقفة', ''];
-    if (y === 'join') return ['a', 'مربوط بالأونلاين، وبيانات هذه الحاسبة غير مشتركة مع «' + (SY.join && SY.join.label || '') + '»' + (CU.admin ? '' : '. يدخل المدير مرة واحدة على هذه الحاسبة'), CU.admin ? '<button type="button" class="btn" data-sy="ask">مشاركة البيانات</button>' : ''];
+    if (y === 'join') return ['a', 'مربوط بالأونلاين، وبيانات هذه الحاسبة غير مشتركة مع ' + usNm(SY.join && SY.join.label || '') + (CU.admin ? '' : '. يدخل المدير مرة واحدة على هذه الحاسبة'), CU.admin ? '<button type="button" class="btn" data-sy="ask">مشاركة البيانات</button>' : ''];
     if (syOn() && (y === 'ok' || y === 'err')) return ['g', on ? 'مربوط بالأونلاين، والبيانات مشتركة مع ' + on : 'مربوط بالأونلاين' + (SY.others.some(x => x.j) ? '. الحاسبة الأخرى غير مربوطة الآن، وتصلها التعديلات حين تُربط' : ''), tm];
     if (d && !d.main) return ['a', 'مربوط بالأونلاين. الحاسبة الرئيسية هي «' + (d.label || '') + '»' + (d.on ? '، وهي التي ترسل حالة المغذيات' : '، وهي غير مربوطة الآن'), '<button type="button" class="btn" data-cnl="take">اجعل هذه الحاسبة الرئيسية</button>'];
     return ['g', 'مربوط بالأونلاين', '<small>آخر مزامنة <bdi dir="ltr">' + new Date(o.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</bdi></small>'];
@@ -12638,7 +12641,7 @@ async function syGo() {
     for (let n = 0; n < 8; n++) {
       const e = syMeta().e || null, r0 = syMeta().r || 0, d = e ? syDiff(syLocal()) : [], ok = e ? syOutK().slice(0, 200) : [], c = ok.map(k => ['c/' + k.slice(SYO.length), localStorage.getItem(k), syNow()]), all = d.concat(c), big = all.reduce((a, x) => a + (x[1] || '').length, 0) > SY_PART;
       const parts = big ? await syParts(all) : 0, t0 = Date.now(), r = await syApi('sync_x', { p_dev: cnDev(), p_epoch: e, p_rev: r0, p_items: !big && all.length ? all : null, p_parts: parts, p_label: CU ? CU.name || CU.u : '', p_pend: d.length });
-      SY.off = r.now - Math.round((t0 + Date.now()) / 2); SY.others = r.others || []; if (r.tick) SY.tick = r.tick; if (r.slot != null && r.slot !== syMeta().slot) sySetM({ slot: r.slot });
+      SY.off = r.now - Math.round((t0 + Date.now()) / 2); SY.others = r.others || []; if (r.tick) SY.tick = r.tick; if (r.ur != null) SY.ur = r.ur; if (r.slot != null && r.slot !== syMeta().slot) sySetM({ slot: r.slot });
       if (r.none) { SY.join = null; await syFirst(); return; } if (r.join) { await syJoin(r); return; } SY.join = null; if (r.again) continue;
       if (r.ok) { SY.mv = Date.now(); const cs = new Set(); d.forEach(([k, v]) => { cs.add(SY_SEC[k[0]]); if (v == null) SY.B.delete(k); else SY.B.set(k, syBv(k, v)); }); if (cs.size) sySaveB([...cs]); sySetM({ r: r.rev }); ok.forEach(k => localStorage.removeItem(k)); syDiff(syLocal()); if (cs.has('a') || cs.has('s') && d.some(x => x[0] === 'S/date')) syInfoUp(e); break; }
       if (r.big) { const p = await syPull(e, r0, 2147483647); syTake(p.items, p.rev); continue; } if (r.items) { syTake(r.items, r.rev); if (!syDiff(syLocal()).length && !syOutK().length) break; continue; }
@@ -12649,7 +12652,7 @@ async function syGo() {
   finally { SY.busy = false; cnLampPaint(); syPaint(); }
 }
 /* كل ثانيتين أثناء العمل على إحدى الحاسبتين، وكل أربع حين تهدآن، وبعد كل تعديل هنا مباشرة */
-if (isRoot) { setInterval(() => { if (!CU || SY.busy || Date.now() < SY.back || !syReady()) return; const n = Date.now(), m = syMeta(), d = Object.values(SY.dirty).some(Boolean) || syOutK().length, live = SY.others.some(o => o.ago < 60); if ((m.e && d && n - SY.seenAt > 250) || n - SY.at > (m.e ? live ? n - SY.mv < 60000 ? 2000 : 4000 : 8000 : 10000)) syGo(); }, 500); window.addEventListener('online', () => { SY.back = 0; setTimeout(syGo, 800); }); }
+if (isRoot) { setInterval(() => { if (!CU || SY.busy || Date.now() < SY.back) return; if (store.get(SYT)) { syTakeNew(); return; } if (!syReady()) return; const n = Date.now(), m = syMeta(), d = Object.values(SY.dirty).some(Boolean) || syOutK().length, live = SY.others.some(o => o.ago < 60); if ((m.e && d && n - SY.seenAt > 250) || n - SY.at > (m.e ? live ? n - SY.mv < 60000 ? 2000 : 4000 : 8000 : 10000)) syGo(); }, 500); window.addEventListener('online', () => { SY.back = 0; setTimeout(syGo, 800); }); }
 
 /* ---------- أول ربط ---------- */
 const syCount = X => ({ st: (X.stations || []).length, fd: (X.feeders || []).length + (X.hidF || []).length, l1: (X.l132 || []).length, l3: (X.l33 || []).length, date: X.date || '', on: (X.rows || []).filter(r => r.some(Boolean)).length });
@@ -12703,7 +12706,7 @@ function syPaint() { if (!isRoot) return; const m = syMeta(), o = { st: m.off ? 
 function syPanel() {
   let o = null; try { o = JSON.parse(store.get(SY_ST)); } catch (e) { } if (!cnGet().on || !o) return '';
   const T = { ok: ['g', 'البيانات مشتركة، وكل تعديل ينتقل وحده'], join: ['a', 'بيانات هذه الحاسبة غير مشتركة بعد'], none: ['a', 'لم تبدأ مشاركة البيانات بعد'], full: ['r', 'توقفت المشاركة: ذاكرة هذه الحاسبة ممتلئة'], data: ['r', 'توقفت المشاركة: بيانات وصلت غير مكتملة، ولم يُكتب منها شيء'], err: ['a', 'لا يوجد اتصال الآن، وتُكمل المشاركة وحدها حين يرجع'], off: ['a', 'أوقفت مشاركة البيانات على هذه الحاسبة'] }, x = T[o.st]; if (!x) return '';
-  return `<div id="sy-box" class="cnl ${x[0]}" style="margin-top:10px"><span class="cnd"></span><b>${x[1]}</b>${o.pend && o.e ? `<span>ينتظر الإرسال: ${syN(o.pend)}</span>` : ''}${o.ot.map(z => `<span>«${esc(z[0])}»: ${z[1] ? 'مربوطة الآن' : 'غير مربوطة الآن'}${z[2] ? '' : '، وبياناتها غير مشتركة'}</span>`).join('')}
+  return `<div id="sy-box" class="cnl ${x[0]}" style="margin-top:10px"><span class="cnd"></span><b>${x[1]}</b>${o.pend && o.e ? `<span>ينتظر الإرسال: ${syN(o.pend)}</span>` : ''}${o.ot.map(z => `<span>${esc(usNm(z[0]))}: ${z[1] ? 'مربوطة الآن' : 'غير مربوطة الآن'}${z[2] ? '' : '، وبياناتها غير مشتركة'}</span>`).join('')}
    ${CU.admin ? (o.st === 'join' ? '<button class="btn" data-sy="ask">مشاركة البيانات</button>' : o.st === 'none' ? '<button class="btn" data-sy="seed">ابدأ المشاركة ببيانات هذه الحاسبة</button>' : o.st === 'off' ? '<button class="btn" data-sy="on">تشغيل المشاركة</button>' : o.e ? '<button class="btn" data-sy="off">إيقاف المشاركة</button>' : '') : ''}</div>`;
 }
 /* يُنفَّذ في النافذة الرئيسية */
@@ -12794,6 +12797,105 @@ window.addEventListener('storage', e => {
   if (e.key === LKEY && e.newValue) { try { LM = JSON.parse(e.newValue) || {}; } catch (x) { } if (CU && curPage === 'lod' && onScreen() && !kyBusy()) kyKeep(drawAll, S); }
   if (e.key === AKEY && WIN.mode === 'arc' && arcRaw && !saveT && !rafT && !kyBusy()) { const a = getArc().find(x => x.t === WIN.t), r = a && JSON.stringify(a.data); if (r && r !== arcRaw) { const o = S; S = JSON.parse(r); arcRaw = r; normalizeS(); fixOvColors(); ensureColors(); if (CU && !kyLog(o)) kyKeep(drawAll, o); } }
 });
+
+/* ================= حسابات الدخول بين حاسبات السيطرة =================
+   كل حساب نص مستقل باسم المستخدم. base: ما اتفقت عليه هذه الحاسبة مع الخدمة آخر مرة ومراجعته، فيُعرف ما تغيّر هنا وما تغيّر هناك.
+   لا تُرسل كلمة المرور بل بصمتها (scrypt) كما هي محفوظة، ولا رمز الربط. حساب لم يُنقل تشفيره بعد يبقى على حاسبته حتى يدخل صاحبه مرة.
+   الإرسال حين تكون الحاسبة مربوطة بحساب مدير، والاستلام لحساب السيطرة أيضاً. ولا تبقى حاسبة بلا مدير. */
+const USB = 'feederApp.us.b', US_ST = 'feederApp.us.st', SYT = 'feederApp.sy.take', US = { busy: false, raw: null, rev: -1, at: 0, back: 0, hold: 0, g: null, on: 0 };
+const usK = x => String(x.u || '').trim().toLowerCase(), usT = x => { const y = Object.assign({}, x); delete y.cl; return syCan(y); };
+const usNm = l => !l || CU && l === (CU.name || CU.u) ? 'الحاسبة الأخرى' : '«' + l + '»';
+const usBase = () => { try { const b = JSON.parse(store.get(USB)); return syObj(b) ? b : {}; } catch (e) { return {}; } };
+const usMay = () => isRoot && !!SEC && cnGet().on && CNT.ver >= 6 && ['admin', 'operator'].includes(CNT.role) && !syMeta().off;
+/* عُدّل في الطرفين: كل جزء ممن غيّره. وإن اختلفت كلمة المرور في الطرفين تبقى الاثنتان صالحتين حتى تُغيَّر، فلا يُقفل البرنامج على أحد */
+function usMix(b, l, r) {
+  const o = {}, U = [['u'], ['name'], ['role', 'admin', 'perms'], ['salt', 'hash', 'alt']], in4 = new Set(U.flat()), c = (x, ks) => syCan(ks.map(k => x && x[k] !== undefined ? x[k] : null));
+  new Set(Object.keys(l).concat(Object.keys(r))).forEach(k => { if (!in4.has(k) && k !== 'cl') U.push([k]); });
+  U.forEach(ks => {
+    const lv = c(l, ks), rv = c(r, ks), bv = b ? c(b, ks) : null, w = lv !== rv && b && rv === bv ? l : r; ks.forEach(k => { if (w[k] !== undefined) o[k] = w[k]; });
+    if (ks[0] !== 'salt' || lv === rv || (b && (rv === bv || lv === bv))) return; const seen = new Set([r.hash]), alt = [];
+    (r.alt || []).concat({ salt: l.salt, hash: l.hash }, l.alt || []).forEach(a => { if (!seen.has(a.hash) && isSlow(a)) { seen.add(a.hash); alt.push({ salt: a.salt, hash: a.hash }); } }); if (alt.length) o.alt = alt.slice(0, 3);
+  });
+  return o;
+}
+/* ما تغيّر هنا منذ آخر اتفاق: [اسم المستخدم، النص أو null، المراجعة] */
+function usDiff() {
+  const b = usBase(), it = [], has = new Set(); USERS.forEach(x => { const k = usK(x), e = b[k]; has.add(k); if (!isSlow(x)) return; const t = usT(x); if (!e || e[0] !== t) it.push([k, t, e ? e[1] : 0]); });
+  Object.keys(b).forEach(k => { if (b[k][0] != null && !has.has(k)) it.push([k, null, b[k][1]]); }); return it;
+}
+/* يكتب ما وصل. إن حُذف صاحب الجلسة من حاسبة أخرى يُسجَّل خروجه، ويُحذف حسابه مع الخروج */
+function usApply(rows) {
+  reloadUsers(); const b = usBase(), L = new Map(USERS.map(x => [usK(x), x])), nb = {}, me = CU ? usK(CU) : ''; let next = USERS.slice(); const add = [], gone = []; let ch = 0;
+  const take = (k, R) => { const i = next.findIndex(x => usK(x) === k); ch++; if (!R) { if (i >= 0) { gone.push(k); next.splice(i, 1); } } else if (i >= 0) { if (next[i].cl) R.cl = next[i].cl; next[i] = R; } else { add.push(R.name); next.push(R); } };
+  rows.forEach(([k, v, rev]) => {
+    const e = b[k], l = L.get(k); if (l && !isSlow(l)) { if (e) nb[k] = e; return; }
+    const R = v == null ? null : JSON.parse(v); if (R && (!accOk([R]) || usK(R) !== k)) return; const lt = l ? usT(l) : null, rt = R ? usT(R) : null; nb[k] = [rt, rev];
+    if (lt === rt || (e && rt === e[0])) return; if (e && lt === e[0]) { take(k, R); return; } if (!R) return;   // حُذف هناك وعُدّل هنا: يبقى
+    take(k, l ? usMix(e && e[0] ? JSON.parse(e[0]) : null, l, R) : R);
+  });
+  if (USERS.some(x => x.admin) && !next.some(x => x.admin)) USERS.filter(x => x.admin).forEach(x => { const i = next.findIndex(y => usK(y) === usK(x)); if (i >= 0) next[i] = x; else next.push(x); });
+  if (me && !next.some(x => usK(x) === me)) { US.kick = () => { US.kick = null; USERS = next; saveUsers(); gone.forEach(k => { SEC.oldDel(k); if (SEC.linkOwner() !== k) SEC.linkDel(k); }); store.set(USB, JSON.stringify(nb)); }; toast('حُذف هذا الحساب من حاسبة أخرى'); setTimeout(() => logout(), 1500); return -1; }
+  if (ch) { const p0 = CU ? syCan([CU.admin, CU.role, CU.perms, CU.name]) : ''; USERS = next; saveUsers(); reloadUsers(); gone.forEach(k => { SEC.oldDel(k); if (SEC.linkOwner() !== k) SEC.linkDel(k); }); if (CU) { if (syCan([CU.admin, CU.role, CU.perms, CU.name]) !== p0) { applyChrome(); if (curPage === 'home') showPage('home'); } if (CU.admin && add.length) toast('وصلت حسابات من حاسبة أخرى: ' + add.join('، ')); } }
+  store.set(USB, JSON.stringify(nb)); return ch;
+}
+async function usSync() {
+  if (US.busy || !usMay()) return 0; US.busy = true; US.at = Date.now(); let ch = 0;
+  try {
+    for (let n = 0; n < 4; n++) {
+      reloadUsers(); const it = usDiff(), adm = CNT.role === 'admin', r = await syApi('user_sync', { p_dev: cnDev(), p_items: adm && it.length ? it : null }); US.hold = adm ? 0 : it.length;
+      if (adm && it.length) { const b = usBase(), m = new Map(r.items.map(x => [x[0], x])); it.forEach(([k, t]) => { const x = m.get(k); if (x && x[1] === t) b[k] = [t, x[2]]; }); store.set(USB, JSON.stringify(b)); }   // قُبل: ما كُتب هنا أثناء الإرسال تعديل جديد فوقه
+      US.rev = SY.ur = r.rev; const c = usApply(r.items); if (c < 0) { US.back = Date.now() + 10000; return ch; } ch += c; if (!adm || !usDiff().length) break;
+    }
+    US.raw = store.get(UKEY); US.on = 1;
+  } catch (e) { US.back = Date.now() + 15000; if (e.status) console.error('users', e); }
+  finally { US.busy = false; usPaint(); }
+  return ch;
+}
+if (isRoot) setInterval(() => { if (!CU || US.busy || US.g || Date.now() < US.back || !usMay()) return; if (US.rev < 0 || (SY.ur != null && SY.ur !== US.rev) || store.get(UKEY) !== US.raw || Date.now() - US.at > 300000) usSync(); }, 1000);
+/* شاشة الدخول: حساب أُضيف أو تغيّرت كلمة مروره على حاسبة أخرى يصل قبل الدخول، بربط هذه الحاسبة */
+const usLink = () => isRoot && !!SEC && !CU && cnGet().on && !syMeta().off && !!SEC.linkGet('');
+function usGate() {
+  if (US.g) return US.g; if (!usLink()) return Promise.resolve(0);
+  return US.g = (async () => {
+    try { if (!CNT.tok || Date.now() > CNT.exp || !CNT.role) { const l = SEC.linkGet(''); await cnAuth('refresh_token', { refresh_token: l.rt }, l.k); await cnProfile(); CNT.ver = 0; } await cnVer(); return await usSync(); } catch (e) { return 0; } finally { US.g = null; }
+  })();
+}
+if (isRoot) { setTimeout(usGate, 1200); setInterval(() => { if (!CU) usGate(); }, 120000); window.addEventListener('online', () => { if (!CU) setTimeout(usGate, 800); }); }
+function usPaint() { const s = JSON.stringify({ on: US.on, h: US.hold }); if (s !== store.get(US_ST)) store.set(US_ST, s); }
+function usPanel() {
+  let o = null; try { o = JSON.parse(store.get(US_ST)); } catch (e) { } if (!cnGet().on || !o || !o.on || syMeta().off) return '';
+  return `<div class="cnl ${o.h ? 'a' : 'g'}" id="us-box" style="margin-top:10px"><span class="cnd"></span><b>${o.h ? 'تعديلات الحسابات هنا لم تصل إلى الحاسبات الأخرى.' : 'الحسابات مشتركة بين حاسبات السيطرة.'}</b><span>${o.h ? 'تُرسل حين يدخل على هذه الحاسبة مدير مربوط بحساب مدير في الموقع' : 'الإضافة والتعديل والحذف هنا يصل إليها كلها'}</span></div>`;
+}
+window.addEventListener('storage', e => { if ((e.key === US_ST || e.key === UKEY) && curPage === 'usr' && acTab === 'pc') acRe(); });
+/* أول تشغيل على حاسبة جديدة: بدل إنشاء مدير جديد تأخذ حسابات السيطرة وبياناتها المشتركة */
+function usForm() {
+  $('#login').innerHTML = `<div class="lcard" style="max-width:30em"><div class="lic">${MARK(72)}</div><h2>ربط حاسبة جديدة</h2>
+   <p class="note">اكتب حساب المدير في الموقع مرة واحدة. تصل بعدها حسابات السيطرة وبياناتها، وتدخل بحسابك المعتاد.</p>
+   <input id="j-em" dir="ltr" placeholder="رقم الهاتف أو البريد" autocomplete="off"><input id="j-pw" type="password" dir="ltr" placeholder="كلمة السر في الموقع" autocomplete="off">
+   <div id="l-err" class="lerr"></div><button class="btn lbtn" id="j-go">ربط</button><button type="button" class="btn" id="r-back">رجوع</button></div>`;
+  setTimeout(() => { const f = $('#j-em'); if (f) f.focus(); }, 50);
+}
+async function usJoin() {
+  if (CU || USERS.length || ACC !== 'new' || !SEC || US.busy) return; const em = cnDg($('#j-em').value.trim()), pw = $('#j-pw').value; if (!em || !pw) return loginErr('اكتب الرقم وكلمة السر');
+  US.busy = true; $('#j-go').disabled = true; loginErr('جاري الربط…'); const no = m => { SEC.linkDel('@pc'); Object.assign(CNT, { tok: '', exp: 0, uid: '', role: '', name: '', ver: 0 }); if ($('#j-go')) { loginErr(m); $('#j-go').disabled = false; } };
+  try {
+    await cnAuth('password', { email: em.includes('@') ? em : em.replace(/\s+/g, '') + '@users.notices.local', password: pw }, '@pc', true); await cnProfile(); if (CNT.role !== 'admin') return no('هذا الحساب ليس حساب مدير في الموقع');
+    CNT.ver = 0; await cnVer(); if (!(CNT.ver >= 6)) return no('الخدمة لا تدعم الحسابات المشتركة بعد'); const r = await syApi('user_sync', { p_dev: cnDev() });
+    if (!r.items.some(x => x[1] && JSON.parse(x[1]).admin)) return no('لا توجد حسابات مشتركة بعد. افتح البرنامج بهذا الإصدار على الحاسبة الأولى، وادخل بحساب المدير، ثم أعد المحاولة');
+    if (CU || USERS.length) return; usApply(r.items); if (!USERS.length) return no('تعذر حفظ الحسابات'); US.rev = r.rev; US.raw = store.get(UKEY); US.on = 1; usPaint();
+    ACC = 'ok'; try { localStorage.removeItem(FIRSTK); } catch (e) { } cnSet({ on: 1 }); store.set(SYT, '1'); renderLogin(); loginErr('✔ وصلت الحسابات. ادخل بحسابك وكلمة مرورك في البرنامج');
+  } catch (e) { no([400, 401, 403, 422].includes(e.status) ? 'الرقم أو كلمة السر غير صحيحة' : 'تعذر الاتصال، ولم يتغير شيء'); } finally { US.busy = false; }
+}
+document.addEventListener('click', e => { if (e.target.id === 'l-join') usForm(); else if (e.target.id === 'j-go') usJoin(); });
+/* وبياناتها: بلا سؤال، لأن هذه الحاسبة لم تُستعمل بعد */
+async function syTakeNew() {
+  if (SY.busy || !isRoot || !CU || LOCKED || !cnGet().on || !(CNT.ver >= 4) || !['admin', 'operator'].includes(CNT.role)) return; SY.busy = true; SY.back = Date.now() + 8000;
+  try {
+    if (!await cnEnsure()) return; const r = await syApi('sync_x', { p_dev: cnDev(), p_label: CU.name || CU.u }); if (r.slot != null) sySetM({ slot: r.slot }); if (!r.join) { store.set(SYT, ''); return; } toast('جاري أخذ البيانات المشتركة…');
+    const p = await syPull(r.epoch, 0, -1); SY.pull = { e: r.epoch, rev: p.rev, lr: p.lr, ln: p.ln, M: new Map(p.items.map(x => [x[0], x])) };
+    if (syAdopt(S.fresh ? 0 : 1)) { delete S.fresh; store.set(SYT, ''); toast('✔ أُخذت البيانات المشتركة. يُعاد فتح البرنامج'); setTimeout(appRefresh, 900); }
+  } catch (e) { console.error('sync', e); } finally { SY.busy = false; }
+}
 
 /* ---------- صلاحية كل وظيفة تنفيذ (مكان واحد) ---------- */
 {
