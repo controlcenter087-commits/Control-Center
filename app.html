@@ -2566,6 +2566,7 @@ body.dark #p-dev .dvok{color:#6fd39b}body.dark #p-dev .dvbad,body.dark #p-dev .d
 @media print{#dvre{display:none!important}}
 /* اللون الموحّد من المطور يصل الشريط العلوي أيضاً، حيث يثبته التصميم الأساسي */
 html body.dvpri:not(.x1):not(.x2):not(.x3):not(.x4) #bar,body.dvpri #tabstrip,body.dvpri.home .hgrid .hcard[data-go=log]{background:var(--pri)!important}
+.obk{position:sticky;top:6px;z-index:5;display:flex;justify-content:flex-start;margin:0 0 6px;pointer-events:none}.obk .btn{pointer-events:auto;font-weight:700;box-shadow:0 2px 8px #0003}@media print{.obk{display:none!important}}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
 .acpv{font-family:Consolas,monospace;font-size:1.25em;font-weight:700;letter-spacing:.06em;padding:9px 12px;border:1px solid #9bb0c6;border-radius:8px;background:#f3f7fb;color:#0f2b46;user-select:all;text-align:center}
 </style>
@@ -3692,7 +3693,7 @@ function renderStaSt() {
 function renderObs() {
   S.stations.forEach(st => { if (!st.staff) { st.staff = (st.obs || []).filter(x => String(x || '').trim()).map(x => ({ n: x, j: '', cid: null, dirty: 0 })); } });
   const miss = S.stations.filter(st => !(st.staff || []).some(x => (x.n || '').trim()));
-  let h = `<h3>👁️ مراقب المحطة</h3><div class="note">أسماء المشغلين لكل محطة (الاسم + الوصف الوظيفي) — تصل من حساب المحطة عبر الإنترنت وتظهر في سجل التشغيل، وتُفرَّغ تلقائياً كل يوم الساعة 9:00 صباحاً ويُطلب من المحطات إدخالها من جديد. يمكنك أيضاً الإضافة أو التعديل هنا.</div>
+  let h = `${can('log') ? '<div class="obk"><button type="button" class="btn" data-go="log">◀ عودة إلى سجل التشغيل</button></div>' : ''}<h3>👁️ مراقب المحطة</h3><div class="note">أسماء المشغلين لكل محطة (الاسم + الوصف الوظيفي) — تصل من حساب المحطة عبر الإنترنت وتظهر في سجل التشغيل، وتُفرَّغ تلقائياً كل يوم الساعة 9:00 صباحاً ويُطلب من المحطات إدخالها من جديد. يمكنك أيضاً الإضافة أو التعديل هنا.</div>
   ${miss.length ? `<div class="stal"><b>⚠ ادخلوا أسماء المشغلين</b> — لم تُدخل بعد: ${miss.map(x => esc(x.name)).join('، ')}</div>` : ''}
   <table class="gen"><thead><tr><th>#</th><th>المحطة</th><th>المشغلون (الاسم — الوصف الوظيفي)</th></tr></thead><tbody>`;
   S.stations.forEach((s, i) => { h += `<tr><td>${i + 1}</td><td style="background:#${SCOL[i] || 'fff'};font-weight:700">${esc(s.name)}</td><td style="text-align:start">` + (s.staff || []).map((x, k) => `<div style="display:flex;gap:4px;margin:2px 0"><input data-sfn="${i}:${k}" placeholder="الاسم" value="${esc(x.n)}" style="flex:1"><input data-sfj="${i}:${k}" placeholder="الوصف الوظيفي" value="${esc(x.j)}" style="flex:1"><button class="btn" data-act="sfdel" data-i="${i}" data-k="${k}">🗑</button></div>`).join('') + `<button class="btn" data-act="sfadd" data-i="${i}">＋ إضافة موظف</button></td></tr>`; });
