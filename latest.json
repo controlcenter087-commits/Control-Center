@@ -1,9 +1,9 @@
 {
- "v": "1.7.9",
+ "v": "1.7.10",
  "el": "45",
- "size": 2443326,
- "sha": "2c60d3c6d77f10686f4842d88be8473fc04c89c7f4e506465fa3ff9ad1589b0f",
- "file": "app-1.7.9.asar",
- "n": "شريط ربط مختصر في الصفحة الرئيسية: ONLINE وعلامة واي فاي أو إنترنت",
- "sig": "zhdci5+c9vvDM0jUJD+R3ErxFycETH88ZDKTHPN/an+F/28YFeQaP8ZwGhKlTLPjCDVHEuapUVWLnxt9BgrRDA=="
+ "size": 2443701,
+ "sha": "58521d0b0c846c6d29332996ae176cddc455d8002ecf5fd433d695798d4496ed",
+ "file": "app-1.7.10.asar",
+ "n": "زر عودة إلى سجل التشغيل في صفحة مراقب المحطة",
+ "sig": "d9+nnUXY1dNL27cxKdHqDz0ZB5FZeosU/onePIVft3uGWpISyGtIQJyRb75U1XjScZzEK92JF0rhPyNoTnl2AQ=="
 }
