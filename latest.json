@@ -1,9 +1,9 @@
 {
- "v": "1.7.7",
+ "v": "1.7.8",
  "el": "45",
- "size": 2350426,
- "sha": "497912e3879403cd63ac1dc32deaec0fe0817e72f162548b0af79301fd9ccb3c",
- "file": "app-1.7.7.asar",
- "n": "حفظ الحسابات في شاشة الدخول",
- "sig": "oDCyS/l65t68o2LyBOyt3h4v8IQei/U2UqGdntHKI7Y6HA1xEBsHQZ7u0o0loZ5Z4fXIJ4/OTTmqnBiF1YzoDg=="
+ "size": 2444514,
+ "sha": "92eaa28cb6f5040deed13d0d3d8e35d844f288775e2d04a9401c43faa3fa6173",
+ "file": "app-1.7.8.asar",
+ "n": "إعدادات المطور، والربط المباشر عبر الشبكة المحلية، وصلاحيات المدير وكلمات المرور من الأونلاين",
+ "sig": "47hZM/zAj8SUP0LhY0HkXvFNUmnCFiYeTWS7kcKVOp8JtZbyd7iBc7S6GRJEcgV7zapumm7FH9FgenwWogcqAw=="
 }
