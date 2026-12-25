@@ -1,9 +1,9 @@
 {
- "v": "1.7.10",
+ "v": "1.7.11",
  "el": "45",
- "size": 2443701,
- "sha": "58521d0b0c846c6d29332996ae176cddc455d8002ecf5fd433d695798d4496ed",
- "file": "app-1.7.10.asar",
- "n": "زر عودة إلى سجل التشغيل في صفحة مراقب المحطة",
- "sig": "d9+nnUXY1dNL27cxKdHqDz0ZB5FZeosU/onePIVft3uGWpISyGtIQJyRb75U1XjScZzEK92JF0rhPyNoTnl2AQ=="
+ "size": 2450092,
+ "sha": "61c924c76c775694e7582e3dad231cba07393b5c0bcb0b14bf838a603c5b8f3c",
+ "file": "app-1.7.11.asar",
+ "n": "توزيع تلقائي حسب الذروة وسعة المحولات، والتداخلات متتالية",
+ "sig": "UK5Y3Us2DGty5p+R1Td5Jo99TcVebXQActtHtu12O+OBvqMjhrh4KXc6mWYvHatF5PxfEfsfVrqgfwCZ2JddDg=="
 }
