@@ -2566,9 +2566,7 @@ body.dark #p-dev .dvok{color:#6fd39b}body.dark #p-dev .dvbad,body.dark #p-dev .d
 @media print{#dvre{display:none!important}}
 /* اللون الموحّد من المطور يصل الشريط العلوي أيضاً، حيث يثبته التصميم الأساسي */
 html body.dvpri:not(.x1):not(.x2):not(.x3):not(.x4) #bar,body.dvpri #tabstrip,body.dvpri.home .hgrid .hcard[data-go=log]{background:var(--pri)!important}
-.lnb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 10px;padding:9px 14px;border-radius:12px;border:1px solid;border-inline-start-width:7px}.lnb .lni{font-size:1.7em;line-height:1}.lnb .lnt{display:flex;flex-direction:column;line-height:1.45}.lnb .lnt small{font-size:.82em;opacity:.85}.lnb .lnt b{font-size:1.12em}.lnb .lnt span{font-size:.92em}.lnb .lnp{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}.lnb .lnp i{font-style:normal;padding:3px 11px;border-radius:99px;border:1px solid currentColor;font-size:.9em;font-weight:700}.lnb .lnw{flex-basis:100%;font-size:.92em}
-.lnb.lan,.lnb .lan{background:#dff5d6;border-color:#4fa52e;color:#1f4d0a}.lnb.net,.lnb .net{background:#dcebfb;border-color:#3f86cf;color:#0f3a66}.lnb.no,.lnb .no{background:#fff1d2;border-color:#e3a63a;color:#5f3d00}
-body.dark .lnb.lan,body.dark .lnb .lan{background:#10341f;border-color:#2f8f52;color:#a6ecb9}body.dark .lnb.net,body.dark .lnb .net{background:#10294a;border-color:#3b76b8;color:#b6d7fb}body.dark .lnb.no,body.dark .lnb .no{background:#33260a;border-color:#8a6420;color:#ffd48a}@media print{.lnb{display:none!important}}
+.lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
 .acpv{font-family:Consolas,monospace;font-size:1.25em;font-weight:700;letter-spacing:.06em;padding:9px 12px;border:1px solid #9bb0c6;border-radius:8px;background:#f3f7fb;color:#0f2b46;user-select:all;text-align:center}
 </style>
 
@@ -12529,17 +12527,17 @@ function cnLamp() {
     const y = CNT.ver >= 4 ? SY.st : '', on = SY.others.filter(x => x.j && x.ago < 60).map(x => usNm(x.l)).join(' و'), tm = '<small>آخر مزامنة <bdi dir="ltr">' + new Date(o.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</bdi></small>';
     if (y === 'full') return ['r', 'مربوط بالأونلاين، لكن ذاكرة هذه الحاسبة ممتلئة ولا تدخلها تعديلات الحاسبة الأخرى', '']; if (y === 'data') return ['r', 'مربوط بالأونلاين، لكن مشاركة البيانات متوقفة', ''];
     if (y === 'join') return ['a', 'مربوط بالأونلاين، وبيانات هذه الحاسبة غير مشتركة مع ' + usNm(SY.join && SY.join.label || '') + (CU.admin ? '' : '. يدخل المدير مرة واحدة على هذه الحاسبة'), CU.admin ? '<button type="button" class="btn" data-sy="ask">مشاركة البيانات</button>' : ''];
-    if (syOn() && (y === 'ok' || y === 'err')) return ['g', on ? 'مربوط بالأونلاين، والبيانات مشتركة مع ' + on : 'مربوط بالأونلاين' + (SY.others.some(x => x.j) ? '. الحاسبة الأخرى غير مربوطة الآن، وتصلها التعديلات حين تُربط' : ''), tm];
+    if (syOn() && (y === 'ok' || y === 'err')) return ['g', on ? 'مربوط بالأونلاين، والبيانات مشتركة مع ' + on : 'مربوط بالأونلاين' + (SY.others.some(x => x.j) ? '. الحاسبة الأخرى غير مربوطة الآن، وتصلها التعديلات حين تُربط' : ''), tm, 1];
     if (d && !d.main) return ['a', 'مربوط بالأونلاين. الحاسبة الرئيسية هي «' + (d.label || '') + '»' + (d.on ? '، وهي التي ترسل حالة المغذيات' : '، وهي غير مربوطة الآن'), '<button type="button" class="btn" data-cnl="take">اجعل هذه الحاسبة الرئيسية</button>'];
-    return ['g', 'مربوط بالأونلاين', '<small>آخر مزامنة <bdi dir="ltr">' + new Date(o.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + '</bdi></small>'];
+    return ['g', 'مربوط بالأونلاين', tm, 1];
   }
-  if (o.st === 'ok' || o.st === 'wait') return ['a', 'جاري الربط بالأونلاين…', ''];
+  if (o.st === 'ok' || o.st === 'wait') return ['a', 'جاري الربط بالأونلاين…', '', 1];
   if (o.st === 'role') return ['r', 'الحساب المربوط بلا صلاحية في الموقع (' + (CN_ROLE[o.role] || '') + ')' + ask, go];
   if (o.st === 'auth') return ['r', 'غير مربوط بالأونلاين' + (o.msg ? ': ' + o.msg : '') + ask, go];
-  return ['r', 'غير مربوط بالأونلاين: ' + (o.msg || 'لا يوجد اتصال'), syOn() && SY.pend ? '<small>ينتظر الإرسال: ' + syN(SY.pend) + '</small>' : ''];
+  return ['r', 'غير مربوط بالأونلاين: ' + (o.msg || 'لا يوجد اتصال'), syOn() && SY.pend ? '<small>ينتظر الإرسال: ' + syN(SY.pend) + '</small>' : '', 1];
 }
-const cnLampH = () => { const l = cnLamp(); return l ? `<span class="cnd"></span><b>${esc(l[1])}</b>${l[2]}` : ''; };
-function cnLampPaint() { lnPaint(); const e = document.getElementById('cn-lamp'); if (!e) return; const l = cnLamp(), h = cnLampH(); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } e.className = 'cnl ' + (l ? l[0] : ''); e.style.display = l ? '' : 'none'; }
+const cnLampH = () => { const l = cnLamp(); return l && !l[3] ? `<span class="cnd"></span><b>${esc(l[1])}</b>${l[2]}` : ''; };
+function cnLampPaint() { lnPaint(); const e = document.getElementById('cn-lamp'); if (!e) return; const l = cnLamp(), h = cnLampH(); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } e.className = 'cnl ' + (l ? l[0] : ''); e.style.display = l && !l[3] ? '' : 'none'; }
 setInterval(() => { if (curPage === 'home' && CU) cnLampPaint(); }, 5000);
 function cnAsk() {
   askBox(`<h3>ربط هذه الحاسبة بالأونلاين</h3><div class="mut">مرة واحدة. بعدها يعود الربط تلقائياً عند كل دخول وعند رجوع الإنترنت.</div><div class="nxt"><label>رقم الهاتف أو البريد<input id="cl-em" dir="ltr" value="${esc(cnGet().email || '')}"></label><label>كلمة السر في الموقع<input id="cl-pw" type="password" dir="ltr" autocomplete="off"></label></div><div class="cwn" id="cl-er" style="display:none"></div><div class="bts"><button class="btn" data-ab="ok" style="background:#92d050;color:#12304f">ربط</button><button class="btn" data-ab="no">إلغاء</button></div>`, cnGet().email ? '#cl-pw' : '#cl-em', (b, box, end) => {
@@ -13190,13 +13188,18 @@ function lnPaint() {
   ot.forEach(x => { if (hit.has(x)) return; if (x.ago < 60 && x.j) { L.push([net ? 'net' : 'no', nm(x.l)]); } else if (x.ago < 86400) L.push(['no', nm(x.l)]); });
   const m = !c.on || dvSt() ? 'off' : ok ? 'lan' : net ? 'net' : 'no', near = (LN.st && LN.st.near || []).filter(x => x.err && x.err !== 'ref');
   const o = { m, w: w ? 1 : 0, net: net ? 1 : 0, L, blk: near.length && L.some(z => z[0] === 'net') ? 1 : 0 }, s = JSON.stringify(o); if (s !== store.get(LN_ST)) store.set(LN_ST, s);
-  const e = document.getElementById('ln-bar'), h = lnBarH(o); if (e && e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; e.className = 'lnb ' + m; e.style.display = m === 'off' ? 'none' : ''; }
+  const q = acSt(), on = q.st === 'ok' && now - (q.at || 0) < 45000, wt = !on && (q.st === 'ok' || q.st === 'wait'), e = document.getElementById('ln-bar'); if (!e) return;
+  const h = lnBarH(o, on, wt), t = lnBarT(o), k = 'cnl lnb ' + (on ? 'g' : wt || o.m === 'lan' ? 'a' : 'r'); if (e.dataset.h !== h) { e.innerHTML = h; e.dataset.h = h; } if (e.title !== t) e.title = t; if (e.className !== k) e.className = k; e.style.display = m === 'off' ? 'none' : '';
 }
-const LN_M = { lan: ['📶', 'عبر الشبكة المحلية (الواي فاي)', 'مباشر بين الحاسبتين، والتحديث لحظي'], net: ['🌐', 'عبر الأونلاين', 'المزامنة عن طريق الإنترنت'], no: ['⚠', 'لا يوجد ربط الآن', 'تُحفظ التعديلات هنا وتنتقل حين يرجع الربط'] };
-function lnBarH(o) {
-  const x = LN_M[o.m]; if (!x) return ''; const alone = o.m === 'net' && !o.L.some(z => z[0] === 'net'), T = { lan: '📶 محلي', net: '🌐 أونلاين', no: 'غير مربوطة الآن' };
-  const t = o.m === 'lan' && !o.w ? 'عبر الشبكة المحلية' : x[1], d = o.m === 'lan' ? x[2] + (o.net ? '. والأونلاين مربوط أيضاً' : '. الإنترنت مقطوع، والعمل بين الحاسبتين مستمر') : alone ? 'لا توجد حاسبة سيطرة أخرى مربوطة الآن' : x[2];
-  return `<span class="lni" aria-hidden="true">${x[0]}</span><span class="lnt"><small>طريقة ربط حاسبات السيطرة</small><b>${t}</b><span>${d}</span></span><span class="lnp">${o.L.map(([k, n]) => `<i class="${k}">${esc(n)}: ${T[k]}</i>`).join('')}</span>${o.blk ? '<span class="lnw">لم ينجح الاتصال المباشر مع الحاسبة الأخرى. إن كانت على الراوتر نفسه فاسمح للبرنامج في جدار حماية ويندوز على إحدى الحاسبتين.</span>' : ''}`;
+/* ONLINE وعلامة الربط فقط. العلامتان معاً حين تكون حاسبة على الواي فاي وأخرى عبر الإنترنت */
+function lnBarH(o, on, wt) {
+  const L = []; if (o.m === 'lan') L.push(o.w ? '📶 واي فاي' : '🔌 شبكة محلية'); if (on && (o.m !== 'lan' || o.L.some(x => x[0] === 'net'))) L.push('🌐 إنترنت');
+  return `<span class="cnd"></span><b dir="ltr">${on ? 'ONLINE' : wt ? 'CONNECTING…' : 'OFFLINE'}</b>${L.map(x => `<span class="lnk">${x}</span>`).join('')}`;
+}
+/* التفصيل لمن يقف بالمؤشر على الشريط */
+function lnBarT(o) {
+  const l = cnLamp(), T = { lan: 'واي فاي', net: 'إنترنت', no: 'غير مربوطة الآن' }; if (o.m === 'lan' && !o.w) T.lan = 'شبكة محلية';
+  return [l && l[3] ? l[1] : '', ...o.L.map(([k, n]) => n + ': ' + T[k]), o.blk ? 'لم ينجح الاتصال المباشر مع الحاسبة الأخرى. إن كانت على الراوتر نفسه فاسمح للبرنامج في جدار حماية ويندوز على إحدى الحاسبتين.' : ''].filter(Boolean).join('\n');
 }
 if (isRoot) setInterval(() => { if (CU && curPage === 'home') lnPaint(); }, 2000);
 
