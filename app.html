@@ -2567,6 +2567,7 @@ body.dark #p-dev .dvok{color:#6fd39b}body.dark #p-dev .dvbad,body.dark #p-dev .d
 /* اللون الموحّد من المطور يصل الشريط العلوي أيضاً، حيث يثبته التصميم الأساسي */
 html body.dvpri:not(.x1):not(.x2):not(.x3):not(.x4) #bar,body.dvpri #tabstrip,body.dvpri.home .hgrid .hcard[data-go=log]{background:var(--pri)!important}
 .obk{position:sticky;top:6px;z-index:5;display:flex;justify-content:flex-start;margin:0 0 6px;pointer-events:none}.obk .btn{pointer-events:auto;font-weight:700;box-shadow:0 2px 8px #0003}@media print{.obk{display:none!important}}
+#gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
 .acpv{font-family:Consolas,monospace;font-size:1.25em;font-weight:700;letter-spacing:.06em;padding:9px 12px;border:1px solid #9bb0c6;border-radius:8px;background:#f3f7fb;color:#0f2b46;user-select:all;text-align:center}
 </style>
@@ -3977,7 +3978,7 @@ function renderGrp() {
   const gOpts = Array.from({ length: NG }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
   let h = `<h3>المجاميع</h3>
   <div class="note">الأرقام تتحدث مباشرة عند نقل أي مغذٍ من مجموعة إلى أخرى أو تعديل حمله. المجموعات الـ${NG} ثابتة.
-   <button class="btn" data-act="autod">⚖ توزيع تلقائي</button> <button class="btn" data-act="autoundo" id="autoundo" style="display:none">↶ تراجع عن التوزيع</button>  <select id="g-basis"><option value="-1">الذروة</option>${S.periods.map((p, i) => `<option value="${i}">فترة ${esc(p[0])}</option>`).join('')}</select></div>
+   <button class="btn" data-act="autod">⚖ توزيع تلقائي</button> <button class="btn" data-act="autoundo" id="autoundo"${autoBak ? '' : ' style="display:none"'}>↶ تراجع عن التوزيع</button>  <select id="g-basis"><option value="-1">الذروة</option>${S.periods.map((p, i) => `<option value="${i}">فترة ${esc(p[0])}</option>`).join('')}</select></div>
   <div id="gavg" class="note"></div><div class="gcards" id="gcards"></div>
   <div class="fbox" style="margin:8px 0"><div class="row"><b>بحث:</b>
    <input id="g-q" placeholder="ابحث باسم المغذي أو المحطة…" style="flex:1;min-width:12em" value="${esc(gF.q)}">
@@ -4000,68 +4001,110 @@ function renderGrp() {
 
 /* ---------- توزيع تلقائي للمجاميع ---------- */
 let autoBak = null;
+/* محولات محطات 33/11 العاملة وسعاتها. base حمل دائم لا يتبع أي مجموعة: الطوارئ والمغذيات المخفية من السجل */
+function gtTrs() {
+  const vis = new Map(S.feeders.map((f, i) => [f.uid, i])), hid = new Map((S.hidF || []).map(f => [f.uid, +f.load || 0])), T = [];
+  S.stations.forEach(s => (s.trs || []).forEach((t, j) => {
+    const cap = +t.cap || (+t.mva || 0) * .9; if (!(cap > 0) || njIs(t.off)) return;
+    const fd = [], x = { nm: s.name + (s.trs.length > 1 ? ' م' + (j + 1) : ''), cap, base: 0, fd };
+    new Set(t.fd || []).forEach(u => { if (vis.has(u)) fd.push(vis.get(u)); else x.base += hid.get(u) || 0; });
+    (S.emg || []).forEach(e => { if (njIs(e) && e.st === s.name && +e.tr === j + 1) x.base += num(e.load); });
+    if (fd.length) T.push(x);
+  }));
+  return T;
+}
+/* كل اختيار من مجموعة إلى أربع مجاميع تعمل معاً ويتجاوز حملها على المحولة سعتها. g حمل المحولة في كل مجموعة. f(الزائد، العدد، المجاميع) */
+function gtScan(base, cap, g, f) {
+  const c = cap - base + .005, L = []; let sum = 0; g.forEach((v, i) => { sum += v; if (v) L.push(i); }); if (sum <= c) return;
+  // المجاميع التي لا حمل لها على المحولة لا تغيّر شيئاً، فتُعدّ الاختيارات من المجاميع المؤثرة وحدها
+  const go = (k, v, m) => { for (let i = k; i < L.length; i++) { const w = v + g[L[i]], n = m.concat(L[i] + 1); if (w > c) f(w - c + .005, n.length, n); if (n.length < 4) go(i + 1, w, n); } };
+  go(0, 0, []);
+}
+/* solo: محولات يتجاوز سعتها حمل مجموعة واحدة. bad: أقل المجاميع التي إن عملت معاً اختنقت محولة، مجموعتان أو ثلاث */
+function gtCheck() {
+  const solo = [], M = new Map();
+  gtTrs().forEach(t => {
+    const g = Array(NG).fill(0); t.fd.forEach(i => { const f = S.feeders[i]; if (f.g >= 1 && f.g <= NG) g[f.g - 1] += +f.load || 0; });
+    const min = []; gtScan(t.base, t.cap, g, (o, n, m) => { if (n < 4) min.push([n, m, t.cap + o]); });
+    min.sort((a, b) => a[0] - b[0]).filter(([n, m], i, L) => !L.some(([k, q]) => k < n && q.every(x => m.includes(x)))).forEach(([n, m, mw]) => {
+      if (n === 1) solo.push({ nm: t.nm, cap: t.cap, g: m[0], mw }); else { const k = m.join('+'); if (!M.has(k)) M.set(k, { g: m, t: [] }); M.get(k).t.push({ nm: t.nm, cap: t.cap, mw }); }
+    });
+  });
+  const L = [...M.values()], P = L.filter(x => x.g.length === 2);
+  return { solo, bad: P.concat(L.filter(x => x.g.length === 3 && !P.some(p => p.g.every(q => x.g.includes(q))))) };
+}
+function gtHtml() {
+  const R = gtCheck(), b = g => g.map(x => `<span class="gtg" style="background:#${GCOL[x] || 'ddd'}">${x}</span>`).join('+'), w = t => `${esc(t.nm)} <bdi dir="ltr">${t.mw.toFixed(1)} / ${t.cap} MW</bdi>`;
+  const P = R.bad.filter(x => x.g.length === 2), Q = R.bad.filter(x => x.g.length === 3), li = L => L.map(x => `<div>${b(x.g)} ${x.t.map(w).join('، ')}</div>`).join('');
+  return `<div id="gtr">${R.solo.map(t => `<div class="warn">⚠ مجموعة ${b([t.g])} وحدها فوق سعة المحولة: ${w(t)}</div>`).join('')}` +
+    (P.length ? `<div class="warn">⚠ مجاميع لا تعمل معاً (اختناق محولة):</div>${li(P)}` : '<div>✔ أي مجموعتين تعملان معاً بلا اختناق محولة</div>') + (Q.length ? `<details><summary>ثلاث مجاميع لا تعمل معاً (${Q.length})</summary>${li(Q)}</details>` : '') + '</div>';
+}
+/* يوزع على حمل الذروة: يمنع أولاً تجاوز سعة محولات المحطات، ثم يساوي أحمال المجاميع. مغذيات التداخل الواحد لا تُفرَّق */
 function autoDistribute(silent) {
   if (!can('grp', 'edit')) { toast('لا تملك صلاحية تعديل المجاميع'); return false; }
-  if (!silent && !confirm('سيُعاد توزيع كل المغذيات على ' + NG + ' مجموعة لموازنة الأحمال (المغذيات المتداخلة تبقى معاً) وتُرتَّب في سجل التشغيل حسب المجموعة. متابعة؟')) return;
-  const nF = S.feeders.length, V = S.feeders.map(f => [fPL(f, 0), ...Array.from({ length: S.periods.length }, (_, p) => fPL(f, p))].slice(1));
-  const peak = S.feeders.map(f => +f.load || 0);
-  const vec = i => [peak[i], ...V[i]];
-  const D = S.periods.length + 1;
+  if (!silent && !confirm('سيُعاد توزيع كل المغذيات على ' + NG + ' مجموعة حسب حمل الذروة وسعة محولات المحطات. المغذيات المتداخلة تبقى معاً وتظهر متتالية في سجل التشغيل. متابعة؟')) return;
+  const TR = gtTrs(), trOfI = new Map(); TR.forEach((t, k) => t.fd.forEach(i => trOfI.set(i, k)));
   // العناصر: مجموعات التداخل أو مغذٍ مفرد
   const items = [], seen = new Set();
   S.feeders.forEach((f, i) => {
     if (seen.has(i)) return;
-    const mem = f.ov != null ? ovMembers(i) : [i];
-    mem.forEach(j => seen.add(j));
-    const v = new Array(D).fill(0); mem.forEach(j => vec(j).forEach((x, k) => v[k] += x));
-    items.push({ m: mem, v, g: 0 });
+    const m = f.ov != null ? ovMembers(i) : [i], t = new Map(); let p = 0;
+    m.forEach(j => { seen.add(j); const v = +S.feeders[j].load || 0, k = trOfI.get(j); p += v; if (k != null) t.set(k, (t.get(k) || 0) + v); });
+    items.push({ m, p, t: [...t], g: 0 });
   });
-  items.sort((a, b) => b.v[0] - a.v[0]);
-  const GL = Array.from({ length: NG }, () => new Array(D).fill(0));
-  items.forEach(it => {
+  items.sort((a, b) => b.p - a.p);
+  const mean = items.reduce((a, x) => a + x.p, 0) / NG, GL = Array(NG).fill(0), TL = TR.map(() => Array(NG).fill(0)), W = [0, 1e4, 600, 60, 6];
+  // كلفة المحولة: كل اختيار مجاميع يخنقها، والأثقل وزناً ما يحصل بعدد أقل من المجاميع العاملة معاً
+  const tCost = k => { let c = 0; gtScan(TR[k].base, TR[k].cap, TL[k], (o, n) => { c += W[n] * (1 + o); }); return c; };
+  const TC = TR.map((_, k) => tCost(k)), put = (x, g, d) => { GL[g] += d * x.p; x.t.forEach(([k, v]) => { TL[k][g] += d * v; }); };
+  // يجرّب التغيير ويُبقيه إن حسّن النتيجة، وإلا يعيده
+  const tryDo = (gs, ks, go, back) => {
+    const c0 = gs.reduce((a, g) => a + (GL[g] - mean) ** 2, 0) + ks.reduce((a, k) => a + TC[k], 0); go();
+    const n = ks.map(tCost), c1 = gs.reduce((a, g) => a + (GL[g] - mean) ** 2, 0) + n.reduce((a, x) => a + x, 0);
+    if (c1 < c0 - 1e-7) { ks.forEach((k, i) => { TC[k] = n[i]; }); return true; }
+    back(); return false;
+  };
+  const move = (x, g) => { const o = x.g; return tryDo([o, g], x.t.map(e => e[0]), () => { put(x, o, -1); put(x, g, 1); x.g = g; }, () => { put(x, g, -1); put(x, o, 1); x.g = o; }); };
+  const swap = (x, y) => {
+    const a = x.g, b = y.g, sw = (p, q) => { put(x, p, -1); put(y, q, -1); put(x, q, 1); put(y, p, 1); x.g = q; y.g = p; };
+    return tryDo([a, b], [...new Set([...x.t, ...y.t].map(e => e[0]))], () => sw(a, b), () => sw(b, a));
+  };
+  items.forEach(x => {
     let bg = 0, bv = Infinity;
-    for (let g = 0; g < NG; g++) { const s = GL[g][0] + it.v[0]; if (s < bv) { bv = s; bg = g; } }
-    it.g = bg; it.v.forEach((x, k) => GL[bg][k] += x);
+    for (let g = 0; g < NG; g++) { put(x, g, 1); const c = GL[g] ** 2 + x.t.reduce((a, [k]) => a + tCost(k), 0) - x.t.reduce((a, [k]) => a + TC[k], 0) - (GL[g] - x.p) ** 2; put(x, g, -1); if (c < bv - 1e-9) { bv = c; bg = g; } }
+    x.g = bg; put(x, bg, 1); x.t.forEach(([k]) => { TC[k] = tCost(k); });
   });
-  const cost = () => { let c = 0; for (let k = 0; k < D; k++) { const m = GL.reduce((a, r) => a + r[k], 0) / NG; GL.forEach(r => c += (r[k] - m) ** 2); } return c; };
-  let cur = cost();
-  for (let it = 0; it < 60; it++) {
-    let imp = false;
-    for (let a = 0; a < items.length; a++) {
-      const A = items[a];
-      for (let g = 0; g < NG; g++) if (g !== A.g) {
-        const o = A.g; A.v.forEach((x, k) => { GL[o][k] -= x; GL[g][k] += x; }); A.g = g;
-        const c = cost(); if (c < cur - 1e-9) { cur = c; imp = true; } else { A.v.forEach((x, k) => { GL[g][k] -= x; GL[o][k] += x; }); A.g = o; }
-      }
-      for (let b = a + 1; b < items.length; b++) {
-        const B = items[b]; if (A.g === B.g) continue;
-        const ga = A.g, gb = B.g;
-        for (let k = 0; k < D; k++) { GL[ga][k] += B.v[k] - A.v[k]; GL[gb][k] += A.v[k] - B.v[k]; }
-        A.g = gb; B.g = ga;
-        const c = cost(); if (c < cur - 1e-9) { cur = c; imp = true; }
-        else { for (let k = 0; k < D; k++) { GL[ga][k] -= B.v[k] - A.v[k]; GL[gb][k] -= A.v[k] - B.v[k]; } A.g = ga; B.g = gb; }
-      }
-    }
-    if (!imp) break;
+  for (let it = 0, imp = true; imp && it < 60; it++) {
+    imp = false;
+    items.forEach((x, a) => {
+      for (let g = 0; g < NG; g++) if (g !== x.g && move(x, g)) imp = true;
+      for (let b = a + 1; b < items.length; b++) if (items[b].g !== x.g && swap(x, items[b])) imp = true;
+    });
   }
-  autoBak = { g: S.feeders.map(f => f.uid), gs: S.feeders.map(f => f.g), order: S.feeders.map(f => f.uid), rows: null };
-  autoBak.snap = JSON.stringify({ f: S.feeders, r: S.rows });
-  items.forEach(it => it.m.forEach(j => S.feeders[j].g = it.g + 1));
-  // ترتيب ثابت حسب المجموعة
-  const idx = S.feeders.map((f, i) => i).sort((a, b) => S.feeders[a].g - S.feeders[b].g || a - b);
-  const nf = idx.map(i => S.feeders[i]), nr = idx.map(i => S.rows[i]);
-  S.feeders.splice(0, nF, ...nf); S.rows.splice(0, nF, ...nr);
+  autoBak = S.feeders.map(f => ({ u: f.uid, g: f.g, ord: f.ord, oc: f.oc, ov: f.ov }));
+  items.forEach(x => x.m.forEach(j => { S.feeders[j].g = x.g + 1; }));
+  // الترتيب: المجموعة ثم تسلسل السجل، ومغذيات التداخل متتالية من مكان أولها حتى لو اختلفت محطاتها
+  const key = S.feeders.map(fOrdKey), at = new Map(); items.forEach(x => { const m = Math.min(...x.m.map(j => key[j])), a = Math.min(...x.m); x.m.forEach(j => at.set(j, [m, a])); });
+  const idx = S.feeders.map((f, i) => i).sort((a, b) => S.feeders[a].g - S.feeders[b].g || at.get(a)[0] - at.get(b)[0] || at.get(a)[1] - at.get(b)[1] || key[a] - key[b] || a - b);
+  const F0 = S.feeders.slice(), R0 = S.rows.slice(); S.feeders.splice(0, F0.length, ...idx.map(i => F0[i])); S.rows.splice(0, R0.length, ...idx.map(i => R0[i])); S.feeders.forEach((f, i) => { f.ord = i; });
+  // تداخلان في مجموعة واحدة لا يحملان لوناً واحداً
+  for (let g = 1; g <= NG; g++) { const used = new Set(); new Set(S.feeders.filter(f => f.g === g && f.ov != null).map(f => f.ov)).forEach(id => { const m = S.feeders.filter(f => f.ov === id), sh = c => ovShow(c); let c = m[0].oc; if (!c || used.has(sh(c))) c = OVPAL.find(z => !ovRed(z) && !used.has(sh(z))) || c; m.forEach(f => { f.oc = c; }); used.add(sh(c)); }); }
   afOv = []; undoStack = []; redoStack = [];
   buildTable(); refresh(); renderGrp();
-  const mx = Math.max(...GL.map(r => r[0])), mn = Math.min(...GL.map(r => r[0]));
-  const u = $('#autoundo'); if (u) u.style.display = '';
-  toast('تم التوزيع التلقائي — الفرق بين أعلى وأدنى مجموعة (الذروة): ' + (mx - mn).toFixed(2) + ' MW');
+  toast('تم التوزيع التلقائي — الفرق بين أعلى وأدنى مجموعة (الذروة): ' + (Math.max(...GL) - Math.min(...GL)).toFixed(2) + ' MW');
   return true;
 }
+/* يعيد المجموعات والترتيب والألوان وحدها. أوقات السجل المكتوبة بعد التوزيع تبقى مع مغذياتها */
 function autoUndo() {
   if (!autoBak) return;
-  const o = JSON.parse(autoBak.snap); S.feeders.length = 0; S.rows.length = 0;
-  o.f.forEach(f => S.feeders.push(f)); o.r.forEach(r => S.rows.push(r));
+  if (!can('grp', 'edit')) { toast('لا تملك صلاحية تعديل المجاميع'); return; }
+  const at = new Map(autoBak.map((x, i) => [x.u, i])), row = new Map(S.feeders.map((f, i) => [f, S.rows[i]]));
+  S.feeders.forEach(f => { const x = autoBak[at.get(f.uid)]; if (!x) return; f.g = x.g; f.oc = x.oc; if (x.ord == null) delete f.ord; else f.ord = x.ord; });
+  // تداخل عُدّل بعد التوزيع يبقى في مجموعة واحدة
+  const G = new Map(), ch = new Set(S.feeders.filter(f => { const x = autoBak[at.get(f.uid)]; return !x || x.ov !== f.ov; }).map(f => f.ov));
+  S.feeders.forEach(f => { if (f.ov == null || !ch.has(f.ov)) return; if (G.has(f.ov)) f.g = G.get(f.ov); else G.set(f.ov, f.g); });
+  const L = S.feeders.map((f, i) => [f, at.has(f.uid) ? at.get(f.uid) : 1e6 + i]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  S.feeders.splice(0, L.length, ...L); S.rows.splice(0, L.length, ...L.map(f => row.get(f)));
   autoBak = null; afOv = []; undoStack = []; redoStack = [];
   buildTable(); refresh(); renderGrp(); toast('تم التراجع عن التوزيع');
 }
@@ -4085,7 +4128,7 @@ function updateGrpCards() {
       `<div class="gp">${S.periods.map((p, k) => `<div>${esc(p[0])}: ${gLoadP(g, k).toFixed(1)}</div>`).join('')}</div></div>`;
   }
   box.innerHTML = html;
-  $('#gavg').innerHTML = `معدل حمل المجموعة: <b>${avg.toFixed(2)}</b> MW — الأعلى: <b>${Math.max(...loads.slice(1)).toFixed(2)}</b> — الأدنى: <b>${Math.min(...loads.slice(1)).toFixed(2)}</b>`;
+  $('#gavg').innerHTML = `معدل حمل المجموعة: <b>${avg.toFixed(2)}</b> MW — الأعلى: <b>${Math.max(...loads.slice(1)).toFixed(2)}</b> — الأدنى: <b>${Math.min(...loads.slice(1)).toFixed(2)}</b>` + gtHtml();
   document.querySelectorAll('#p-grp input[data-fp]').forEach(inp => {
     if (inp.value === '') { const [i, k] = inp.dataset.fp.split(':'); inp.placeholder = ((+S.feeders[+i].load || 0) * S.periods[+k][1]).toFixed(2); }
   });
