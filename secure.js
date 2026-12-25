@@ -74,4 +74,4 @@ function register(isMain) {
   // تغيير اسم المستخدم ينقل رمزه وبصمته معه
   on('acc:rename', false, (a, b) => { const ka = key(a), kb = key(b); if (ka === kb) return true; if (has(rem.get().u, ka)) change(rem, x => { x.u[kb] = x.u[ka]; delete x.u[ka]; x.hold = x.hold.map(k => k === ka ? kb : k); }); if (has(link.get().links, ka)) change(link, x => { x.links[kb] = x.links[ka]; delete x.links[ka]; if (x.cur === ka) x.cur = kb; }); if (has(old.get().users, ka)) change(old, x => { x.users[kb] = x.users[ka]; delete x.users[ka]; }); return true; });
 }
-module.exports = { register, remHold };
+module.exports = { register, remHold, sealed };

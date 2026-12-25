@@ -4,6 +4,7 @@ const { pathToFileURL } = require('url');
 const fs = require('fs');
 const gdrive = require('./gdrive.js');
 const secure = require('./secure.js');
+const lan = require('./lan.js');
 
 const profile = require('./profile.js');
 const update = require('./update.js');
@@ -65,8 +66,8 @@ function createWindow() {
   win.on('closed', () => { win = null; closeOthers(); });   // إغلاق النافذة الرئيسية ينهي البرنامج، فلا تبقى نافذة بصلاحية من أغلقها
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-app.whenReady().then(() => { if (!primary || !dataReady()) return; gdrive.register(); secure.register(isMain); update.register((c, d) => { if (win && !win.isDestroyed()) win.webContents.send(c, d); }); createWindow(); });
-app.on('window-all-closed', () => app.quit());
+app.whenReady().then(() => { if (!primary || !dataReady()) return; gdrive.register(); secure.register(isMain); lan.register(isMain, (c, a, b) => { if (win && !win.isDestroyed()) win.webContents.send(c, a, b); }, secure.sealed); update.register((c, d) => { if (win && !win.isDestroyed()) win.webContents.send(c, d); }); createWindow(); });
+app.on('window-all-closed', () => { lan.stop(); app.quit(); });
 
 /* نسخ الملفات إلى مجلد يختاره المستخدم (مثلاً مجلد Google Drive المزامن) */
 const cfgFile = () => path.join(app.getPath('userData'), 'cloud-folder.json');

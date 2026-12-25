@@ -21,6 +21,7 @@
       "preload.js",
       "gdrive.js",
       "secure.js",
+      "lan.js",
       "prompt.html",
       "prompt-preload.js",
       "app.html",
