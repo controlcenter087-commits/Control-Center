@@ -1,9 +1,9 @@
 {
- "v": "1.7.8",
+ "v": "1.7.9",
  "el": "45",
- "size": 2444514,
- "sha": "92eaa28cb6f5040deed13d0d3d8e35d844f288775e2d04a9401c43faa3fa6173",
- "file": "app-1.7.8.asar",
- "n": "إعدادات المطور، والربط المباشر عبر الشبكة المحلية، وصلاحيات المدير وكلمات المرور من الأونلاين",
- "sig": "47hZM/zAj8SUP0LhY0HkXvFNUmnCFiYeTWS7kcKVOp8JtZbyd7iBc7S6GRJEcgV7zapumm7FH9FgenwWogcqAw=="
+ "size": 2443326,
+ "sha": "2c60d3c6d77f10686f4842d88be8473fc04c89c7f4e506465fa3ff9ad1589b0f",
+ "file": "app-1.7.9.asar",
+ "n": "شريط ربط مختصر في الصفحة الرئيسية: ONLINE وعلامة واي فاي أو إنترنت",
+ "sig": "zhdci5+c9vvDM0jUJD+R3ErxFycETH88ZDKTHPN/an+F/28YFeQaP8ZwGhKlTLPjCDVHEuapUVWLnxt9BgrRDA=="
 }
