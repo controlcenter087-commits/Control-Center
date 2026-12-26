@@ -2598,6 +2598,25 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 
 .lxf{stroke:#d9f3ff;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1.5 14.5;animation:lxfl 2.6s steps(26) infinite}@keyframes lxfl{to{stroke-dashoffset:-32}}#p-tree svg .tnd.tdim{opacity:1}#p-tree svg [data-tr]{cursor:pointer}#p-tree #tai-d optgroup{color:inherit;background:inherit}
 @media(prefers-reduced-motion:reduce){.lxf{animation:none}}
+#p-geo{padding:0!important;overflow:hidden!important}body.solo:has(#p-geo #geo) #pbtn{display:none!important}body.treewin #geo{height:100vh}
+#geo{--bg:#eef2f7;--cd:#fffffff5;--ink:#14233a;--mu:#5b6b82;--ln:#d5deea;--ac:#0b63ce;--on:#fff;--hv:#e8f0fb;position:relative;height:100%;min-height:420px;overflow:hidden;background:var(--bg);color:var(--ink);direction:rtl;text-align:right;font-size:14px;font-weight:500;line-height:1.45}
+#geo[data-k="1"]{--bg:#0c1524;--cd:#142036f5;--ink:#edf3fb;--mu:#9fb1c9;--ln:#25364f;--ac:#5cb3ff;--on:#06182c;--hv:#1d2e4a}
+#geo button,#geo input,#geo select{font:inherit;color:inherit}#geo button{cursor:pointer}#geo :is(button,input,select,canvas):focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+#geo canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#geo canvas.pt{cursor:pointer}#geo canvas.gr{cursor:grabbing}#geo canvas.cr{cursor:crosshair}
+#geo .gc{background:var(--cd);border:1px solid var(--ln);border-radius:14px;box-shadow:0 6px 22px #0b1b3326}
+#geo-p{position:absolute;top:14px;right:14px;width:310px;max-height:calc(100% - 28px);display:flex;flex-direction:column;overflow:hidden}
+#geo header{padding:12px 16px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}#geo h2{margin:0;padding:0;border:0;font-size:18px;font-weight:700;color:inherit}#geo small,#geo .sb{color:var(--mu);font-weight:500}#geo header small{font-size:12.5px}
+#geo #geo-q{margin:0 14px 8px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:transparent}#geo-q::placeholder{color:var(--mu)}
+#geo-l{overflow:auto;min-height:0;padding:0 8px 8px;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}#geo-l p{margin:8px;color:var(--mu)}
+#geo .i{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:9px;background:none;text-align:right}#geo .i:hover,#geo .ln:hover,#geo .sg button:hover,#geo-z button:hover{background:var(--hv)}#geo .i u{width:11px;height:11px;border-radius:50%;flex:none}#geo .i span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}#geo .i b{direction:ltr;font-weight:700}#geo .i em{font-style:normal;color:var(--mu)}#geo .w{color:#dd6200}#geo[data-k="1"] .w{color:#ff9d55}
+#geo .bk,#geo .ln{border:0;background:none;color:var(--ac);font-weight:600;padding:6px 8px;border-radius:8px;text-align:right}#geo .dt{padding:2px 8px 10px}#geo h3{margin:4px 0 0;padding:0;border:0;background:none;text-align:right;font-size:20px;font-weight:700;color:inherit}#geo .n{font-size:32px;font-weight:700;direction:ltr;text-align:right;line-height:1.25;margin-top:4px}#geo .n small{font-size:15px}
+#geo .br{height:8px;border-radius:5px;background:var(--ln);overflow:hidden;margin:4px 0}#geo .br i{display:block;height:100%;border-radius:5px}#geo .g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:11px 0}#geo .g div{border:1px solid var(--ln);border-radius:10px;padding:6px 9px}#geo .g b{display:block;font-size:17px}#geo .g small{font-size:12.5px}#geo .hd{margin:10px 0 2px}#geo select{width:100%;padding:7px;border:1px solid var(--ln);border-radius:9px;background:var(--cd);margin:4px 0}#geo option{color:#14233a;background:#fff}
+#geo .rt div{display:flex;gap:10px;align-items:center;padding:3px 0;position:relative}#geo .rt u{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}#geo .rt div+div::before{content:"";position:absolute;right:5px;top:-8px;height:12px;width:2px;background:var(--ln)}
+#geo-tl{position:absolute;top:14px;left:14px;width:max-content;display:flex;flex-direction:column;gap:10px;align-items:flex-start}#geo .sg{display:flex;padding:4px;gap:2px}#geo .sg button{border:0;background:none;border-radius:10px;padding:6px 13px;white-space:nowrap;font-weight:600;color:var(--mu)}#geo .sg button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+#geo-o{padding:8px 12px;display:flex;flex-direction:column}#geo-o label{display:flex;gap:9px;align-items:center;padding:3px 0;cursor:pointer}#geo-o input{width:16px;height:16px;margin:0;accent-color:var(--ac)}#geo-o .ln{padding:4px 0}#geo .lg{color:var(--mu);font-size:13px;padding:0 25px 4px 0}#geo .lg span{display:flex;gap:8px;align-items:center}#geo .lg i{width:18px;height:4px;border-radius:3px}
+#geo-a{position:absolute;bottom:14px;left:calc(50% - 160px);transform:translateX(-50%);max-width:calc(100% - 420px);overflow:auto;scrollbar-width:none}#geo-z{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;overflow:hidden}#geo-z button{border:0;background:none;width:40px;height:38px;font-size:19px}#geo-z button+button{border-top:1px solid var(--ln)}
+#geo-t{position:absolute;pointer-events:none;display:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}#geo.em{display:grid;place-items:center}#geo.em .gc{padding:26px 30px;max-width:440px}#geo .pr{border:0;border-radius:10px;padding:10px 20px;background:var(--ac);color:var(--on);font-weight:700}
+@media(max-width:900px){#geo-p{width:250px;max-height:55%}#geo-o{display:none!important}#geo-a{left:60px;right:14px;transform:none;max-width:none}}
 .lvc{border:1px solid #8884;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.9}.lvk label{display:block;padding:6px 0}.lvs{margin:4px 22px;line-height:1.8}.lvg{color:#1b7a3d}.lvx{color:#c0392b}.lvw{overflow:auto;margin-top:8px}.lvt{border-collapse:collapse;width:100%}.lvt :is(th,td){border:1px solid #8884;padding:4px 8px;text-align:center}.lvt select{width:100%;min-width:300px}.lvf{font-size:.88em;opacity:.8;margin-top:3px}#lv-h{max-width:220px}#p-liv .srow{justify-content:flex-start;gap:12px}.lvt .m{font-weight:700}.lvt tr.old td{opacity:.55}.lvt tr.bad .z{color:#c0392b;font-weight:700}
 #gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
@@ -2671,6 +2690,7 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 <div id="p-dev" class="page"></div>
 <div id="p-liv" class="page"></div>
 <div id="p-lvb" class="page"></div>
+<div id="p-geo" class="page"></div>
 <div id="p-log" class="page">
  <div id="stnreq" style="display:none"></div>
  <div id="top">
@@ -4304,9 +4324,9 @@ function renderSum() {
   <tr style="background:#ddebf7"><td>المجموع</td><td>${totC}</td><td>${totL.toFixed(2)}</td><td></td><td>${hm(A.avgMin)}</td><td>${(A.avgMin / 14.4).toFixed(1)}%</td></tr></tbody></table>`;
   $('#p-sum').innerHTML = h;
 }
-const RENDER = { ntf: renderNtf, cht: renderCht, mnt: renderMnt, stg: renderStg, home: renderHome, set: renderSettings, usr: renderUsers, dev: renderDev, liv: renderLiv, lvb: renderLvb, per: renderPer, net: renderNet, tree: renderTreeAI, obs: renderObs, rem: renderRem, last: renderLast, sta: renderSta, rep: renderRep, lod: renderLod, hrs: renderHrs, grp: renderGrp, sum: renderSum, emg: renderEmg, brf: renderBrf, sma: renderSma };
+const RENDER = { ntf: renderNtf, cht: renderCht, mnt: renderMnt, stg: renderStg, home: renderHome, set: renderSettings, usr: renderUsers, dev: renderDev, liv: renderLiv, lvb: renderLvb, geo: renderGeo, per: renderPer, net: renderNet, tree: renderTreeAI, obs: renderObs, rem: renderRem, last: renderLast, sta: renderSta, rep: renderRep, lod: renderLod, hrs: renderHrs, grp: renderGrp, sum: renderSum, emg: renderEmg, brf: renderBrf, sma: renderSma };
 let curPage = 'log', skipRender = false;
-function renderActive() { if (curPage === 'log' || curPage === 'set' || curPage === 'usr' || curPage === 'cht' || curPage === 'dev' || curPage === 'liv' || curPage === 'lvb' || skipRender) return; if (curPage === 'grp') updateGrpCards(); else RENDER[curPage](); }
+function renderActive() { if (curPage === 'log' || curPage === 'set' || curPage === 'usr' || curPage === 'cht' || curPage === 'dev' || curPage === 'liv' || curPage === 'lvb' || curPage === 'geo' || skipRender) return; if (curPage === 'grp') updateGrpCards(); else RENDER[curPage](); }
 const LGS = ['lod', 'grp', 'stg'];
 function lgsBar(p) { const b = document.getElementById('lgsbar'); if (!b) return; const on = WIN.mode === 'pg' && WIN.t === 'lgs'; b.style.display = on ? '' : 'none'; if (!on) return; b.innerHTML = '<div class="row" style="justify-content:center;margin:6px 0">' + LGS.filter(k => can(k)).map(k => `<button class="btn${k === p ? ' act' : ''}" data-go="${k}">${esc((SECS.find(x => x[0] === k) || [])[1] || k)}</button>`).join(' ') + '</div>'; }
 function showPage(p) {
@@ -4323,7 +4343,7 @@ function showPage(p) {
   curPage = p;
   lgsBar(p);
   document.body.classList.toggle('home', p === 'home');
-  if (typeof SECS !== 'undefined') { const sc = SECS.find(x => x[0] === p); $('#bar h1').textContent = (WIN.t === 'lgs' && sc) ? '📈 الأحمال والمجاميع' : sc ? sc[2] + ' ' + sc[1] : p === 'tree' ? '🌳 شجرة التغذية' : p === 'obs' ? '👁️ مراقب المحطة' : p === 'rem' ? '⚡ إطفائات وحوادث 132KV' : p === 'brf' ? '📝 الموقف والتسليم' : p === 'sma' ? '💡 الاقتراحات والتحليل' : p === 'set' ? '⚙️ الإعدادات' : p === 'usr' ? '👥 الحسابات' : p === 'cht' ? '💬 المحادثات' : p === 'dev' ? '🛠️ إعدادات المطور' : p === 'liv' ? '📡 القراءات الحية' : p === 'lvb' ? '🖥️ اللوحة الحية' : brv('app'); }
+  if (typeof SECS !== 'undefined') { const sc = SECS.find(x => x[0] === p); $('#bar h1').textContent = (WIN.t === 'lgs' && sc) ? '📈 الأحمال والمجاميع' : sc ? sc[2] + ' ' + sc[1] : p === 'tree' ? '🌳 شجرة التغذية' : p === 'obs' ? '👁️ مراقب المحطة' : p === 'rem' ? '⚡ إطفائات وحوادث 132KV' : p === 'brf' ? '📝 الموقف والتسليم' : p === 'sma' ? '💡 الاقتراحات والتحليل' : p === 'set' ? '⚙️ الإعدادات' : p === 'usr' ? '👥 الحسابات' : p === 'cht' ? '💬 المحادثات' : p === 'dev' ? '🛠️ إعدادات المطور' : p === 'liv' ? '📡 القراءات الحية' : p === 'lvb' ? '🖥️ اللوحة الحية' : p === 'geo' ? '🗺️ الخريطة الإدارية' : brv('app'); }
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('act', t.dataset.p === p));
   document.querySelectorAll('.page').forEach(x => x.classList.toggle('act', x.id === 'p-' + p));
   if (p === 'grp') prevG = null;
@@ -7196,7 +7216,7 @@ function renderTreeAI() {
   host.innerHTML = `<div class="tai"><div class="tai-top"><span class="tai-logo">⚡ شجرة التغذية الذكية</span><span class="tai-pill tai-live">مباشر</span><span class="tai-pill">الفترة <b>${taiEsc((S.periods[S.period] || [''])[0])}</b></span>${lvPill(D)}
    <select id="tai-d" title="التصميم">${taiOpts()}</select>
    <input id="tai-q" class="tai-search" placeholder="🔍 ابحث: محطة أو مغذي ثم Enter" value="${taiEsc(TAI.q)}">
-   <span class="tai-tools"><button class="tai-btn" data-ta="zin" title="تكبير (+)">＋</button><button class="tai-btn" data-ta="zout" title="تصغير (−)">－</button><button class="tai-btn" data-ta="fit" title="ملاءمة الشاشة (0)">⤢</button><button class="tai-btn" data-ta="np" title="إظهار/إخفاء اللوحات">${TAI.np ? '◧ اللوحات' : '▣ ملء الرسم'}</button><button class="tai-btn${TAI.tn ? ' p' : ''}" data-ta="tn" aria-pressed="${!!TAI.tn}" title="عند الضغط على مصدر أو خط أو محطة أو مغذٍ يضيء ما يتغذى منه وطريقه إلى المصدر">🔦 تتبع</button>${TAI.tr ? '<button class="tai-btn" data-ta="clr" title="إنهاء التتبع (Esc)">✕ إنهاء التتبع</button>' : ''}${TAI.prev ? '<button class="tai-btn p" data-ta="back" title="رجوع للتصميم السابق">↩ رجوع</button>' : ''}${(WIN.mode === 'pg' && WIN.t === 'tree') ? '<button class="tai-btn" data-ta="fs" title="ملء الشاشة (F11)">⛶</button>' : '<button class="tai-btn" data-ta="pop" title="فتح في نافذة مستقلة">🖥</button>'}</span>
+   <span class="tai-tools">${lvOk() ? '<button class="tai-btn" data-geo="open" title="محطات ومسارات المغذيات، في نافذة مستقلة">🗺️ الخريطة</button>' : ''}<button class="tai-btn" data-ta="zin" title="تكبير (+)">＋</button><button class="tai-btn" data-ta="zout" title="تصغير (−)">－</button><button class="tai-btn" data-ta="fit" title="ملاءمة الشاشة (0)">⤢</button><button class="tai-btn" data-ta="np" title="إظهار/إخفاء اللوحات">${TAI.np ? '◧ اللوحات' : '▣ ملء الرسم'}</button><button class="tai-btn${TAI.tn ? ' p' : ''}" data-ta="tn" aria-pressed="${!!TAI.tn}" title="عند الضغط على مصدر أو خط أو محطة أو مغذٍ يضيء ما يتغذى منه وطريقه إلى المصدر">🔦 تتبع</button>${TAI.tr ? '<button class="tai-btn" data-ta="clr" title="إنهاء التتبع (Esc)">✕ إنهاء التتبع</button>' : ''}${TAI.prev ? '<button class="tai-btn p" data-ta="back" title="رجوع للتصميم السابق">↩ رجوع</button>' : ''}${(WIN.mode === 'pg' && WIN.t === 'tree') ? '<button class="tai-btn" data-ta="fs" title="ملء الشاشة (F11)">⛶</button>' : '<button class="tai-btn" data-ta="pop" title="فتح في نافذة مستقلة">🖥</button>'}</span>
    <div class="tai-k">${kp.map(([v, t]) => `<div class="tai-kpi"><b>${v}</b><span>${t}</span></div>`).join('')}</div></div>
    <div class="tai-main${TAI.np ? ' np' : ''}"><svg id="tai-svg"></svg><div id="tai-tip" class="tai-tip"></div><div class="tai-ai"><h4>🤖 المساعد الذكي — قراءة الشبكة الآن</h4>${taiInsights(D).map(([c, i, t]) => `<div class="it"><i class="${c}">${i}</i><span>${t}</span></div>`).join('')}</div><div class="tai-det" id="tai-det"></div></div></div>`;
   const svg = $('#tai-svg'), r = svg.getBoundingClientRect(), W = Math.max(900, r.width), H = Math.max(520, r.height);
@@ -7978,7 +7998,7 @@ function evGuard(n, e) {
 /* الصفحات والنوافذ: من يحق له فتحها */
 function pageOk(p) {
   if (!CU) return false;
-  if (p === 'home' || p === 'set') return true; if (p === 'usr') return !!CU.admin; if (p === 'dev') return dvOk(); if (p === 'liv' || p === 'lvb') return lvOk(); if (dvMine()[p] === 'none') return false; if (p === 'cht') return can('ntf'); if (p === 'sta') return false;
+  if (p === 'home' || p === 'set') return true; if (p === 'usr') return !!CU.admin; if (p === 'dev') return dvOk(); if (p === 'liv' || p === 'lvb' || p === 'geo') return lvOk(); if (dvMine()[p] === 'none') return false; if (p === 'cht') return can('ntf'); if (p === 'sta') return false;
   return p === 'lgs' ? LGS.some(k => can(k)) : p === 'sma' ? smTabs().length > 0 : p === 'last' || p === 'brf' ? can('log') : can(p);
 }
 const winOk = (kind, t) => kind === 'pg' ? pageOk(t) : kind === 'arc' ? can('log', 'edit') && !dvBtn('days') : kind === 'log' || kind === 'cards' ? can('log') : kind === 'm132' ? can('rem') : can(kind);
@@ -8324,7 +8344,7 @@ function openWin(kind, tkey) {
   if (inFrame) { try { parent.postMessage({ openWin: [kind, tkey] }, '*'); } catch (e) { } return; }
   const base = location.href.split('#')[0];
   if (kind === 'ntf') tabOpen('ntf', '🔔', 'التبليغات', f => { f.src = base + '#win=ntf'; });
-  else if (kind === 'pg') { const sc = (typeof SECS !== 'undefined' && SECS.find(z => z[0] === tkey)); const ti = tkey === 'lgs' ? 'الأحمال والمجاميع' : sc ? sc[1] : tkey === 'set' ? 'الإعدادات' : tkey === 'obs' ? 'مراقب المحطة' : tkey === 'rem' ? 'إطفائات وحوادث 132KV' : tkey === 'brf' ? 'الموقف والتسليم' : tkey === 'sma' ? 'اقتراحات وتحليل' : tkey === 'usr' ? 'الحسابات' : tkey === 'dev' ? 'إعدادات المطور' : tkey === 'liv' ? 'القراءات الحية' : tkey === 'lvb' ? 'اللوحة الحية' : tkey === 'cht' ? 'المحادثات' : tkey; const ic = tkey === 'lgs' ? '📈' : sc ? sc[2] : tkey === 'set' ? '⚙️' : tkey === 'obs' ? '👁️' : tkey === 'rem' ? '⚡' : tkey === 'brf' ? '📝' : tkey === 'sma' ? '💡' : tkey === 'cht' ? '💬' : tkey === 'dev' ? '🛠️' : tkey === 'liv' ? '📡' : tkey === 'lvb' ? '🖥️' : '👥'; tabOpen('pg_' + tkey, ic, ti, f => { f.src = base + '#win=pg&t=' + encodeURIComponent(tkey); }); }
+  else if (kind === 'pg') { const sc = (typeof SECS !== 'undefined' && SECS.find(z => z[0] === tkey)); const ti = tkey === 'lgs' ? 'الأحمال والمجاميع' : sc ? sc[1] : tkey === 'set' ? 'الإعدادات' : tkey === 'obs' ? 'مراقب المحطة' : tkey === 'rem' ? 'إطفائات وحوادث 132KV' : tkey === 'brf' ? 'الموقف والتسليم' : tkey === 'sma' ? 'اقتراحات وتحليل' : tkey === 'usr' ? 'الحسابات' : tkey === 'dev' ? 'إعدادات المطور' : tkey === 'liv' ? 'القراءات الحية' : tkey === 'lvb' ? 'اللوحة الحية' : tkey === 'geo' ? 'الخريطة الإدارية' : tkey === 'cht' ? 'المحادثات' : tkey; const ic = tkey === 'lgs' ? '📈' : sc ? sc[2] : tkey === 'set' ? '⚙️' : tkey === 'obs' ? '👁️' : tkey === 'rem' ? '⚡' : tkey === 'brf' ? '📝' : tkey === 'sma' ? '💡' : tkey === 'cht' ? '💬' : tkey === 'dev' ? '🛠️' : tkey === 'liv' ? '📡' : tkey === 'lvb' ? '🖥️' : tkey === 'geo' ? '🗺️' : '👥'; tabOpen('pg_' + tkey, ic, ti, f => { f.src = base + '#win=pg&t=' + encodeURIComponent(tkey); }); }
   else if (kind === 'mnt') tabOpen('mnt', '🔧', 'صيانات وحوادث 11KV', f => { f.src = base + '#win=mnt'; });
   else if (kind === 'm132') { const had = TABS.find(y => y.id === 'pg_rem'); tabOpen('pg_rem', '⚡', 'إطفائات وحوادث 132KV', f => { f.src = base + '#win=pg&t=rem&k=132'; }); if (had) { try { had.f.contentWindow.postMessage({ remTab: 'm' }, '*'); } catch (e) { } } }
   else if (kind === 'm33') tabOpen('m33', '🏭', 'صيانات وحوادث 33KV', f => { f.src = base + '#win=mnt&k=33'; });
@@ -9169,6 +9189,236 @@ setInterval(() => {
   else if (curPage === 'tree') lvTreeTo();
 }, 1000);
 
+/* ---------- قراءة ملف الخريطة KML ----------
+   يُقرأ من ملف يختاره المستخدم ويُحفظ على هذه الحاسبة وحدها. لا إحداثيات داخل البرنامج.
+   الناتج: f مسارات مغذيات 11 (d المسار كاملاً، m خطه الرئيسي)، l خطوط 33، t محولات التوزيع [س، ص، kVA، رقم المسار]، a محطات 33/11، b محطات 132. الوحدة كيلومتر */
+const geoNz = s => String(s).replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+const geoSk = s => geoNz(s).replace(/\d+\s*\/\s*\d+(\s*\/\s*\d+)?|[مج][حج]طه|كف|كي في|kv/gi, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/(^|\s)ال/g, '$1').replace(/\s+/g, ' ').trim();
+/* مفتاح اسم المغذي: يتجاهل ال التعريف وكلمات مثل مغذي وحي، ويبقي الرقم في آخره */
+const geoFk = s => { s = geoSk(s).replace(/قدسيه/g, 'قادسيه').replace(/(^|\s)قادسه(?=\s|$)/g, '$1قادسيه').replace(/(^|\s)(مغذي|مشروع|حي|قريه)(?=\s|$)/g, '$1'); const m = s.match(/\d+/g) || []; return s.replace(/\d+/g, '').replace(/(^|\s)(ابو |ابي |ابو|بو )/g, '$1بو').replace(/\s/g, '') + m.sort().join(''); };
+const geoCl = n => String(n).replace(/<Null>/gi, '').replace(/ـ+/g, '').replace(/[مج][حج]طة\s*/g, '').replace(/ال7كيلو/, 'الكيلو 7').replace(/\s*(33|132)\s*\/\s*\d+(\/\d+)?\s*(كف)?/g, '').trim();
+function geoSim(p, e) {   // حذف النقاط التي لا تغيّر شكل الخط
+  if (p.length < 3) return p; const keep = new Uint8Array(p.length); keep[0] = keep[p.length - 1] = 1; const st = [[0, p.length - 1]];
+  while (st.length) { const [a, b] = st.pop(), A = p[a], B = p[b], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy); let m = 0, i = 0; for (let j = a + 1; j < b; j++) { const d = L > 1e-6 ? Math.abs(dy * (p[j][0] - A[0]) - dx * (p[j][1] - A[1])) / L : Math.hypot(p[j][0] - A[0], p[j][1] - A[1]); if (d > m) { m = d; i = j; } } if (m > e) { keep[i] = 1; st.push([a, i], [i, b]); } }
+  return p.filter((q, i) => keep[i]);
+}
+/* الخط الرئيسي: أطول طريق متصل بين طرفين من أطراف المغذي */
+function geoTrunk(D) {
+  const N = [], E = [], g = new Map(), id = q => { const x = Math.round(q[0] / .02), y = Math.round(q[1] / .02); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = g.get((x + i) + ',' + (y + j)); if (k != null && Math.hypot(N[k][0] - q[0], N[k][1] - q[1]) < .02) return k; } g.set(x + ',' + y, N.length); N.push(q); E.push([]); return N.length - 1; };
+  const add = (a, b) => { if (a === b) return; const w = Math.hypot(N[a][0] - N[b][0], N[a][1] - N[b][1]); E[a].push([b, w]); E[b].push([a, w]); }, ends = [];
+  D.forEach(L => { let a = null; L.forEach(q => { const b = id(q); if (a != null) add(a, b); a = b; }); ends.push(id(L[0]), a); });
+  /* طرف لا يلامس غيره تماماً يوصل بأقرب نقطة ضمن 60 متراً */
+  ends.forEach(a => { if (E[a].length > 1) return; let m = .06, k = -1; for (let i = 0; i < N.length; i++) { if (i === a || E[a].some(e => e[0] === i)) continue; const d = Math.hypot(N[i][0] - N[a][0], N[i][1] - N[a][1]); if (d < m) { m = d; k = i; } } if (k >= 0) add(a, k); });
+  const far = s => { const d = new Map([[s, 0]]), f = new Map(), H = [[0, s]]; let b = s; while (H.length) { let m = 0; for (let i = 1; i < H.length; i++) if (H[i][0] < H[m][0]) m = i; const [w, a] = H[m]; H[m] = H[H.length - 1]; H.pop(); if (w > d.get(a)) continue; if (w > d.get(b)) b = a; E[a].forEach(([c, x]) => { if (w + x < (d.get(c) ?? 1e9)) { d.set(c, w + x); f.set(c, a); H.push([w + x, c]); } }); } return { b, d, f }; };
+  let best = null; const seen = new Set(); N.forEach((q, i) => { if (seen.has(i)) return; const a = far(i); a.d.forEach((v, k) => seen.add(k)); const c = far(a.b); if (!best || c.d.get(c.b) > best.d.get(best.b)) best = c; });
+  if (!best) return []; const P = []; for (let k = best.b; k != null; k = best.f.get(k)) P.push(N[k]); return P;
+}
+function geoParse(s) {
+  const dec = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(n)).replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+  const K = { substation33_11kv: [], substation132kv: [], Feeders33KV: [], Feeders11KV: [], Transformers33: [] }, KN = Object.keys(K), dup = new Set(), st = [], re = /<(\/?)(Folder|Document|Placemark)\b[^>]*>/g; let m;
+  while ((m = re.exec(s))) {
+    if (m[1]) { st.pop(); continue; } const at = re.lastIndex, h = /^\s*<name>([^<]*)<\/name>/.exec(s.slice(at, at + 400)), n = h ? dec(h[1]).trim() : '';
+    if (m[2] === 'Placemark') {
+      const e = s.indexOf('</Placemark>', at), k = st.reduce((a, x) => KN.find(q => x.includes(q)) || a, '');
+      if (k && e > 0) {
+        const b = s.slice(at, e), d = /<description>([\s\S]*?)<\/description>/.exec(b), A = {}, G = []; let x;
+        if (d) { const T = []; const r = /<td[^>]*>((?:(?!<td)[\s\S])*?)<\/td>/g; const q = d[1].includes('<td') ? d[1] : dec(d[1]); while ((x = r.exec(q))) T.push(dec(x[1].replace(/<[^>]+>/g, '')).trim()); for (let i = 1; i + 1 < T.length; i += 2) A[T[i]] = T[i + 1]; }
+        const r = /<coordinates>([^<]*)<\/coordinates>/g; while ((x = r.exec(b))) { const c = x[1].trim().split(/\s+/).map(v => v.split(',').slice(0, 2).map(Number)).filter(v => v.length === 2 && v.every(isFinite)); if (c.length) G.push(c); }
+        const y = G.length && k + n + G.length + G[0].join(' ');   // الملف قد يحوي الطبقة نفسها مرتين
+        if (G.length && !dup.has(y)) { dup.add(y); K[k].push({ n, a: A, g: G }); }
+      }
+    }
+    st.push(n);
+  }
+  if (!K.Feeders11KV.length) return null;
+  const all = K.Feeders11KV.flatMap(o => o.g.map(g => g[0])), mid = i => all.map(p => p[i]).sort((a, b) => a - b)[all.length >> 1], o0 = Math.round(mid(0) * 10) / 10, o1 = Math.round(mid(1) * 10) / 10, kx = 111.32 * Math.cos(o1 * Math.PI / 180);
+  const X = p => [(p[0] - o0) * kx, (o1 - p[1]) * 110.9], R = p => p.map(q => [Math.round(q[0] * 1000) / 1000, Math.round(q[1] * 1000) / 1000]), cen = o => { const p = o.g.flat(); return R([X([p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length])])[0]; };
+  const F = new Map(); K.Feeders11KV.forEach(o => { const n = o.a.feeder_name || o.n, sb = o.a.sub_name || '', k = geoFk(n) + '|' + geoSk(sb); if (!F.has(k)) F.set(k, { k, n: geoCl(n), s: geoCl(sb), d: [] }); o.g.forEach(g => { if (g.length > 1) F.get(k).d.push(g.map(X)); }); });
+  const f = [...F.values()].filter(x => x.d.length), ln = p => p.reduce((a, q, i) => i ? a + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0), by = new Map(), pts = f.map(x => x.d.flat()); f.forEach((x, i) => { const k = x.k.split('|')[0]; by.has(k) ? by.get(k).push(i) : by.set(k, [i]); });
+  const t = K.Transformers33.map(o => { const p = cen(o), kva = +String(o.a.transformer_size || '').replace(/\D/g, '') || 0; let b = .4, u = -1; (by.get(geoFk(o.a.feeder_name || o.n)) || []).forEach(i => pts[i].forEach(q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < b) { b = d; u = i; } })); return [p[0], p[1], kva < 5000 ? kva : 0, u]; });
+  f.forEach(x => { x.km = Math.round(x.d.reduce((a, L) => a + ln(L), 0) * 10) / 10; x.m = R(geoSim(geoTrunk(x.d), .012)); x.d = x.d.map(L => R(geoSim(L, .004))); });
+  const S1 = (L, z) => L.map(o => ({ n: geoCl(o.a.sub_name || o.n), p: cen(o), ...(z ? { mva: o.a.capacity_MVA || '' } : {}) })).filter(x => x.n && !/kv/i.test(x.n)), b = new Map(); S1(K.substation132kv).forEach(x => { const n = x.n.replace(/\s*(المتنقلة|متنقلة)\s*\d*/g, ' ').replace(/\s*\d+$/, '').trim(); if (n && !b.has(n)) b.set(n, { n, p: x.p }); });
+  return { v: 1, f, t, l: K.Feeders33KV.map(o => ({ n: geoCl(o.n), d: o.g.filter(g => g.length > 1).map(g => R(geoSim(g.map(X), .004))) })).filter(x => x.d.length), a: S1(K.substation33_11kv, 1), b: [...b.values()] };
+}
+/* ---------- صفحة «الخريطة الإدارية» ----------
+   محطات ومسارات من ملف KML على هذه الحاسبة، والأحمال من بيانات شجرة التغذية نفسها (القراءة الحية حيث وُجدت). للعرض فقط: لا تكتب في بيانات الشبكة.
+   كي لا تزدحم: من بعيد تظهر منطقة كل محطة والخط الرئيسي لكل مغذٍ، والتفرعات عند التقريب أو عند اختيار محطة أو مغذٍ */
+const GEOK = 'feederApp.geo.v1', GEO = { m: null, x: null, v: { x: 0, y: 0, z: 40 }, sel: null, hov: null, dirty: true, hit: [], sig: '' };
+const GEO_L = [{ n: 'نهارية', bg: '#eef2f7', off: '#a9b7c9', zo: '#b9c5d4', cas: '#ffffff', l3: '#4a5a75', tx: '#14233a', card: '#ffffff', h: '#fff1d6', ht: '#7d4300', dot: '#7d8da4', za: .26, pal: ['#1769d6', '#cf5a14', '#0f8a5f', '#b8329a', '#9a6b00', '#0c86a1', '#7446cf', '#c5364a'] },
+{ n: 'ليلية', bg: '#0c1524', off: '#40536f', zo: '#2b3b53', cas: '#0c1524', l3: '#b9c8e0', tx: '#edf3fb', card: '#1a2942', h: '#3b2b0d', ht: '#ffd591', dot: '#6a7f9f', za: .3, pal: ['#5aa9ff', '#ff9a5c', '#3fcf9a', '#f07ccf', '#e5b93c', '#45c6de', '#b096ff', '#ff8390'] }];
+const GEO_C = [['#16a06a', 'أقل من 80%'], ['#e09b0a', '80% فأكثر'], ['#d93d56', '95% فأكثر'], ['#f07a1c', 'يخالف السجل']];
+/* أسماء محطات البرنامج كما تأتي في ملف الخريطة */
+const GEO_AL = { 'صوفيه': ['شرق رمادي', 'متنقله شرق رمادي'], 'جويبه': ['بوشبيل'], 'حوز': ['جنوب رمادي', 'اسكان'], 'كيلو 7': ['كيلو 7', '7كيلو', '7 كيلو', 'غرب رمادي', 'سبعه كيلو'], 'جزيره ثانويه': ['جزيره رمادي', 'جرايشي', 'جزيره متنقله'], 'حامضيه': ['جرايشي', 'جزيره'], 'زنكوره ثانويه': ['زنكوره', 'امام ويس'], 'جامعه': ['قادسيه', 'ورار'], 'شباب متنقله 1': ['ورار', 'رمادي متنقله'], 'هيت': ['هيت وطنيه'], 'مشتل': ['مشتل', 'هيت'], 'شهيد لطيف': ['شهيد', 'شهد'], 'خالديه متنقله': ['خالديه', 'حالديه'], 'حبانيه سكك': ['حبانيه', 'جبانيه'], 'ملاحمه متنقله': ['ملاحمه'], 'ورار': ['ورار', 'رمادي متنقله', 'متنقلات رمادي'], 'محمدي متنقله': ['محمدي', 'ابوطيبان'], 'كبيسه متنقله': ['كبيسه'], 'وفاء متنقله': ['وفاء'], 'قادسيه': ['قادسيه', 'قدسيه'], 'جزيره خالديه': ['جزيره خالديه'] };
+/* موقع المحطة نفسها: الاسم المطابق، أو هذه */
+const GEO_AS = { 'جويبه': 'بوشبيل', 'كبيسه متنقله': 'كبيسه ثانويه', 'خالديه متنقله': 'خالديه', 'ملاحمه متنقله': 'ملاحمه', 'جزيره خالديه': 'جزيره خالديه متنقله', 'حبانيه سكك': 'حبانيه' };
+const geoGet = () => { let d = {}; try { d = JSON.parse(localStorage.getItem(GEOK)) || {}; } catch (e) { } const o = x => x && typeof x === 'object' ? x : {}; return { k: d.k ? 1 : 0, by: d.by ? 1 : 0, zn: d.zn === 0 ? 0 : 1, l3: d.l3 === 0 ? 0 : 1, all: d.all ? 1 : 0, off: d.off === 0 ? 0 : 1, tr: d.tr ? 1 : 0, f: o(d.f), p: o(d.p) }; };
+const geoSet = f => { const d = geoGet(); f(d); localStorage.setItem(GEOK, JSON.stringify(d)); GEO.o = d; };
+function geoLoad() { let m = null; try { m = JSON.parse(LVF.map()); } catch (e) { } GEO.m = m && m.v === 1 && Array.isArray(m.f) ? m : null; GEO.x = null; }
+const geoPath = (d, r) => { const p = new Path2D(); d.forEach(l => { l.forEach((q, i) => { if (!i) p.moveTo(q[0], q[1]); else if (!r || i === l.length - 1) p.lineTo(q[0], q[1]); else { const a = l[i - 1], b = l[i + 1]; p.arcTo(q[0], q[1], b[0], b[1], Math.min(r, Math.hypot(q[0] - a[0], q[1] - a[1]) / 2, Math.hypot(q[0] - b[0], q[1] - b[1]) / 2)); } }); if (l.length === 1) p.lineTo(l[0][0] + .001, l[0][1]); }); return p; };
+const geoBox = L => L.reduce((a, q) => [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[2], q[0]), Math.max(a[3], q[1])], [1e9, 1e9, -1e9, -1e9]), geoD = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const geoLev = (a, b) => { let r = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(q[j - 1] + 1, r[j] + 1, r[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); r = q; } return 1 - r[b.length] / Math.max(a.length, b.length, 1); };
+/* ربط مسارات الملف بمغذيات البرنامج بالاسم والمحطة، وما ربطه المستخدم بيده يسبق */
+function geoLink() {
+  const M = GEO.m, o = GEO.o = geoGet(), by = new Map(), at = new Map(M.f.map((x, i) => [x.k, i])), R = new Map(), used = new Set(), sk = S.stations.map(s => geoSk(s.name)), dg = s => s.replace(/\D/g, '');
+  M.f.forEach((x, i) => { const k = x.k.split('|')[0]; if (k) by.has(k) ? by.get(k).push(i) : by.set(k, [i]); }); const cen = i => { const b = geoBox(M.f[i].m); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
+  const put = (u, L) => { L = L.filter(i => !used.has(i)); if (L.length) { L.forEach(i => used.add(i)); R.set(u, L); } };
+  const no = new Set(); Object.entries(o.f).forEach(([k, u]) => { const i = at.get(k); if (i == null) return; if (u) { used.add(i); R.set(+u, (R.get(+u) || []).concat(i)); } else no.add(i); });
+  const F = S.feeders.filter(f => !R.has(f.uid)), pass = near => F.forEach(f => {
+    if (R.has(f.uid)) return; const k = geoFk(f.n), al = GEO_AL[sk[f.s]] || [sk[f.s]]; if (!k) return; let L = by.get(k);
+    if (near) { if (L) return; const c = [...by.keys()].filter(q => dg(q) === dg(k)).map(q => [geoLev(q, k), q]).filter(q => q[0] >= .74).sort((a, b) => b[0] - a[0])[0]; L = c && by.get(c[1]); } if (!L) return;
+    L = L.filter(i => !no.has(i)); const A = L.filter(i => al.some(a => a && geoSk(M.f[i].s).includes(a))); if (A.length) put(f.uid, A); else if (!near && L.length && L.every(i => geoD(cen(i), cen(L[0])) < 7)) put(f.uid, L);
+  }); pass(0); pass(1);
+  const X = { f: new Map(), un: [], s: [], h: [], c: [] };
+  const mk = (I, u) => { const d = I.flatMap(i => M.f[i].d), m = I.map(i => M.f[i].m).filter(q => q.length > 1); return { u, I, n: M.f[I[0]].n, sn: M.f[I[0]].s, km: I.reduce((a, i) => a + M.f[i].km, 0), P: geoPath(d), T: geoPath(m, .12), m, b: geoBox(d.flat()), t: [] }; };
+  R.forEach((I, u) => X.f.set(u, mk(I, u))); M.f.forEach((x, i) => { if (!used.has(i)) X.un.push(mk([i], 0)); });
+  const own = new Map(); [...X.f.values(), ...X.un].forEach(x => x.I.forEach(i => own.set(i, x))); M.t.forEach(t => { const x = own.get(t[3]); if (x) x.t.push(t); }); X.f.forEach(x => { x.kva = x.t.reduce((a, t) => a + t[2], 0); const l = x.m.reduce((a, q) => q.length > (a ? a.length : 0) ? q : a, null); x.c = l ? l[l.length >> 1] : [0, 0]; });
+  /* المحطات: يدوياً، ثم بالاسم، ثم تقديراً من ملتقى بدايات مغذياتها */
+  S.stations.forEach((s, k) => { const id = s.id || s.name, A = n => M.a.find(a => geoSk(a.n) === n); let p = o.p[id], w = 0; if (!p) { const a = A(sk[k]) || A(GEO_AS[sk[k]]); p = a && a.p; w = 1; }
+    if (!p) { const E = []; S.feeders.forEach(f => { const x = f.s === k && X.f.get(f.uid); if (x) x.m.forEach(q => E.push([q[0], f.uid], [q[q.length - 1], f.uid])); }); let b = 1; E.forEach(e => { const n = new Set(E.filter(q => geoD(q[0], e[0]) < .25).map(q => q[1])).size; if (n > b) { b = n; p = e[0]; w = 2; } }); }
+    X.s[k] = p ? { p, w } : null; });
+  X.s.forEach((s, k) => { if (s && s.w === 2 && X.s.some((q, j) => q && j !== k && q.w < 2 && geoD(q.p, s.p) < .4)) X.s[k] = null; });   // المسارات القديمة تبدأ من محطة أخرى، فليس هذا موقعها
+  X.f.forEach((x, u) => { const f = S.feeders.find(q => q.uid === u), s = f && X.s[f.s]; x.s = f ? f.s : -1; x.m.forEach(q => { if (s && geoD(q[0], s.p) > geoD(q[q.length - 1], s.p)) q._r = 1; }); x.G = geoPath(x.m.map(q => q._r ? q.slice().reverse() : q)); });
+  M.b.forEach(b => { const k = geoSk(b.n); let i = S.lines.findIndex(l => geoSk(lxNm(l.name)) === k); if (i < 0) i = S.lines.findIndex(l => geoSk(l.name).startsWith(k + ' ')); X.h.push({ n: b.n, p: b.p, i: i < 0 ? -2 : i, ex: i >= 0 && geoSk(S.lines[i].name).replace(/\s*132.*$/, '') === k }); });
+  X.h = X.h.filter(h => h.ex || !X.h.some(q => q !== h && q.ex && (q.i === h.i || geoD(q.p, h.p) < .3)));
+  X.l = M.l.map(l => ({ n: l.n, k: geoSk(l.n), P: geoPath(l.d.map(q => geoSim(q, .02)), .15), b: geoBox(l.d.flat()) }));
+  /* ألوان المحطات: المتجاورة تأخذ ألواناً متباعدة */
+  const cs = S.stations.map((s, k) => { if (X.s[k]) return X.s[k].p; const F = [...X.f.values()].filter(x => x.s === k); return F.length ? [0, 1].map(i => F.reduce((a, x) => a + x.c[i], 0) / F.length) : null; }), z = []; cs.forEach((p, k) => { if (!p) { X.c[k] = k % 8; return; } let b = [-1, 0]; for (let c = 0; c < 8; c++) { const d = Math.min(1e6 - c, ...z.filter(q => q[1] === c).map(q => geoD(q[0], p))); if (d > b[0]) b = [d, c]; } X.c[k] = b[1]; z.push([p, b[1]]); });
+  X.free = M.a.filter(a => !X.s.some(s => s && geoD(s.p, a.p) < .3)); GEO.x = X;
+}
+/* الأحمال كما في شجرة التغذية */
+function geoData() {
+  const D = taiState(taiData()), q = lxData(D); GEO.live = D.live; GEO.q = q; GEO.D = D; const F = GEO.F = new Map(); q.X.forEach(s => s && s.F.forEach(f => { f.s = s.k; F.set(f.u, f); })); S.feeders.forEach(f => { if (!F.has(f.uid)) F.set(f.uid, { u: f.uid, n: f.n, g: f.g, s: f.s, on: false, mw: 0, p: 0, t: '' }); });
+  GEO.src = new Map(q.H.flatMap(h => h.K.map(s => [s.k, h]))); const g = JSON.stringify([D.live, q.X.map(s => s && [s.mw, s.F.map(f => [f.u, f.on, f.mw, f.bad, f.n])])]); if (g === GEO.sig) return false; GEO.sig = g; return true;
+}
+const geoP = () => GEO_L[GEO.o.k], geoS = k => GEO.q.X[k], geoSc = k => geoP().pal[(GEO.x.c[k] || 0) % 8], geoLc = f => GEO_C[f.bad ? 3 : f.p >= 95 ? 2 : f.p >= 80 ? 1 : 0][0], geoFc = f => !f.on && !f.bad ? geoP().off : GEO.o.by || f.bad ? geoLc(f) : geoSc(f.s), geoN = k => { const s = geoS(k); return s ? s.nm : lxNm(S.stations[k].name); };
+const geoIn = s => { const z = GEO.sel; return !z || (z.t === 'f' ? (GEO.F.get(z.i) || {}).s === s : z.t === 's' ? z.i === s : z.t === 'h' ? (GEO.src.get(s) || {}).i === z.i : true); };
+
+function renderGeo() {
+  const p = $('#p-geo'); if (!lvOk()) { p.innerHTML = ''; return; } const pop = WIN.mode === 'pg' && WIN.t === 'geo' && !(window.parent && window.parent !== window); if (pop) { document.body.classList.add('treewin'); document.title = 'الخريطة الإدارية'; }
+  if (!GEO.m) geoLoad(); GEO.o = geoGet();
+  if (!GEO.m) { p.innerHTML = '<div id="geo" class="em"><div class="gc"><h2>الخريطة الإدارية</h2><p>اختر ملف الخريطة بصيغة KML من هذه الحاسبة. يُقرأ ويُحفظ عليها وحدها، ولا يُرسل إلى أي مكان.</p><button class="pr" data-geo="file">اختيار ملف الخريطة</button><p id="geo-m" role="status"></p></div></div>'; return; }
+  p.innerHTML = `<div id="geo"><canvas id="geo-c" tabindex="0" aria-label="الخريطة"></canvas><section class="gc" id="geo-p"><header><h2>الخريطة الإدارية</h2><small id="geo-at"></small></header><input id="geo-q" placeholder="ابحث عن محطة أو مغذٍ" autocomplete="off"><div id="geo-l"></div></section><div id="geo-tl"><div class="gc sg" id="geo-k"></div><div class="gc" id="geo-o"></div></div><div class="gc sg" id="geo-a"></div><div class="gc" id="geo-z"><button data-geo="z+" title="تكبير">+</button><button data-geo="z-" title="تصغير">−</button><button data-geo="fit" title="الخريطة كلها">⤢</button></div><div id="geo-t"></div></div>`;
+  if (!GEO.x) geoLink(); GEO.sig = ''; geoData(); geoSize(); geoUi(); if (!GEO.set) { GEO.set = 1; const a = geoAreas()[0]; if (a) GEO.v = geoFit(a[1]); } geoWire(); if (!GEO.raf) { GEO.raf = 1; requestAnimationFrame(geoTick); }
+}
+/* المناطق: القواطع المكتوبة في محطات البرنامج، ثم الكل */
+function geoAreas() {
+  const M = new Map(); S.stations.forEach((s, k) => { const x = GEO.x.s[k]; if (!x || !geoS(k)) return; const q = s.qd || 'أخرى'; M.has(q) ? M.get(q).push(x.p) : M.set(q, [x.p]); });
+  const A = [...M].map(([n, L]) => { const b = geoBox(L); return [n, [b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2], L.length]; }).sort((a, b) => b[2] - a[2]); if (A.length > 1) { const b = geoBox([...M.values()].flat()); A.push(['الكل', [b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3]]); } return A;
+}
+const geoPad = () => GEO.W > 900 ? 330 : 0;
+const geoFit = b => { const w = GEO.W - geoPad() - 60, z = Math.max(1, Math.min(w / (b[2] - b[0]), (GEO.H - 120) / (b[3] - b[1]), 260)); return { x: (b[0] + b[2]) / 2 + geoPad() / 2 / z, y: (b[1] + b[3]) / 2 + 12 / z, z }; }, geoFly = b => { GEO.an = { a: { ...GEO.v }, b: geoFit(b), t: performance.now() }; };
+function geoSize() { const c = $('#geo-c'); if (!c) return; const d = devicePixelRatio || 1; GEO.W = c.clientWidth; GEO.H = c.clientHeight; GEO.b = GEO.b || document.createElement('canvas'); GEO.zc = GEO.zc || document.createElement('canvas'); [c, GEO.b].forEach(x => { x.width = GEO.W * d; x.height = GEO.H * d; }); GEO.zc.width = GEO.W * .6; GEO.zc.height = GEO.H * .6; GEO.dirty = true; }
+const geoXY = p => [(p[0] - GEO.v.x) * GEO.v.z + GEO.W / 2, (p[1] - GEO.v.y) * GEO.v.z + GEO.H / 2];
+function geoTr(c, d) { const v = GEO.v; c.setTransform(d * v.z, 0, 0, d * v.z, d * (GEO.W / 2 - v.x * v.z), d * (GEO.H / 2 - v.y * v.z)); }
+function geoSt(c, P, col, px, a) { c.globalAlpha = a ?? 1; c.strokeStyle = col; c.lineWidth = px / GEO.v.z; c.lineJoin = c.lineCap = 'round'; c.stroke(P); c.globalAlpha = 1; }
+const geoVis = b => { const v = GEO.v, w = GEO.W / 2 / v.z + .5, h = GEO.H / 2 / v.z + .5; return b[0] < v.x + w && b[2] > v.x - w && b[1] < v.y + h && b[3] > v.y - h; };
+function geoDraw() {
+  const { x: X, o, v, sel, F } = GEO, K = geoP(), c = GEO.b.getContext('2d'), d = devicePixelRatio || 1, full = o.all || v.z >= 95, q = Math.max(.75, Math.min(1.7, .5 + Math.log2(v.z / 12) * .3)); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = K.bg; c.fillRect(0, 0, GEO.b.width, GEO.b.height);
+  const far = !full && !sel, L = [...X.f.values()].filter(x => geoVis(x.b) && F.has(x.u)).map(x => [x, F.get(x.u)]), sh = f => f.on || f.bad || o.off || sel && sel.t !== 'h' && geoIn(f.s);
+  if (o.zn) {   // منطقة كل محطة لون واحد، وبين المنطقتين فاصل
+    const z = GEO.zc.getContext('2d'); z.setTransform(1, 0, 0, 1, 0, 0); z.clearRect(0, 0, GEO.W, GEO.H); geoTr(z, .6); const w = Math.min(90, Math.max(9, .42 * v.z)), by = new Map(); L.forEach(e => { const k = e[1].on ? e[1].s : -1; if (!sh(e[1])) return; by.has(k) ? by.get(k).push(e[0]) : by.set(k, [e[0]]); });
+    [...by].sort((a, b) => a[0] - b[0]).forEach(([k, A]) => { z.globalCompositeOperation = 'destination-out'; A.forEach(x => geoSt(z, x.P, '#000', w + 5)); z.globalCompositeOperation = 'source-over'; A.forEach(x => geoSt(z, x.P, k < 0 ? K.zo : geoIn(k) ? o.by ? K.off : geoSc(k) : K.zo, w)); });
+    c.globalAlpha = K.za * (v.z > 160 ? .6 : 1); c.drawImage(GEO.zc, 0, 0, GEO.b.width, GEO.b.height); c.globalAlpha = 1;
+  }
+  geoTr(c, d); if (GEO.un) X.un.filter(x => geoVis(x.b)).forEach(x => geoSt(c, x.P, K.dot, 1.6 * q));
+  const one = sel && sel.t === 'f' ? sel.i : 0, z1 = [], z2 = []; L.forEach(e => { if (e[1].u === one || !sh(e[1])) return; const i = !one && geoIn(e[1].s); (i ? z2 : z1).push(e); });
+  const body = x => full || sel && (sel.t === 's' || sel.t === 'f') && geoIn(x[1].s) ? x[0].P : x[0].T;
+  if (!far) z1.concat(z2.filter(e => !e[1].on && !e[1].bad)).forEach(e => geoSt(c, body(e), e[1].on ? geoFc(e[1]) : K.off, 1.15 * q, z1.includes(e) ? .35 : .9)); const on = z2.filter(e => e[1].on || e[1].bad); on.forEach(e => geoSt(c, body(e), K.cas, 4 * q)); on.forEach(e => geoSt(c, body(e), geoFc(e[1]), 1.9 * q));
+  if (o.l3) X.l.filter(l => geoVis(l.b)).forEach(l => { const a = sel && !geoL3(l) ? .3 : 1; geoSt(c, l.P, K.cas, 4.6 * q, a); geoSt(c, l.P, K.l3, (sel && a === 1 ? 3 : 2) * q, a); });
+  if (one) { const x = X.f.get(one), f = F.get(one); if (x) { geoSt(c, x.P, K.cas, 8 * q); geoSt(c, x.P, f.on || f.bad ? geoFc(f) : K.dot, 3.6 * q); } }
+  c.setTransform(d, 0, 0, d, 0, 0);
+  if (o.tr || v.z > 170 || one) { const r = Math.min(4.5, Math.max(1.4, v.z / 80)); L.forEach(([x, f]) => { const me = f.u === one; if (!me && !o.tr && v.z <= 170 || !me && (!sh(f) || sel && !geoIn(f.s))) return; c.globalAlpha = me || !sel ? 1 : .3; c.fillStyle = f.on ? geoFc(f) : K.dot; c.strokeStyle = K.cas; c.lineWidth = 1.2; x.t.forEach(t => { const [a, b] = geoXY(t); if (a < -9 || b < -9 || a > GEO.W + 9 || b > GEO.H + 9) return; c.beginPath(); c.arc(a, b, me ? r + 1.4 : r, 0, 7); c.fill(); c.stroke(); }); }); c.globalAlpha = 1; }
+  geoLab(c, K, L, full); GEO.dirty = false;
+}
+/* خطوط 33 التي تغذي ما اختير، بالاسم كما في الملف */
+const geoKey = n => geoSk(n).replace(/(^|\s)(متنقله|ثانويه|سكك)(?=\s|$)/g, ' ').replace(/\d/g, '').replace(/\s+/g, ' ').trim();
+const geoL3 = l => { const z = GEO.sel; if (z.t === 'u' || z.t === 'no') return true; const L = z.t === 'h' ? (GEO.q.H.find(h => h.i === z.i) || { K: [] }).K.map(s => s.k) : [z.t === 's' ? z.i : (GEO.F.get(z.i) || {}).s]; return L.some(k => { if (!S.stations[k]) return false; const a = [geoKey(S.stations[k].name), geoKey(GEO_AS[geoSk(S.stations[k].name)] || '')].concat((GEO.D.k3[k] || []).map(j => geoKey(GEO.D.l33[j].k))).filter(q => q.length > 2); return a.some(q => geoKey(l.n) === q || l.k.includes(q)); }); };
+function geoLab(c, K, L, full) {
+  const { x: X, v, sel, W, H, F } = GEO, B = [], T = GEO.hit = [], ff = getComputedStyle($('#geo')).fontFamily, gb = $('#geo').getBoundingClientRect(); ['#geo-p', '#geo-tl', '#geo-a', '#geo-z'].forEach(s => { const e = $(s); if (!e || !e.offsetWidth) return; const r = e.getBoundingClientRect(); B.push([r.left - gb.left - 4, r.top - gb.top - 4, r.right - gb.left + 4, r.bottom - gb.top + 4]); });
+  const ok = r => r[0] > 4 && r[2] < W - 4 && r[1] > 4 && r[3] < H - 4 && !B.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]), rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); }, seen = p => p[0] > -15 && p[1] > -15 && p[0] < W + 15 && p[1] < H + 15; c.textBaseline = 'middle';
+  const P = X.h.map(h => ({ t: 'h', i: h.i, n: h.n + ' 132', x: geoXY(h.p) })).concat(X.s.map((s, k) => s && geoS(k) && (geoS(k).F.length || geoS(k).T.length) ? { t: 's', i: k, n: geoN(k), x: geoXY(s.p), mw: geoS(k).mw, on: geoS(k).on, w: s.w } : null).filter(Boolean).sort((a, b) => b.mw - a.mw)).filter(p => seen(p.x));
+  P.forEach(p => { B.push([p.x[0] - 7, p.x[1] - 7, p.x[0] + 7, p.x[1] + 7]); T.push([p.x[0] - 13, p.x[1] - 13, p.x[0] + 13, p.x[1] + 13, p]); });
+  const late = []; P.forEach(p => {
+    const h = p.t === 'h', me = sel && sel.t === p.t && sel.i === p.i, inn = h ? !sel || me || (GEO.src.get(sel.t === 's' ? sel.i : (F.get(sel.i) || {}).s) || {}).i === p.i : geoIn(p.i), [x, y] = p.x, col = h ? '#e08600' : p.on ? geoSc(p.i) : K.dot; c.globalAlpha = inn ? 1 : .4; c.save(); c.translate(x, y); if (h) { c.rotate(Math.PI / 4); rr(-6.5, -6.5, 13, 13, 3); } else { c.beginPath(); c.arc(0, 0, 6.5, 0, 7); } c.fillStyle = col; c.fill(); c.lineWidth = 2.4; c.strokeStyle = K.cas; c.stroke(); c.restore();
+    if (v.z < 9 && !h && !me) { c.globalAlpha = 1; return; } const mw = !h && p.on ? p.mw.toFixed(1) : ''; c.font = `${h ? 700 : 600} 13px ${ff}`; const w1 = c.measureText(p.n).width, w2 = mw ? c.measureText(mw).width + 13 : 0, w = w1 + w2 + 18;
+    for (const [dx, dy] of [[0, -23], [0, 23], [w / 2 + 13, 0], [-w / 2 - 13, 0], [w / 2, -21], [-w / 2, -21], [w / 2, 21], [-w / 2, 21], [0, -46], [0, 46], [w / 2 + 6, 44], [-w / 2 - 6, 44], [w / 2 + 6, -44], [-w / 2 - 6, -44], [0, 70], [0, -70]]) {
+      const X0 = x + dx, Y = y + dy, r = [X0 - w / 2 - 2, Y - 13, X0 + w / 2 + 2, Y + 13]; if (!ok(r)) continue; B.push(r); T.push([...r, p]); if (Math.abs(dy) > 40) { c.beginPath(); c.moveTo(x, y + Math.sign(dy) * 8); c.lineTo(X0, Y - Math.sign(dy) * 11); c.lineWidth = 1.2; c.strokeStyle = col; c.stroke(); }
+      late.push(() => { c.globalAlpha = inn ? 1 : .4; c.font = `${h ? 700 : 600} 13px ${ff}`; c.save(); c.shadowColor = '#0003'; c.shadowBlur = 5; c.shadowOffsetY = 1; rr(X0 - w / 2, Y - 12, w, 24, 8); c.fillStyle = h ? K.h : K.card; c.fill(); c.restore(); if (me) { c.lineWidth = 2; c.strokeStyle = col; c.stroke(); }
+      c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = h ? K.ht : K.tx; c.fillText(p.n, X0 + w / 2 - 9, Y + 1); if (mw) { c.direction = 'ltr'; c.textAlign = 'left'; c.font = `700 13px ${ff}`; c.fillStyle = col; c.fillText(mw, X0 - w / 2 + 9, Y + 1); } }); break;
+    } c.globalAlpha = 1;
+  }); late.forEach(f => f()); c.globalAlpha = 1;
+  /* أسماء المغذيات عند التقريب أو داخل المحطة المختارة */
+  if (sel ? sel.t === 's' || sel.t === 'f' : v.z >= 70) L.filter(e => geoIn(e[1].s) && (!sel || sel.t === 's' || e[1].u === sel.i) && (e[1].on || e[1].bad || sel || v.z > 130)).sort((a, b) => b[1].on - a[1].on || b[1].mw - a[1].mw).forEach(([x, f]) => { const p = geoXY(x.c); if (!seen(p)) return; c.font = `600 12.5px ${ff}`; const w = c.measureText(f.n).width / 2 + 5, r = [p[0] - w, p[1] - 10, p[0] + w, p[1] + 10]; if (!ok(r)) return; B.push(r); T.push([...r, { t: 'f', i: f.u }]); c.direction = 'rtl'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = K.cas; c.strokeText(f.n, p[0], p[1]); c.fillStyle = f.on ? K.tx : K.dot; c.fillText(f.n, p[0], p[1]); });
+}
+function geoTick(t) {
+  const c = $('#geo-c'); if (!c || curPage !== 'geo') { GEO.raf = 0; return; } requestAnimationFrame(geoTick); if (!GEO.W) { if (c.clientWidth) { geoSize(); GEO.v = geoFit(geoAreas()[0][1]); } return; }
+  if (GEO.an) { const { a, b } = GEO.an, k = Math.min(1, (t - GEO.an.t) / 500), e = 1 - (1 - k) ** 3; GEO.v = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, z: a.z * (b.z / a.z) ** e }; GEO.dirty = true; if (k >= 1) GEO.an = null; }
+  const f = GEO.sel && GEO.sel.t === 'f' && GEO.F.get(GEO.sel.i), x = f && f.on && GEO.x.f.get(f.u), go = x && !matchMedia('(prefers-reduced-motion:reduce)').matches, was = GEO.dirty; if (was) geoDraw(); if (!was && !go && GEO.lh === GEO.hov) return; GEO.lh = GEO.hov;
+  const d = devicePixelRatio || 1, g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(GEO.b, 0, 0); geoTr(g, d); if (GEO.hov && !(GEO.sel && GEO.sel.t === 'f')) { const h = GEO.hov, q = GEO.F.get(h.u); geoSt(g, h.P, geoP().cas, 7); geoSt(g, h.P, q && (q.on || q.bad) ? geoFc(q) : geoP().dot, 3.4); }
+  if (go) { g.setLineDash([.1 / GEO.v.z, 18 / GEO.v.z]); g.lineDashOffset = -(t / 32 % 18) / GEO.v.z; geoSt(g, x.G, '#ffffff', 2.4, .95); g.setLineDash([]); }
+}
+const geoB = (t, i, c, n, s, r) => `<button class="i" data-geo="${t}" data-i="${i}"><u style="background:${c}"></u><span>${esc(n)}${s ? ` <small>${esc(s)}</small>` : ''}</span>${r}</button>`, geoMw = f => f.bad ? `<b class="w">⚠ ${f.mw.toFixed(2)}</b>` : !f.on ? '<em>مطفأ</em>' : f.t === 'n' && GEO.live ? '<em>بلا قراءة</em>' : `<b>${f.t === 't' ? '≈ ' : f.t === 'm' ? '● ' : ''}${f.mw.toFixed(2)}</b>`;
+const geoFi = (f, st) => geoB('f', f.u, geoFc(f), f.n, st ? geoN(f.s) : GEO.x.f.has(f.u) ? '' : 'بلا مسار', geoMw(f)), geoSi = s => geoB('s', s.k, s.on ? geoSc(s.k) : geoP().off, s.nm, GEO.x.s[s.k] ? '' : 'بلا موقع', s.on ? `<b>${s.mw.toFixed(1)}</b>` : '<em>مطفأة</em>');
+function geoUi() {
+  const o = GEO.o, L = geoP(); $('#geo').dataset.k = o.k; $('#geo-k').innerHTML = GEO_L.map((l, i) => `<button data-geo="k" data-i="${i}" aria-pressed="${i === o.k}">${l.n}</button>`).join('') + (WIN.t === 'geo' && window.parent === window ? '' : '<button data-geo="pop" title="فتح في نافذة مستقلة للشاشة الثانية">🖥 نافذة مستقلة</button>');
+  const no = S.feeders.filter(f => !GEO.x.f.has(f.uid)).length; $('#geo-o').innerHTML = `<label><input type="checkbox" data-gq="by" ${o.by ? 'checked' : ''}>تلوين حسب الحمل</label>${o.by ? `<div class="lg">${GEO_C.map(c => `<span><i style="background:${c[0]}"></i>${c[1]}</span>`).join('')}</div>` : ''}${[['zn', 'مناطق المحطات'], ['l3', 'خطوط 33'], ['all', 'كل تفرعات المغذيات'], ['off', 'المغذيات المطفأة'], ['tr', 'محولات التوزيع']].map(([k, n]) => `<label><input type="checkbox" data-gq="${k}" ${o[k] ? 'checked' : ''}>${n}</label>`).join('')}<label><input type="checkbox" data-gq="un" ${GEO.un ? 'checked' : ''}>مسارات غير مربوطة (${GEO.x.un.length})</label><button class="ln" data-geo="no">مغذيات بلا مسار (${no})</button><button class="ln" data-geo="file">تبديل ملف الخريطة</button>`;
+  $('#geo-a').innerHTML = geoAreas().map((a, i) => `<button data-geo="a" data-i="${i}">${esc(a[0])}</button>`).join(''); geoPan();
+}
+function geoPan() {
+  const b = $('#geo-l'); if (!b) return; const q = geoNz($('#geo-q').value.trim()), z = GEO.sel, F = [...GEO.F.values()], X = GEO.q.X.filter(s => s && (s.F.length || s.T.length)), bk = '<button class="bk" data-geo="0">→ كل المحطات</button>'; let h = ''; $('#geo-at').textContent = GEO.live ? '● قراءة حية' : 'أحمال السجل، لا قراءة حية';
+  if (q) h = X.filter(s => geoNz(s.nm).includes(q)).map(geoSi).join('') + F.filter(f => geoNz(f.n).includes(q)).slice(0, 40).map(f => geoFi(f, 1)).join('') || '<p>لا نتيجة بهذا الاسم.</p>';
+  else if (z && z.t === 'f' && GEO.F.has(z.i)) {
+    const f = GEO.F.get(z.i), x = GEO.x.f.get(z.i), pk = +(S.feeders.find(q => q.uid === z.i) || {}).load || 0, s = GEO.src.get(f.s), l = (GEO.D.k3[f.s] || []).map(j => GEO.D.l33[j].k), hand = x && x.I.some(i => GEO.o.f[GEO.m.f[i].k]);
+    h = `<button class="bk" data-geo="s" data-i="${f.s}">→ محطة ${esc(geoN(f.s))}</button><div class="dt"><h3>${esc(f.n)}</h3><div class="sb">المجموعة ${f.g || '—'} · ${f.on ? 'عامل' : 'مطفأ'}${f.bad ? ' · <span class="w">يخالف السجل</span>' : ''}</div>${f.on && f.t === 'n' && GEO.live ? '<p>لا قراءة حية لهذا المغذي.</p>' : f.on || f.bad ? `<div class="n">${f.mw.toFixed(2)} <small>MW</small></div><div class="br"><i style="width:${Math.min(100, f.p)}%;background:${geoLc(f)}"></i></div><div class="sb">${f.p}% من الذروة ${pk} MW${f.t === 't' ? '، تقدير من محولته' : f.t === 'm' ? '، من مقياسه' : ''}</div>` : `<div class="sb">الذروة ${pk} MW</div>`}${x ? `<div class="g"><div><b>${x.km.toFixed(1)}</b><small>كم المسار</small></div><div><b>${x.t.length}</b><small>محولة</small></div><div><b>${(x.kva / 1000).toFixed(1)}</b><small>MVA</small></div></div>` : '<p>لا مسار له بهذا الاسم في ملف الخريطة. اختر مساره من القائمة:</p>'}${x && !hand ? '' : `<select id="geo-lk" data-u="${f.u}"><option value="">${x ? 'المسار مربوط بيدك' : 'اختر المسار'}</option>${x ? '<option value="-">إلغاء هذا الربط</option>' : GEO.x.un.map(q => [q.sn + ' · ' + (q.n || 'بلا اسم'), q.I[0]]).sort((a, b) => a[0].localeCompare(b[0], 'ar')).map(q => `<option value="${q[1]}">${esc(q[0])}</option>`).join('')}</select>`}<div class="sb hd">الطريق من المصدر</div><div class="rt"><div><u style="--c:#e08600"></u>${esc(s ? s.nm + (s.i >= 0 ? ' 132' : '') : 'محطة 132 غير محددة')}</div><div><u style="--c:${geoP().l3}"></u>${esc(l.length ? 'خط 33: ' + l.join('، ') : 'خط 33 غير محدد')}</div><div><u style="--c:${geoSc(f.s)}"></u>محطة ${esc(geoN(f.s))}</div><div><u style="--c:${geoFc(f)}"></u>${esc(f.n)}</div></div><button class="ln" data-geo="tree" data-i="${f.u}">فتحه في شجرة التغذية</button></div>`;
+  } else if (z && z.t === 's' && geoS(z.i)) {
+    const s = geoS(z.i), p = GEO.x.s[z.i], e = GEO.src.get(z.i), on = s.F.filter(f => f.on).length; h = `${bk}<div class="dt"><h3>محطة ${esc(s.nm)}</h3><div class="sb">${e ? 'من ' + esc(e.nm) + (e.i >= 0 ? ' 132' : '') : ''}</div>${s.on ? `<div class="n">${s.mw.toFixed(1)} <small>MW</small></div><div class="br"><i style="width:${Math.min(100, s.p)}%;background:${s.p >= 95 ? GEO_C[2][0] : s.p >= 80 ? GEO_C[1][0] : GEO_C[0][0]}"></i></div>` : ''}<div class="sb">${s.cap && s.on ? s.p + '% من السعة · ' : ''}يعمل ${on} من ${s.F.length}</div>${!p || p.w !== 1 ? `<p>${GEO.pin === z.i ? 'اضغط الآن على مكان المحطة في الخريطة.' : !p ? 'لا موقع لها في ملف الخريطة.' : p.w ? 'موقعها تقديري من بدايات مغذياتها.' : 'حددت موقعها بيدك.'}</p><button class="ln" data-geo="pin" data-i="${z.i}">${GEO.pin === z.i ? 'إلغاء' : 'تحديد الموقع على الخريطة'}</button>` : ''}</div>${s.F.map(f => geoFi(f)).join('')}`;
+  } else if (z && z.t === 'h') { const e = GEO.q.H.find(x => x.i === z.i); h = bk + (e ? `<div class="dt"><h3>${esc(e.nm)} 132</h3><div class="n">${e.mw.toFixed(1)} <small>MW</small></div></div>${e.K.map(geoSi).join('')}` : '<p>لا محطات مرتبطة بها في البرنامج.</p>'); }
+  else if (z && z.t === 'u') { const x = GEO.x.un.find(q => q.I[0] === z.i); h = bk + (x ? `<div class="dt"><h3>${esc(x.n || 'مسار بلا اسم')}</h3><div class="sb">اسمه في الملف، ومحطته: ${esc(x.sn || 'غير مكتوبة')} · ${x.km.toFixed(1)} كم</div><p>لأي مغذٍ في البرنامج هذا المسار؟</p><select id="geo-lu" data-i="${x.I[0]}"><option value="">اختر المغذي</option>${F.filter(f => !GEO.x.f.has(f.u)).sort((a, b) => a.s - b.s).map(f => `<option value="${f.u}">${esc(geoN(f.s) + ' · ' + f.n)}</option>`).join('')}</select></div>` : ''); }
+  else if (z && z.t === 'no') { const A = F.filter(f => !GEO.x.f.has(f.u)).sort((a, b) => a.s - b.s); h = `${bk}<div class="dt"><h3>مغذيات بلا مسار</h3><div class="sb">اضغط المغذي واختر مساره من ملف الخريطة.</div></div>${A.map(f => geoFi(f, 1)).join('')}`; }
+  else h = X.slice().sort((a, b) => b.mw - a.mw).map(geoSi).join('');
+  if (b._h !== h) { b._h = h; b.innerHTML = h; } GEO.dirty = true;
+}
+function geoPick(t, i) {
+  GEO.hov = null; GEO.pin = null; $('#geo-q').value = ''; GEO.sel = t && t !== '0' ? { t, i: +i } : null; geoPan(); $('#geo-l').scrollTop = 0; if (!GEO.sel || t === 'no') return;
+  const X = GEO.x, j = L => L.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], [1e9, 1e9, -1e9, -1e9]), pt = s => s ? [[s.p[0] - .4, s.p[1] - .4, s.p[0] + .4, s.p[1] + .4]] : []; let B = [];
+  if (t === 'f') { const x = X.f.get(+i); if (x) B = [x.b].concat(pt(X.s[x.s])); } else if (t === 'u') { const x = X.un.find(q => q.I[0] === +i); if (x) B = [x.b]; } else { const T = t === 's' ? [+i] : (GEO.q.H.find(h => h.i === +i) || { K: [] }).K.map(s => s.k); T.forEach(k => { B.push(...pt(X.s[k])); X.f.forEach(x => { if (x.s === k) B.push(x.b); }); }); }
+  if (B.length) { const b = j(B); geoFly([b[0] - .6, b[1] - .6, b[2] + .6, b[3] + .6]); }
+}
+function geoAt(x, y) {
+  for (const h of GEO.hit) if (x >= h[0] && x <= h[2] && y >= h[1] && y <= h[3]) return h[4]; const d = devicePixelRatio || 1, c = GEO.b.getContext('2d'), o = GEO.o, full = o.all || GEO.v.z >= 95; geoTr(c, d); c.lineWidth = 11 / GEO.v.z; c.lineCap = 'round'; let r = null;
+  GEO.x.f.forEach(q => { const f = GEO.F.get(q.u); if (!f || !(f.on || f.bad || o.off || GEO.sel && geoIn(f.s)) || !geoVis(q.b)) return; const P = full || GEO.sel && geoIn(f.s) ? q.P : q.T; if (c.isPointInStroke(P, x * d, y * d) && (!r || f.on && !r.f.on)) r = { t: 'f', i: q.u, x: q, f }; });
+  if (!r && GEO.un) GEO.x.un.forEach(q => { if (geoVis(q.b) && c.isPointInStroke(q.P, x * d, y * d)) r = { t: 'u', i: q.I[0], x: q }; }); return r;
+}
+const geoZoom = (k, x, y) => { const v = GEO.v, z = Math.max(1, Math.min(900, v.z * k)); GEO.an = null; GEO.v = { x: v.x + (x - GEO.W / 2) * (1 / v.z - 1 / z), y: v.y + (y - GEO.H / 2) * (1 / v.z - 1 / z), z }; GEO.dirty = true; };
+function geoWire() {
+  const c = $('#geo-c'), T = $('#geo-t'); let dn = null; const xy = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.onpointerdown = e => { if (e.button) return; c.setPointerCapture(e.pointerId); dn = { p: xy(e), v: { ...GEO.v }, m: 0 }; GEO.an = null; };
+  c.onpointermove = e => { const [x, y] = xy(e); if (dn) { const a = x - dn.p[0], b = y - dn.p[1]; if (Math.abs(a) + Math.abs(b) > 4) dn.m = 1; if (dn.m) { c.className = 'gr'; GEO.v.x = dn.v.x - a / GEO.v.z; GEO.v.y = dn.v.y - b / GEO.v.z; GEO.dirty = true; T.style.display = 'none'; } return; } const h = GEO.pin != null ? null : geoAt(x, y); GEO.hov = h && h.x && h.x.P || null ? h.x : null; c.className = GEO.pin != null ? 'cr' : h ? 'pt' : ''; if (h && (h.t === 'f' || h.t === 'u')) { const f = GEO.F.get(h.i); T.textContent = h.t === 'u' ? (h.x.n || 'مسار بلا اسم') + ' · غير مربوط' : f.n + ' · ' + (f.on || f.bad ? f.t === 'n' && GEO.live ? 'بلا قراءة' : f.mw.toFixed(2) + ' MW' : 'مطفأ'); T.style.cssText = `display:block;left:${Math.min(GEO.W - 170, x + 14)}px;top:${y + 16}px`; } else T.style.display = 'none'; };
+  c.onpointerup = e => { const d = dn; dn = null; c.className = ''; if (!d || d.m) return; const [x, y] = xy(e), v = GEO.v; if (GEO.pin != null) { const s = S.stations[GEO.pin], p = [v.x + (x - GEO.W / 2) / v.z, v.y + (y - GEO.H / 2) / v.z].map(q => Math.round(q * 1000) / 1000); GEO.pin = null; geoSet(o => { o.p[s.id || s.name] = p; }); geoLink(); geoUi(); return; } const h = geoAt(x, y); if (h) geoPick(h.t, h.i); else if (GEO.sel) geoPick(0); };
+  c.onpointercancel = () => { dn = null; }; c.onpointerleave = () => { T.style.display = 'none'; GEO.hov = null; }; c.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = xy(e); geoZoom(Math.exp(-e.deltaY * .0014), x, y); }, { passive: false }); $('#geo-q').oninput = geoPan; $('#geo-q').onkeydown = e => { if (e.key === 'Enter') { const b = $('#geo-l .i'); if (b) b.click(); } };
+}
+async function geoFile() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.kml'; i.onchange = async () => {
+    const f = i.files[0], m = $('#geo-m'); if (!f) return; if (m) m.textContent = 'يُقرأ الملف…'; await new Promise(r => setTimeout(r, 60)); let M = null; try { M = geoParse(await f.text()); } catch (e) { }
+    if (!M) { const t = 'لم نجد مسارات مغذيات 11 في هذا الملف. اختر ملف KML الذي فيه طبقات المحطات والمغذيات.'; if (m) m.textContent = t; else toast(t); return; } if (!LVF.mapPut(JSON.stringify(M))) { toast('لم يُحفظ ملف الخريطة على هذه الحاسبة'); return; } GEO.m = null; GEO.x = null; GEO.sel = null; GEO.set = 0; renderGeo(); toast('حُفظت الخريطة على هذه الحاسبة');
+  }; i.click();
+}
+/* نافذة مستقلة للشاشة الثانية، كنافذة شجرة التغذية */
+function geoPop() { try { localStorage.setItem('feederApp.treeTok', CU ? CU.u : ''); } catch (e) { } let n = null; try { n = window.nativeFS || window.parent !== window && window.parent.nativeFS; } catch (e) { } if (n && n.openMap) { n.openMap(); toast('فُتحت الخريطة في نافذة مستقلة'); } }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-geo]'); if (!b || !lvOk()) return; const k = b.dataset.geo, i = b.dataset.i; if (k === 'file') { geoFile(); return; } if (k === 'open') { geoPop(); return; } if (curPage !== 'geo' || !GEO.x) return;
+  if (k === 'k') { geoSet(o => { o.k = +i; }); geoUi(); } else if (k === 'a') { GEO.sel = null; geoPan(); geoFly(geoAreas()[+i][1]); } else if (k === 'fit') { GEO.sel = null; geoPan(); geoFly(geoAreas().pop()[1]); } else if (k[0] === 'z') geoZoom(k === 'z+' ? 1.5 : 1 / 1.5, GEO.W / 2, GEO.H / 2); else if (k === 'pop') geoPop();
+  else if (k === 'pin') { GEO.pin = GEO.pin === +i ? null : +i; geoPan(); } else if (k === 'tree') { localStorage.setItem('feederApp.lvt', i + '|' + Date.now()); treeOpenWin(); } else geoPick(k, i);
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (curPage !== 'geo' || !lvOk() || !t.closest('#geo')) return; const k = t.dataset.gq; if (k === 'un') { GEO.un = t.checked; GEO.dirty = true; return; } if (k) { geoSet(o => { o[k] = t.checked ? 1 : 0; }); geoUi(); return; }
+  const key = i => GEO.m.f[i].k, re = u => { geoLink(); geoData(); geoUi(); geoPick('f', u); }; if (!t.value) return; if (t.id === 'geo-lu') { geoSet(o => { o.f[key(+t.dataset.i)] = +t.value; }); re(+t.value); }
+  else if (t.id === 'geo-lk') { const u = +t.dataset.u; geoSet(o => { if (t.value === '-') Object.keys(o.f).forEach(q => { if (o.f[q] === u) delete o.f[q]; }); else o.f[key(+t.value)] = u; }); re(u); }
+});
+document.addEventListener('keydown', e => { if (curPage === 'geo' && e.key === 'Escape' && GEO.x) { GEO.pin = null; geoPick(0); } });
+window.addEventListener('resize', () => { if (curPage === 'geo') geoSize(); });
+let geoSn = '';
+setInterval(() => { if (curPage !== 'geo' || !lvOk() || !onScreen() || !$('#geo-c') || !GEO.x) return; const n = JSON.stringify([S.stations.map(s => [s.id, s.name]), S.feeders.map(f => [f.uid, f.n, f.s])]); if (geoSn && n !== geoSn) { geoLink(); GEO.sig = ''; } geoSn = n; if (geoData() && document.activeElement !== $('#geo-lk') && document.activeElement !== $('#geo-lu')) geoPan(); }, 3000);
 function renderHome() {
   aggregate();
   const stat = { log: `${A.on} في العمل / ${A.off} خارج العمل`, per: S.periods[S.period] ? 'الفترة الحالية: ' + S.periods[S.period][0] : '', sta: S.stations.length + ' محطة · ' + (S.lines || []).length + ' خط', hrs: 'الجدول الشهري', grp: NG + ' مجموعة', sum: 'الحصة والمجاميع', usr: USERS.length + ' حساب', set: 'المظهر والحساب' };
@@ -9178,7 +9428,7 @@ function renderHome() {
     CHN = chUn(chGet().m); all.cht = ['cht', 'المحادثات', '💬', 'محادثة خاصة مع كل مسؤول وكل محطة', chTag(CHN)]; }
   if (CU && CU.admin) { const pe = acOn() ? acUs().filter(u => u.role === 'pending').length : 0; all.usr = ['usr', 'الحسابات', '👥', 'حسابات السيطرة والأونلاين والمحطات وصلاحياتها', pe ? pe === 1 ? 'طلب ينتظر موافقتك' : pe + ' طلبات تنتظر موافقتك' : '']; }
   if (LGS.some(k => can(k))) all.lgs = ['lgs', 'الأحمال والمجاميع', '📈', 'المجموعات وأحمال المحطات ومجاميع المحطة', ''];
-  if (lvOk()) all.liv = ['liv', 'القراءات الحية', '📡', 'أحمال المغذيات الحية من جهاز RTU، للقراءة فقط', ''], all.lvb = ['lvb', 'اللوحة الحية', '🖥️', 'حمل المجاميع والمغذيات الآن، وما يخالف السجل', ''];
+  if (lvOk()) all.liv = ['liv', 'القراءات الحية', '📡', 'أحمال المغذيات الحية من جهاز RTU، للقراءة فقط', ''], all.lvb = ['lvb', 'اللوحة الحية', '🖥️', 'حمل المجاميع والمغذيات الآن، وما يخالف السجل', ''], all.geo = ['geo', 'الخريطة الإدارية', '🗺️', 'مواقع المحطات ومسارات المغذيات بأحمالها', ''];
   if (dvOk()) all.dev = ['dev', 'إعدادات المطور', '🛠️', 'الحاسبات والتحديثات وما يراه كل حساب والهوية', ''];
   all.set = ['set', 'الإعدادات', '⚙️', 'الألوان والخطوط والخلفيات والحساب', ''];
   if (can('rem')) { try { remBackfill(); } catch (e) { } const ro = (S.remote || []).filter(x => !x.t2).length; all.rem = ['rem', 'إطفائات وحوادث 132KV', '⚡', 'إطفاءات خطوط 132 كف (الحمل المفصول، أوقات وتواريخ الإطفاء والإعادة) وصيانات وحوادث محطات 132KV', ro ? ro + ' مطفأ' : '']; }
@@ -9187,7 +9437,7 @@ function renderHome() {
   if (can('m33')) all.m33 = ['m33', 'صيانات وحوادث 33KV', '🏭', 'دخول وخروج محطات 33KV من الصيانة والحوادث وتقريرها، بقائمة أنواع عوارض مستقلة', MNT33 ? MNT33 + ' في الصيانة' : ''];
   if (can('log')) all.brf = ['brf', 'الموقف والتسليم', '📝', 'الموقف اليومي وتسليم المناوبة', ''];
   if (smTabs().length) all.sma = ['sma', 'الاقتراحات والتحليل', '💡', 'المجموعة التالية وجدول اليوم والأعطال المتكررة ومقارنة الأحمال', ''];
-  const cards = ['log', 'rem', 'net', 'tree', 'obs', 'mnt', 'm33', 'ntf', 'cht', 'hrs', 'lgs', 'rep', 'brf', 'sma', 'per', 'liv', 'lvb', 'usr', 'set', 'dev'].filter(k => all[k] && !(dvMine()[k] === 'none')).map(k => all[k]);
+  const cards = ['log', 'rem', 'net', 'tree', 'obs', 'mnt', 'm33', 'ntf', 'cht', 'hrs', 'lgs', 'rep', 'brf', 'sma', 'per', 'liv', 'lvb', 'geo', 'usr', 'set', 'dev'].filter(k => all[k] && !(dvMine()[k] === 'none')).map(k => all[k]);
   cards.forEach(c => { if (c[0] === 'lgs') c[2] = ICON('lod', c[2]); else c[2] = ICON(c[0], c[2]); });
   homeHello();
   const hDate = S.date || new Date().toLocaleDateString('sv-SE');
@@ -14231,7 +14481,7 @@ if (!WIN.mode && !inFrame) {
   setInterval(async () => { if (Date.now() < nx || !CU) return; plan(Date.now() + EV); await cloudReload(); if (CL.auto && (cloudName || GD.connected)) cloudBackupNow(true, true); }, 5000);
 }
 if (WIN.mode === 'pg' && WIN.t === 'last') { try { lastPgK = localStorage.getItem('feederApp.lastK') || 'on'; } catch (e) { } }
-if (WIN.mode === 'pg' && (WIN.t === 'tree' || WIN.t === 'last')) { try { const tk = localStorage.getItem('feederApp.treeTok'); if (tk) { sessionStorage.setItem('feederApp.sess', tk); localStorage.removeItem('feederApp.treeTok'); } } catch (e) { } }
+if (WIN.mode === 'pg' && (WIN.t === 'tree' || WIN.t === 'last' || WIN.t === 'geo')) { try { const tk = localStorage.getItem('feederApp.treeTok'); if (tk) { sessionStorage.setItem('feederApp.sess', tk); localStorage.removeItem('feederApp.treeTok'); } } catch (e) { } }
 if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = USERS.find(x => x.u === su); if (uu) { passOk = uu; enter(uu); } } catch (e) { } }
 </script>
 

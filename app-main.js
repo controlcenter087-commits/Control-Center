@@ -194,6 +194,37 @@ ipcMain.handle('tree:open', () => {
   return true;
 });
 
+/* نافذة الخريطة الإدارية: تفتح على الشاشة الثانية، تتذكر موقعها، و F11 لملء الشاشة */
+let geoWin = null;
+const gbFile = () => path.join(app.getPath('userData'), 'map-bounds.json');
+function geoTarget() {
+  const ds = screen.getAllDisplays();
+  try {
+    const b = JSON.parse(fs.readFileSync(gbFile(), 'utf8'));
+    if (b && b.bounds && ds.some(d => { const a = d.bounds; return b.bounds.x >= a.x - 20 && b.bounds.x < a.x + a.width && b.bounds.y >= a.y - 20 && b.bounds.y < a.y + a.height; })) return b;
+  } catch (e) { }
+  const cur = win ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
+  const other = ds.find(d => d.id !== cur.id);
+  if (other) return { bounds: other.workArea, max: true };
+  return { bounds: { x: cur.workArea.x + 40, y: cur.workArea.y + 40, width: Math.min(1500, cur.workArea.width - 80), height: Math.min(900, cur.workArea.height - 80) }, max: false };
+}
+ipcMain.handle('map:open', () => {
+  if (locked) return false;
+  if (geoWin && !geoWin.isDestroyed()) { if (geoWin.isMinimized()) geoWin.restore(); geoWin.show(); geoWin.focus(); return true; }
+  const tg = geoTarget();
+  geoWin = new BrowserWindow({ ...tg.bounds, show: false, autoHideMenuBar: true, backgroundColor: '#eef2f7', title: 'الخريطة الإدارية', webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') } });
+  geoWin.setMenuBarVisibility(false);
+  if (tg.max) geoWin.maximize();
+  if (tg.full) geoWin.setFullScreen(true);
+  geoWin.loadFile(path.join(__dirname, 'app.html'), { hash: 'win=pg&t=geo' });
+  geoWin.once('ready-to-show', () => geoWin.show());
+  geoWin.webContents.on('before-input-event', (ev, inp) => { if (inp.type === 'keyDown' && inp.key === 'F11') { ev.preventDefault(); geoWin.setFullScreen(!geoWin.isFullScreen()); } });
+  const saveB = () => { try { fs.writeFileSync(gbFile(), JSON.stringify({ bounds: geoWin.getNormalBounds(), max: geoWin.isMaximized(), full: geoWin.isFullScreen() })); } catch (e) { } };
+  geoWin.on('close', saveB); geoWin.on('moved', saveB); geoWin.on('resized', saveB); geoWin.on('enter-full-screen', saveB); geoWin.on('leave-full-screen', saveB);
+  geoWin.on('closed', () => { geoWin = null; });
+  return true;
+});
+
 /* نافذة إدخال تقوم مقام prompt() */
 let ask = null;
 ipcMain.on('ask:prompt', (e, msg, def) => {

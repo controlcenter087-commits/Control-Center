@@ -284,6 +284,10 @@ function register(isMain, getWin, sealed) {
   reg('live:scan', false, () => { if (!on) return false; scan = true; return true; }); reg('live:state', null, state); reg('live:hours', null, hours);
   /* شجرة التغذية تفتح في نافذة مستقلة: تقرأ القيم وتخبر بما تعرضه، ولا تتحكم بالقراءة */
   const own = e => { try { return /^file:\/\/[^?#]*\/app\.html([?#]|$)/.test(e.sender.getURL()); } catch (x) { return false; } };
+  /* الخريطة: ملف واحد على هذه الحاسبة، لا يُرفع ولا يدخل في المزامنة */
+  const geo = () => path.join(app.getPath('userData'), 'geo-map.json');
+  ipcMain.on('live:map', e => { let v = ''; if (own(e)) for (const f of [geo(), path.join(app.getPath('userData'), 'updates', 'geo-map.json')]) try { v = fs.readFileSync(f, 'utf8'); break; } catch (x) { } e.returnValue = v; });
+  ipcMain.on('live:mapPut', (e, t) => { let v = false; try { if (own(e) && typeof t === 'string' && t.length < 4e7 && JSON.parse(t).v === 1) { fs.writeFileSync(geo() + '.tmp', t); fs.renameSync(geo() + '.tmp', geo()); v = true; } } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:day', (e, a) => { let v = null; try { if (own(e) && Array.isArray(a)) v = day(a.slice(0, 600).map(String)); } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: rows() } : null; });
   ipcMain.on('live:look', (e, w, a) => { if (own(e) && Array.isArray(a)) looks.set(e.sender.id + ':' + String(w).slice(0, 9), { t: Date.now() + 15000, a: a.slice(0, 600).map(String) }); e.returnValue = true; });
