@@ -2589,6 +2589,8 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #lt th.lvq{cursor:grab;touch-action:none;user-select:none}.lvn{display:block;white-space:nowrap;margin-bottom:3px}.lvm{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.lvm>span{overflow-wrap:normal}.lvm button{font:inherit;font-size:.8em;border:0;border-radius:4px;background:rgba(255,255,255,.18);color:inherit;cursor:pointer;padding:4px 3px;line-height:1}.lvm button:hover{background:rgba(255,255,255,.4)}.lvm button:disabled{opacity:.25;cursor:default}
 #lvmk{position:fixed;width:4px;background:#f59e0b;border-radius:2px;z-index:99;pointer-events:none}body.lvdrag,body.lvdrag *{cursor:grabbing!important}
 @media print{#lt .lvq{display:none!important}}
+
+@media screen{body.solo.logview:has(#lt .lvq) #p-log>#tw{margin-bottom:48px!important}}
 .lvc{border:1px solid #8884;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.9}.lvk label{display:block;padding:6px 0}.lvs{margin:4px 22px;line-height:1.8}.lvg{color:#1b7a3d}.lvx{color:#c0392b}.lvw{overflow:auto;margin-top:8px}.lvt{border-collapse:collapse;width:100%}.lvt :is(th,td){border:1px solid #8884;padding:4px 8px;text-align:center}.lvt select{width:100%;min-width:300px}.lvf{font-size:.88em;opacity:.8;margin-top:3px}#lv-h{max-width:220px}#p-liv .srow{justify-content:flex-start;gap:12px}.lvt .m{font-weight:700}.lvt tr.old td{opacity:.55}.lvt tr.bad .z{color:#c0392b;font-weight:700}
 #gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
@@ -4241,16 +4243,17 @@ function emgSync() {
   if (S.emg.length) { const v = String(emgTotal()); if (S.emerg !== v) { S.emerg = v; const ei = document.getElementById('i-emerg'); if (ei) ei.value = v; } }
   const ei2 = document.getElementById('i-emerg'); if (ei2) { const au = S.emg.length > 0; ei2.readOnly = au; ei2.title = au ? 'محسوب تلقائياً من بطاقة مغذيات الطوارئ' : ''; ei2.classList.toggle('auto', au); }
 }
+const emgTrs = x => { const s = S.stations.find(q => q.name === x.st), n = s ? s.trs.length : 0; return '<option value="">—</option>' + Array.from({ length: n }, (_, j) => `<option value="${j + 1}"${+x.tr === j + 1 ? ' selected' : ''}>م${j + 1}</option>`).join('') + (+x.tr > n ? `<option value="${+x.tr}" selected>م${+x.tr} ؟</option>` : ''); };
 function renderEmg() {
   emgSync();
   const ed = can('emg', 'edit');
   const dis = ed ? '' : ' disabled';
   let h = '<div class="note">اكتب اسم المغذي ثم اختر المحطة واكتب الحمل. مجموع الأحمال يدخل <b>تلقائياً</b> في خانة «حمل الطوارئ» ويُخصم من الكوتا، ولا تظهر هذه المغذيات في سجل التشغيل. عند حذف كل الصفوف تعود الخانة يدوية.</div>';
   h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0"><b style="color:#0C447C">مغذيات الطوارئ (' + S.emg.length + ')</b>' + '<span>' + (ed ? '<button class="btn" data-em="add">➕ إضافة مغذٍّ</button> ' : '') + simBtn('emg') + '</span></div>';
-  h += '<table class="gen" style="width:100%;table-layout:fixed"><colgroup><col style="width:36px"><col><col style="width:28%"><col style="width:96px">' + (ed ? '<col style="width:92px"><col style="width:50px">' : '') + '</colgroup>';
-  h += '<thead><tr style="background:#0C447C;color:#fff"><th>#</th><th style="text-align:right">اسم المغذي / المشروع</th><th style="text-align:right">المحطة</th><th>الحمل (MW)</th>' + (ed ? '<th>الاستخدام</th><th>حذف</th>' : '') + '</tr></thead><tbody>';
-  h += S.emg.length ? S.emg.map((x, i) => { const names = S.stations.map(s => s.name); if (x.st && !names.includes(x.st)) names.push(x.st); const opt = '<option value="">— اختر المحطة —</option>' + names.map(n => `<option${n === x.st ? ' selected' : ''}>${esc(n)}</option>`).join(''); return `<tr style="border-bottom:1px solid #e3e8ef"><td style="text-align:center;color:#6b7280">${i + 1}</td><td><input class="keep" data-ei="${i}" data-ef="n" value="${esc(x.n)}" placeholder="اكتب اسم المغذي"${dis} style="width:100%"></td><td><select class="keep" data-ei="${i}" data-ef="st"${dis} style="width:100%">${opt}</select></td><td style="text-align:center"><input class="keep" inputmode="decimal" data-ei="${i}" data-ef="load" value="${esc(x.load)}"${dis} style="width:80px;text-align:center"></td>${ed ? `<td style="text-align:center"><select data-etp="${i}" title="الاستخدام" style="color:#b42318;font-weight:600"><option>طوارئ</option><option>جدولة</option></select></td><td style="text-align:center"><button class="btn" data-em="del" data-i="${i}" title="حذف هذا المغذي" aria-label="حذف" style="color:#b42318;border-color:#f0b4ae;padding:4px 9px">🗑</button></td>` : ''}</tr>`; }).join('') : `<tr><td colspan="${ed ? 6 : 4}" style="text-align:center;color:#6b7280;padding:14px">لا توجد مغذيات طوارئ بعد</td></tr>`;
-  h += `</tbody><tfoot><tr style="background:#E6F1FB"><td colspan="3" style="padding:8px 10px"><b style="color:#0C447C">المجموع (يُرحَّل تلقائياً لحمل الطوارئ)</b></td><td style="text-align:center"><b id="em-tot" style="color:#0C447C;font-size:1.1em">${emgTotal()}</b></td>${ed ? '<td colspan="2"></td>' : ''}</tr></tfoot></table>`;
+  h += '<table class="gen" style="width:100%;table-layout:fixed"><colgroup><col style="width:36px"><col><col style="width:26%"><col style="width:84px"><col style="width:96px">' + (ed ? '<col style="width:92px"><col style="width:50px">' : '') + '</colgroup>';
+  h += '<thead><tr style="background:#0C447C;color:#fff"><th>#</th><th style="text-align:right">اسم المغذي / المشروع</th><th style="text-align:right">المحطة</th><th>المحولة</th><th>الحمل (MW)</th>' + (ed ? '<th>الاستخدام</th><th>حذف</th>' : '') + '</tr></thead><tbody>';
+  h += S.emg.length ? S.emg.map((x, i) => { const names = S.stations.map(s => s.name); if (x.st && !names.includes(x.st)) names.push(x.st); const opt = '<option value="">— اختر المحطة —</option>' + names.map(n => `<option${n === x.st ? ' selected' : ''}>${esc(n)}</option>`).join(''); return `<tr style="border-bottom:1px solid #e3e8ef"><td style="text-align:center;color:#6b7280">${i + 1}</td><td><input class="keep" data-ei="${i}" data-ef="n" value="${esc(x.n)}" placeholder="اكتب اسم المغذي"${dis} style="width:100%"></td><td><select class="keep" data-ei="${i}" data-ef="st"${dis} style="width:100%">${opt}</select></td><td style="text-align:center"><select class="keep" data-ei="${i}" data-ef="tr" aria-label="المحولة"${dis}>${emgTrs(x)}</select></td><td style="text-align:center"><input class="keep" inputmode="decimal" data-ei="${i}" data-ef="load" value="${esc(x.load)}"${dis} style="width:80px;text-align:center"></td>${ed ? `<td style="text-align:center"><select data-etp="${i}" title="الاستخدام" style="color:#b42318;font-weight:600"><option>طوارئ</option><option>جدولة</option></select></td><td style="text-align:center"><button class="btn" data-em="del" data-i="${i}" title="حذف هذا المغذي" aria-label="حذف" style="color:#b42318;border-color:#f0b4ae;padding:4px 9px">🗑</button></td>` : ''}</tr>`; }).join('') : `<tr><td colspan="${ed ? 7 : 5}" style="text-align:center;color:#6b7280;padding:14px">لا توجد مغذيات طوارئ بعد</td></tr>`;
+  h += `</tbody><tfoot><tr style="background:#E6F1FB"><td colspan="4" style="padding:8px 10px"><b style="color:#0C447C">المجموع (يُرحَّل تلقائياً لحمل الطوارئ)</b></td><td style="text-align:center"><b id="em-tot" style="color:#0C447C;font-size:1.1em">${emgTotal()}</b></td>${ed ? '<td colspan="2"></td>' : ''}</tr></tfoot></table>`;
   const emH = document.getElementById('net-emg') || $('#p-emg'); if (emH) emH.innerHTML = h;
 }
 document.addEventListener('click', e => {
@@ -4262,7 +4265,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const t = e.target; if (!t.dataset || t.dataset.ei === undefined || !can('emg', 'edit')) return;
   const x = S.emg[+t.dataset.ei]; if (!x) return;
-  x[t.dataset.ef] = t.value; emgSync(); save(); const tt = document.getElementById('em-tot'); if (tt) tt.textContent = emgTotal(); skipRender = true; try { refresh(); } finally { skipRender = false; }
+  x[t.dataset.ef] = t.value; if (t.dataset.ef === 'st') { const s = S.stations.find(q => q.name === x.st); x.tr = s && s.trs.length === 1 ? 1 : ''; const q = document.querySelector(`#net-emg [data-ei="${t.dataset.ei}"][data-ef=tr],#p-emg [data-ei="${t.dataset.ei}"][data-ef=tr]`); if (q) q.innerHTML = emgTrs(x); } emgSync(); save(); const tt = document.getElementById('em-tot'); if (tt) tt.textContent = emgTotal(); skipRender = true; try { refresh(); } finally { skipRender = false; }
 });
 function renderSum() {
   const gl = A.gl;
@@ -8614,7 +8617,21 @@ function lvFxGo() {
 }
 function lvFxDraw() {
   const b = $('#lv-fx'); if (!b) return; const a = lvFxTx(), x = a.length ? `<h4>تصحيح الشبكة حسب القراءات</h4><div class="lvc"><div>${a.map(esc).join('، ')}.</div><div class="mut">تظهر لك معاينة قبل الحفظ، ويمكن التراجع. التصحيح يصل بالمزامنة إلى كل الحسابات.</div><div class="srow"><button class="btn keep" data-lv="fx">معاينة التصحيح</button></div></div>` : '';
-  if (b._h !== x) { b._h = x; b.innerHTML = x; }
+  const m = lvEmAt(), y = m.length ? `<h4>ربط مغذيات الطوارئ (${m.length})</h4><div class="lvc"><div>هذه المغذيات لا تُطرح من محولاتها لأن ربطها ناقص:</div><ul class="lvs">${m.map(q => `<li>${esc(q.n)}: ${esc(q.st)} م${q.tr}</li>`).join('')}</ul><div class="mut">تظهر لك معاينة قبل الحفظ، ويمكن التراجع. الربط يصل بالمزامنة إلى كل الحسابات.</div><div class="srow"><button class="btn keep" data-lv="em">معاينة الربط</button></div></div>` : '', z = x + y;
+  if (b._h !== z) { b._h = z; b.innerHTML = z; }
+}
+/* ربط مغذيات الطوارئ بمحطاتها: الاسم المحفوظ يخالف اسم المحطة، أو بلا محولة. المحولتان المذكورتان من «تقرير الأحمال» */
+const LV_EM = { 'مشروع الماء+المستشفى|هيت': ['S33', 'هيت', 1], 'مشروع الماء غرب الرمادي|غرب الرمادي': ['S33', 'الكيلو 7', 1] };
+const lvEmN = n => String(n || '').replace(/33\s*\/\s*11/g, '').replace(/محطة|كف/g, '').replace(/\s+/g, ' ').trim();
+function lvEmAt() {
+  const out = []; (S.emg || []).forEach((e, i) => {
+    if (!e || typeof e !== 'object' || !e.st) return; const nm = lvEmN(e.st), has = S.stations.find(s => s.name === e.st), fx = LV_EM[(e.n || '') + '|' + nm]; let c = has ? [has] : S.stations.filter(s => lvEmN(s.name) === nm);
+    if (!has && !c.length) c = S.stations.filter(s => lvEmN(s.name).startsWith(nm + ' (')); if (fx && (!has || !+e.tr)) c = S.stations.filter(s => lvEmN(s.name) === fx[1]);
+    if (c.length !== 1) return; const tr = fx && (!has || !+e.tr) ? fx[2] : +e.tr; if (has && +e.tr === tr || !(tr > 0) || !c[0].trs[tr - 1]) return; out.push({ i, n: e.n, old: e.st, st: c[0].name, tr });
+  }); return out;
+}
+function lvEmGo() {
+  netTx({ o: 'ربط مغذيات الطوارئ بمحطاتها ومحولاتها', need: 'emg' }, () => { lvEmAt().forEach(x => { const e = S.emg[x.i]; e.st = x.st; e.tr = x.tr; }); emgSync(); save(); });
 }
 /* ---------- الفحص والإضافة من القراءات ----------
    الجديد: خلية في الجهاز بلا مقابل في الشبكة. تُضاف من هنا بنوافذ الشبكة نفسها (معاينة وتأكيد وتراجع) ثم تُربط وحدها */
@@ -8867,6 +8884,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.lv === 'scan') toast(LVF.scan() ? 'يبحث البرنامج في الجهاز عن خلايا جديدة. تظهر خلال دقيقة أو دقيقتين.' : 'القراءة متوقفة. شغّلها أولاً.');
   else if (b.dataset.lv === 'ign') lvIgnShow = !lvIgnShow;
   else if (b.dataset.lv === 'fx') { lvFxGo(); return; }
+  else if (b.dataset.lv === 'em') { lvEmGo(); return; }
   else if (b.dataset.lv === 'logs') LVF.logs();
   else LVF.stop();
   lvPaint();
@@ -8882,6 +8900,7 @@ setInterval(() => {
 
 /* ---------- الحمل الحي لكل مغذٍ ومجموعة: للوحة الحية ولعمود السجل ----------
    m مقياس المغذي نفسه، t تقدير: حصته من قراءة محولته أو خط 33 حسب الذروة بين العاملة معه، n بلا قراءة. التقدير للعرض فقط ولا يُحفظ */
+/* الطوارئ تعمل دائماً: يُطرح حملها المكتوب كاملاً من قراءة المحولة ثم يُقسم الباقي. إن زاد حملها على القراءة نفسها فهي لا تسحبه كله، فتدخل في القسمة بالنسبة */
 /* آخر وقت كُتب للمغذي في السجل قبل أقل من 4 دقائق: القراءة تتأخر عن الفصل والتشغيل، فلا تُعد مخالفة بعد */
 function lvFresh(i) { const c = new Date(), n = c.getHours() * 60 + c.getMinutes(); return S.rows[i].some(v => { const t = tmin(v); if (t == null) return false; const d = ((n - t) % 1440 + 1440) % 1440; return d < 4 || d > 1435; }); }
 function lvNow() {
@@ -8892,7 +8911,7 @@ function lvNow() {
   const got = new Set(P.flatMap(p => p.tr));
   S.l33.forEach(z => { const v = z.id && L.o.get('L:' + z.id); if (!v) return; let mw = v.mw; const fd = [], tr = []; S.stations.forEach(s => (s.trs || []).forEach(x => { if (!x.idr || x.idr.l33 !== z.id) return; const k = 'T:' + x.id; if (own.has(k)) mw -= own.get(k) && L.o.get(k).mw; else if (!got.has(k)) { fd.push(...(x.fd || [])); tr.push(k); } })); if (tr.length) P.push({ mw: Math.max(0, mw), fd, tr, nm: 'خط ' + l3key(z), k: 'L:' + z.id }); });
   const pool = new Map(), hid = new Map((S.hidF || []).map(f => [f.uid, +f.load || 0])), emg = p => S.stations.reduce((a, s) => a + (s.trs || []).reduce((b, x, j) => b + (p.tr.includes('T:' + x.id) ? (S.emg || []).filter(e => e.st === s.name && +e.tr === j + 1).reduce((c, e) => c + (+e.load || 0), 0) : 0), 0), 0);
-  P.forEach(p => { let mw = p.mw, w = emg(p); p.fd.forEach(u => { const v = L.o.get(u), i = F.get(u); pool.set(u, p); if (v) mw -= v.mw; else if (i != null) { if (on[i]) w += +S.feeders[i].load || 0; } else w += hid.get(u) || 0; }); p.q = w > 0 ? Math.max(0, mw) / w : 0; });
+  P.forEach(p => { let mw = p.mw, w = 0; p.fd.forEach(u => { const v = L.o.get(u), i = F.get(u); pool.set(u, p); if (v) mw -= v.mw; else if (i != null) { if (on[i]) w += +S.feeders[i].load || 0; } else w += hid.get(u) || 0; }); const E = emg(p); p.q = w > 0 ? Math.max(0, E < mw ? (mw - E) / w : mw / (w + E)) : 0; });
   S.feeders.forEach((f, i) => {
     const v = L.o.get(f.uid), p = pool.get(f.uid), pk = +f.load || 0; let r;
     if (v) { const bad = on[i] ? v.mw < .05 : v.mw > Math.max(.15, pk * .05); r = { t: 'm', mw: v.mw, a: v.i, ph: v.ph, bad: bad && !lvFresh(i), k: f.uid }; }
