@@ -1,0 +1,272 @@
+/* القراءات الحية من صفحات القياسات في جهاز RTU، للقراءة فقط.
+   بعد الدخول يقرأ البرنامج شجرة الجهاز مرة واحدة، ويأخذ منها روابط صفحات القياسات (hwTree_pdInfoMon) وحدها، ثم يعيد طلبها: GET فقط، طلب واحد في كل مرة، ولا يتبع أي رابط آخر.
+   المعروض على الشاشة يُقرأ كل 5 ثوانٍ، ثم بقية الخلايا المطابقة بقدر ما يسمح به الجهاز، والبقية كل دقيقة. الجهاز نفسه يجدد حمل كل مغذٍ كل 34 ثانية تقريباً.
+   الحساب يُحفظ مشفراً بحماية ويندوز (DPAPI) إذا طلب المستخدم، ولا يُسلَّم إلا لعنوان الجهاز. إذا رفضه الجهاز مرة واحدة تُمسح كلمة المرور ولا تُعاد، حتى لا يُقفل الحساب. */
+const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+const path = require('path'), fs = require('fs');
+const PART = 'live-rtu', MAXP = 800, TEST = process.env.FEEDER_LIVE_TEST === '1', T = (a, b) => TEST ? b : a;
+const HOT = T(5000, 700), COLD = T(60000, 2500), STEP = T(200, 40), WAIT = T(10000, 1500), LOAD = T(25000, 4000), BACK = T(5000, 400), BACKMAX = T(60000, 1500), SETTLE = T(1500, 200), RELOG = 3;
+const TREE = '/ABBRTU560/PrioI_HwTree';
+let win = null, host = '', on = false, gen = 0, fails = 0, rel = 0, err = '', at = 0, hot = new Set(), box = null, disk = null;
+const pages = new Map();   // رابط الصفحة ← { st, at, pts, hold: لا تُطلب قبله, skip, bad, lost, iv: معدل ما بين قراءتين }
+const saved = () => disk ? disk.get() : {};
+const keep = f => { if (!disk) return false; const x = JSON.parse(JSON.stringify(disk.get())); f(x); return disk.set(x); };
+
+/* لا يُقبل إلا عنوان شبكة داخلية */
+function priv(h) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?::(\d{1,5}))?$/.exec(h); if (!m) return false;
+  const [a, b, c, d] = m.slice(1, 5).map(Number); if ([a, b, c, d].some(x => x > 255) || (m[5] && !(+m[5] > 0 && +m[5] < 65536))) return false;
+  return a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b < 32) || (TEST && a === 127);
+}
+const mine = u => { try { const x = new URL(u); return !!host && /^https?:$/.test(x.protocol) && x.host === host; } catch (e) { return false; } };
+const owns = (c, u) => !!win && !win.isDestroyed() && c === win.webContents && mine(u);
+
+/* ---------- قراءة نص الصفحة ---------- */
+const plain = h => String(h).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<\/(tr|p|div|h\d|li|table)>|<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, ' ')
+  .replace(/&nbsp;|&#160;/gi, ' ').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/g, "'").replace(/&amp;/gi, '&');
+const Q = [['i1', 'I1'], ['i2', 'I2'], ['i3', 'I3'], ['kwh', 'KWH'], ['mx', 'MX MW'], ['mva', 'SM MVA'], ['mvar', 'SM MVAR'], ['mw', 'SM MW'], ['pf', 'SUM P.F']];
+function parse(text) {
+  const t = String(text).replace(/[ \t\r\u00a0]+/g, ' '), h = /RTU\d+: *([^\n]+)/.exec(t.slice(0, Math.max(0, t.search(/MFI:/)))), st = h ? h[1].trim() : '', pts = [];
+  // الاسم ثم القيمة وعلاماتها، ثم الوقت وعلاماته بين قوسين. القيمة لا تُعدّ حية مع: IV غير صالحة، NT غير محدّثة، SB بديلة، BL محجوبة. أما TIV فتعني أن وقت الجهاز غير مضبوط
+  const re = /MFI:\s*([^\n]*?)\s+(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*([A-Z][A-Z, ]*)?\s*\((\d{4}-\d\d-\d\d[^)\n]*)/g; let m;
+  while ((m = re.exec(t))) {
+    let n = m[1].trim(); if (st && n.startsWith(st + ' ')) n = n.slice(st.length + 1);
+    const q = Q.find(x => n.endsWith(' ' + x[1])); if (!q) continue;
+    const b = /^(\d+) ?KV ?(\S+) (.+)$/.exec(n.slice(0, -q[1].length - 1)); if (!b) continue;
+    pts.push({ kv: +b[1], bay: b[2], n: b[3].trim(), q: q[0], v: +m[2], bad: /\b(IV|NT|SB|BL)\b/.test((m[3] || '') + ' ' + m[4]) });
+  }
+  return { st, pts };
+}
+const key = (st, x) => [st, x.kv, x.bay, x.n].join('|');
+/* خلية واحدة من نقاطها. القدرة تصل بالواط رغم أن اسم النقطة MW، فتُحوَّل ثم تُقارن بما يسمح به التيار والفولتية */
+function rows() {
+  const o = new Map();
+  pages.forEach(p => p.pts.forEach(x => {
+    const k = key(p.st, x); let r = o.get(k);
+    if (!r) o.set(k, r = { k, st: p.st, kv: x.kv, bay: x.bay, n: x.n, at: p.at, v: {}, bad: {} });
+    r.v[x.q] = x.v; if (x.bad) r.bad[x.q] = 1; r.at = Math.min(r.at, p.at);
+  }));
+  return [...o.values()].map(r => {
+    const is = ['i1', 'i2', 'i3'].filter(q => r.v[q] != null && !r.bad[q]).map(q => r.v[q]), i = is.length ? is.reduce((a, b) => a + b, 0) / is.length : null;
+    const hi = is.length ? Math.max(...is) : 0, mw = r.v.mw != null && !r.bad.mw ? r.v.mw / 1e6 : null, top = is.length ? Math.sqrt(3) * r.kv * Math.max(...is) / 1000 : null;
+    return { k: r.k, st: r.st, kv: r.kv, bay: r.bay, n: r.n, at: r.at, i, mw, pf: r.bad.pf ? null : r.v.pf, iv: r.v.mw != null && !!r.bad.mw, odd: mw != null && top != null && Math.abs(mw) > top * 1.25 + 0.05, ph: hi > 20 && is.length > 1 && Math.min(...is) < hi * .05 };
+  });
+}
+
+/* ---------- الدخول ---------- */
+// ما يُكتب باليد: محاولتان خاطئتان ثم يتوقف الطلب. الحساب المحفوظ: محاولة واحدة
+const TRIES = 2; let tries = 0, pend = null, pno = false; const used = new Set();
+function ask(cb, u) {
+  if (box) { cb(); return; }   // مربع واحد في كل مرة
+  const w = new BrowserWindow({ parent: win, modal: true, width: 420, height: 330, useContentSize: true, resizable: false, minimizable: false, maximizable: false, autoHideMenuBar: true, show: false, title: 'الدخول إلى الجهاز', webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'live-login-preload.js') } });
+  box = { w, val: null, again: tries > 0 }; w.once('ready-to-show', () => w.show());
+  w.on('closed', () => { const v = box && box.val; box = null; if (v) { tries++; pend = { u: v[0], p: v[1], keep: v[2] }; used.add(u); cb(v[0], v[1]); } else { err = 'canc'; cb(); } });
+  w.loadFile(path.join(__dirname, 'live-login.html'));
+}
+function login(e, c, d, a, cb) {
+  if (!win || win.isDestroyed() || c !== win.webContents) return;   // القراءة الآلية لا تسلّم حساباً، وإعادة الدخول تمر من نافذة الجهاز وحدها
+  e.preventDefault(); if (a.isProxy || a.host + ':' + a.port !== (host.includes(':') ? host : host + ':80')) { cb(); return; }
+  const again = used.has(d.url), s = saved();
+  if (again) { if (!pend && s.p) { keep(x => { x.p = ''; }); tries = Math.max(tries, 1); } pend = null; pno = true; }   // الرابط نفسه طلب الدخول مرة ثانية: لم يُقبل الحساب
+  const v = pend || (s.host === host && s.p ? s : null);
+  if (v && !again && used.size < 6) { used.add(d.url); cb(v.u, v.p); return; }
+  if (!win.isVisible()) { err = pno ? 'pass1' : 'login'; cb(); return; }   // لا يظهر مربع من تلقاء نفسه
+  if (tries >= TRIES) { err = 'pass'; cb(); return; }
+  ask(cb, d.url);
+}
+/* قراءة ناجحة: الحساب مقبول، فيُحفظ إن طُلب ذلك */
+function good() { tries = 0; fails = 0; pno = false; at = Date.now(); if (['net', 'login', 'none', 'tree'].includes(err)) err = ''; if (pend) { const v = pend; pend = null; if (v.keep && !keep(x => { x.host = host; x.u = v.u; x.p = v.p; x.auto = true; })) { keep(x => { x.p = ''; }); err = 'seal'; } } }
+
+/* ---------- صفحات القياسات ---------- */
+/* الصفحة تضيف POS إلى رابطها، فيوحَّد الرابط حتى لا تُحسب مرتين.
+   NOSESSRETRIGGER=1 كما تفعل الصفحة نفسها: القراءة الآلية لا تمدد جلسة الدخول، فيبقى وقت انتهائها كما حدده الجهاز، ثم يدخل البرنامج من جديد */
+function same(u) {
+  let x; try { x = new URL(u, 'http://' + host + TREE); } catch (e) { return ''; }
+  if (!mine(x.href) || !/^\/[\w-]+\/hwTree_pdInfoMon$/.test(x.pathname) || !/^\d+$/.test(x.searchParams.get('IDNR') || '') || !/^\d+$/.test(x.searchParams.get('REF') || '') || x.searchParams.get('MODE') !== '1') return '';
+  return x.origin + x.pathname + '?IDNR=' + x.searchParams.get('IDNR') + '&REF=' + x.searchParams.get('REF') + '&MODE=1&NOSESSRETRIGGER=1';
+}
+function links(h) { let n = 0; for (const m of String(h).replace(/&amp;/gi, '&').matchAll(/[\w./:-]*hwTree_pdInfoMon\?[\w=&%.-]+/g)) { const u = same(m[0]); if (u) { n++; put(u); } } return n; }
+function put(u) { if (pages.has(u)) return pages.get(u); if (pages.size >= MAXP) { err = 'max'; return null; } const p = { st: '', at: 0, pts: [], hold: 0, iv: 0, skip: (saved().skip || []).includes(u) && saved().host === host, bad: 0, lost: 0 }; pages.set(u, p); return p; }
+const isHot = p => p.pts.some(x => hot.has(key(p.st, x)));
+/* ما تعرضه النوافذ المفتوحة الآن: صفحة القراءات وشجرة التغذية. يُنسى بعد 15 ثانية إن لم تكرره النافذة */
+const looks = new Map(); let front = new Set();
+function see() { const n = Date.now(); looks.forEach((x, k) => { if (x.t < n) looks.delete(k); }); front = new Set([...looks.values()].flatMap(x => x.a)); }
+const isFront = p => front.size > 0 && p.pts.some(x => front.has(key(p.st, x)));
+const due = p => Math.max(p.hold, p.at ? p.at + (isFront(p) || isHot(p) ? HOT : COLD) : 0);
+function fill(p, x) { const n = Date.now(); if (p.at && n - p.at < 180000) p.iv = p.iv ? p.iv * .7 + (n - p.at) * .3 : n - p.at; p.st = x.st; p.pts = x.pts; p.at = n; p.hold = 0; p.skip = false; p.bad = p.lost = 0; good(); }
+/* ما يفتحه المستخدم بنفسه في نافذة الجهاز يُؤخذ أيضاً */
+let looking = false;
+async function look() {
+  if (looking || !win || win.isDestroyed() || !win.isVisible()) return; looking = true;
+  try {
+    for (const f of win.webContents.mainFrame.framesInSubtree) {
+      if (!mine(f.url)) continue; let t = null;
+      try { t = await f.executeJavaScript('[document.body?document.body.innerText:"",document.documentElement.outerHTML.slice(0,4e6)]'); } catch (e) { continue; }
+      if (/MFI:/.test(t[0])) { const x = parse(t[0]), u = same(f.url), p = x.pts.length && u && put(u); if (p) { fill(p, x); if (!on) run(false); } }
+      else if (!on && links(t[1])) run(false);
+    }
+  } finally { looking = false; }
+}
+/* ---------- جمع القراءات: ملف CSV لكل يوم على هذه الحاسبة، صف لكل خلية كل 5 دقائق ---------- */
+const EACH = T(300000, 1500), FRESH = T(240000, 6000), DAYS = 60, dir = () => path.join(app.getPath('userData'), 'live-log');
+let slot = 0, wait = [], kept = 0, keptErr = '';   // wait: صفوف لم تُكتب بعد لأن الملف مفتوح في Excel
+const two = n => String(n).padStart(2, '0'), cell = v => { v = String(v); if (/^[=+@\t]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function log() {
+  const n = Date.now(), k = Math.floor(n / EACH); if (k === slot || (!slot && n - began < T(120000, 1000))) return; slot = k;   // أول دقيقتين لإكمال قراءة الصفحات
+  const d = new Date(n), day = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), hm = two(d.getHours()) + ':' + two(d.getMinutes());
+  const R = rows().filter(r => n - r.at < FRESH); if (!R.length) return;
+  wait.push([day, R.map(r => [day, hm, r.st, r.kv, r.bay, r.n, r.mw == null ? '' : r.mw.toFixed(3), r.i == null ? '' : r.i.toFixed(1), r.iv ? 'غير صالحة' : r.mw == null ? 'بلا حمل' : r.odd ? 'لا تتفق مع التيار' : 'سليمة'].map(cell).join(',') + '\r\n').join('')]); if (wait.length > 288) wait.shift();
+  flush();
+}
+function flush() {
+  try {
+    fs.mkdirSync(dir(), { recursive: true });
+    while (wait.length) { const [day, t] = wait[0], f = path.join(dir(), 'قراءات_' + day + '.csv'), z = !fs.existsSync(f); fs.appendFileSync(f, (z ? '\ufeffالتاريخ,الوقت,محطة الجهاز,kV,الخلية,الاسم,MW,A,الحالة\r\n' : '') + t); wait.shift(); if (z) old(); }
+    kept = Date.now(); keptErr = '';
+  } catch (e) { keptErr = /EBUSY|EPERM|EACCES/.test(e.code) ? 'busy' : 'disk'; }
+}
+/* تُحذف الملفات الأقدم من 60 يوماً، من هذا المجلد وبهذا الاسم وحده */
+function old() { const a = fs.readdirSync(dir()).filter(f => /^قراءات_\d{4}-\d\d-\d\d\.csv$/.test(f)).sort(); a.slice(0, Math.max(0, a.length - DAYS)).forEach(f => { try { fs.unlinkSync(path.join(dir(), f)); } catch (e) { } }); }
+/* ---------- متوسط كل ساعة لكل خلية: عينة كل دقيقة. الدقائق التي لا حمل فيها تُعد مطفأة ولا تدخل في المتوسط ---------- */
+const MIN = T(60000, 250), SAMPLE = T(150000, 6000), HOURS = 48; let H = null, tick = 0, wrote = 0;   // H: ساعة ← خلية ← [مجموع MW, دقائق الحمل, دقائق الإطفاء, أعلى قراءة]
+const hf = () => path.join(app.getPath('userData'), 'live-hours.json'), hk = d => d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours());
+const add = (h, k, mw, i, w) => { const o = H[h] = H[h] || {}, e = o[k] = o[k] || [0, 0, 0, 0], a = Math.abs(mw); if (a < 0.05 && !(i > 2)) e[2] += w; else { e[0] += a * w; e[1] += w; e[3] = Math.max(e[3], a); } };
+function hours() {
+  if (H) return H; H = {}; try { const x = JSON.parse(fs.readFileSync(hf(), 'utf8')); if (x && typeof x === 'object' && !Array.isArray(x)) H = x; } catch (e) { }
+  /* ساعات ليس لها متوسط بعد، تُؤخذ من ملفات القراءات المحفوظة: صف كل 5 دقائق */
+  try {
+    const n = Date.now(), had = new Set(Object.keys(H)), days = new Set([n - 864e5, n].map(t => hk(new Date(t)).slice(0, 10)));
+    days.forEach(d => { const f = path.join(dir(), 'قراءات_' + d + '.csv'); if (!fs.existsSync(f)) return; fs.readFileSync(f, 'utf8').split(/\r?\n/).slice(1).forEach(l => { const c = l.split(','); if (c.length !== 9 || c[8] !== 'سليمة' || c[6] === '') return; const h = c[0] + ' ' + c[1].slice(0, 2); if (had.has(h) || h < hk(new Date(n - 24 * 36e5))) return; add(h, [c[2], c[3], c[4], c[5]].join('|'), +c[6], +c[7], 5); }); });
+  } catch (e) { }
+  return H;
+}
+function count() {
+  const n = Date.now(), k = Math.floor(n / MIN); if (k === tick) return; tick = k; hours(); const h = hk(new Date(n));
+  rows().forEach(r => { if (r.mw != null && !r.iv && !r.odd && !r.ph && n - r.at < SAMPLE) add(h, r.k, r.mw, r.i, 1); });
+  if (n - wrote > T(300000, 1000)) store();
+}
+function store() { if (!H) return; wrote = Date.now(); const K = Object.keys(H).sort(); K.slice(0, Math.max(0, K.length - HOURS)).forEach(k => { delete H[k]; }); try { const f = hf(); fs.writeFileSync(f + '.tmp', JSON.stringify(H)); fs.renameSync(f + '.tmp', f); } catch (e) { } }
+async function find(g) {
+  const r = await get('http://' + host + TREE); if (g !== gen) return; let n = 0; if (r.t) n = links(r.t);
+  if (!n) (saved().host === host && saved().pages || []).forEach(u => { if (same(u) === u && put(u)) n++; });
+}
+
+function ready() {
+  const s = session.fromPartition(PART);   // بلا persist: لا يُكتب شيء على القرص
+  if (ready.s === s) return s; ready.s = s;
+  s.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !(mine(d.url) || /^(data|blob|about|devtools):/.test(d.url)) }));
+  s.setPermissionRequestHandler((w, p, cb) => cb(false)); s.on('will-download', e => e.preventDefault());
+  return s;
+}
+/* إخفاء النافذة مع صفحة فارغة، فلا تستمر صفحات الجهاز بتحديث نفسها في الخلفية */
+function rest() { if (!win || win.isDestroyed()) return; win.hide(); win.loadURL('about:blank').catch(() => { }); }
+let eye = null, quit = false, fresh = false;   // fresh: فتح المستخدم النافذة ولم تبدأ القراءة بعد
+function make(parent, show) {
+  ready(); const w = win = new BrowserWindow({ width: 1250, height: 800, show, parent, autoHideMenuBar: true, title: 'صفحة الجهاز — للمشاهدة فقط', webPreferences: { partition: PART, contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
+  w.setMenuBarVisibility(false); w.on('page-title-updated', e => e.preventDefault());
+  w.on('close', e => { if (win === w && !quit && (on || pages.size)) { e.preventDefault(); rest(); } });   // تبقى الجلسة مفتوحة للقراءة
+  w.on('closed', () => { if (win === w) { win = null; clearInterval(eye); eye = null; if (on) halt('win'); } });
+  clearInterval(eye); eye = setInterval(look, T(1000, 200));
+}
+/* تحميل الصفحة الأولى للجهاز، ومعها الدخول. '' نجح */
+async function enter(ms) {
+  const w = win; if (!w || w.isDestroyed()) return 'win'; used.clear(); pno = false; if (['pass', 'pass1', 'canc', 'login'].includes(err)) err = '';
+  let code = 0; const nav = (e, u, c) => { if (mine(u)) code = c; }; w.webContents.on('did-navigate', nav);
+  let ok = false; try { ok = await Promise.race([w.loadURL('http://' + host + '/').then(() => true, () => code > 0), nap(ms).then(() => false)]); } finally { if (!w.isDestroyed()) w.webContents.removeListener('did-navigate', nav); }
+  if (win !== w || w.isDestroyed()) return 'win'; if (code === 401 || code === 403) return ['pass', 'pass1', 'canc'].includes(err) ? err : 'login'; if (!ok || code >= 400) { if (!w.isVisible()) w.webContents.stop(); return 'net'; }
+  await nap(SETTLE); if (win !== w || w.isDestroyed()) return 'win'; if (!w.isVisible()) rest(); return '';
+}
+/* المستخدم يفتح صفحة الجهاز. بعد الدخول تبدأ القراءة وحدها، وتختفي النافذة إذا وُجدت الصفحات */
+function open(h, parent) {
+  h = String(h || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); if (!priv(h)) return { ok: false, e: 'addr' };
+  if (h !== host) { stop(true); host = h; }
+  if (on && win && !win.isDestroyed()) { if (!mine(win.webContents.getURL())) win.loadURL('http://' + host + '/').catch(() => { }); win.show(); win.focus(); return { ok: true }; }   // القراءة مستمرة والنافذة مفتوحة
+  if (box) { box.w.focus(); return { ok: true }; }
+  if (!win || win.isDestroyed()) { make(parent, true); tries = 0; } else { win.show(); win.focus(); }
+  err = ''; fresh = true; const w = win;
+  enter(600000).then(r => { if (win !== w || on) return; if (r) { err = r; return; } run(false); });
+  return { ok: true };
+}
+
+/* ---------- القراءة المستمرة ---------- */
+const nap = ms => new Promise(r => setTimeout(r, ms));
+async function get(u) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), WAIT);
+  try {
+    const r = await ready().fetch(u, { method: 'GET', credentials: 'include', cache: 'no-store', redirect: 'follow', signal: c.signal });
+    if (!r.ok) return { e: r.status === 401 || r.status === 403 ? 'login' : 'page' };
+    return mine(r.url || u) ? { t: await r.text() } : { e: 'login' };
+  } catch (e) { return { e: 'net' }; } finally { clearTimeout(t); }
+}
+async function one(u, p, g) {
+  const r = await get(u); if (g !== gen) return ''; if (r.e) return r.e;
+  const x = parse(plain(r.t)); if (x.pts.length && (!p.st || x.st === p.st)) { fill(p, x); return ''; }
+  if (/Monitoring Information/i.test(r.t) && !p.at) { p.skip = true; good(); return ''; }   // صفحة إشارات لا قياسات أحمال: لا تُطلب بعدها
+  return 'login';   // صفحة أخرى: انتهت الجلسة غالباً
+}
+/* المعروض أولاً ثم المطابق ثم البقية، ولكل منها دور حتى لا تبقى صفحة بلا قراءة */
+let turn = 0; const ORD = [[0, 1, 2], [0, 1, 2], [1, 0, 2], [0, 1, 2], [1, 2, 0], [2, 0, 1]];
+function next() {
+  const n = Date.now(), b = [null, null, null]; see();
+  pages.forEach((p, u) => { if (p.skip) return; const d = due(p); if (d > n) return; const c = !p.at || isFront(p) ? 0 : isHot(p) ? 1 : 2;   // ما لم يُقرأ بعد يُقرأ أولاً
+    if (!b[c] || d < b[c][2]) b[c] = [u, p, d]; });
+  const c = ORD[turn % 6].find(x => b[x]); if (c === undefined) return null; turn++; return b[c];
+}
+async function loop(g, need) {
+  while (g === gen) {
+    log(); count();
+    if (need) {
+      const r = await enter(LOAD); if (g !== gen) return;
+      if (r === 'net') { err = 'net'; await nap(Math.min(BACKMAX, BACK * 2 ** Math.min(fails++, 6))); continue; }
+      if (r) { halt(r); return; }
+    }
+    if (need || fresh) { await find(g); if (g !== gen) return; if (!pages.size) { halt('tree'); return; } if (fresh && pages.size > 1) rest(); need = fresh = false; tell(); }
+    const q = next(); if (!q) { await nap(T(200, 50)); continue; }
+    const [u, p] = q, t0 = Date.now(), e = await one(u, p, g); if (g !== gen) return;
+    if (!e) { rel = 0; if (++loop.n % 20 === 0) tell(); }
+    else if (e === 'login') {
+      if (++p.lost > 1 && rel) { p.skip = true; rel = 0; continue; }   // الدخول سليم وهذه الصفحة وحدها لم تعد تعطي قياسات
+      if (++rel > RELOG || !(pend || saved().p && saved().host === host)) { halt('login'); return; }
+      if (win && !win.isDestroyed() && win.isVisible()) rest(); await nap((rel - 1) * BACK * 6); need = true; continue;
+    } else { p.hold = Date.now() + COLD; if (e === 'page' && ++p.bad > 2) p.skip = true; err = 'net'; await nap(Math.min(BACKMAX, BACK * 2 ** Math.min(fails++, 6))); continue; }
+    const d = Date.now() - t0; await nap(Math.max(STEP - d, d / 2, 50));   // طلب واحد في كل مرة، ويرتاح الجهاز بعده نصف مدة رده على الأقل، فإذا أبطأ أبطأ البرنامج معه
+  }
+}
+loop.n = 0;
+/* تُحفظ الروابط حتى تبدأ القراءة في المرة القادمة دون بحث طويل */
+function tell() { if (saved().host !== host || !saved().p) return; const P = [...pages], a = P.filter(([, p]) => p.at).map(([u]) => u), b = P.filter(([, p]) => p.skip && !p.at && !p.bad && !p.lost).map(([u]) => u); if (a.length && JSON.stringify([a, b]) !== JSON.stringify([saved().pages, saved().skip])) keep(x => { x.pages = a; x.skip = b; }); }
+let began = 0;
+function run(need) { on = true; slot = 0; began = Date.now(); fails = rel = 0; if (err !== 'seal') err = ''; loop(++gen, need); }
+/* الدخول والقراءة بالحساب المحفوظ، بلا نافذة */
+function boot(parent) { const s = saved(); if (!s.p || !priv(s.host || '')) return false; if (host !== s.host) { stop(true); host = s.host; } if (!win || win.isDestroyed()) make(parent, false); run(true); return true; }
+function start(parent) {
+  if (on) return { ok: true }; let ok = false;
+  if (saved().p) { keep(x => { x.auto = true; }); ok = boot(parent); } else if (pages.size && win && !win.isDestroyed()) { rest(); run(false); ok = true; }
+  if (!ok) err = 'none'; return ok ? { ok: true } : { ok: false, e: 'none' };
+}
+/* توقف القراءة وحدها. e سبب التوقف ويبقى ظاهراً */
+function halt(e) { if (wait.length) flush(); store(); on = false; gen++; err = e || ''; }
+/* الإيقاف الكامل: تُغلق نافذة الجهاز وتُمسح الجلسة. الحساب المحفوظ يبقى */
+function stop(all) { halt(''); if (all) { tell(); if (box && !box.w.isDestroyed()) box.w.destroy(); const w = win; win = null; clearInterval(eye); eye = null; pages.clear(); at = 0; pend = null; tries = 0; used.clear(); if (w && !w.isDestroyed()) w.destroy(); if (ready.s) { ready.s.clearStorageData().catch(() => { }); ready.s.clearAuthCache().catch(() => { }); } } return true; }
+const avg = f => { const a = [...pages.values()].filter(p => !p.skip && p.iv && f(p)); return a.length ? Math.round(a.reduce((x, p) => x + p.iv, 0) / a.length) : 0; };
+const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
+
+function register(isMain, getWin, sealed) {
+  disk = sealed('live.dat', () => ({ host: '', u: '', p: '', auto: false, pages: [], skip: [] }));
+  app.on('login', login);
+  ipcMain.handle('lvl:get', e => ({ again: !!box && e.sender === box.w.webContents && box.again, host }));
+  ipcMain.on('lvl:done', (e, v) => { if (!box || e.sender !== box.w.webContents) return; if (Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && v[0]) box.val = [v[0], v[1], v[2] === true]; box.w.close(); });
+  const reg = (ch, bad, fn) => ipcMain.on(ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
+  reg('live:open', { ok: false }, h => open(h, getWin())); reg('live:start', { ok: false }, () => start(getWin()));
+  reg('live:auto', false, () => !on && !win && saved().auto === true && boot(getWin()));
+  reg('live:hot', false, a => { hot = new Set(Array.isArray(a) ? a.map(String) : []); return true; });
+  reg('live:stop', false, () => { keep(x => { x.auto = false; }); return stop(true); });
+  reg('live:forget', false, () => { stop(true); return disk.set({ host: '', u: '', p: '', auto: false, pages: [], skip: [] }); });
+  reg('live:logs', false, () => { fs.mkdirSync(dir(), { recursive: true }); shell.openPath(dir()); return true; });
+  reg('live:state', null, state); reg('live:hours', null, hours);
+  /* شجرة التغذية تفتح في نافذة مستقلة: تقرأ القيم وتخبر بما تعرضه، ولا تتحكم بالقراءة */
+  const own = e => { try { return /^file:\/\/[^?#]*\/app\.html([?#]|$)/.test(e.sender.getURL()); } catch (x) { return false; } };
+  ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: rows() } : null; });
+  ipcMain.on('live:look', (e, w, a) => { if (own(e) && Array.isArray(a)) looks.set(e.sender.id + ':' + String(w).slice(0, 9), { t: Date.now() + 15000, a: a.slice(0, 600).map(String) }); e.returnValue = true; });
+}
+module.exports = { register, owns, stop: () => stop(true), end: () => { quit = true; stop(true); }, _parse: parse, _plain: plain, _priv: priv };

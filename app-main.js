@@ -5,6 +5,7 @@ const fs = require('fs');
 const gdrive = require('./gdrive.js');
 const secure = require('./secure.js');
 const lan = require('./lan.js');
+const live = require('./live.js');
 
 const profile = require('./profile.js');
 const update = require('./update.js');
@@ -36,10 +37,10 @@ function dataReady() {
 }
 
 /* لا تُفتح داخل البرنامج أي صفحة سوى صفحاته: لا رابط ولا إطار ولا نافذة منبثقة ولا ملف يُسقط على النافذة */
-const OWN = ['app.html', 'prompt.html'].map(f => pathToFileURL(path.join(__dirname, f)).href);
+const OWN = ['app.html', 'prompt.html', 'live-login.html'].map(f => pathToFileURL(path.join(__dirname, f)).href);
 const ownUrl = u => u === '' || /^about:(blank|srcdoc)$/.test(u) || OWN.includes(String(u).split(/[?#]/)[0]);
 app.on('web-contents-created', (e, c) => {
-  const stop = d => { if (!ownUrl(d.url)) d.preventDefault(); };
+  const stop = d => { if (!ownUrl(d.url) && !live.owns(c, d.url)) d.preventDefault(); };   // نافذة صفحة الجهاز تبقى داخل عنوان الجهاز وحده
   c.on('will-navigate', stop); c.on('will-frame-navigate', stop); c.on('will-redirect', stop);
   c.on('will-attach-webview', x => x.preventDefault());
   c.setWindowOpenHandler(() => ({ action: 'deny' }));   // النوافذ التابعة لا تفتح غيرها؛ النافذة الرئيسية لها قاعدتها أدناه
@@ -63,11 +64,11 @@ function createWindow() {
     return { action: 'allow', overrideBrowserWindowOptions: { width: 1200, height: 800, autoHideMenuBar: true, webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') } } };
   });
   win.webContents.on('did-create-window', cw => cw.maximize());
-  win.on('closed', () => { win = null; closeOthers(); });   // إغلاق النافذة الرئيسية ينهي البرنامج، فلا تبقى نافذة بصلاحية من أغلقها
+  win.on('closed', () => { win = null; live.end(); closeOthers(); });   // إغلاق النافذة الرئيسية ينهي البرنامج، فلا تبقى نافذة بصلاحية من أغلقها
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-app.whenReady().then(() => { if (!primary || !dataReady()) return; gdrive.register(); secure.register(isMain); lan.register(isMain, (c, a, b) => { if (win && !win.isDestroyed()) win.webContents.send(c, a, b); }, secure.sealed); update.register((c, d) => { if (win && !win.isDestroyed()) win.webContents.send(c, d); }); createWindow(); });
-app.on('window-all-closed', () => { lan.stop(); app.quit(); });
+app.whenReady().then(() => { if (!primary || !dataReady()) return; gdrive.register(); secure.register(isMain); lan.register(isMain, (c, a, b) => { if (win && !win.isDestroyed()) win.webContents.send(c, a, b); }, secure.sealed); live.register(isMain, () => win, secure.sealed); update.register((c, d) => { if (win && !win.isDestroyed()) win.webContents.send(c, d); }); createWindow(); });
+app.on('window-all-closed', () => { live.end(); lan.stop(); app.quit(); });
 
 /* نسخ الملفات إلى مجلد يختاره المستخدم (مثلاً مجلد Google Drive المزامن) */
 const cfgFile = () => path.join(app.getPath('userData'), 'cloud-folder.json');
@@ -112,7 +113,7 @@ ipcMain.on('back:bak', (e, text) => safeCopy(e, text, 'rollback-backup', 'before
 /* عند تسجيل الخروج: تُغلق كل نافذة عدا الرئيسية */
 function closeOthers() { BrowserWindow.getAllWindows().forEach(w => { if (w !== win && !w.isDestroyed()) w.close(); }); }
 const isMain = e => !!win && !win.isDestroyed() && e.sender === win.webContents;
-ipcMain.on('win:closeOthers', e => { if (isMain(e)) { locked = false; hidden = []; closeOthers(); } });
+ipcMain.on('win:closeOthers', e => { if (isMain(e)) { live.stop(); locked = false; hidden = []; closeOthers(); } });
 /* قفل الخمول: تُخفى النوافذ المستقلة ثم تعود كما كانت عند فتح القفل */
 let locked = false, hidden = [];
 ipcMain.on('win:lock', (e, on) => {

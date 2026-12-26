@@ -52,6 +52,7 @@ contextBridge.exposeInMainWorld('nativeFS', {
     send: (dev, text) => ipcRenderer.send('lan:send', String(dev), String(text)),
     on: f => ['up', 'down', 'msg', 'state', 'key'].forEach(n => ipcRenderer.on('lan:' + n, (e, a, b) => f(n, a, b)))
   },
+  live: { open: h => ipcRenderer.sendSync('live:open', String(h)), start: () => ipcRenderer.sendSync('live:start'), auto: () => ipcRenderer.sendSync('live:auto'), hot: a => ipcRenderer.sendSync('live:hot', a), forget: () => ipcRenderer.sendSync('live:forget'), logs: () => ipcRenderer.sendSync('live:logs'), stop: () => ipcRenderer.sendSync('live:stop'), state: () => ipcRenderer.sendSync('live:state'), hours: () => ipcRenderer.sendSync('live:hours'), rows: () => ipcRenderer.sendSync('live:rows'), look: (w, a) => ipcRenderer.sendSync('live:look', w, a) },
   openCards: () => ipcRenderer.invoke('cards:open'),
   openTree: () => ipcRenderer.invoke('tree:open'),
   gd: {

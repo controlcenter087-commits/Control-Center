@@ -1,7 +1,7 @@
 {
   "name": "feeder-control",
   "productName": "تشغيل وتحكم المغذيات",
-  "version": "1.7.11",
+  "version": "1.7.24",
   "description": "برنامج تشغيل وتحكم المغذيات الكهربائية",
   "main": "main.js",
   "author": "Control and Communications",
@@ -22,6 +22,9 @@
       "gdrive.js",
       "secure.js",
       "lan.js",
+      "live.js",
+      "live-login.html",
+      "live-login-preload.js",
       "prompt.html",
       "prompt-preload.js",
       "app.html",
