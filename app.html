@@ -8508,7 +8508,7 @@ const HOME_BANNER = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYE
 // تُحفظ المطابقة والعنوان على هذه الحاسبة وحدها، خارج بيانات التشغيل. القراءات تكتب أحمال الساعات وحدها، ولا تغيّر السجل ولا الذروة
 const LVF = accFS && accFS.live || null, LVK = 'feederApp.live.v1', LV_OLD = 90000, LV_OLD2 = 240000;   // خلية مطابقة، وغير مطابقة
 const lvOk = () => !!(LVF && CU && CU.admin);
-function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0 }; }
+function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0, ign: Array.isArray(d.ign) ? d.ign : [] }; }
 function lvSet(f) { const d = lvGet(); f(d); store.set(LVK, JSON.stringify(d)); }
 const LV_E = { addr: 'العنوان غير صحيح. اكتب عنوان الجهاز في الشبكة الداخلية، مثل 192.168.1.10', none: 'اضغط «فتح صفحة الجهاز» وادخل بحسابك أولاً.', net: 'لا يصل البرنامج إلى الجهاز الآن، ويعيد المحاولة وحده.', login: 'انتهت جلسة الدخول. اضغط «فتح صفحة الجهاز» وادخل من جديد.', win: 'أُغلقت صفحة الجهاز.', pass: 'لم يقبل الجهاز اسم المستخدم أو كلمة المرور مرتين، فتوقف الطلب حتى لا يُقفل الحساب. تأكد منهما في كروم ثم اضغط «إيقاف وقطع الاتصال» وابدأ من جديد.', pass1: 'لم يقبل الجهاز الحساب المحفوظ، فحُذفت كلمة المرور ولم تُعد المحاولة. اضغط «فتح صفحة الجهاز» وادخل من جديد.', canc: 'لم يكتمل الدخول. اضغط «إيقاف وقطع الاتصال» ثم افتح صفحة الجهاز من جديد.', max: 'صفحات الجهاز أكثر من الحد الأعلى (800)، فلن تُقرأ كلها.', tree: 'لم يعثر البرنامج على صفحات القياسات وحده. افتح في صفحة الجهاز Hardware Tree، ثم صفحة قياسات MFI واحدة.', seal: 'تعمل القراءة، لكن تعذّر حفظ الحساب مشفراً، فسيُطلب في المرة القادمة.' };
 const lvBay = b => { const m = /(\d+)\s*$/.exec(String(b || '')); return m ? +m[1] : null; };
@@ -8591,6 +8591,112 @@ function lvFxGo() {
 function lvFxDraw() {
   const b = $('#lv-fx'); if (!b) return; const a = lvFxTx(), x = a.length ? `<h4>تصحيح الشبكة حسب القراءات</h4><div class="lvc"><div>${a.map(esc).join('، ')}.</div><div class="mut">تظهر لك معاينة قبل الحفظ، ويمكن التراجع. التصحيح يصل بالمزامنة إلى كل الحسابات.</div><div class="srow"><button class="btn keep" data-lv="fx">معاينة التصحيح</button></div></div>` : '';
   if (b._h !== x) { b._h = x; b.innerHTML = x; }
+}
+/* ---------- الفحص والإضافة من القراءات ----------
+   الجديد: خلية في الجهاز بلا مقابل في الشبكة. تُضاف من هنا بنوافذ الشبكة نفسها (معاينة وتأكيد وتراجع) ثم تُربط وحدها */
+const LV_JOIN = { 'RAMDI-EAST|11|INC02|TB': 'RAMDI-EAST|11|INC03|TC' };   // قراءة الأولى تشمل الثانية
+const LV_NOT = /^(AUX|B\.?SC)|SPARE/i, lvKey = r => r.k.split('|'), lvIn = r => /^INC/i.test(r.bay);
+/* محطة الجهاز في الشبكة، من المطابقات الحالية ثم المقترحة: ترتيب محطة 132 وترتيب محطة 33/11 */
+function lvLoc(st, G) {
+  const m = Object.assign({}, G || lvSug(), lvGet().map), a = new Map(), b = new Map(), up = (M, i) => { if (i >= 0) M.set(i, (M.get(i) || 0) + 1); }, F = new Map(netAllF().map(f => [f.uid, f]));
+  Object.entries(m).forEach(([k, u]) => {
+    const q = k.split('|'); if (q[0] !== st) return; const t = String(u);
+    if (t.startsWith('S:')) up(a, S.lines.findIndex(l => (l.tid || []).includes(t.slice(2)))); else if (t.startsWith('L:')) { const z = S.l33.find(x => x.id === t.slice(2)); if (z) up(a, S.lines.findIndex(l => l.name === z.from)); }
+    else if (q[1] === '11') { if (t.startsWith('T:')) up(b, S.stations.findIndex(s => s.trs.some(x => x.id === t.slice(2)))); else if (F.has(+u)) up(b, F.get(+u).s); }
+  });
+  const top = M => [...M].sort((x, y) => y[1] - x[1]).map(x => x[0])[0]; return { hv: top(a) ?? -1, s: top(b) ?? -1 };
+}
+/* مجموع ما على كل محولة لها قراءة: القائمة، وما ليس له مقياس، والفرق */
+const lvTol = i => Math.max(15, i * .1);
+function lvSums(rows) {
+  const map = lvGet().map, n = Date.now(), by = new Map(), two = new Set(), T = lvTrs(), O = [], F = new Map(netAllF().map(f => [f.uid, f]));
+  rows.forEach(r => { const u = map[r.k]; if (u == null) return; const k = String(u); if (by.has(k)) two.add(k); by.set(k, r); }); const val = k => { const r = !two.has(k) && by.get(k); return r && !r.iv && r.i != null && n - r.at < LV_OLD2 ? r.i : null; };
+  const one = (id, nm, grp, r, L) => { const a = L.map(x => ({ ...x, i: val(x.k) })), sum = a.reduce((q, x) => q + (x.i || 0), 0), no = a.filter(x => x.i == null).map(x => x.nm), d = r.i - sum; O.push({ id, nm, grp, i: r.i, sum, L: a, no, d, z: !a.length ? '' : sum > r.i + lvTol(r.i) ? 'hi' : d <= lvTol(r.i) ? 'ok' : no.length ? 'part' : 'lo' }); };
+  S.lines.forEach((l, i) => (l.tid || []).forEach((id, j) => { const k = 'S:' + id; if (val(k) == null) return; const t = T.get(k); one(k, t.nm, 'h' + i, by.get(k), t.ln); }));
+  S.stations.forEach((s, i) => s.trs.forEach((x, j) => { const k = 'T:' + x.id; if (!x.id || val(k) == null) return; const r = by.get(k), J = LV_JOIN[r.k], j2 = J && String(map[J] || ''), y = j2 && j2.startsWith('T:') && val(j2) == null && s.trs.find(q => 'T:' + q.id === j2); one(k, (T.get(k) || {}).nm + (y ? ' وم' + (s.trs.indexOf(y) + 1) : ''), 's' + i, r, (x.fd || []).concat(y ? y.fd || [] : []).filter(u => F.has(u)).map(u => ({ k: String(u), nm: F.get(u).n }))); }));
+  return O;
+}
+/* اقتراح نقل عنصر واحد تتطابق به المجاميع. يظهر بعد 3 دقائق من بقائه صحيحاً */
+const lvHint = new Map();
+function lvHints(O) {
+  const n = Date.now(), H = [], map = lvGet().map, rows = (LVF.state() || { rows: [] }).rows, cur = new Map(rows.map(r => [String(map[r.k]), r]));
+  O.filter(a => a.z === 'hi').forEach(a => O.filter(b => b !== a && b.grp === a.grp && b.i - b.sum > 0).forEach(b => a.L.forEach(x => { if (x.i > 20 && Math.abs(a.d + x.i) <= lvTol(a.i) && Math.abs(b.d - x.i) <= lvTol(b.i)) H.push({ x, to: b, a, q: Math.abs(a.d + x.i) + Math.abs(b.d - x.i) }); })));
+  /* خط بلا محولة مصدر. لا يُقترح إن كان في محطته خط آخر مثله، فقد يكون التطابق صدفة */
+  const no = S.l33.map(z => ({ z, r: cur.get('L:' + z.id), g: 'h' + S.lines.findIndex(l => l.name === z.from) })).filter(q => !q.z.ftr && q.z.from && q.r && !q.r.iv && q.r.i > 20);
+  no.forEach(({ z, r, g }) => { if (no.filter(q => q.g === g).length > 1) return; const c = O.filter(b => b.grp === g && Math.abs(b.d - r.i) <= lvTol(b.i)); if (c.length === 1) H.push({ x: { k: 'L:' + z.id, nm: l3key(z), i: r.i }, to: c[0], q: 0 }); });
+  const uniq = H.filter(h => !H.some(q => q !== h && (q.x.k === h.x.k || q.to === h.to || h.a && q.a === h.a) && q.q < h.q + 15)), K = new Set(uniq.map(h => h.x.k + '>' + h.to.id)); [...lvHint.keys()].forEach(k => { if (!K.has(k)) lvHint.delete(k); }); K.forEach(k => { if (!lvHint.has(k)) lvHint.set(k, n); });
+  return uniq.filter(h => n - lvHint.get(h.x.k + '>' + h.to.id) >= 180000);
+}
+function lvMove(k, to) {
+  if (k.startsWith('L:')) { const a = lvHvAt(to); if (!a) return; const z0 = S.l33.find(q => q.id === k.slice(2)); if (!z0) return; netTx({ o: 'الخط «' + l3key(z0) + '» على ' + a[0].name + ' م' + (a[1] + 1), need: 'net' }, () => { const z = S.l33.find(q => q.id === k.slice(2)), [l, j] = lvHvAt(to); lkGo(lkBs(l.name), lkB3(l3key(z))); if (!trOk('s132', S.lines.indexOf(l), j)) trStop('المحولة خارج الخدمة.'); z.ftr = String(j + 1); if (NTX) NTX.efs.push({}); netCommit(true); }); return; }
+  const i = S.stations.findIndex(s => s.trs.some(x => 'T:' + x.id === to)); if (i >= 0) window.mvFeeders([+k], i, S.stations[i].trs.findIndex(x => 'T:' + x.id === to));
+}
+/* المحولة التي ينقصها تيار بقدر هذه الخلية، إن كانت واحدة. ترتيبها أو -1 */
+function lvGuess(r, grp, O) { if (r.iv || !(r.i > 20)) return -1; const c = O.filter(b => b.grp === grp && b.d > 0 && Math.abs(b.d - r.i) <= lvTol(b.i)); if (c.length !== 1) return -1; const id = c[0].id.slice(2), k = +grp.slice(1); return grp[0] === 'h' ? S.lines[k].tid.indexOf(id) : S.stations[k].trs.findIndex(x => x.id === id); }
+const lvIgn = () => { try { const a = JSON.parse(store.get(LVK)).ign; return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+/* الخلية جديدة إن لم تُربط، أو كان ما رُبطت به قد حُذف. والتي بلا قراءة تُذكر عدداً فقط، لأنها خلايا فارغة في الغالب */
+function lvNews(rows) {
+  const m = lvGet().map, G = lvSug(), ign = new Set(lvIgn()), T = lvTrs(), F = new Set(netAllF().map(f => String(f.uid))), is = u => u != null && (T.has(String(u)) || F.has(String(u)));
+  const a = rows.filter(r => !is(m[r.k]) && !LV_NOT.test(r.bay) && !LV_NOT.test(r.n)), n = a.filter(r => !G[r.k]), off = r => ign.has(r.k) || r.st === 'AL-BUSTAMEIA', dead = r => r.iv || r.mw == null;   // البسطامية لا تُراد في البرنامج
+  return { known: a.length - n.length, L: n.filter(r => !off(r) && !dead(r)), none: n.filter(r => !off(r) && dead(r)), ign: n.filter(off) };
+}
+/* العنصر الذي يُضاف الآن: يُربط بالخلية عندما يظهر في الشبكة بعد التأكيد */
+let lvPend = null;
+function lvPendDo() {
+  if (!lvPend) return; if (Date.now() - lvPend.t > 900000) { lvPend = null; return; } const u = lvPend.find(); if (!u) return; const k = lvPend.k; lvPend = null; lvSet(d => { d.map[k] = u; }); toast('رُبطت الخلية بما أُضيف');
+}
+const lvNum = s => { s = String(s || '').trim(); return !s ? '' : /^\d+([.,]\d+)?$/.test(s) && num(s) > 0 ? num(s) : NaN; };
+function lvAddDlg(k) {
+  const st = LVF.state(), r = st && st.rows.find(x => x.k === k); if (!r) return; if (!netEd()) { toast(NOPE('net', 'edit')); return; }
+  const loc = lvLoc(r.st), O = lvSums(st.rows), opt = (L, c) => L.map(([v, t]) => `<option value="${esc(String(v))}"${String(v) === String(c) ? ' selected' : ''}>${esc(t)}</option>`).join(''), note = 'اسمه في الجهاز ' + r.n, sel = `<div class="mut">خلية الجهاز: <bdi dir="ltr">${esc(r.st)} · ${r.kv}KV · ${esc(r.bay)} · ${esc(r.n)}</bdi>${r.iv || r.i == null ? '، بلا قراءة الآن' : `، القراءة الآن <bdi dir="ltr">${Math.abs(r.mw).toFixed(2)} MW · ${r.i.toFixed(0)} A</bdi>`}</div>`;
+  const has = new Set(S.l33.map(z => z.id)), ut = new Set(netAllF().map(f => f.uid));
+  if (r.kv === 33 && !lvIn(r)) {
+    adDlg('l33'); const o = $('#askb'); if (!o || !o.querySelector('#ad-f')) return; const q = s => o.querySelector(s), ch = e => e.dispatchEvent(new Event('change', { bubbles: true }));
+    o.querySelector('h3').insertAdjacentHTML('afterend', sel); q('#ad-c').value = '25'; q('#ad-m').value = note; if (loc.hv >= 0) { q('#ad-f').value = 't:' + S.lines[loc.hv].name; ch(q('#ad-f')); }
+    const j = loc.hv >= 0 ? lvGuess(r, 'h' + loc.hv, O) : -1, set = () => { const l = [...o.querySelectorAll('.lkr')].find(x => /التي يخرج منها/.test(x.textContent)), e = l && l.querySelector('select'); if (j >= 0 && e && !e.value && loc.hv >= 0 && q('#ad-f').value === 't:' + S.lines[loc.hv].name && [...e.options].some(x => x.value === String(j + 1))) { e.value = String(j + 1); ch(e); } }; set(); o.addEventListener('change', e => { if (e.target.id === 'ad-w') set(); });
+    lvPend = { k, t: Date.now(), find: () => { const z = S.l33.find(x => x.id && !has.has(x.id) && x.note === note); return z && 'L:' + z.id; } }; return;
+  }
+  if (r.kv === 33) {
+    const i = loc.hv; if (i < 0) { toast('محطة 132 لهذه الخلية غير موجودة في الشبكة. أضفها أولاً من صفحة الشبكة.'); return; } const l = S.lines[i], was = new Set(l.tid || []);
+    const o = askBox(`<h3>إضافة محولة إلى ${esc(l.name)}</h3>${sel}<div class="nxt"><label>السعة MVA <input id="la-c" inputmode="decimal" style="width:6em"></label><label>خط 132KV <select id="la-l">${opt([['', '— أحدده لاحقاً —']].concat((l.fl || []).map(x => [x, x])), '')}</select></label><label>النوع <select id="la-t"><option>ثابتة</option><option>متنقلة</option></select></label></div><div class="mut">تصبح المحولة ${trN('s132', i) + 1} في المحطة.</div><div class="nxe" role="alert"></div><div class="bts"><button class="btn go" data-ab="yes">معاينة</button><button class="btn" data-ab="no">إلغاء</button></div>`, '#la-c', (b, x, end) => {
+      const c = lvNum(x.querySelector('#la-c').value); if (Number.isNaN(c)) { nxSay(x, 'اكتب السعة رقماً، أو اتركها فارغة.'); return; } const v = { mva: c, ln: x.querySelector('#la-l').value, typ: x.querySelector('#la-t').value, kind: '33' }; end(() => { lvPend = { k, t: Date.now(), find: () => { const d = S.lines.find(y => y.id === l.id), id = d && (d.tid || []).find(y => y && !was.has(y)); return id && 'S:' + id; } }; netTx({ o: 'إضافة محولة إلى «' + l.name + '»', need: 'net' }, () => trNew('s132', S.lines.findIndex(y => y.id === l.id), v)); });
+    }, () => { }); o.classList.add('ntx'); return;
+  }
+  const S0 = [['', '— اختر المحطة —']].concat(S.stations.map((s, i) => [i, s.name]).sort((a, b) => a[1].localeCompare(b[1], 'ar'))), si = loc.s;
+  if (lvIn(r)) {
+    const lns = i => [['', '— أحدده لاحقاً —']].concat(i === '' ? [] : lkAt(+i).map(z => [l3key(z), l3key(z)]));
+    const o = askBox(`<h3>إضافة محولة 33/11</h3>${sel}<div class="nxt"><label>المحطة <select id="la-s">${opt(S0, si >= 0 ? si : '')}</select></label><label>السعة MVA <input id="la-c" inputmode="decimal" style="width:6em"></label><label>خط 33KV <select id="la-l">${opt(lns(si >= 0 ? si : ''), '')}</select></label></div><div class="nxe" role="alert"></div><div class="bts"><button class="btn go" data-ab="yes">معاينة</button><button class="btn" data-ab="no">إلغاء</button></div>`, '#la-c', (b, x, end) => {
+      const s = x.querySelector('#la-s').value, c = lvNum(x.querySelector('#la-c').value); if (s === '') { nxSay(x, 'اختر المحطة.'); return; } if (Number.isNaN(c)) { nxSay(x, 'اكتب السعة رقماً، أو اتركها فارغة.'); return; } const id = S.stations[+s].id, was = new Set(S.stations[+s].trs.map(y => y.id)), v = { mva: c, ln: x.querySelector('#la-l').value };
+      end(() => { lvPend = { k, t: Date.now(), find: () => { const d = S.stations.find(y => y.id === id), t = d && d.trs.find(y => y.id && !was.has(y.id)); return t && 'T:' + t.id; } }; netTx({ o: 'إضافة محولة إلى «' + S.stations[+s].name + '»', need: 'net' }, () => trNew('s33', S.stations.findIndex(y => y.id === id), v)); });
+    }, () => { }); o.classList.add('ntx'); o.addEventListener('change', e => { if (e.target.id === 'la-s') o.querySelector('#la-l').innerHTML = opt(lns(e.target.value), ''); }); return;
+  }
+  const trs = i => i === '' ? [['', '— اختر المحطة أولاً —']] : [['', '— اختر المحولة —']].concat(S.stations[+i].trs.map((x, j) => trOk('s33', +i, j) ? [j, 'م' + (j + 1)] : null).filter(Boolean)), g = si >= 0 ? lvGuess(r, 's' + si, O) : -1;
+  const o = askBox(`<h3>إضافة مغذي 11KV</h3>${sel}<div class="nxt"><label class="g">اسم المغذي <input id="la-n" autocomplete="off"></label><label>حمل الذروة MW <input id="la-p" inputmode="decimal" style="width:6em" value="${r.iv || r.mw == null || Math.abs(r.mw) < .05 ? '' : Math.abs(r.mw).toFixed(2)}"></label></div><div class="nxt"><label>المحطة <select id="la-s">${opt(S0, si >= 0 ? si : '')}</select></label><label>المحولة <select id="la-t">${opt(trs(si >= 0 ? si : ''), g >= 0 ? g : '')}</select></label></div><div class="mut">${g >= 0 ? 'المحولة م' + (g + 1) + ' مختارة لأن قراءتها تزيد على مغذياتها بقدر هذه الخلية. ' : ''}الحمل المكتوب هو القراءة الحالية، فعدّله إلى الذروة إن عرفتها. يُضاف المغذي بلا مجموعة، وتحدد مجموعته من صفحة المجاميع.</div><div class="nxe" role="alert"></div><div class="bts"><button class="btn go" data-ab="yes">معاينة</button><button class="btn" data-ab="no">إلغاء</button></div>`, '#la-n', (b, x, end) => {
+    const q = s => x.querySelector(s).value, n = q('#la-n').replace(/\s+/g, ' ').trim(), s = q('#la-s'), t = q('#la-t'), p = lvNum(q('#la-p')); if (!n) { nxSay(x, 'اكتب اسم المغذي.'); return; } if (s === '') { nxSay(x, 'اختر المحطة.'); return; } if (t === '') { nxSay(x, 'اختر المحولة.'); return; } if (Number.isNaN(p)) { nxSay(x, 'اكتب الحمل رقماً، أو اتركه فارغاً.'); return; } if (idFdDup(+s, n, -1)) { nxSay(x, 'في هذه المحطة مغذٍ بالاسم نفسه.'); return; } const id = S.stations[+s].id;
+    end(() => { lvPend = { k, t: Date.now(), find: () => { const f = netAllF().find(y => !ut.has(y.uid) && y.n === n); return f && f.uid; } }; netTx({ o: 'إضافة المغذي «' + n + '»', need: 'net' }, () => { const i = S.stations.findIndex(y => y.id === id), f = { n, g: 0, s: i, load: p || 0, oc: null, ov: null, pl: S.periods.map(() => ''), uid: nextUid(), kv: '11KV', np: 1 }; if (!trOk('s33', i, +t)) trStop('المحولة خارج الخدمة.'); S.feeders.push(f); S.rows.push(Array(NP * 2).fill('')); netSetTr(f, +t + 1); if (S.stations[i].hide) netHide(f); netCommit(true); }); });
+  }, () => { }); o.classList.add('ntx'); o.addEventListener('change', e => { if (e.target.id === 'la-s') o.querySelector('#la-t').innerHTML = opt(trs(e.target.value), ''); });
+}
+let lvIgnShow = false;
+const lvCell = r => `<bdi dir="ltr">${esc(r.st)} · ${r.kv}KV · ${esc(r.bay)} · ${esc(r.n)}</bdi>`, lvKind = r => r.kv === 33 ? lvIn(r) ? 'محولة 132' : 'خط 33' : lvIn(r) ? 'محولة 33/11' : 'مغذي 11';
+function lvChkHtml(s) {
+  const N = lvNews(s.rows), O = lvSums(s.rows), H = lvFxTx().length ? [] : lvHints(O), Z = { ok: ['مطابق', 'lvg'], part: ['لا يمكن الحكم، الباقي على ما بلا مقياس', ''], hi: ['المجموع أكبر من المحولة', 'lvx'], lo: ['المجموع أقل من المحولة', 'lvx'] }, no = O.filter(x => x.z === 'hi' || x.z === 'lo').length, all = O.filter(x => x.z);
+  const v = r => r.iv || r.mw == null ? 'بلا قراءة' : `<bdi dir="ltr">${Math.abs(r.mw).toFixed(2)} MW${r.i == null ? '' : ' · ' + r.i.toFixed(0) + ' A'}</bdi>`, row = (r, b) => `<tr><td>${lvCell(r)}</td><td>${lvKind(r)}</td><td>${v(r)}</td><td>${b}</td></tr>`;
+  return `<h4>فحص الشبكة من القراءات</h4><div class="lvc"><div>${N.L.length ? `<b class="lvx">في الجهاز خلايا فيها حمل وليست في شبكتك: ${N.L.length}.</b>` : '<b class="lvg">لا جديد في الجهاز.</b>'} ${all.length ? `محولات فُحصت مجاميعها: ${all.length}، ${no ? `<b class="lvx">غير المتطابق منها: ${no}</b>` : '<b class="lvg">لا خلاف في أي منها</b>'}.` : ''}${N.known ? ` وخلايا معروفة لم تُربط بعد: ${N.known}، يربطها زر «طبّق المطابقة المقترحة».` : ''}</div><div class="srow"><button class="btn keep" data-lv="scan"${s.on ? '' : ' disabled'}>افحص الجهاز الآن</button> ${s.scan ? `<span class="mut">آخر بحث عن صفحات جديدة ${lvT(s.scan)}</span>` : ''}${N.ign.length + N.none.length ? ` <button class="btn keep" data-lv="ign">${lvIgnShow ? 'إخفاء الباقي' : 'إظهار الفارغة والمتجاهلة (' + (N.ign.length + N.none.length) + ')'}</button>` : ''}</div></div>
+   ${H.map(h => `<div class="lvc">الأرجح أن <b>${esc(h.x.nm)}</b> على <b>${esc(h.to.nm)}</b>${h.a ? ' وليس على ' + esc(h.a.nm) : ''}، لأن المجاميع تتطابق بذلك. <button class="btn sm" data-lvx="mv" data-a="${esc(h.x.k)}" data-b="${esc(h.to.id)}">معاينة النقل</button></div>`).join('')}
+   ${N.L.length || lvIgnShow && N.ign.length + N.none.length ? `<div class="lvw"><table class="lvt"><thead><tr><th>خلية الجهاز</th><th>النوع</th><th>القراءة</th><th>ماذا تريد؟</th></tr></thead><tbody>${N.L.concat(lvIgnShow ? N.none : []).map(r => row(r, `<button class="btn sm" data-lvx="add" data-a="${esc(r.k)}">إضافة إلى الشبكة</button> <button class="btn sm" data-lvx="go" data-a="${esc(r.k)}">ربط بموجود</button> <button class="btn sm" data-lvx="ig" data-a="${esc(r.k)}">تجاهل</button>`)).join('')}${lvIgnShow ? N.ign.map(r => row(r, `<button class="btn sm" data-lvx="un" data-a="${esc(r.k)}">إلغاء التجاهل</button>`)).join('') : ''}</tbody></table></div>` : ''}
+   ${all.length ? `<details class="lvd"${lvOpen ? ' open' : ''}><summary>مجاميع المحولات</summary><div class="lvw"><table class="lvt"><thead><tr><th>المحولة</th><th>قراءتها A</th><th>مجموع ما عليها A</th><th>النتيجة</th></tr></thead><tbody>${all.sort((a, b) => /hi|lo/.test(b.z) - /hi|lo/.test(a.z)).map(x => `<tr><td>${esc(x.nm)}</td><td>${x.i.toFixed(0)}</td><td>${x.sum.toFixed(0)}<div class="lvf">${esc(x.L.filter(q => q.i != null).map(q => q.nm + ' ' + q.i.toFixed(0)).join('، '))}</div></td><td><span class="${Z[x.z][1]}">${Z[x.z][0]}</span>${x.no.length ? `<div class="lvf">بلا قراءة: ${esc(x.no.join('، '))}</div>` : ''}</td></tr>`).join('')}</tbody></table></div></details>` : ''}`;
+}
+let lvOpen = false;
+function lvChkDraw(s) {
+  lvPendDo(); const b = $('#lv-ck'); if (!b) return; const n = Date.now(), g = store.get(LVK) + lvIgnShow + s.on + s.rows.length + (s.scan || 0); if (b._g === g && n - (b._t || 0) < 5000) return; b._g = g; b._t = n;
+  const x = s.rows.length ? lvChkHtml(s) : ''; if (b._h !== x) { b._h = x; b.innerHTML = x; const d = b.querySelector('.lvd'); if (d) d.addEventListener('toggle', () => { lvOpen = d.open; }); }
+}
+function lvChkClick(b) {
+  const a = b.dataset.a, c = b.dataset.lvx;
+  if (c === 'add') lvAddDlg(a); else if (c === 'mv') lvMove(a, b.dataset.b);
+  else if (c === 'ig') lvSet(d => { d.ign = [...new Set(lvIgn().concat(a))]; }); else if (c === 'un') lvSet(d => { d.ign = lvIgn().filter(x => x !== a); });
+  else if (c === 'go') { lvSt = a.split('|')[0]; const q = $('#lv-q'); if (q) q.value = lvSt; lvPaint(); const t = [...document.querySelectorAll('#lv-b tr[data-k]')].find(x => x.dataset.k === a); if (t) { t.scrollIntoView({ block: 'center' }); t.querySelector('select').focus(); } return; }
+  lvPaint();
 }
 /* ---------- أحمال الساعات من القراءات ----------
    لكل مغذٍ له عداد خاص: متوسط حمله وهو مشغّل خلال الساعة يصبح حمله في تلك الساعة من الفترات الساعية (24). الذروة والفترات الست لا تتغير.
@@ -8689,12 +8795,12 @@ function renderLiv() {
   h.innerHTML = `<h3>القراءات الحية</h3><div class="box"><div class="sbody"><div class="note">للقراءة فقط: لا يرسل البرنامج أي أمر إلى الجهاز، ولا يغيّر الذروة ولا السجل.</div>
   <div class="srow"><span>عنوان الجهاز</span><input id="lv-h" class="keep" dir="ltr" value="${esc(s.host || d.host)}" placeholder="192.168.1.10"> <button class="btn keep" data-lv="open">فتح صفحة الجهاز</button></div>
   <ol class="lvs"><li>ادخل مرة واحدة بحساب المشاهدة (Viewer). بعدها يجد البرنامج صفحات القياسات ويقرؤها وحده، ويبدأ تلقائياً كلما دخلت بهذا الحساب إلى البرنامج.</li><li>اختر لكل خلية المغذي المقابل. وإذا كان العداد على محولة أو خط 33 أو على محولة 132 فاختره من آخر القائمة. زر «طبّق المطابقة المقترحة» يملأ الخلايا غير المطابقة، ويسألك قبل تغيير ما اخترته، ثم راجعها.</li></ol>
-  <div class="srow"><button class="btn keep" data-lv="start">▶ تشغيل القراءة</button> <button class="btn keep" data-lv="stop">■ إيقاف وقطع الاتصال</button> <button class="btn keep" data-lv="forget">نسيان الحساب المحفوظ</button> <button class="btn keep" data-lv="logs">فتح مجلد القراءات</button> <button class="btn keep" data-lv="sug">طبّق المطابقة المقترحة</button> <b id="lv-s" role="status"></b></div><div class="srow" id="lv-f" hidden><span>محطة الجهاز</span><select id="lv-q" class="keep"></select></div></div></div><div id="lv-fx"></div><div id="lv-b"></div><div id="lv-h1"></div><div id="lv-c"></div>`;
+  <div class="srow"><button class="btn keep" data-lv="start">▶ تشغيل القراءة</button> <button class="btn keep" data-lv="stop">■ إيقاف وقطع الاتصال</button> <button class="btn keep" data-lv="forget">نسيان الحساب المحفوظ</button> <button class="btn keep" data-lv="logs">فتح مجلد القراءات</button> <button class="btn keep" data-lv="sug">طبّق المطابقة المقترحة</button> <b id="lv-s" role="status"></b></div><div class="srow" id="lv-f" hidden><span>محطة الجهاز</span><select id="lv-q" class="keep"></select></div></div></div><div id="lv-fx"></div><div id="lv-ck"></div><div id="lv-b"></div><div id="lv-h1"></div><div id="lv-c"></div>`;
   lvPaint();
 }
 function lvPaint() {
   const box = $('#lv-b'); if (!box || !lvOk()) return; const s = LVF.state(); if (!s) return;
-  lvFxDraw(); const n = Date.now(), st = $('#lv-s'), pg = s.pages.length;
+  lvFxDraw(); lvChkDraw(s); const n = Date.now(), st = $('#lv-s'), pg = s.pages.length;
   st.textContent = (s.on ? 'القراءة مستمرة. ' : pg ? 'القراءة متوقفة. ' : '') + (pg ? `صفحات القياسات: ${pg}. ` + (s.left ? `بقي فحص ${s.left} صفحة. ` : '') + (s.on && s.fast ? `المعروض هنا يُقرأ كل ${Math.max(1, Math.round(s.fast / 1000))} ث${s.slow ? `، وبقية المطابق كل ${Math.round(s.slow / 1000)} ث` : ''}. ` : '') + `آخر قراءة ${lvT(s.at)}. ` + (s.keptErr === 'busy' ? 'ملف القراءات مفتوح في برنامج آخر، وستُكتب بعد إغلاقه. ' : s.keptErr ? 'تعذّر حفظ القراءات في الملف. ' : s.kept ? `آخر حفظ ${lvT(s.kept)}. ` : '') : s.on ? 'يدخل إلى الجهاز ويبحث عن صفحات القياسات… ' : '') + (LV_E[s.err] || ''); st.className = s.err ? 'lvx' : s.on ? 'lvg' : '';
   document.querySelector('[data-lv=forget]').hidden = !s.saved;
   const Z = [...new Set(s.rows.map(r => r.st))].sort(), q = $('#lv-q'), zs = JSON.stringify(Z); $('#lv-f').hidden = Z.length < 2; if (!Z.includes(lvSt)) { const m = lvGet().map, a = s.rows.find(r => m[r.k]); lvSt = a ? a.st : Z[0] || ''; }   // تبدأ القائمة بمحطة فيها مطابقة
@@ -8721,6 +8827,7 @@ function lvPaint() {
 }
 document.addEventListener('click', e => {
   const q = e.target.closest && e.target.closest('[data-lvh]'); if (q && lvOk()) { const k = q.closest('tr').dataset.k, u = q.dataset.lvh; if (lvGet().map[k] !== u) lvSet(d => { d.map[k] = u; }); lvPaint(); lvHvDlg(u); return; }
+  const w = e.target.closest && e.target.closest('[data-lvx]'); if (w && lvOk()) { lvChkClick(w); return; }
   const b = e.target.closest && e.target.closest('[data-lv]'); if (!b || !lvOk()) return;
   if (b.dataset.lv === 'open') { const v = $('#lv-h').value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''), r = LVF.open(v); lvHotSig = null; if (r.ok) lvSet(d => { d.host = v; }); else toast(LV_E[r.e] || 'تعذّر الفتح'); }
   else if (b.dataset.lv === 'start') { const r = LVF.start(); if (!r.ok) toast(LV_E[r.e] || 'تعذّر التشغيل'); }
@@ -8733,6 +8840,8 @@ document.addEventListener('click', e => {
   }
   else if (b.dataset.lv === 'hr') { const on = lvGet().hr; if (!on && !confirm('تُكتب أحمال الساعات في بيانات البرنامج كل ساعة، فتصل مع المزامنة إلى بقية الحسابات والحاسبات. يمكن إرجاع ما كان مكتوباً بزر واحد. هل تعتمدها؟')) return; lvSet(d => { d.hr = on ? 0 : 1; }); toast(on ? 'توقف اعتماد أحمال الساعات. ما كُتب يبقى.' : 'تُعتمد أحمال الساعات من القراءات.'); }
   else if (b.dataset.lv === 'back') { if (!confirm('تعود أحمال الساعات إلى ما كان مكتوباً قبل القراءات، ويتوقف الاعتماد. القراءات المحفوظة تبقى.')) return; lvSet(d => { d.back = 1; }); }
+  else if (b.dataset.lv === 'scan') toast(LVF.scan() ? 'يبحث البرنامج في الجهاز عن خلايا جديدة. تظهر خلال دقيقة أو دقيقتين.' : 'القراءة متوقفة. شغّلها أولاً.');
+  else if (b.dataset.lv === 'ign') lvIgnShow = !lvIgnShow;
   else if (b.dataset.lv === 'fx') { lvFxGo(); return; }
   else if (b.dataset.lv === 'logs') LVF.logs();
   else LVF.stop();

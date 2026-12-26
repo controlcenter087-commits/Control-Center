@@ -149,7 +149,10 @@ function store() { if (!H) return; wrote = Date.now(); const K = Object.keys(H).
 async function find(g) {
   const r = await get('http://' + host + TREE); if (g !== gen) return; let n = 0; if (r.t) n = links(r.t);
   if (!n) (saved().host === host && saved().pages || []).forEach(u => { if (same(u) === u && put(u)) n++; });
+  else scanAt = Date.now();
 }
+/* البحث عن صفحات جديدة: قراءة شجرة الجهاز مرة كل 6 ساعات، أو عند الطلب مع إعادة تجربة الصفحات المتروكة */
+let scan = false, scanAt = 0; const RESCAN = T(6 * 3600000, 4000);
 
 function ready() {
   const s = session.fromPartition(PART);   // بلا persist: لا يُكتب شيء على القرص
@@ -221,6 +224,7 @@ async function loop(g, need) {
       if (r) { halt(r); return; }
     }
     if (need || fresh) { await find(g); if (g !== gen) return; if (!pages.size) { halt('tree'); return; } if (fresh && pages.size > 1) rest(); need = fresh = false; tell(); }
+    if (scan || scanAt && Date.now() - scanAt > RESCAN) { if (scan) pages.forEach(p => { if (p.skip) { p.skip = false; p.bad = p.lost = 0; } }); scan = false; scanAt = Date.now(); await find(g); if (g !== gen) return; await nap(STEP); continue; }
     const q = next(); if (!q) { await nap(T(200, 50)); continue; }
     const [u, p] = q, t0 = Date.now(), e = await one(u, p, g); if (g !== gen) return;
     if (!e) { rel = 0; if (++loop.n % 20 === 0) tell(); }
@@ -249,7 +253,7 @@ function halt(e) { if (wait.length) flush(); store(); on = false; gen++; err = e
 /* الإيقاف الكامل: تُغلق نافذة الجهاز وتُمسح الجلسة. الحساب المحفوظ يبقى */
 function stop(all) { halt(''); if (all) { tell(); if (box && !box.w.isDestroyed()) box.w.destroy(); const w = win; win = null; clearInterval(eye); eye = null; pages.clear(); at = 0; pend = null; tries = 0; used.clear(); if (w && !w.isDestroyed()) w.destroy(); if (ready.s) { ready.s.clearStorageData().catch(() => { }); ready.s.clearAuthCache().catch(() => { }); } } return true; }
 const avg = f => { const a = [...pages.values()].filter(p => !p.skip && p.iv && f(p)); return a.length ? Math.round(a.reduce((x, p) => x + p.iv, 0) / a.length) : 0; };
-const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
+const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
 
 function register(isMain, getWin, sealed) {
   disk = sealed('live.dat', () => ({ host: '', u: '', p: '', auto: false, pages: [], skip: [] }));
@@ -263,7 +267,7 @@ function register(isMain, getWin, sealed) {
   reg('live:stop', false, () => { keep(x => { x.auto = false; }); return stop(true); });
   reg('live:forget', false, () => { stop(true); return disk.set({ host: '', u: '', p: '', auto: false, pages: [], skip: [] }); });
   reg('live:logs', false, () => { fs.mkdirSync(dir(), { recursive: true }); shell.openPath(dir()); return true; });
-  reg('live:state', null, state); reg('live:hours', null, hours);
+  reg('live:scan', false, () => { if (!on) return false; scan = true; return true; }); reg('live:state', null, state); reg('live:hours', null, hours);
   /* شجرة التغذية تفتح في نافذة مستقلة: تقرأ القيم وتخبر بما تعرضه، ولا تتحكم بالقراءة */
   const own = e => { try { return /^file:\/\/[^?#]*\/app\.html([?#]|$)/.test(e.sender.getURL()); } catch (x) { return false; } };
   ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: rows() } : null; });
