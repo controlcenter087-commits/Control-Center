@@ -125,6 +125,20 @@ function flush() {
     kept = Date.now(); keptErr = '';
   } catch (e) { keptErr = /EBUSY|EPERM|EACCES/.test(e.code) ? 'busy' : 'disk'; }
 }
+/* قراءات اليوم للخلايا المطلوبة من ملف اليوم، لمنحنى الحمل. يُقرأ ما أُضيف إلى الملف منذ المرة السابقة وحده */
+let dc = { d: '', pos: 0, rest: '', t: new Map() };
+function day(ks) {
+  const n = new Date(), d = n.getFullYear() + '-' + two(n.getMonth() + 1) + '-' + two(n.getDate()), f = path.join(dir(), 'قراءات_' + d + '.csv'); if (dc.d !== d) dc = { d, pos: 0, rest: Buffer.alloc(0), t: new Map() };
+  try {
+    const z = fs.statSync(f).size; if (z < dc.pos) dc = { d, pos: 0, rest: Buffer.alloc(0), t: new Map() };
+    if (z > dc.pos) {
+      const b = Buffer.alloc(z - dc.pos), h = fs.openSync(f, 'r'); let g = 0; try { g = fs.readSync(h, b, 0, b.length, dc.pos); } finally { fs.closeSync(h); } dc.pos += g;
+      const a = Buffer.concat([dc.rest, b.subarray(0, g)]), e = a.lastIndexOf(10) + 1; dc.rest = a.subarray(e);
+      a.subarray(0, e).toString('utf8').split(/\r?\n/).forEach(l => { const c = l.split(','); if (c.length !== 9 || c[8] !== 'سليمة' || c[6] === '' || !/^\d\d:\d\d$/.test(c[1])) return; let m = dc.t.get(c[1]); if (!m) dc.t.set(c[1], m = new Map()); m.set([c[2], c[3], c[4], c[5]].join('|'), Math.abs(+c[6])); });
+    }
+  } catch (e) { }
+  return { d, r: [...dc.t].map(([t, m]) => [t, ks.map(k => m.has(k) ? m.get(k) : null)]) };
+}
 /* تُحذف الملفات الأقدم من 60 يوماً، من هذا المجلد وبهذا الاسم وحده */
 function old() { const a = fs.readdirSync(dir()).filter(f => /^قراءات_\d{4}-\d\d-\d\d\.csv$/.test(f)).sort(); a.slice(0, Math.max(0, a.length - DAYS)).forEach(f => { try { fs.unlinkSync(path.join(dir(), f)); } catch (e) { } }); }
 /* ---------- متوسط كل ساعة لكل خلية: عينة كل دقيقة. الدقائق التي لا حمل فيها تُعد مطفأة ولا تدخل في المتوسط ---------- */
@@ -270,6 +284,7 @@ function register(isMain, getWin, sealed) {
   reg('live:scan', false, () => { if (!on) return false; scan = true; return true; }); reg('live:state', null, state); reg('live:hours', null, hours);
   /* شجرة التغذية تفتح في نافذة مستقلة: تقرأ القيم وتخبر بما تعرضه، ولا تتحكم بالقراءة */
   const own = e => { try { return /^file:\/\/[^?#]*\/app\.html([?#]|$)/.test(e.sender.getURL()); } catch (x) { return false; } };
+  ipcMain.on('live:day', (e, a) => { let v = null; try { if (own(e) && Array.isArray(a)) v = day(a.slice(0, 600).map(String)); } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: rows() } : null; });
   ipcMain.on('live:look', (e, w, a) => { if (own(e) && Array.isArray(a)) looks.set(e.sender.id + ':' + String(w).slice(0, 9), { t: Date.now() + 15000, a: a.slice(0, 600).map(String) }); e.returnValue = true; });
 }

@@ -2567,20 +2567,24 @@ body.dark #p-dev .dvok{color:#6fd39b}body.dark #p-dev .dvbad,body.dark #p-dev .d
 /* اللون الموحّد من المطور يصل الشريط العلوي أيضاً، حيث يثبته التصميم الأساسي */
 html body.dvpri:not(.x1):not(.x2):not(.x3):not(.x4) #bar,body.dvpri #tabstrip,body.dvpri.home .hgrid .hcard[data-go=log]{background:var(--pri)!important}
 .obk{position:sticky;top:6px;z-index:5;display:flex;justify-content:flex-start;margin:0 0 6px;pointer-events:none}.obk .btn{pointer-events:auto;font-weight:700;box-shadow:0 2px 8px #0003}@media print{.obk{display:none!important}}
-#p-lvb{padding:0!important;overflow:hidden!important;background:#07152b!important}
-#lvb{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:12px 16px;color:#e2efff;font-weight:700;direction:rtl;text-align:right}
-#lvb button{font:inherit;color:inherit;text-align:inherit;cursor:pointer}
-#lvb small{color:#a9c1de;font-size:.82em;display:block}#lvb .w{color:#fb923c}
-#lvb .tp{display:flex;gap:10px;flex-wrap:wrap}#lvb .k,#lvb .no{flex:1 1 11em;background:#0d2342;border:1px solid #1e3f6e;border-radius:12px;padding:7px 14px}#lvb .k b{font-size:1.75em;display:block;line-height:1.25}#lvb .no .btn{color:#0b1f3a}
-#lvb .s{outline:2px solid #fbbf24;outline-offset:-1px}#lvb button:focus-visible{outline:2px solid #7dd3fc}
-#lvb .mn{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-#lvb .gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(min-content,1fr);gap:10px;overflow:auto;padding:2px}
-#lvb .c{background:#0d2342;border:1px solid #1e3f6e;border-radius:12px;border-right:7px solid var(--g);padding:8px 12px;display:flex;flex-direction:column;justify-content:flex-start}#lvb .c>span{display:block}#lvb .c b{font-size:1.65em;color:#4ade80}#lvb .c.o{background:#0a1b34}#lvb .c.o b{color:#8fa6c4}
-#lvb .br{display:block;height:9px;border-radius:5px;background:#1b3558;position:relative;overflow:hidden;margin:5px 0}#lvb .br i{position:absolute;right:0;top:0;bottom:0;border-radius:5px}
-#lvb .fl{background:#0d2342;border:1px solid #1e3f6e;border-radius:12px;padding:10px 0 0;display:flex;flex-direction:column;min-height:0}#lvb h4{margin:0 0 6px;color:#9fe3ff;text-align:center;border:0;background:none}#lvb-l{overflow:auto;flex:1;padding:0 12px 44px}
-#lvb .r{display:grid;grid-template-columns:10px minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,1.3fr) 6em;gap:3px 10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #17345c;padding:6px 4px;border-radius:0}#lvb .r:hover{background:#133058}
-#lvb .r u{width:9px;height:9px;border-radius:50%;background:#ef4444}#lvb .r u.on{background:#22c55e}#lvb .r em{font-style:normal;direction:ltr;text-align:right;color:#4ade80}#lvb .r em.t{color:#a5b4fc}#lvb .r em.n,#lvb .r.o em{color:#8fa6c4}#lvb .r.x{background:#3b2110}#lvb .r.x em{color:#fb923c}#lvb .r .w{grid-column:2/-1}#lvb .r.o span{color:#a9c1de}
-@media(max-width:900px){#p-lvb{overflow:auto!important}#lvb{height:auto}#lvb .mn{grid-template-columns:minmax(0,1fr)}#lvb .gs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#p-lvb{padding:0!important;overflow:hidden!important;background:#050b18!important}body.solo:has(#p-lvb #lvb) #pbtn{display:none!important}
+#lvb{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:12px 16px;color:#eef6ff;font-weight:700;direction:rtl;text-align:right;background:radial-gradient(1100px 620px at 60% 10%,#0c2447 0%,#050b18 70%)}
+#lvb button{font:inherit;color:inherit;text-align:inherit;cursor:pointer}#lvb button:focus-visible{outline:2px solid #7dd3fc}#lvb bdi{direction:ltr}
+#lvb small{color:#9db5d2;font-size:.8em;font-weight:600;display:block}#lvb .w{color:#fb923c;font-style:normal}
+#lvb .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#lvb .ti{font-size:1.4em}#lvb .pl{border:1px solid #1c4d3f;background:#0a2a2a;color:#a7f3d0;border-radius:20px;padding:4px 13px;font-size:.86em}#lvb .pl i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;margin-left:7px}#lvb.nr .pl{border-color:#5b3a16;background:#2a1c0a;color:#fdba74}
+#lvb .vs{margin-inline-start:auto;display:flex;gap:4px;background:#0a1930;border:1px solid #1c3a63;border-radius:14px;padding:4px}#lvb .vs button{border:0;background:none;border-radius:10px;padding:6px 16px;color:#b6cbe5}#lvb .vs button:hover{background:#12305a}#lvb .vs button[aria-pressed=true]{background:#38bdf8;color:#04121f}
+#lvb .tp{display:flex;gap:10px;flex-wrap:wrap}#lvb .k,#lvb .no{flex:1 1 11em;background:#0a1930;border:1px solid #1c3a63;border-radius:16px;padding:6px 16px}#lvb .k b{font-size:1.75em;display:block;line-height:1.2}#lvb .no .btn{color:#0b1f3a}#lvb .s{outline:2px solid #fff;outline-offset:-1px}
+#lvb .mn{flex:1;min-height:0;display:grid;gap:12px}#lvb.nr .mn{display:none}#lvb .v0{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}#lvb .v1{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+#lvb .bx{background:#0a1930;border:1px solid #1c3a63;border-radius:18px;padding:10px 0 0;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}#lvb h4{margin:0 16px 6px;font-size:1.08em;color:#eef6ff;border:0;background:none;display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap}#lvb h4 bdi{color:#38bdf8;font-size:1.15em}#lvb .sc{overflow:auto;flex:1;min-height:0;padding:0 12px 10px}#lvb .sc p{color:#9db5d2;text-align:center}
+#lvb-cv{flex:1;min-height:0;position:relative;direction:ltr;margin:0 8px 6px;overflow:hidden}#lvb-cv svg{display:block;position:absolute;inset:0}#lvb-cv .hl,#lvb-cv .ht{display:none;position:absolute;pointer-events:none}#lvb-cv .hl{top:8px;bottom:26px;width:1px;background:#9db5d2}#lvb-cv .ht{transform:translateX(-50%);background:#eef6ff;color:#04121f;border-radius:8px;padding:3px 9px;font-style:normal;font-size:.85em;white-space:nowrap}
+#lvb .v0 #lvb-g{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-content:space-evenly;gap:6px;padding:0 10px 8px}#lvb .v0 #lvb-g button{background:none;border:0;border-radius:14px;padding:4px 0;text-align:center;line-height:1.25}#lvb .v0 #lvb-g button:hover{background:#12305a}#lvb .v0 #lvb-g svg{width:clamp(42px,8.4vh,78px)!important;display:block;margin:0 auto 2px;max-width:100%}
+#lvb .ci{min-height:0;min-width:0;display:flex}#lvb .ci svg{width:100%;height:100%;min-height:0}#lvb .gc{cursor:pointer}#lvb .gc:hover>circle:first-of-type{stroke:#7dd3fc}
+#lvb .r,#lvb .al{display:grid;grid-template-columns:10px minmax(0,1.6fr) minmax(0,1.1fr) 5.4em;gap:2px 10px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid #15305a;padding:5px 4px;border-radius:0}#lvb .al{grid-template-columns:10px minmax(0,1fr) auto;padding:8px 4px}#lvb :is(button.al,.r):hover{background:#12305a}#lvb .al u,#lvb .r u{width:9px;height:9px;border-radius:50%;background:#4a5f7e}#lvb .r u.on{background:#34d399}
+#lvb .br{display:block;height:8px;border-radius:5px;background:#1a3356;position:relative;overflow:hidden}#lvb .br i{position:absolute;right:0;top:0;bottom:0;border-radius:5px}
+#lvb .r em{font-style:normal;direction:ltr;text-align:right;font-weight:800}#lvb .r em.t{color:#c3cbff}#lvb .r em.n,#lvb .r.o em,#lvb .r.o span{color:#9db5d2}#lvb .r.x{background:#3b2110}#lvb .r.x em{color:#fb923c}#lvb .r .w{grid-column:2/-1}
+#lvb-w{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));grid-auto-rows:minmax(min-content,1fr);gap:9px;padding:2px}#lvb .cd{background:#0c1f3d;border:1px solid #24507f;border-radius:18px;padding:8px 14px;display:flex;flex-direction:column;gap:3px;justify-content:space-between;min-width:0}#lvb .cd:hover{border-color:#7dd3fc}#lvb .cd.o{background:#081426;border-color:#1b3357}#lvb .cd.x{border:2px solid #fb923c}#lvb .cd .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lvb .cd.o .nm{color:#9db5d2}#lvb .cd b{font-size:1.55em;line-height:1.15}#lvb .cd b small{display:inline;font-size:.5em}#lvb .cd b.z{font-size:1.05em;color:#9db5d2;font-weight:600}
+#lvb .cd .tr{display:flex;gap:5px;flex-wrap:wrap}#lvb .cd .tr i{font-style:normal}#lvb .cd .tr svg{display:block}#lvb .ds{display:flex;gap:4px;flex-wrap:wrap}#lvb .ds u,#lvb .lg u{width:9px;height:9px;border-radius:50%;background:var(--c);box-sizing:border-box}#lvb .ds u.of{width:6px;height:6px;margin:1.5px}#lvb u.nr{background:none!important;border:1.6px solid #9db5d2}#lvb .lg{grid-column:1/-1;display:flex;gap:4px 18px;flex-wrap:wrap;color:#9db5d2;font-size:.84em;font-weight:500;align-self:end}#lvb .lg span{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:900px){#p-lvb{overflow:auto!important}#lvb{height:auto}#lvb .mn{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important}#lvb-cv{min-height:240px}#lvb .v0 #lvb-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #lt .lvq{min-width:7em;width:7em;text-align:center;font-weight:800;padding:2px 4px;position:static}#lt td.lvq{background:#fff;color:#0b1f3a}body.dark #lt td.lvq{background:#12243d!important;color:#E6EDF5!important}
 body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #lt .lvq b{display:block;font-size:1.12em;direction:ltr}#lt .lvq b.m{color:#15803d}#lt .lvq b.t{color:#475569}#lt .lvq b.z{color:#64748b;font-weight:600}body.dark #lt .lvq b.m{color:#4ade80}body.dark #lt .lvq :is(b.t,b.z,small){color:#a9c1de}
@@ -2591,6 +2595,9 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 @media print{#lt .lvq{display:none!important}}
 
 @media screen{body.solo.logview:has(#lt .lvq) #p-log>#tw{margin-bottom:48px!important}}
+
+.lxf{stroke:#d9f3ff;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1.5 14.5;animation:lxfl 2.6s steps(26) infinite}@keyframes lxfl{to{stroke-dashoffset:-32}}#p-tree svg .tnd.tdim{opacity:1}#p-tree svg [data-tr]{cursor:pointer}#p-tree #tai-d optgroup{color:inherit;background:inherit}
+@media(prefers-reduced-motion:reduce){.lxf{animation:none}}
 .lvc{border:1px solid #8884;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.9}.lvk label{display:block;padding:6px 0}.lvs{margin:4px 22px;line-height:1.8}.lvg{color:#1b7a3d}.lvx{color:#c0392b}.lvw{overflow:auto;margin-top:8px}.lvt{border-collapse:collapse;width:100%}.lvt :is(th,td){border:1px solid #8884;padding:4px 8px;text-align:center}.lvt select{width:100%;min-width:300px}.lvf{font-size:.88em;opacity:.8;margin-top:3px}#lv-h{max-width:220px}#p-liv .srow{justify-content:flex-start;gap:12px}.lvt .m{font-weight:700}.lvt tr.old td{opacity:.55}.lvt tr.bad .z{color:#c0392b;font-weight:700}
 #gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
@@ -7061,10 +7068,10 @@ function netApplyFileOrder(quiet) {
   return { moved, added, toEmg, ranked };
 }
 /* ================= شجرة التغذية الذكية (بطاقة مستقلة مرتبطة ببيانات الشبكة) ================= */
-const TAI_DESIGNS = [['scada', 'مخطط SCADA أحادي الخط'], ['neural', 'الشبكة العصبية'], ['layers', 'الطبقات الزجاجية'], ['pcb', 'لوحة الدوائر'], ['iso', 'الطبقات المجسمة 3D'], ['sunburst', 'الحلقات الشمسية'], ['stars', 'كوكبة النجوم'], ['term', 'الطرفية الذكية'], ['treemap', 'خريطة الحرارة'], ['sankey', 'تدفق الطاقة']];
-const TAI = { d: 'scada', l: null, st: null, fu: null, q: '', np: 0, prev: null, vw: null, tr: null, tn: 1 }; let TAI_D = null;
-try { Object.assign(TAI, JSON.parse(localStorage.getItem('feederApp.tree') || '{}')); TAI.fu = null; TAI.tr = null; } catch (e) { }
-const taiSave = () => { try { localStorage.setItem('feederApp.tree', JSON.stringify({ d: TAI.d, l: TAI.l, st: TAI.st, np: TAI.np, tn: TAI.tn })); } catch (e) { } };
+const TAI_DESIGNS = [['wings', 'الجناحان'], ['metro', 'خريطة المترو'], ['path', 'مسار المحطة'], ['neural', 'الشبكة العصبية'], ['scada', 'مخطط SCADA أحادي الخط'], ['layers', 'الطبقات الزجاجية'], ['pcb', 'لوحة الدوائر'], ['iso', 'الطبقات المجسمة 3D'], ['sunburst', 'الحلقات الشمسية'], ['stars', 'كوكبة النجوم'], ['term', 'الطرفية الذكية'], ['treemap', 'خريطة الحرارة'], ['sankey', 'تدفق الطاقة']];
+const TAI = { d: 'wings', v: 2, l: null, st: null, fu: null, q: '', np: 0, prev: null, vw: null, tr: null, tn: 1 }; let TAI_D = null;
+try { const x = JSON.parse(localStorage.getItem('feederApp.tree') || '{}'); if (x.v !== 2 && x.d !== 'neural') delete x.d; Object.assign(TAI, x, { v: 2 }); TAI.fu = null; TAI.tr = null; } catch (e) { }
+const taiSave = () => { try { localStorage.setItem('feederApp.tree', JSON.stringify({ v: 2, d: TAI.d, l: TAI.l, st: TAI.st, np: TAI.np, tn: TAI.tn })); } catch (e) { } };
 const taiEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function taiData() {
   try { aggregate(); } catch (e) { }
@@ -7182,12 +7189,12 @@ function treeOpenWin() {
 const taiCut = (t, n) => { t = String(t || ''); n = Math.max(3, Math.floor(n)); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 function renderTreeAI() {
   const host = $('#p-tree'); if (!host) return;
-  const D = taiState(taiData()), vis = D.fd.filter(f => !f.hid), on = vis.filter(f => f.on), sum = a => a.reduce((x, f) => x + f.now, 0);
+  const D = taiState(taiData()), vis = D.fd.filter(f => !f.hid), on = vis.filter(f => f.on), N0 = lvOk() ? lvNow() : null, sum = a => N0 ? N0.G.reduce((x, g) => x + g.mw, 0) : a.reduce((x, f) => x + f.now, 0);
   if (TAI.l == null || !D.s132[TAI.l]) { const k = D.s33.findIndex((s, i) => D.own[i] != null); TAI.l = k >= 0 ? D.own[k] : 0; }
   if (TAI.st == null || !D.s33[TAI.st]) { const k = D.s33.findIndex((s, i) => D.own[i] === TAI.l); TAI.st = k >= 0 ? k : 0; }
   const kp = [[vis.length, 'مغذي'], [on.length, 'شغّال ON'], [sum(on).toFixed(0), 'MW مجهز'], [D.s33.filter(s => !s.hide).length, 'محطة 33/11']];
   host.innerHTML = `<div class="tai"><div class="tai-top"><span class="tai-logo">⚡ شجرة التغذية الذكية</span><span class="tai-pill tai-live">مباشر</span><span class="tai-pill">الفترة <b>${taiEsc((S.periods[S.period] || [''])[0])}</b></span>${lvPill(D)}
-   <select id="tai-d" title="التصميم">${TAI_DESIGNS.map(([k, n], i) => `<option value="${k}"${k === TAI.d ? ' selected' : ''}>${i + 1} · ${n}</option>`).join('')}</select>
+   <select id="tai-d" title="التصميم">${taiOpts()}</select>
    <input id="tai-q" class="tai-search" placeholder="🔍 ابحث: محطة أو مغذي ثم Enter" value="${taiEsc(TAI.q)}">
    <span class="tai-tools"><button class="tai-btn" data-ta="zin" title="تكبير (+)">＋</button><button class="tai-btn" data-ta="zout" title="تصغير (−)">－</button><button class="tai-btn" data-ta="fit" title="ملاءمة الشاشة (0)">⤢</button><button class="tai-btn" data-ta="np" title="إظهار/إخفاء اللوحات">${TAI.np ? '◧ اللوحات' : '▣ ملء الرسم'}</button><button class="tai-btn${TAI.tn ? ' p' : ''}" data-ta="tn" aria-pressed="${!!TAI.tn}" title="عند الضغط على مصدر أو خط أو محطة أو مغذٍ يضيء ما يتغذى منه وطريقه إلى المصدر">🔦 تتبع</button>${TAI.tr ? '<button class="tai-btn" data-ta="clr" title="إنهاء التتبع (Esc)">✕ إنهاء التتبع</button>' : ''}${TAI.prev ? '<button class="tai-btn p" data-ta="back" title="رجوع للتصميم السابق">↩ رجوع</button>' : ''}${(WIN.mode === 'pg' && WIN.t === 'tree') ? '<button class="tai-btn" data-ta="fs" title="ملء الشاشة (F11)">⛶</button>' : '<button class="tai-btn" data-ta="pop" title="فتح في نافذة مستقلة">🖥</button>'}</span>
    <div class="tai-k">${kp.map(([v, t]) => `<div class="tai-kpi"><b>${v}</b><span>${t}</span></div>`).join('')}</div></div>
@@ -7435,7 +7442,7 @@ document.addEventListener('pointerup', () => { if (TAI.pd) { TAI.pd = null; cons
 function taiDrill(n) {
   const D = TAI_D || taiData();
   if (n.dataset.st != null) { TAI.st = +n.dataset.st; if (D.own[TAI.st] != null) TAI.l = D.own[TAI.st]; } else { TAI.l = +n.dataset.l; const k = D.s33.findIndex((s, i) => D.own[i] === TAI.l && !s.hide); if (k >= 0) TAI.st = k; }
-  TAI.fu = null; TAI.tr = null; if (TAI.d !== 'scada') { TAI.prev = TAI.d; TAI.d = 'scada'; } TAI.vw = null; taiSave(); renderTreeAI();
+  TAI.fu = null; TAI.tr = null; { const to = TAI.d === 'path' ? 'scada' : 'path'; if (TAI.d !== to) { TAI.prev = TAI.d; TAI.d = to; } } TAI.vw = null; taiSave(); renderTreeAI();
 }
 document.addEventListener('keydown', e => {
   if (typeof curPage === 'undefined' || curPage !== 'tree') return; const tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA') return;
@@ -8535,7 +8542,7 @@ const HOME_BANNER = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYE
 // تُحفظ المطابقة والعنوان على هذه الحاسبة وحدها، خارج بيانات التشغيل. القراءات تكتب أحمال الساعات وحدها، ولا تغيّر السجل ولا الذروة
 const LVF = accFS && accFS.live || null, LVK = 'feederApp.live.v1', LV_OLD = 90000, LV_OLD2 = 240000;   // خلية مطابقة، وغير مطابقة
 const lvOk = () => !!(LVF && CU && CU.admin);
-function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0, ign: Array.isArray(d.ign) ? d.ign : [], ...(Number.isInteger(d.col) ? { col: d.col } : {}), noc: d.noc ? 1 : 0 }; }
+function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0, ign: Array.isArray(d.ign) ? d.ign : [], ...(Number.isInteger(d.col) ? { col: d.col } : {}), noc: d.noc ? 1 : 0, ...([1, 2].includes(d.vw) ? { vw: d.vw } : {}) }; }
 function lvSet(f) { const d = lvGet(); f(d); store.set(LVK, JSON.stringify(d)); }
 const LV_E = { addr: 'العنوان غير صحيح. اكتب عنوان الجهاز في الشبكة الداخلية، مثل 192.168.1.10', none: 'اضغط «فتح صفحة الجهاز» وادخل بحسابك أولاً.', net: 'لا يصل البرنامج إلى الجهاز الآن، ويعيد المحاولة وحده.', login: 'انتهت جلسة الدخول. اضغط «فتح صفحة الجهاز» وادخل من جديد.', win: 'أُغلقت صفحة الجهاز.', pass: 'لم يقبل الجهاز اسم المستخدم أو كلمة المرور مرتين، فتوقف الطلب حتى لا يُقفل الحساب. تأكد منهما في كروم ثم اضغط «إيقاف وقطع الاتصال» وابدأ من جديد.', pass1: 'لم يقبل الجهاز الحساب المحفوظ، فحُذفت كلمة المرور ولم تُعد المحاولة. اضغط «فتح صفحة الجهاز» وادخل من جديد.', canc: 'لم يكتمل الدخول. اضغط «إيقاف وقطع الاتصال» ثم افتح صفحة الجهاز من جديد.', max: 'صفحات الجهاز أكثر من الحد الأعلى (800)، فلن تُقرأ كلها.', tree: 'لم يعثر البرنامج على صفحات القياسات وحده. افتح في صفحة الجهاز Hardware Tree، ثم صفحة قياسات MFI واحدة.', seal: 'تعمل القراءة، لكن تعذّر حفظ الحساب مشفراً، فسيُطلب في المرة القادمة.' };
 const lvBay = b => { const m = /(\d+)\s*$/.exec(String(b || '')); return m ? +m[1] : null; };
@@ -8898,20 +8905,114 @@ setInterval(() => {
   if (!inFrame) { if (!lvOk()) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); LVF.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
 }, 1000);
 
+/* ---------- تصاميم شجرة التغذية الحديثة: الجناحان، خريطة المترو، مسار المحطة ----------
+   الأرقام من القراءة الحية حيث وُجدت، وتقدير المغذي من محولته حيث لا مقياس له، وإلا حمل الفترة كما في بقية التصاميم */
+const LX = { ink: '#eef6ff', mut: '#9db5d2', line: '#264469', cy: '#38bdf8', ok: '#34d399', wa: '#fbbf24', hi: '#fb7185', off: '#4a5f7e', bad: '#fb923c', em: '#a78bfa', mnt: '#e0242c' };
+const LX_P = ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#008300', '#9085e9', '#e66767'];
+const lxC = (p, on) => !on ? LX.off : p >= 95 ? LX.hi : p >= 80 ? LX.wa : LX.ok, lxF = f => f.mnt ? LX.mnt : f.bad ? LX.bad : lxC(f.p, f.on);
+/* a: r النص ينتهي يميناً عند x، l يبدأ يساراً عند x، m في الوسط */
+const lxT = (x, y, t, s, a, c, w) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" direction="rtl" text-anchor="${a === 'm' ? 'middle' : a === 'l' ? 'end' : 'start'}" style="font-size:${s}px;fill:${c || LX.ink};font-weight:${w || 700};pointer-events:none">${taiEsc(t)}</text>`;
+const lxN = (x, y, t, s, a, c, w) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" direction="ltr" text-anchor="${a === 'm' ? 'middle' : a === 'l' ? 'start' : 'end'}" style="font-size:${s}px;fill:${c || LX.ink};font-weight:${w || 800};pointer-events:none">${taiEsc(t)}</text>`;
+const lxR = (x, y, r, p, c, w) => { const L = 2 * Math.PI * r, q = Math.min(1, (p || 0) / 100); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#081426" stroke="#1a3356" stroke-width="${w}"/>` + (q > 0 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(L * q).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"/>` : ''); };
+const lxNr = f => f.on && f.t === 'n';
+const lxD = (x, y, r, f) => `<g data-fu="${f.u}" class="tclk"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + 3}" fill="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" ${lxNr(f) ? `fill="#081426" stroke="${LX.mut}" stroke-width="1.5"` : `fill="${lxF(f)}"`}/>${f.u === TAI.fu ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 3.5).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.6"/>` : ''}</g>`;
+/* وصلة منحنية، سماكتها من الحمل. bad مقطوعة، al بديلة */
+function lxB(x1, y1, x2, y2, mw, at, st, u) {
+  const mx = (x1 + x2) / 2, d = `M${x1.toFixed(1)} ${(y1 + u).toFixed(1)} C${mx.toFixed(1)} ${(y1 + u).toFixed(1)} ${mx.toFixed(1)} ${(y2 + u).toFixed(1)} ${x2.toFixed(1)} ${(y2 + u).toFixed(1)}`, w = 1.4 + Math.min(8, mw / 4.2);
+  return `<g${at}>${st === 1 ? `<path d="${d}" stroke="#ff4d4f" stroke-width="2.4" stroke-dasharray="5 4" fill="none"/>` : st === 2 ? `<path d="${d}" stroke="#fbbf24" stroke-width="${Math.max(2.4, w).toFixed(1)}" fill="none"/>` : mw > 0 ? `<path d="${d}" stroke="#0fa5dc" stroke-opacity=".62" stroke-width="${w.toFixed(1)}" fill="none"/>` : `<path d="${d}" stroke="${LX.line}" stroke-width="1.2" fill="none"/>`}${mw > 0 && st !== 1 ? `<path class="lxf" d="${d}" fill="none"/>` : ''}<path d="${d}" stroke="transparent" stroke-width="9" fill="none"/></g>`;
+}
+const lxLeg = (D, x, y, st) => { const A = [[LX.ok, 'أقل من 80%'], [LX.wa, '80% فأكثر'], [LX.hi, '95% فأكثر'], [LX.off, 'مطفأ']].concat(D.live ? [[LX.bad, '⚠ يخالف السجل'], [0, 'بلا قراءة']] : [], D.fd.some(f => f.mnt && !f.hid) ? [[LX.mnt, 'صيانة']] : []); return A.map(([c, t], i) => { const X = x - i * (st || 118); return `<circle cx="${X}" cy="${y - 4}" r="5" ${c ? `fill="${c}"` : `fill="none" stroke="${LX.mut}" stroke-width="1.5"`}/>` + lxT(X - 11, y, t, 12, 'r', LX.mut, 500); }).join(''); };
+const lxNm = n => taiSN(n).replace(/^مغذيات 33KV\s*—?\s*/, '').replace(/\s*132$/, '').trim().replace(/^(.*?)\s*المتنقلة\s*(.*)$/, 'م. $1 $2').trim() || String(n);
+/* بيانات الرسم: المحطات ومغذياتها ومحولاتها، ثم محطات 132 */
+function lxData(D) {
+  const N = lvOk() ? lvNow() : null; D.live = !!N;
+  const X = D.s33.map((s, k) => {
+    if (s.hide) return null;
+    const F = taiFdOf(D, k).map(f => { const r = N && N.R.get(f.u), mw = r ? r.mw : f.on ? f.now : 0; return { u: f.u, n: f.n, g: f.g, on: f.on, mnt: f.mnt, mw, t: r ? r.t : '', bad: !!(r && r.bad), p: f.load ? Math.round(mw / f.load * 100) : 0 }; }).sort((a, b) => b.on - a.on || b.mw - a.mw);
+    const nm = S.stations[k].name, em = j => (S.emg || []).filter(e => e.st === nm && (j == null ? !(+e.tr >= 1 && +e.tr <= s.trs.length) : +e.tr === j + 1)), sum = a => a.reduce((x, f) => x + f.mw, 0), eL = a => a.reduce((x, e) => x + (+e.load || 0), 0);
+    const T = s.trs.map((t, j) => { const L = F.filter(f => t.fd.includes(f.u)), E = em(j), any = L.some(f => f.on), mw = t.lv ? t.lv.mw : sum(L) + (N && any ? eL(E) : 0), cap = +t.cap || (+t.mva || 0) * .9; return { j, F: L, E, el: eL(E), off: t.off, lv: !!t.lv, cap, mw, on: any || mw > .05, p: cap ? Math.round(mw / cap * 100) : 0 }; });
+    const cap = T.reduce((a, t) => a + (t.off ? 0 : t.cap), 0), nr = !!N && s.lv == null && F.some(f => f.on) && F.filter(f => f.on).every(lxNr), mw = s.lv != null ? s.lv : N ? T.reduce((a, t) => a + t.mw, 0) + sum(F.filter(f => !T.some(t => t.F.includes(f)))) : taiL(D, k);
+    return { k, nm: lxNm(s.n), F, T, cap, mw, nr, on: mw > .05, p: cap ? Math.round(mw / cap * 100) : 0, bad: F.some(f => f.bad), rest: { F: F.filter(f => !T.some(t => t.F.includes(f))), E: em(null) } };
+  });
+  /* مجموع محولات محطة 132 المقروءة، إلا إذا كانت محطاتها تسحب أكثر منه، فهو لا يشمل محولاتها كلها */
+  const H = D.s132.map((l, i) => { const K = taiKids(D, i).map(k => X[k]).filter(x => x && (x.F.length || x.T.length)); return { i, nm: taiLN(l.n), K, mw: Math.max(l.mw || 0, K.reduce((a, s) => a + s.mw, 0)) }; }).filter(h => h.K.length);
+  const O = X.filter(x => x && D.own[x.k] == null && x.F.length); if (O.length) H.push({ i: -1, nm: 'بلا محطة 132', K: O, mw: O.reduce((a, s) => a + s.mw, 0) });
+  return { X, H, tot: H.reduce((a, h) => a + h.mw, 0), em: !!N };
+}
+const lxBox = (W, H) => { const w = Math.max(1120, Math.min(1560, W * 1.12)); return [w, H * w / W, W / w]; };
+const lx33 = (D, j) => j == null ? 0 : D.c3[j] ? 1 : D.a3[j] ? 2 : 0, lx132 = (D, j) => D.c1[j] ? 1 : D.a1[j] ? 2 : 0;
+const lxMw = s => s.nr ? 'بلا قراءة' : s.mw.toFixed(1) + ' MW';
+Object.assign(TAI_DRAW, {
+  wings(D, W, H0) {
+    const [w, h, sc] = lxBox(W, H0), q = lxData(D), u = w / 1500, cx = w / 2, cy = (h - 24) / 2; let l = '', g = ''; const side = [[], []], c = [0, 0], hp = {}, z = Math.min(1, h / 760);
+    q.H.slice().sort((a, b) => b.K.length - a.K.length).forEach(x => { const k = c[0] <= c[1] ? 0 : 1; side[k].push(x); c[k] += Math.max(1.6, x.K.length); });
+    const R = 76 * z, r1 = 27 * Math.max(.8, z), L1 = taiL1(D);
+    side.forEach((A, k) => { const d = k ? -1 : 1, hx = cx + d * 195 * u, sx = cx + d * 335 * u, dx = 505 * u, gp = .5, hh = (h - 52) / (A.reduce((a, x) => a + Math.max(1.6, x.K.length), 0) + (A.length - 1) * gp); let y = 6;
+      A.forEach(x => { const n = x.K.length, bh = Math.max(1.6, n) * hh, ys = x.K.map((s, i) => y + bh / 2 + (i - (n - 1) / 2) * hh), hy = y + bh / 2; y += bh + gp * hh; hp[x.i] = [hx, hy]; const e = L1.filter(o => o.i === x.i);
+        (e.length ? e : [null]).forEach((o, m, a) => { l += lxB(cx + d * R * .9, cy, hx - d * r1, hy, x.mw / a.length / 1.6, o ? ` data-l1="${o.j}" class="tclk"` : x.i >= 0 ? ` data-up="${x.i}"` : '', o ? lx132(D, o.j) : 0, (m - (a.length - 1) / 2) * 7); });
+        x.K.forEach((s, i) => { const Y = ys[i], r = Math.min(15, hh * .4); taiLs(D, s.k).forEach((j, m, a) => { l += lxB(hx + d * r1, hy, sx - d * (r + 2), Y, s.mw / a.length, taiLa(j, s.k), lx33(D, j), (m - (a.length - 1) / 2) * Math.min(5.5, (hh - 6) / a.length)); });
+          const tx = sx + d * (r + 11), a = k ? 'r' : 'l', cut = Math.floor((dx - 335 * u - r - 22) / 7.4);
+          g += `<g data-st="${s.k}" class="tclk"><rect x="${Math.min(sx - d * (r + 4), cx + d * (dx - 12)).toFixed(1)}" y="${(Y - hh / 2 + 1).toFixed(1)}" width="${(dx - 335 * u + r - 8).toFixed(1)}" height="${(hh - 2).toFixed(1)}" rx="9" fill="${s.k === TAI.st ? 'rgba(56,189,248,.16)' : 'transparent'}"/>` + lxR(sx, Y, r, s.p, lxC(s.p, s.on), 4.5) + lxN(sx, Y + 4, s.nr ? '؟' : s.on ? s.p : '0', 10.5, 'm', s.on ? LX.ink : LX.mut) + lxT(tx, Y - 2, taiCut((s.bad ? '⚠ ' : '') + s.nm, cut), 13.5, k ? 'r' : 'l', s.on ? LX.ink : LX.mut) + (s.nr ? lxT(tx, Y + 13, 'بلا قراءة', 12, a, LX.mut, 500) : lxN(tx, Y + 13, lxMw(s), 12, a, s.on ? '#9fd8ff' : LX.mut, 700)) + '</g>';
+          const two = s.F.length > 11, nc = two ? Math.ceil(s.F.length / 2) : s.F.length, st = Math.min(19, (w / 2 - dx - 10) / Math.max(1, nc)); s.F.forEach((f, m) => { g += lxD(cx + d * (dx + 6 + (two ? Math.floor(m / 2) : m) * st), Y + (two ? m % 2 ? 7 : -7 : 0), Math.min(two ? 5 : 7, st / 2 - 1, f.on ? 4 + f.mw / 2.8 : 3.4), f); }); });
+        g += `<g ${x.i >= 0 ? `data-l="${x.i}" class="tclk"` : ''}><circle cx="${hx}" cy="${hy}" r="${r1}" fill="#0b2346" stroke="${x.i === TAI.l ? LX.wa : x.mw > .05 ? LX.cy : LX.line}" stroke-width="2.2"/>` + lxN(hx, hy + 6, x.mw.toFixed(0), 17, 'm') + `</g><g style="paint-order:stroke;stroke:#050b18;stroke-width:4px">` + lxT(hx, hy + r1 + 16, x.nm, 13, 'm', '#cfe4fb') + '</g>'; }); });
+    g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#lxco)" stroke="${LX.cy}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${R + 11}" fill="none" stroke="${LX.cy}" stroke-opacity=".35" stroke-dasharray="3 8" stroke-width="3"/>` + lxN(cx, cy + 9 * z, q.tot.toFixed(0), 44 * z, 'm') + lxT(cx, cy + 33 * z, 'MW الآن', 13, 'm', LX.mut) + (q.em ? lxT(cx, cy + 49 * z, 'مع الطوارئ', 11, 'm', LX.mut, 500) : '');
+    const sn = D.src.length, sw = 150, two = sn > 4; D.src.forEach((s, j) => { const x = two ? cx + (j % 2 ? -1 : 1) * 66 : cx, y = 8 + (two ? Math.floor(j / 2) : j) * 30, ww = two ? 126 : sw; g += `<g data-src="${j}" class="tclk"><rect x="${x - ww / 2}" y="${y}" width="${ww}" height="25" rx="12.5" fill="#2a1c05" stroke="#f59e0b"/>` + lxT(x, y + 17, taiCut('⚡ ' + s.n, ww / 7.5), 12, 'm', '#fde68a') + '</g>'; });
+    return LXD + `<g transform="scale(${sc})"><ellipse cx="${cx}" cy="${cy}" rx="${430 * u}" ry="${h * .47}" fill="url(#lxgl)"/>${l}${g}${lxLeg(D, cx + 118 * 2.9, h - 6)}</g>`;
+  },
+  metro(D, W, H0) {
+    const [w, h, sc] = lxBox(W, H0), q = lxData(D), tx = w - 34, A = q.H.slice().sort((a, b) => b.K.length - a.K.length || b.mw - a.mw), hh = (h - 30) / A.length, z = Math.min(1, hh / 78), L1 = taiL1(D), cy = (h - 30) / 2; let l = '', g = '';
+    A.forEach((x, i) => { const y = hh * (i + .42), c = LX_P[i % 8], n = x.K.length, x0 = w - 300, st = Math.min(270, (x0 - 130) / Math.max(1, n - 1)), xe = x0 - 40 - (n - 1) * st, lw = 4.5 + Math.min(12, x.mw / 8), up = y < cy ? 1 : -1, r = 13 + 7 * z;
+      l += `<g data-up="${x.i}"><path d="M${tx} ${cy} V${y + up * 24} Q${tx} ${y} ${tx - 24} ${y} H${xe}" fill="none" stroke="${c}" stroke-width="${lw.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${x.mw > .05 ? 1 : .4}"/>${x.mw > .05 ? `<path class="lxf" d="M${tx - 24} ${y} H${xe}" fill="none"/>` : ''}</g>`;
+      g += `<g ${x.i >= 0 ? `data-l="${x.i}" class="tclk"` : ''}><rect x="${w - 232}" y="${y - 21}" width="168" height="42" rx="13" fill="#0a1930" stroke="${x.i === TAI.l ? '#fff' : c}" stroke-width="2.5"/>` + lxT(w - 74, y + 5, taiCut(x.nm, 16), 14, 'r', LX.ink, 800) + lxN(w - 222, y + 6, x.mw.toFixed(0), 18, 'l') + '</g>';
+      L1.filter(o => o.i === x.i).forEach((o, m) => { const s = lx132(D, o.j); g += `<g data-l1="${o.j}" class="tclk"><circle cx="${w - 84 - m * 15}" cy="${y - 21}" r="8" fill="transparent"/><circle cx="${w - 84 - m * 15}" cy="${y - 21}" r="4.6" fill="${s === 1 ? '#ff4d4f' : s === 2 ? '#fbbf24' : '#7dd3fc'}" stroke="#050b18" stroke-width="1.6"/></g>`; });
+      x.K.slice().sort((a, b) => b.mw - a.mw).forEach((s, k) => { const X = x0 - 40 - k * st, o = s.on, t2 = X - r - 10, nc = Math.floor(Math.min(st - r * 2 - 24, t2 - 4) / 7.6);
+        g += `<g data-st="${s.k}" class="tclk">${s.k === TAI.st ? `<circle cx="${X}" cy="${y}" r="${r + 6}" fill="#050b18" stroke="#fff" stroke-width="1.8"/>` : ''}` + lxR(X, y, r, s.p, lxC(s.p, o), 5) + lxN(X, y + 4, s.nr ? '؟' : s.p, 11.5, 'm', o ? LX.ink : LX.mut) + `<rect x="${X - st + r + 8}" y="${y - r - 8}" width="${st - r * 2 - 10}" height="${2 * r + 14}" fill="transparent"/>` + lxT(t2, y - lw / 2 - 5, taiCut((s.bad ? '⚠ ' : '') + s.nm, nc), 13.5, 'r', o ? LX.ink : LX.mut) + (s.nr ? lxT(t2, y + lw / 2 + 14, 'بلا قراءة', 12, 'r', LX.mut, 500) : lxN(t2, y + lw / 2 + 14, lxMw(s), 12.5, 'r', o ? '#9fd8ff' : LX.mut, 700)) + '</g>';
+        taiLs(D, s.k).forEach((j, m) => { if (j == null) return; const v = lx33(D, j); g += `<g data-l3="${j}" class="tclk"><circle cx="${X + r + 5 + m * 10}" cy="${y - lw / 2 - 9}" r="6" fill="transparent"/><circle cx="${X + r + 5 + m * 10}" cy="${y - lw / 2 - 9}" r="3.6" fill="${v === 1 ? '#ff4d4f' : v === 2 ? '#fbbf24' : '#7dd3fc'}"/></g>`; });
+        const ds = Math.min(12, (st - 14) / Math.max(1, s.F.length)); s.F.forEach((f, m) => { g += lxD(X + r - 4 - m * ds, y + r + 9 + 8 * z, Math.min(ds / 2 - .6, f.on ? 4.4 : 3), f); }); }); });
+    g += `<rect x="${tx - 18}" y="${cy - 80}" width="36" height="160" rx="18" fill="#0b2346" stroke="${LX.cy}" stroke-width="2.5"/><text transform="translate(${tx + 7} ${cy}) rotate(-90)" style="font-size:18px;font-weight:800;fill:${LX.ink}" text-anchor="middle" direction="ltr">${q.tot.toFixed(0)} MW</text>`;
+    return LXD + `<g transform="scale(${sc})">${l}${g}${lxLeg(D, w - 90, h - 6, 112)}<circle cx="190" cy="${h - 10}" r="4" fill="#7dd3fc"/>${lxT(180, h - 6, 'خط 33 أو 132، اضغطه للتتبع', 12, 'r', LX.mut, 500)}</g>`;
+  },
+  path(D, W, H0) {
+    const [w, h, sc] = lxBox(W, H0), q = lxData(D); let l = '', g = ''; const s = q.X[TAI.st] || (q.H[0] || { K: [] }).K[0]; if (!s) return ''; const hb = q.H.find(x => x.K.includes(s)) || q.H[0], ch = (A, y, ht, f) => { const n = A.length, cw = Math.min(190, (w - 20) / n) - 7; return A.map((a, i) => f(a, w - 10 - (i + 1) * (cw + 7) + 7, y, cw, ht)).join(''); };
+    g += ch(q.H, 6, 28, (x, X, y, cw, ht) => `<g ${x.i >= 0 ? `data-l="${x.i}"` : `data-st="${x.K[0].k}"`} class="tclk tnd"><rect x="${X}" y="${y}" width="${cw}" height="${ht}" rx="14" fill="${x === hb ? '#12406f' : '#0a1930'}" stroke="${x === hb ? LX.cy : '#1c3a63'}"/>` + lxT(X + cw / 2, y + 19, taiCut(x.nm, cw / 7), 12.5, 'm', x === hb ? LX.ink : '#c5d8ee') + '</g>');
+    g += ch(hb.K, 42, 44, (x, X, y, cw, ht) => `<g data-st="${x.k}" class="tclk tnd"><rect x="${X}" y="${y}" width="${cw}" height="${ht}" rx="13" fill="${x === s ? '#12406f' : '#0a1930'}" stroke="${x === s ? LX.cy : '#1c3a63'}"/><circle cx="${X + cw - 15}" cy="${y + 22}" r="5" fill="${x.bad ? LX.bad : lxC(x.p, x.on)}"/>` + lxT(X + cw - 27, y + 19, taiCut(x.nm, (cw - 36) / 7), 12.5, 'r') + (x.nr ? lxT(X + cw - 27, y + 35, 'بلا قراءة', 11.5, 'r', LX.mut, 500) : lxN(X + cw - 27, y + 35, lxMw(x), 11.5, 'r', LX.mut, 600)) + '</g>');
+    const G = s.T.filter(t => t.F.length || t.E.length || t.mw > .05 || t.off).concat(s.rest.F.length || s.rest.E.length ? [{ j: -1, F: s.rest.F, E: s.rest.E, mw: s.rest.F.reduce((a, f) => a + f.mw, 0), on: s.rest.F.some(f => f.on), p: 0, cap: 0 }] : []);
+    const n = G.reduce((a, t) => a + Math.max(1.7, t.F.length + t.E.length), 0) + (G.length - 1) * .25 || 1, y0 = 100, hh = Math.min(58, (h - y0 - 26) / n), cy = (y0 + h - 26) / 2, hx = w - 95, sx = w * .665, tx = w * .475, rx = w * .345, R = Math.min(76, h * .11), fs = Math.max(11, Math.min(15.5, hh * .44)); let y = Math.max(y0, cy - n * hh / 2);
+    const L3 = taiLs(D, s.k); L3.forEach((j, m, a) => { const o = (m - (a.length - 1) / 2) * 34; l += lxB(hx - 58, cy, sx + R + 6, cy, s.mw / a.length, taiLa(j, s.k), lx33(D, j), a.length > 1 ? o * .55 : 0); if (j != null) { const z = D.l33[j]; g += `<g data-l3="${j}" class="tclk">` + `<rect x="${(hx + sx) / 2 - 70}" y="${cy - 30 - (a.length - m) * 21}" width="152" height="19" rx="9.5" fill="#0a1930" stroke="${lx33(D, j) === 1 ? '#ff4d4f' : lx33(D, j) === 2 ? '#fbbf24' : '#24507f'}"/>` + lxT((hx + sx) / 2 + 6, cy - 16.5 - (a.length - m) * 21, taiCut((D.c3[j] ? '⏻ ' : D.a3[j] ? '🔀 ' : '') + z.k + (z.lv ? ' · ' + z.lv.mw.toFixed(1) : ''), 23), 11.5, 'm', '#cfe4fb', 600) + '</g>'; } });
+    g += `<g ${hb.i >= 0 ? `data-l="${hb.i}" class="tclk"` : ''}><circle cx="${hx}" cy="${cy}" r="56" fill="#0b2346" stroke="${LX.cy}" stroke-width="2.5"/>` + lxN(hx, cy + 5, hb.mw.toFixed(0), 29, 'm') + lxN(hx, cy + 24, 'MW', 11, 'm', LX.mut, 600) + '</g>' + lxT(hx, cy + 80, hb.nm + (hb.i >= 0 ? ' 132' : ''), 14.5, 'm');
+    taiL1(D).filter(o => o.i === hb.i).slice(0, 6).forEach((o, m) => { const v = lx132(D, o.j), z = D.l132[o.j]; g += `<g data-l1="${o.j}" class="tclk"><rect x="${w - 186}" y="${cy + 92 + m * 24}" width="180" height="20" rx="10" fill="#0a1930" stroke="${v === 1 ? '#ff4d4f' : v === 2 ? '#fbbf24' : '#24507f'}"/>` + lxT(w - 96, cy + 106 + m * 24, taiCut((v === 1 ? '⏻ ' : v === 2 ? '🔀 ' : '⚡ ') + z.k, 28), 11, 'm', '#cfe4fb', 600) + '</g>'; });
+    g += `<g data-st="${s.k}" class="tclk">` + lxR(sx, cy, R, s.p, lxC(s.p, s.on), 11) + (s.nr ? lxT(sx, cy + 6, 'بلا قراءة', 16, 'm', LX.mut) : lxN(sx, cy + 4, s.mw.toFixed(1), R * .48, 'm') + lxN(sx, cy + R * .36, s.cap ? s.p + '%' : 'MW', 15, 'm', LX.mut)) + '</g>' + lxT(sx, cy + R + 32, taiCut('محطة ' + s.nm, 26), 17, 'm', LX.ink, 800) + (s.cap ? lxT(sx, cy + R + 52, `السعة ${s.cap.toFixed(0)} MW`, 12, 'm', LX.mut, 500) : '');
+    G.forEach(t => { const nn = t.F.length + t.E.length, bh = Math.max(1.7, nn) * hh, ty = y + bh / 2, r = Math.min(43, Math.max(22, bh * .3)), ys = i => y + bh / 2 + (i - (nn - 1) / 2) * hh, a = t.j >= 0 ? ` data-tr="t:${s.k}.${t.j}" class="tclk"` : '';
+      l += lxB(sx - R - 6, cy, tx + r + 5, ty, t.mw, a, 0, 0);
+      g += `<g${a}>` + lxR(tx, ty, r, t.p, lxC(t.p, t.on), 7) + (t.off ? lxT(tx, ty + 4, 'خارج الخدمة', 10.5, 'm', '#fca5a5') : lxN(tx, ty + 3, t.mw.toFixed(1), Math.max(13, r * .46), 'm') + (r > 27 && t.cap ? lxN(tx, ty + 19, t.p + '%', 11.5, 'm', LX.mut) : '')) + '</g>' + lxT(tx, ty + r + 19, t.j < 0 ? 'بلا محولة' : (t.lv ? '● ' : '') + 'المحولة م' + (t.j + 1), 13, 'm');
+      const row = (Y, on, nm, v, c, p, at, sign) => { l += lxB(tx - r - 6, ty, rx, Y, on ? v * 1.8 : 0, at.replace('tclk', ''), 0, 0); const bw = rx * .3, bx = rx * .33, H1 = Math.max(16, hh - 6); return `<g${at}><rect x="10" y="${Y - H1 / 2}" width="${rx - 14}" height="${H1}" rx="${Math.min(12, H1 / 2.4)}" fill="${on ? '#0c203e' : '#081426'}" stroke="${at.includes(`"${TAI.fu}"`) ? '#fff' : on ? c : '#1c3458'}" stroke-opacity="${at.includes(`"${TAI.fu}"`) ? 1 : .7}"/><circle cx="${rx - 4}" cy="${Y}" r="6" fill="${c}"/>` + lxT(rx - 22, Y + fs * .34, taiCut(nm, rx * .34 / (fs * .52)), fs, 'r', on ? LX.ink : LX.mut) + (on && p != null ? `<rect x="${bx}" y="${Y - 3.5}" width="${bw}" height="7" rx="3.5" fill="#1a3356"/><rect x="${bx + bw * (1 - Math.min(1, p / 100))}" y="${Y - 3.5}" width="${bw * Math.min(1, p / 100)}" height="7" rx="3.5" fill="${c}"/>` : '') + (sign === 'n' ? lxT(rx * .3, Y + fs * .34, 'بلا قراءة', fs * .85, 'r', LX.mut, 500) : on ? lxN(rx * .3, Y + fs * .36, sign + v.toFixed(2), fs * 1.05, 'r') + (p == null ? '' : lxN(18, Y + fs * .34, p + '%', fs * .8, 'l', LX.mut, 600)) : lxT(rx * .3, Y + fs * .34, 'مطفأ', fs * .9, 'r', LX.mut, 500)) + '</g>'; };
+      t.F.forEach((f, i) => { g += row(ys(i), f.on || f.bad, (f.bad ? '⚠ ' : '') + f.n, f.mw, lxF(f), f.p, ` data-fu="${f.u}" class="tclk"`, lxNr(f) ? 'n' : f.t === 'm' ? '● ' : f.t === 't' ? '≈ ' : ''); });
+      t.E.forEach((e, i) => { g += row(ys(t.F.length + i), t.on, 'طوارئ: ' + (e.n || e.name || ''), +e.load || 0, LX.em, null, '', ''); }); y += bh + .25 * hh; });
+    return LXD + `<g transform="scale(${sc})"><ellipse cx="${w * .62}" cy="${cy}" rx="${w * .38}" ry="${h * .46}" fill="url(#lxgl)"/>${l}${g}${lxLeg(D, w - 30, h - 6, 112)}${D.live ? lxT(330, h - 6, '● مقياس المغذي    ≈ تقدير من قراءة المحولة', 12, 'r', LX.mut, 500) : ''}</g>`;
+  }
+});
+const LXD = '<defs><radialGradient id="lxgl"><stop offset="0" stop-color="#1d6fd8" stop-opacity=".42"/><stop offset="1" stop-color="#1d6fd8" stop-opacity="0"/></radialGradient><radialGradient id="lxco"><stop offset="0" stop-color="#0f3a6e"/><stop offset="1" stop-color="#071427"/></radialGradient></defs>';
+const TAI_NEW = ['wings', 'metro', 'path', 'neural'];
+const taiOpts = () => { const o = ([k, n], i) => `<option value="${k}"${k === TAI.d ? ' selected' : ''}>${i + 1} · ${n}</option>`; return TAI_DESIGNS.slice(0, 4).map(o).join('') + `<optgroup label="تصاميم أقدم">${TAI_DESIGNS.slice(4).map((x, i) => o(x, i + 4)).join('')}</optgroup>`; };
 /* ---------- الحمل الحي لكل مغذٍ ومجموعة: للوحة الحية ولعمود السجل ----------
    m مقياس المغذي نفسه، t تقدير: حصته من قراءة محولته أو خط 33 حسب الذروة بين العاملة معه، n بلا قراءة. التقدير للعرض فقط ولا يُحفظ */
 /* الطوارئ تعمل دائماً: يُطرح حملها المكتوب كاملاً من قراءة المحولة ثم يُقسم الباقي. إن زاد حملها على القراءة نفسها فهي لا تسحبه كله، فتدخل في القسمة بالنسبة */
 /* آخر وقت كُتب للمغذي في السجل قبل أقل من 4 دقائق: القراءة تتأخر عن الفصل والتشغيل، فلا تُعد مخالفة بعد */
 function lvFresh(i) { const c = new Date(), n = c.getHours() * 60 + c.getMinutes(); return S.rows[i].some(v => { const t = tmin(v); if (t == null) return false; const d = ((n - t) % 1440 + 1440) % 1440; return d < 4 || d > 1435; }); }
-function lvNow() {
-  const L = lvLive(); if (!L) return null; const T = lvTrs(), F = new Map(S.feeders.map((f, i) => [f.uid, i])), on = S.feeders.map((f, i) => rowStats(i).working), R = new Map(), P = [];
-  const J = new Map(Object.entries(LV_JOIN).map(([a, b]) => [String(L.k[a] || ''), String(L.k[b] || '')])), own = new Map(), nmT = id => { const m = /م(\d+)$/.exec((T.get(id) || {}).nm || ''); return m ? 'م' + m[1] : ''; };
-  S.stations.forEach(s => (s.trs || []).forEach(x => { if (x.id && L.o.has('T:' + x.id)) own.set('T:' + x.id, x); }));
-  own.forEach((x, k) => { const b = J.get(k), y = b && !own.has(b) && T.get(b); P.push({ mw: L.o.get(k).mw, fd: (x.fd || []).concat(y ? y.fd : []), tr: [k].concat(y ? [b] : []), nm: nmT(k), k }); });
+/* كل قراءة محولة أو خط مع مغذياتها، وما بقي منها بعد المغذيات ذات المقياس. */
+function lvPool(o, K, on) {
+  const T = lvTrs(), F = new Map(S.feeders.map((f, i) => [f.uid, i])), P = [];
+  const J = new Map(Object.entries(LV_JOIN).map(([a, b]) => [String(K[a] || ''), String(K[b] || '')])), own = new Map(), nmT = id => { const m = /م(\d+)$/.exec((T.get(id) || {}).nm || ''); return m ? 'م' + m[1] : ''; };
+  S.stations.forEach(s => (s.trs || []).forEach(x => { if (x.id && o.has('T:' + x.id)) own.set('T:' + x.id, x); }));
+  own.forEach((x, k) => { const b = J.get(k), y = b && !own.has(b) && T.get(b); P.push({ mw: o.get(k).mw, fd: (x.fd || []).concat(y ? y.fd : []), tr: [k].concat(y ? [b] : []), nm: nmT(k), k }); });
   const got = new Set(P.flatMap(p => p.tr));
-  S.l33.forEach(z => { const v = z.id && L.o.get('L:' + z.id); if (!v) return; let mw = v.mw; const fd = [], tr = []; S.stations.forEach(s => (s.trs || []).forEach(x => { if (!x.idr || x.idr.l33 !== z.id) return; const k = 'T:' + x.id; if (own.has(k)) mw -= own.get(k) && L.o.get(k).mw; else if (!got.has(k)) { fd.push(...(x.fd || [])); tr.push(k); } })); if (tr.length) P.push({ mw: Math.max(0, mw), fd, tr, nm: 'خط ' + l3key(z), k: 'L:' + z.id }); });
-  const pool = new Map(), hid = new Map((S.hidF || []).map(f => [f.uid, +f.load || 0])), emg = p => S.stations.reduce((a, s) => a + (s.trs || []).reduce((b, x, j) => b + (p.tr.includes('T:' + x.id) ? (S.emg || []).filter(e => e.st === s.name && +e.tr === j + 1).reduce((c, e) => c + (+e.load || 0), 0) : 0), 0), 0);
-  P.forEach(p => { let mw = p.mw, w = 0; p.fd.forEach(u => { const v = L.o.get(u), i = F.get(u); pool.set(u, p); if (v) mw -= v.mw; else if (i != null) { if (on[i]) w += +S.feeders[i].load || 0; } else w += hid.get(u) || 0; }); const E = emg(p); p.q = w > 0 ? Math.max(0, E < mw ? (mw - E) / w : mw / (w + E)) : 0; });
+  S.l33.forEach(z => { const v = z.id && o.get('L:' + z.id); if (!v) return; let mw = v.mw; const fd = [], tr = []; S.stations.forEach(s => (s.trs || []).forEach(x => { if (!x.idr || x.idr.l33 !== z.id) return; const k = 'T:' + x.id; if (own.has(k)) mw -= own.get(k) && o.get(k).mw; else if (!got.has(k)) { fd.push(...(x.fd || [])); tr.push(k); } })); if (tr.length) P.push({ mw: Math.max(0, mw), fd, tr, nm: 'خط ' + l3key(z), k: 'L:' + z.id }); });
+  const hid = new Map((S.hidF || []).map(f => [f.uid, +f.load || 0])), emg = p => S.stations.reduce((a, s) => a + (s.trs || []).reduce((b, x, j) => b + (p.tr.includes('T:' + x.id) ? (S.emg || []).filter(e => e.st === s.name && +e.tr === j + 1).reduce((c, e) => c + (+e.load || 0), 0) : 0), 0), 0);
+  P.forEach(p => { let mw = p.mw, w = 0; p.fd.forEach(u => { const v = o.get(u), i = F.get(u); if (v) mw -= v.mw; else if (i != null) { if (on[i]) w += +S.feeders[i].load || 0; } else w += hid.get(u) || 0; }); p.w = w; p.left = mw; p.E = emg(p); p.q = w > 0 ? Math.max(0, p.E < mw ? (mw - p.E) / w : mw / (w + p.E)) : 0; });
+  return P;
+}
+function lvNow() {
+  const L = lvLive(); if (!L) return null; const on = S.feeders.map((f, i) => rowStats(i).working), R = new Map(), pool = new Map(); lvPool(L.o, L.k, on).forEach(p => p.fd.forEach(u => pool.set(u, p)));
   S.feeders.forEach((f, i) => {
     const v = L.o.get(f.uid), p = pool.get(f.uid), pk = +f.load || 0; let r;
     if (v) { const bad = on[i] ? v.mw < .05 : v.mw > Math.max(.15, pk * .05); r = { t: 'm', mw: v.mw, a: v.i, ph: v.ph, bad: bad && !lvFresh(i), k: f.uid }; }
@@ -8926,36 +9027,95 @@ function lvNow() {
 function lvLook(w, N, L) { const s = new Set(L.map(f => (N.R.get(f.uid) || {}).k).filter(Boolean)); LVF.look(w, Object.entries(N.k).filter(x => s.has(x[1])).map(x => x[0])); }
 const lvCol = p => p >= 95 ? '#dc2626' : p >= 80 ? '#f59e0b' : '#16a34a', lvPk = g => g.pk ? Math.round(g.mw / g.pk * 100) : 0, lvSN = s => String((s || {}).name || '').replace(/^محطة\s+/, '').replace(/\s*33\/11.*$/, '');
 
-/* ---------- صفحة «اللوحة الحية» ---------- */
+/* ---------- صفحة «اللوحة الحية»: ثلاثة أشكال بأزرار تبديل، والاختيار محفوظ على هذه الحاسبة ----------
+   0 غرفة المراقبة، 1 دائرة المجاميع، 2 جدار المحطات */
+const LVV = ['غرفة المراقبة', 'دائرة المجاميع', 'جدار المحطات'];
 let lvbG = 0;   // 0 المخالفة للسجل، وإلا رقم المجموعة
-let lvbPick = false;
+let lvbPick = false, lvbV = null;
+const LVB_B = [
+  '<div class="bx cv"><h4>منحنى الحمل اليوم<small id="lvb-cs"></small></h4><div id="lvb-cv"></div></div><div class="bx"><h4>أعلى المغذيات حملاً الآن</h4><div id="lvb-tp" class="sc"></div></div><div class="bx"><h4>المجاميع</h4><div id="lvb-g"></div></div><div class="bx"><h4>تنبيهات</h4><div id="lvb-al" class="sc"></div></div>',
+  '<div class="ci" id="lvb-g"></div><div class="bx fl"><h4 id="lvb-h"></h4><div id="lvb-l" class="sc"></div></div>',
+  '<div id="lvb-w"></div>'];
 function renderLvb() {
-  const p = $('#p-lvb'); if (!lvOk()) { p.innerHTML = ''; return; }
-  p.innerHTML = '<div id="lvb"><div class="tp" id="lvb-t"></div><div class="mn"><div class="gs" id="lvb-g"></div><div class="fl"><h4 id="lvb-h"></h4><div id="lvb-l"></div></div></div></div>'; lvbPaint();
+  const p = $('#p-lvb'); if (!lvOk()) { p.innerHTML = ''; return; } if (lvbV == null) lvbV = lvGet().vw || 0;
+  p.innerHTML = '<div id="lvb"><div class="hd"><b class="ti">القراءات الحية</b><span class="pl" id="lvb-at"></span><div class="vs" id="lvb-v"></div></div><div class="tp" id="lvb-t"></div><div class="mn" id="lvb-b"></div></div>'; lvbBody(); lvbPaint();
 }
+function lvbBody() { const b = $('#lvb-b'); if (!b) return; b.className = 'mn v' + lvbV; b.innerHTML = LVB_B[lvbV]; $('#lvb-v').innerHTML = LVV.map((n, i) => `<button data-lvb="v${i}" aria-pressed="${i === lvbV}">${n}</button>`).join(''); }
 const lvbSet = (id, h) => { const b = $(id); if (b && b._h !== h) { b._h = h; b.innerHTML = h; } };
+const lvbVal = (r, d) => r.bad ? '⚠ ' + r.mw.toFixed(2) : r.t === 'n' ? r.on ? 'بلا قراءة' : '—' : !r.on ? '0' : (r.t === 'm' ? '● ' : '≈ ') + r.mw.toFixed(d ?? 2);
+const lvbRow = (f, r, g) => `<button class="r${r.bad ? ' x' : ''}${r.on ? '' : ' o'}" data-lvb="f" data-u="${f.uid}" title="فتح في شجرة التغذية"><u class="${r.on ? 'on' : ''}"></u><span>${esc(f.n)}<small>${esc(lvSN(S.stations[f.s]))}${g ? ' · مج ' + (f.g || '—') : ''}</small></span><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.bad ? LX.bad : lxC(r.p, r.on)}"></i></i><em class="${r.t}">${lvbVal(r)}</em>${r.bad ? `<small class="w">${r.on ? 'السجل ON، والجهاز بلا حمل' : 'السجل OFF، وفي الجهاز حمل'}</small>` : r.ph ? '<small class="w">مقياس ناقص</small>' : ''}</button>`;
+const lvbRing = (v, p, on, r, w, t, s) => `<svg viewBox="0 0 ${r * 2 + w} ${r * 2 + w}" style="width:${s || r * 2 + w}px" aria-hidden="true">${lxR(r + w / 2, r + w / 2, r, p, lxC(p, on), w)}${v}</svg>`;
 function lvbPaint() {
-  if (!$('#lvb') || !lvOk()) return; const N = lvNow();
-  if (!N) { lvbSet('#lvb-t', '<div class="no">لا توجد قراءة حية الآن. افتح صفحة «القراءات الحية» وشغّل القراءة. <button class="btn" data-lvb="liv">فتح القراءات الحية</button></div>'); ['#lvb-g', '#lvb-h', '#lvb-l'].forEach(x => lvbSet(x, '')); return; }
-  const g = N.G, on = g.slice(1).filter(x => x.on), sum = (k, L) => L.reduce((a, x) => a + x[k], 0), bad = sum('bad', g);
+  if (!$('#lvb') || !lvOk()) return; const N = lvNow(); lvbSet('#lvb-at', N ? `<i></i>قراءة حية · <bdi>${lvT(N.at)}</bdi>` : 'لا قراءة الآن'); $('#lvb').classList.toggle('nr', !N);
+  if (!N) { lvbSet('#lvb-t', '<div class="no">لا توجد قراءة حية الآن. افتح صفحة «القراءات الحية» وشغّل القراءة. <button class="btn" data-lvb="liv">فتح القراءات الحية</button></div>'); return; }
+  const g = N.G, on = g.slice(1).filter(x => x.on), sum = (k, L) => L.reduce((a, x) => a + x[k], 0), bad = sum('bad', g), tot = sum('mw', g);
   if (!lvbPick) { let b = 0; for (let i = 1; i <= NG; i++) if (g[i].on > (b ? g[b].on : 0)) b = i; lvbG = b || 1; }
-  const st = (t, v, c, x, at) => `<${at ? 'button data-lvb="bad"' : 'div'} class="k${at && !lvbG ? ' s' : ''}">${t}<b${c ? ` style="color:${c}"` : ''}><bdi>${v}</bdi></b><small>${x}</small></${at ? 'button' : 'div'}>`;
-  lvbSet('#lvb-t', st('الحمل الكلي الآن', sum('mw', g).toFixed(1) + ' MW', '#4ade80', `منه تقديري ≈ ${sum('est', g).toFixed(1)}`) + st('المجاميع العاملة', on.length + ' من ' + NG, '', on.length ? 'مجاميع فيها مغذٍ شغّال' : 'لا يوجد مغذٍ شغّال') + st('المغذيات العاملة', sum('on', g) + ' من ' + S.feeders.length, '', sum('no', g) ? sum('no', g) + ' منها بلا قراءة' : 'كلها لها قراءة') + st('مخالف للسجل', bad, bad ? '#fb923c' : '#4ade80', bad ? 'اضغط لعرضها' : 'السجل مطابق للجهاز', true));
-  lvbSet('#lvb-g', g.slice(1).map((x, i) => { const p = lvPk(x), o = !x.on && !x.bad; return `<button data-lvb="${i + 1}" class="c${o ? ' o' : ''}${lvbG === i + 1 ? ' s' : ''}" style="--g:#${GCOL[i + 1] || '64748b'}">مجموعة ${i + 1}<span><b>${x.mw.toFixed(1)}</b> MW</span><i class="br"><i style="width:${Math.min(100, p)}%;background:${lvCol(p)}"></i></i><small>${x.on ? `عاملة ${x.on} من ${x.n}${x.pk ? ` · ${p}% من الذروة` : ''}` : 'مطفأة'}</small>${x.no ? `<small>بلا قراءة: ${x.no}</small>` : ''}${x.bad ? `<small class="w">⚠ مخالف للسجل: ${x.bad}</small>` : ''}</button>`; }).join(''));
-  const L = S.feeders.filter(f => lvbG ? f.g === lvbG : N.R.get(f.uid).bad).sort((a, b) => { const x = N.R.get(a.uid), y = N.R.get(b.uid); return !!y.bad - !!x.bad || y.on - x.on || 'mtn'.indexOf(x.t) - 'mtn'.indexOf(y.t) || (+b.load || 0) - (+a.load || 0); });
-  lvbSet('#lvb-h', lvbG ? 'مغذيات المجموعة ' + lvbG : 'مغذيات تخالف السجل');
-  lvbSet('#lvb-l', L.map(f => { const r = N.R.get(f.uid), v = r.mw.toFixed(2); return `<button class="r${r.bad ? ' x' : ''}${r.on ? '' : ' o'}" data-lvb="f" data-u="${f.uid}" title="فتح في شجرة التغذية"><u class="${r.on ? 'on' : ''}"></u><span>${esc(f.n)}</span><small>${esc(lvSN(S.stations[f.s]))}${lvbG ? '' : ' · مج ' + (f.g || '—')}</small><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.t === 'm' ? lvCol(r.p) : '#818cf8'}"></i></i><em class="${r.t}">${r.bad ? '⚠ ' + v : r.t === 'n' ? r.on ? 'بلا قراءة' : '—' : !r.on ? '0' : (r.t === 'm' ? '● ' : '≈ ') + v}</em>${r.bad ? `<small class="w">${r.on ? 'السجل ON، والجهاز بلا حمل' : 'السجل OFF، وفي الجهاز حمل'}</small>` : r.ph ? '<small class="w">مقياس ناقص</small>' : ''}</button>`; }).join('') || '<p>لا يوجد.</p>');
+  const st = (t, v, c, x, at) => `<${at ? 'button data-lvb="bad"' : 'div'} class="k${at && !lvbG && lvbV === 1 ? ' s' : ''}">${t}<b${c ? ` style="color:${c}"` : ''}><bdi>${v}</bdi></b><small>${x}</small></${at ? 'button' : 'div'}>`;
+  lvbSet('#lvb-t', st('الحمل الكلي الآن', tot.toFixed(1) + ' MW', LX.cy, `منه تقديري ≈ ${sum('est', g).toFixed(1)}`) + st('المجاميع العاملة', on.length + ' / ' + NG, '', on.length ? 'مجاميع فيها مغذٍ شغّال' : 'لا يوجد مغذٍ شغّال') + st('المغذيات العاملة', sum('on', g) + ' / ' + S.feeders.length, '', sum('no', g) ? sum('no', g) + ' منها بلا قراءة' : 'كلها لها قراءة') + st('مخالف للسجل', bad, bad ? LX.bad : LX.ok, bad ? 'اضغط لعرضها' : 'السجل مطابق للجهاز', true));
+  let L = S.feeders;
+  if (lvbV === 0) lvbRoom(N, tot); else if (lvbV === 2) lvbWall(); else L = lvbCirc(N, tot);
   lvLook('lvb', N, L);
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-lvb]'); if (!b || !lvOk()) return; const k = b.dataset.lvb;
-  if (k === 'liv') { openWin('pg', 'liv'); return; }
-  if (k === 'f') { localStorage.setItem('feederApp.lvt', b.dataset.u + '|' + Date.now()); openWin('pg', 'tree'); return; }
-  lvbPick = true; lvbG = k === 'bad' ? 0 : +k; const l = $('#lvb-l'); if (l) l.scrollTop = 0; lvbPaint();
+const lvbSt = () => lxData(taiState(taiData()));
+function lvbRoom(N, tot) {
+  lvbCurve(tot);
+  const A = S.feeders.map(f => [f, N.R.get(f.uid)]);
+  lvbSet('#lvb-tp', A.filter(x => x[1].on && x[1].t !== 'n').sort((a, b) => b[1].mw - a[1].mw).slice(0, 15).map(x => lvbRow(x[0], x[1], 1)).join('') || '<p>لا يوجد مغذٍ شغّال له قراءة.</p>');
+  lvbSet('#lvb-g', N.G.slice(1).map((x, i) => { const p = lvPk(x); return `<button data-lvb="${i + 1}" title="مغذيات المجموعة ${i + 1}">${lvbRing(x.on || x.bad ? lxN(40, 45, x.mw.toFixed(0), 21, 'm') : lxN(40, 45, '·', 21, 'm', LX.mut), p, x.on, 36, 8, 0, 74)}<span>مج ${i + 1}</span><small>${x.on ? `${x.on} من ${x.n}` : 'مطفأة'}${x.bad ? ' <i class="w">⚠</i>' : ''}</small></button>`; }).join(''));
+  const T = lvbSt().X.filter(Boolean).flatMap(s => s.T.filter(t => t.p >= 80 && t.on).map(t => [t.p, s, t])).sort((a, b) => b[0] - a[0]), no = A.filter(x => x[1].on && x[1].t === 'n').length, ph = A.filter(x => x[1].on && x[1].ph).length, al = (c, a, b, d) => `<${d ? `button ${d}` : 'div'} class="al"><u style="background:${c}"></u><span>${a}</span><small>${b}</small></${d ? 'button' : 'div'}>`;
+  lvbSet('#lvb-al', (A.filter(x => x[1].bad).map(([f, r]) => al(LX.bad, '⚠ ' + esc(f.n) + ' · ' + esc(lvSN(S.stations[f.s])), r.on ? 'السجل ON، والجهاز بلا حمل' : `السجل OFF، وفي الجهاز ${r.mw.toFixed(2)} MW`, `data-lvb="f" data-u="${f.uid}"`)).join('') + T.map(([p, s, t]) => al(lxC(p, 1), `محولة ${esc(s.nm)} م${t.j + 1}`, `${t.lv ? '' : '≈ '}حملها ${p}% من السعة`, `data-lvb="s" data-s="${s.k}"`)).join('') + (ph ? al(LX.mut, `${ph} مغذيات بمقياس ناقص`, 'القراءة أقل من الحقيقية') : '') + (no ? al(LX.mut, `مغذيات عاملة بلا قراءة: ${no}`, 'لا تدخل في المجموع') : '')) || '<p>لا توجد تنبيهات الآن.</p>');
+}
+/* دائرة المجاميع، وبجانبها مغذيات المجموعة المختارة. ترجع المغذيات المعروضة */
+function lvbCirc(N, tot) {
+  const cx = 420, cy = 410; let l = '', g = '';
+  for (let i = 1; i <= NG; i++) {
+    const q = N.G[i], a = -Math.PI / 2 + (i - 1) * 2 * Math.PI / NG, x = cx + Math.cos(a) * 316, y = cy + Math.sin(a) * 316, on = q.on > 0, r = on ? 46 : 34, p = lvPk(q), F = S.feeders.filter(f => f.g === i).map(f => N.R.get(f.uid)).sort((u, v) => !!v.bad - !!u.bad || v.on - u.on), m = F.length || 1;
+    l += `<path d="M${cx} ${cy} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${on ? '#0fa5dc' : LX.line}" stroke-opacity=".7" stroke-width="${on ? (2 + Math.min(14, q.mw / 7)).toFixed(1) : 1}"/>` + (on ? `<path class="lxf" d="M${cx} ${cy} L${x.toFixed(1)} ${y.toFixed(1)}"/>` : '');
+    g += `<g data-lvb="${i}" class="gc"><title>المجموعة ${i}: عاملة ${q.on} من ${q.n}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r + 29}" fill="#071327" stroke="${lvbG === i ? '#fff' : '#071327'}" stroke-width="2"/>` + F.map((f, k) => { const b = -Math.PI / 2 + 2 * Math.PI * k / m, R = r + 18, X = (x + Math.cos(b) * R).toFixed(1), Y = (y + Math.sin(b) * R).toFixed(1), z = f.on ? Math.min(4.4, Math.PI * R / m - .6).toFixed(1) : 2.5; return f.on && f.t === 'n' ? `<circle cx="${X}" cy="${Y}" r="${z}" fill="#081426" stroke="${LX.mut}" stroke-width="1.4"/>` : `<circle cx="${X}" cy="${Y}" r="${z}" fill="${f.bad ? LX.bad : lxC(f.p, f.on)}"/>`; }).join('') + lxR(x, y, r, p, lxC(p, on), on ? 8 : 3) + (on ? lxN(x, y + 4, q.mw.toFixed(0), 25, 'm') + lxT(x, y + 23, 'مج ' + i, 13.5, 'm', '#cfe4fb') : lxT(x, y + 5, 'مج ' + i, 14.5, 'm', LX.mut)) + '</g>';
+  }
+  lvbSet('#lvb-g', `<svg viewBox="0 0 840 850" preserveAspectRatio="xMidYMid meet">${LXD}<circle cx="${cx}" cy="${cy}" r="410" fill="url(#lxgl)"/>${l}${g}<circle cx="${cx}" cy="${cy}" r="94" fill="url(#lxco)" stroke="${LX.cy}" stroke-width="3"/>${lxN(cx, cy + 10, tot.toFixed(0), 54, 'm')}${lxT(cx, cy + 40, 'MW الآن', 15, 'm', LX.mut)}${lxLeg({ live: 1, fd: [] }, 770, 842, 128)}</svg>`);
+  const L = S.feeders.filter(f => lvbG ? f.g === lvbG : N.R.get(f.uid).bad).sort((a, b) => { const x = N.R.get(a.uid), y = N.R.get(b.uid); return !!y.bad - !!x.bad || y.on - x.on || y.mw - x.mw || (+b.load || 0) - (+a.load || 0); }), q = N.G[lvbG];
+  lvbSet('#lvb-h', lvbG ? `المجموعة ${lvbG}<bdi>${q.mw.toFixed(1)} MW</bdi><small>عاملة ${q.on} من ${q.n}${q.pk ? ` · ${lvPk(q)}% من الذروة` : ''}${q.no ? ` · بلا قراءة: ${q.no}` : ''}</small>` : 'مغذيات تخالف السجل');
+  lvbSet('#lvb-l', L.map(f => lvbRow(f, N.R.get(f.uid), !lvbG)).join('') || '<p>لا يوجد.</p>'); return L;
+}
+function lvbWall() {
+  const X = lvbSt().X.filter(s => s && s.F.length).sort((a, b) => b.mw - a.mw || b.nr - a.nr);
+  lvbSet('#lvb-w', X.map(s => { const n = s.T.length; return `<button class="cd${s.on ? '' : ' o'}${s.bad ? ' x' : ''}" data-lvb="s" data-s="${s.k}" title="فتح مسار المحطة في شجرة التغذية"><span class="nm">${s.bad ? '⚠ ' : ''}${esc(s.nm)}</span>${s.nr ? '<b class="z">بلا قراءة</b>' : s.on ? `<b><bdi>${s.mw.toFixed(1)}</bdi> <small>MW</small></b>` : '<b class="z">مطفأة</b>'}<span class="tr">${s.T.map(t => `<i title="م${t.j + 1}">${lvbRing(lxN(23, 27, t.off ? '×' : t.on ? t.p : '·', 12.5, 'm', t.on ? LX.ink : LX.mut), t.p, t.on, 20, 6, 0, n > 4 ? 33 : 44)}</i>`).join('')}</span><span class="ds">${s.F.map(f => `<u class="${lxNr(f) ? 'nr' : ''}${f.on || f.bad ? '' : ' of'}" style="--c:${lxF(f)}"></u>`).join('')}</span></button>`; }).join('') + `<div class="lg">${[[LX.ok, 'أقل من 80%'], [LX.wa, '80% فأكثر'], [LX.hi, '95% فأكثر'], [LX.off, 'مطفأ'], [LX.bad, '⚠ يخالف السجل']].map(x => `<span><u style="--c:${x[0]}"></u>${x[1]}</span>`).join('')}<span><u class="nr"></u>بلا قراءة</span><span>الدوائر الكبيرة محولات المحطة ونسبة حملها من السعة، والنقاط مغذياتها.</span></div>`);
+}
+/* منحنى اليوم من سجل القراءات: مجموع كل 5 دقائق بقاعدة اللوحة نفسها. القراءة الناقصة تُكمل من سابقتها لربع ساعة لا أكثر */
+let lvbDay = null, lvbPts = [];
+function lvbLoad() {
+  if (lvbDay && Date.now() - lvbDay.at < 60000) return lvbDay.p; const m = lvGet().map, c = {}, on = S.feeders.map((f, i) => rowStats(i).working); Object.values(m).forEach(u => { c[u] = (c[u] || 0) + 1; }); const ks = Object.keys(m).filter(k => c[m[k]] === 1), x = LVF.day ? LVF.day(ks) : null, last = ks.map(() => [0, -99]), p = [];
+  const R = (x && x.r || []).map(([t, v]) => [tmin(t), v, v.filter(q => q != null).length]).sort((a, b) => a[0] - b[0]), md = R.map(r => r[2]).sort((a, b) => a - b)[R.length >> 1] || 0;
+  R.forEach(([t, v, n]) => { v.forEach((q, i) => { if (q != null) last[i] = [q, t]; }); if (n < md * .6) return; const o = new Map(); ks.forEach((k, i) => { if (t - last[i][1] <= 15) o.set(m[k], { mw: last[i][0] }); }); let s = 0; S.feeders.forEach(f => { const q = o.get(f.uid); if (q) s += q.mw; }); lvPool(o, m, on).forEach(q => { if (q.left > 0) s += q.E < q.left ? q.left - q.E : q.w > 0 ? q.left * q.w / (q.w + q.E) : 0; }); p.push([t, s]); });
+  lvbDay = { at: Date.now(), p }; return p;
+}
+const lvbHm = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.round(t) % 60).padStart(2, '0');
+function lvbCurve(tot) {
+  const b = $('#lvb-cv'); if (!b) return; const W = Math.max(420, b.clientWidth), H = Math.max(150, b.clientHeight), d = new Date(), now = d.getHours() * 60 + d.getMinutes(), P = lvbLoad().filter(q => q[0] <= now).concat([[now, tot]]), mx = Math.max(...P.map(q => q[1]), 10), sp = [10, 20, 25, 50, 100, 200, 250, 500].find(q => mx * 1.12 / q <= 5) || 1000, top = Math.ceil(mx * 1.12 / sp) * sp, X = t => 46 + t / 1440 * (W - 66), Y = v => H - 26 - v / top * (H - 44);
+  const hi = P.reduce((a, q) => q[1] > a[1] ? q : a, P[0]); lvbSet('#lvb-cs', P.length > 1 ? `أعلى حمل ${hi[1].toFixed(0)} MW الساعة ${lvbHm(hi[0])}` : 'يُرسم من سجل القراءات، نقطة كل 5 دقائق');
+  const S2 = []; P.forEach((q, i) => { if (!i || q[0] - P[i - 1][0] > 16) S2.push([]); S2.at(-1).push(q); }); let g = '';
+  for (let v = 0; v <= top; v += sp) g += `<path d="M46 ${Y(v).toFixed(1)} H${W - 20}" stroke="#1b3761"/>` + lxN(39, Y(v) + 4, v, 11.5, 'r', LX.mut, 500); for (let h = 0; h <= 24; h += W < 620 ? 6 : 3) g += lxN(X(h * 60), H - 7, String(h).padStart(2, '0') + ':00', 11.5, 'm', LX.mut, 500);
+  S2.forEach(s => { const q = s.map((z, i) => `${i ? 'L' : 'M'}${X(z[0]).toFixed(1)} ${Y(z[1]).toFixed(1)}`).join(''); if (s.length > 1) g += `<path d="${q} L${X(s.at(-1)[0]).toFixed(1)} ${Y(0)} L${X(s[0][0]).toFixed(1)} ${Y(0)}Z" fill="url(#lvar)"/><path d="${q}" fill="none" stroke="${LX.cy}" stroke-width="2.2" stroke-linejoin="round"/>`; else if (s[0][0] !== now) g += `<circle cx="${X(s[0][0]).toFixed(1)}" cy="${Y(s[0][1]).toFixed(1)}" r="2.5" fill="${LX.cy}"/>`; });
+  const x = X(now), y = Y(tot), tx = Math.min(W - 72, Math.max(98, x)); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="#fff" stroke="${LX.cy}" stroke-width="3"/><rect x="${tx - 50}" y="${Math.max(2, y - 40)}" width="100" height="27" rx="9" fill="${LX.cy}"/>` + lxN(tx, Math.max(2, y - 40) + 19, tot.toFixed(0) + ' MW', 15, 'm', '#04121f');
+  lvbPts = P.map(q => [X(q[0]), Y(q[1]), q]); lvbSet('#lvb-cv', `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="منحنى الحمل اليوم"><defs><linearGradient id="lvar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".42"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs>${g}</svg><i class="hl"></i><i class="ht"></i>`);
+}
+document.addEventListener('pointermove', e => {
+  const b = $('#lvb-cv'); if (!b || curPage !== 'lvb') return; const l = b.querySelector('.hl'), t = b.querySelector('.ht'); if (!l) return; const r = b.getBoundingClientRect(), x = e.clientX - r.left, inn = b.contains(e.target) && lvbPts.length; let q = null; if (inn) lvbPts.forEach(p => { if (!q || Math.abs(p[0] - x) < Math.abs(q[0] - x)) q = p; });
+  l.style.display = t.style.display = q ? 'block' : 'none'; if (!q) return; l.style.left = q[0] + 'px'; t.textContent = `${lvbHm(q[2][0])} · ${q[2][1].toFixed(1)} MW`; t.style.left = Math.min(r.width - 70, Math.max(70, q[0])) + 'px'; t.style.top = Math.max(0, q[1] - 36) + 'px';
 });
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-lvb]'); if (!b || !lvOk()) return; const k = b.dataset.lvb, to = v => { if (v === lvbV) return; lvbV = v; lvSet(d => { if (v) d.vw = v; else delete d.vw; }); lvbBody(); };
+  if (k === 'liv') { openWin('pg', 'liv'); return; }
+  if (k === 'f' || k === 's') { localStorage.setItem('feederApp.lvt', (k === 's' ? 's' + b.dataset.s : b.dataset.u) + '|' + Date.now()); openWin('pg', 'tree'); return; }
+  if (k[0] === 'v') { to(+k[1]); lvbPaint(); return; }
+  lvbPick = true; lvbG = k === 'bad' ? 0 : +k; to(1); const l = $('#lvb-l'); if (l) l.scrollTop = 0; lvbPaint();
+});
+window.addEventListener('resize', () => { if (curPage === 'lvb' && lvbV === 0) lvbPaint(); });
 /* المغذي المضغوط في اللوحة يُفتح في شجرة التغذية */
 function lvTreeTo() {
   const v = (localStorage.getItem('feederApp.lvt') || '').split('|'); if (v.length < 2) return; localStorage.removeItem('feederApp.lvt'); if (Date.now() - v[1] > 20000) return;
+  if (v[0][0] === 's') { const k = +v[0].slice(1); if (!S.stations[k]) return; TAI.fu = null; TAI.tr = null; TAI.st = k; if (TAI.d !== 'path') { TAI.prev = TAI.d; TAI.d = 'path'; TAI.vw = null; } const D = taiData(); if (D.own[k] != null) TAI.l = D.own[k]; taiSave(); renderTreeAI(); return; }
   const f = netAllF().find(x => x.uid === +v[0]); if (!f) return; TAI.fu = f.uid; TAI.st = f.s; const D = taiData(); if (D.own[f.s] != null) TAI.l = D.own[f.s]; taiSave(); renderTreeAI();
 }
 
