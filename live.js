@@ -36,7 +36,7 @@ function parse(text) {
   const re = /MFI:\s*([^\n]*?)\s+(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*([A-Z][A-Z, ]*)?\s*\((\d{4}-\d\d-\d\d[^)\n]*)/g; let m;
   while ((m = re.exec(t))) {
     let n = m[1].trim(); if (st && n.startsWith(st + ' ')) n = n.slice(st.length + 1);
-    const bad = /\b(IV|NT|SB|BL)\b/.test((m[3] || '') + ' ' + m[4]), odd = () => { if (oth.length < 300) oth.push({ n: n.replace(/[|,\s]+/g, ' ').trim(), v: +m[2], bad }); }, q = Q.find(x => n.endsWith(' ' + x[1])); if (!q) { odd(); continue; }
+    const bad = /\b(IV|NT|SB|BL)\b/.test((m[3] || '') + ' ' + m[4]), odd = () => { if (oth.length < 300) oth.push({ n: n.replace(/[|,\s]+/g, ' ').trim(), v: +m[2], bad: ID ? /\b(IV|NT|BL)\b/.test((m[3] || '') + ' ' + m[4]) : bad }); }, q = Q.find(x => n.endsWith(' ' + x[1])); if (!q) { odd(); continue; }
     const b = /^(\d+) ?KV ?(\S+) (.+)$/.exec(n.slice(0, -q[1].length - 1)); if (!b) { odd(); continue; }
     pts.push({ kv: +b[1], bay: b[2], n: b[3].trim(), q: q[0], v: +m[2], bad });
   }
