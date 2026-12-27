@@ -2623,7 +2623,7 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #geo-t{position:absolute;pointer-events:none;display:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}#geo.em{display:grid;place-items:center}#geo.em .gc{padding:26px 30px;max-width:440px}#geo .pr{border:0;border-radius:10px;padding:10px 20px;background:var(--ac);color:var(--on);font-weight:700}
 @media(max-width:900px){#geo-p{width:250px;max-height:55%}#geo-o{display:none!important}#geo-a{left:60px;right:14px;transform:none;max-width:none}}
 .lvc{border:1px solid #8884;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.9}.lvk label{display:block;padding:6px 0}.lvs{margin:4px 22px;line-height:1.8}.lvg{color:#1b7a3d}.lvx{color:#c0392b}.lvw{overflow:auto;margin-top:8px}.lvt{border-collapse:collapse;width:100%}.lvt :is(th,td){border:1px solid #8884;padding:4px 8px;text-align:center}.lvt select{width:100%;min-width:300px}.lvf{font-size:.88em;opacity:.8;margin-top:3px}#lv-h{max-width:220px}#p-liv .srow{justify-content:flex-start;gap:12px}.lvt .m{font-weight:700}.lvt tr.old td{opacity:.55}.lvt tr.bad .z{color:#c0392b;font-weight:700}
-#gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
+.cpo{display:inline-block;margin:0 5px;padding:0 7px;border-radius:7px;background:#0001;white-space:nowrap}#gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
 .acpv{font-family:Consolas,monospace;font-size:1.25em;font-weight:700;letter-spacing:.06em;padding:9px 12px;border:1px solid #9bb0c6;border-radius:8px;background:#f3f7fb;color:#0f2b46;user-select:all;text-align:center}
 </style>
@@ -4060,80 +4060,125 @@ function renderGrp() {
 
 /* ---------- توزيع تلقائي للمجاميع ---------- */
 let autoBak = null;
-/* محولات محطات 33/11 العاملة وسعاتها. base حمل دائم لا يتبع أي مجموعة: الطوارئ والمغذيات المخفية من السجل */
-function gtTrs() {
-  const vis = new Map(S.feeders.map((f, i) => [f.uid, i])), hid = new Map((S.hidF || []).map(f => [f.uid, +f.load || 0])), T = [];
-  S.stations.forEach(s => (s.trs || []).forEach((t, j) => {
-    const cap = +t.cap || (+t.mva || 0) * .9; if (!(cap > 0) || njIs(t.off)) return;
-    const fd = [], x = { nm: s.name + (s.trs.length > 1 ? ' م' + (j + 1) : ''), cap, base: 0, fd };
-    new Set(t.fd || []).forEach(u => { if (vis.has(u)) fd.push(vis.get(u)); else x.base += hid.get(u) || 0; });
-    (S.emg || []).forEach(e => { if (njIs(e) && e.st === s.name && +e.tr === j + 1) x.base += num(e.load); });
-    if (fd.length) T.push(x);
+/* ---------- السعات: محولات 33/11، خطوط 33، محطات 132 ومحولاتها ---------- */
+/* us مغذيات السجل على العنصر. fx أحماله الدائمة خارج السجل: الطوارئ والمغذيات المخفية.
+   now: يحسب التغذية البديلة المسجلة الآن. بلا now يأخذ الربط الأصلي، وهو ما يُبنى عليه توزيع المجاميع */
+function capL(now) {
+  const vis = new Set(S.feeders.map(f => f.uid)), hid = new Map((S.hidF || []).map(f => [f.uid, f])), T = [], L = [];
+  const add = (k, nm, cap, us, fx) => { cap = +cap; if (cap > 0 && us.size) L.push({ k, nm, cap, us, fx }); };
+  S.stations.forEach((s, i) => (s.trs || []).forEach((t, j) => {
+    if (njIs(t.off)) return; const us = new Set(), fx = [];
+    (t.fd || []).forEach(u => { if (vis.has(u)) us.add(u); else if (hid.has(u)) fx.push(hid.get(u)); });
+    (S.emg || []).forEach(e => { if (njIs(e) && e.st === s.name && +e.tr === j + 1) fx.push({ load: num(e.load) }); });
+    T.push({ us, fx }); add('t33', s.name + (s.trs.length > 1 ? ' م' + (j + 1) : ''), cmCap(t), us, fx);
   }));
-  return T;
+  const fxOf = us => T.filter(t => [...t.us].some(u => us.has(u))).flatMap(t => t.fx), l3 = z => new Set([...((now ? l33CutSet(z) : l33Own(z)).set || [])].filter(u => vis.has(u)));
+  const Z = (S.l33 || []).map(z => ({ z, us: l3(z) }));
+  Z.forEach(({ z, us }) => add('l33', 'خط ' + l3key(z), z.cap, us, fxOf(us)));
+  (S.lines || []).forEach(l => {
+    (l.tid || l.trs || []).forEach((_, j) => {
+      if (njIs((l.tro || [])[j])) return; const us = new Set(((l.tf || [])[j] || []).filter(u => vis.has(u)));
+      Z.forEach(x => { if (x.z.from === l.name && +x.z.ftr === j + 1) x.us.forEach(u => us.add(u)); });
+      add('t132', l.name + ' م' + (j + 1), +(l.trw || [])[j] || (+(l.trc || [])[j] || 0) * .9, us, fxOf(us));
+    });
+    const us = new Set(lnFeeders(l)); add('s132', l.name, l.ld, us, fxOf(us));
+  });
+  return L;
 }
-/* كل اختيار من مجموعة إلى أربع مجاميع تعمل معاً ويتجاوز حملها على المحولة سعتها. g حمل المحولة في كل مجموعة. f(الزائد، العدد، المجاميع) */
+/* ما يتجاوز سعته الآن، أو بعد تشغيل المغذيات ids. الأحمال أحمال الفترة الحالية */
+function capOver(ids) {
+  const at = new Map(S.feeders.map((f, i) => [f.uid, i])), nw = ids && new Set(ids.map(i => S.feeders[i].uid));
+  return capL(1).map(x => {
+    let v = x.fx.reduce((a, f) => a + (fPL(f, S.period) || 0), 0), w = 0, n = 0;
+    x.us.forEach(u => { const i = at.get(u), on = A.st[i] && A.st[i].working; if (on) n++; else if (nw && nw.has(u)) w++; else return; v += fPL(S.feeders[i], S.period) || 0; });
+    return (nw ? w : n) && v > x.cap + .05 ? Object.assign(x, { v }) : null;
+  }).filter(Boolean);
+}
+const capTx = x => `${x.nm}: ${n1(x.v)} من ${+x.cap.toFixed(2)} MW`;
+/* شريط السجل، ورسالة عند أول تجاوز لكل عنصر */
+let capSeen = null;
+function capBar() {
+  if (WIN.mode === 'arc') return []; const L = capOver(), K = new Set(L.map(x => x.k + x.nm)), nw = capSeen ? L.filter(x => !capSeen.has(x.k + x.nm)) : [];
+  capSeen = K; if (nw.length) toast('⚠ اختناق: ' + nw.slice(0, 3).map(capTx).join('، ') + (nw.length > 3 ? ' و' + (nw.length - 3) + ' غيرها' : ''));
+  return L.length ? [`<span class="lnw">⚠ <b>اختناق</b> ${L.map(x => `<span class="cpo">${esc(x.nm)} <bdi dir="ltr">${n1(x.v)} / ${+x.cap.toFixed(2)} MW</bdi></span>`).join('')}</span>`] : [];
+}
+/* عناصر التوزيع بحمل الذروة. إن حمل عنصران المغذيات نفسها بقي الأقل سعة */
+function gtTrs() {
+  const at = new Map(S.feeders.map((f, i) => [f.uid, i])), M = new Map();
+  capL().forEach(x => { const k = [...x.us].sort((a, b) => a - b).join(), y = { nm: x.nm, cap: x.cap, big: x.k === 's132' || x.k === 't132', base: x.fx.reduce((a, f) => a + num(f.load), 0), fd: [...x.us].map(u => at.get(u)) }, o = M.get(k); if (!o || y.cap - y.base < o.cap - o.base) M.set(k, y); });
+  return [...M.values()];
+}
+/* كل اختيار من مجموعة إلى أربع مجاميع تعمل معاً ويتجاوز حملها سعة العنصر. g حمله في كل مجموعة. f(الزائد، العدد، المجاميع) */
 function gtScan(base, cap, g, f) {
   const c = cap - base + .005, L = []; let sum = 0; g.forEach((v, i) => { sum += v; if (v) L.push(i); }); if (sum <= c) return;
-  // المجاميع التي لا حمل لها على المحولة لا تغيّر شيئاً، فتُعدّ الاختيارات من المجاميع المؤثرة وحدها
-  const go = (k, v, m) => { for (let i = k; i < L.length; i++) { const w = v + g[L[i]], n = m.concat(L[i] + 1); if (w > c) f(w - c + .005, n.length, n); if (n.length < 4) go(i + 1, w, n); } };
-  go(0, 0, []);
+  // المجاميع التي لا حمل لها على العنصر لا تغيّر شيئاً، فتُعدّ الاختيارات من المجاميع المؤثرة وحدها
+  const m = [], go = (k, v) => { for (let i = k; i < L.length; i++) { const w = v + g[L[i]]; m.push(L[i] + 1); if (w > c) f(w - c + .005, m.length, m); if (m.length < 4) go(i + 1, w); m.pop(); } };
+  go(0, 0);
 }
-/* solo: محولات يتجاوز سعتها حمل مجموعة واحدة. bad: أقل المجاميع التي إن عملت معاً اختنقت محولة، مجموعتان أو ثلاث */
+/* مجاميع متتالية (وبعد الأخيرة تعود الأولى) من مجموعتين إلى أربع يتجاوز حملها السعة. f(الزائد، العدد، أول مجموعة) */
+function gtRuns(base, cap, g, f) { const c = cap - base + .005; for (let i = 0; i < NG; i++) { let v = g[i]; for (let n = 2; n < 5; n++) { v += g[(i + n - 1) % NG]; if (v > c) f(v - c + .005, n, i + 1); } } }
+const gtLoads = fd => { const g = Array(NG).fill(0); fd.forEach(i => { const f = S.feeders[i]; if (f.g >= 1 && f.g <= NG) g[f.g - 1] += +f.load || 0; }); return g; };
+/* solo: عنصر يتجاوز سعته حمل مجموعة واحدة. runs: أربع مجاميع متتالية تخنق عنصراً. bad: أقل المجاميع التي إن عملت معاً حصل اختناق، مجموعتان أو ثلاث */
 function gtCheck() {
-  const solo = [], M = new Map();
+  const solo = [], M = new Map(), runs = new Map(), put = (M, m, t) => { const k = m.join('+'); if (!M.has(k)) M.set(k, { g: m, t: [] }); M.get(k).t.push(t); };
   gtTrs().forEach(t => {
-    const g = Array(NG).fill(0); t.fd.forEach(i => { const f = S.feeders[i]; if (f.g >= 1 && f.g <= NG) g[f.g - 1] += +f.load || 0; });
-    const min = []; gtScan(t.base, t.cap, g, (o, n, m) => { if (n < 4) min.push([n, m, t.cap + o]); });
-    min.sort((a, b) => a[0] - b[0]).filter(([n, m], i, L) => !L.some(([k, q]) => k < n && q.every(x => m.includes(x)))).forEach(([n, m, mw]) => {
-      if (n === 1) solo.push({ nm: t.nm, cap: t.cap, g: m[0], mw }); else { const k = m.join('+'); if (!M.has(k)) M.set(k, { g: m, t: [] }); M.get(k).t.push({ nm: t.nm, cap: t.cap, mw }); }
-    });
+    const g = gtLoads(t.fd), one = g.some(v => v > t.cap - t.base + .005);
+    if (!one) gtRuns(t.base, t.cap, g, (o, n, a) => { if (n === 4) put(runs, [0, 1, 2, 3].map(q => (a + q - 1) % NG + 1), { nm: t.nm, cap: t.cap, mw: t.cap + o }); });
+    if (t.big && !one) return;
+    const min = []; gtScan(t.base, t.cap, g, (o, n, m) => { if (n < 4) min.push([n, m.slice(), t.cap + o]); });
+    min.sort((a, b) => a[0] - b[0]).filter(([n, m], i, L) => !L.some(([k, q]) => k < n && q.every(x => m.includes(x)))).forEach(([n, m, mw]) => { const x = { nm: t.nm, cap: t.cap, mw }; if (n === 1) solo.push(Object.assign(x, { g: m[0] })); else put(M, m, x); });
   });
   const L = [...M.values()], P = L.filter(x => x.g.length === 2);
-  return { solo, bad: P.concat(L.filter(x => x.g.length === 3 && !P.some(p => p.g.every(q => x.g.includes(q))))) };
+  return { solo, runs: [...runs.values()].sort((a, b) => a.g[0] - b.g[0]), bad: P.concat(L.filter(x => x.g.length === 3 && !P.some(p => p.g.every(q => x.g.includes(q))))) };
 }
 function gtHtml() {
-  const R = gtCheck(), b = g => g.map(x => `<span class="gtg" style="background:#${GCOL[x] || 'ddd'}">${x}</span>`).join('+'), w = t => `${esc(t.nm)} <bdi dir="ltr">${t.mw.toFixed(1)} / ${t.cap} MW</bdi>`;
-  const P = R.bad.filter(x => x.g.length === 2), Q = R.bad.filter(x => x.g.length === 3), li = L => L.map(x => `<div>${b(x.g)} ${x.t.map(w).join('، ')}</div>`).join('');
-  return `<div id="gtr">${R.solo.map(t => `<div class="warn">⚠ مجموعة ${b([t.g])} وحدها فوق سعة المحولة: ${w(t)}</div>`).join('')}` +
-    (P.length ? `<div class="warn">⚠ مجاميع لا تعمل معاً (اختناق محولة):</div>${li(P)}` : '<div>✔ أي مجموعتين تعملان معاً بلا اختناق محولة</div>') + (Q.length ? `<details><summary>ثلاث مجاميع لا تعمل معاً (${Q.length})</summary>${li(Q)}</details>` : '') + '</div>';
+  const R = gtCheck(), b = g => g.map(x => `<span class="gtg" style="background:#${GCOL[x] || 'ddd'}">${x}</span>`).join('+'), w = t => `${esc(t.nm)} <bdi dir="ltr">${n1(t.mw)} / ${+t.cap.toFixed(2)} MW</bdi>`;
+  const P = R.bad.filter(x => x.g.length === 2), Q = R.bad.filter(x => x.g.length === 3), li = L => L.map(x => `<div>${b(x.g)} ${x.t.map(w).join('، ')}</div>`).join(''), dt = (n, L, o) => L.length ? `<details${o ? ' open' : ''}><summary>${n} (${L.length})</summary>${li(L)}</details>` : '';
+  return `<div id="gtr">${R.solo.map(t => `<div class="warn">⚠ مجموعة ${b([t.g])} وحدها فوق السعة: ${w(t)}</div>`).join('')}` +
+    (R.runs.length ? dt('⚠ أربع مجاميع متتالية تسبب اختناقاً', R.runs, 1) : '<div class="ok">✔ أي أربع مجاميع متتالية تعمل معاً بلا اختناق</div>') + dt('مجموعتان لا تعملان معاً', P, P.length < 6) + dt('ثلاث مجاميع لا تعمل معاً', Q) + '</div>';
 }
-/* يوزع على حمل الذروة: يمنع أولاً تجاوز سعة محولات المحطات، ثم يساوي أحمال المجاميع. مغذيات التداخل الواحد لا تُفرَّق */
+/* يوزع على حمل الذروة: يمنع أولاً تجاوز السعات، وأهمها عند تشغيل مجاميع متتالية، ثم يفرّق مغذيات كل محطة على أكثر عدد من المجاميع، ثم يساوي أحمالها. مغذيات التداخل الواحد لا تُفرَّق */
 function autoDistribute(silent) {
   if (!can('grp', 'edit')) { toast('لا تملك صلاحية تعديل المجاميع'); return false; }
-  if (!silent && !confirm('سيُعاد توزيع كل المغذيات على ' + NG + ' مجموعة حسب حمل الذروة وسعة محولات المحطات. المغذيات المتداخلة تبقى معاً وتظهر متتالية في سجل التشغيل. متابعة؟')) return;
-  const TR = gtTrs(), trOfI = new Map(); TR.forEach((t, k) => t.fd.forEach(i => trOfI.set(i, k)));
+  if (!silent && !confirm('سيُعاد توزيع كل المغذيات على ' + NG + ' مجموعة حسب حمل الذروة وسعة المحولات وخطوط 33. تتفرق مغذيات كل محطة على أكثر عدد من المجاميع، والمتداخلة تبقى معاً ومتتالية في سجل التشغيل. متابعة؟')) return;
+  const TR = gtTrs(), nT = TR.length, on = S.feeders.map(() => []); TR.forEach((t, k) => t.fd.forEach(i => on[i].push(k)));
+  S.feeders.forEach((f, i) => on[i].push(nT + f.s));   // بعد عناصر السعة: كل محطة عنصر لتفريق مغذياتها
   // العناصر: مجموعات التداخل أو مغذٍ مفرد
   const items = [], seen = new Set();
   S.feeders.forEach((f, i) => {
     if (seen.has(i)) return;
     const m = f.ov != null ? ovMembers(i) : [i], t = new Map(); let p = 0;
-    m.forEach(j => { seen.add(j); const v = +S.feeders[j].load || 0, k = trOfI.get(j); p += v; if (k != null) t.set(k, (t.get(k) || 0) + v); });
+    m.forEach(j => { seen.add(j); const v = +S.feeders[j].load || 0; p += v; on[j].forEach(k => t.set(k, (t.get(k) || 0) + v)); });
     items.push({ m, p, t: [...t], g: 0 });
   });
   items.sort((a, b) => b.p - a.p);
-  const mean = items.reduce((a, x) => a + x.p, 0) / NG, GL = Array(NG).fill(0), TL = TR.map(() => Array(NG).fill(0)), W = [0, 1e4, 600, 60, 6];
-  // كلفة المحولة: كل اختيار مجاميع يخنقها، والأثقل وزناً ما يحصل بعدد أقل من المجاميع العاملة معاً
-  const tCost = k => { let c = 0; gtScan(TR[k].base, TR[k].cap, TL[k], (o, n) => { c += W[n] * (1 + o); }); return c; };
-  const TC = TR.map((_, k) => tCost(k)), put = (x, g, d) => { GL[g] += d * x.p; x.t.forEach(([k, v]) => { TL[k][g] += d * v; }); };
+  const mean = items.reduce((a, x) => a + x.p, 0) / NG, GL = Array(NG).fill(0), TL = Array.from({ length: nT + S.stations.length }, () => Array(NG).fill(0)), W = [0, 1e4, 600, 60, 6], WR = [0, 0, 4e3, 2e3, 1e3];
+  const tCost = k => {
+    const g = TL[k]; let c = 0;
+    if (k >= nT) { for (let i = 0; i < NG; i++) c += .6 * g[i] ** 2 + .06 * (g[i] + g[(i + 1) % NG] + g[(i + 2) % NG] + g[(i + 3) % NG]) ** 2; return c; }
+    const t = TR[k]; let s = t.base; for (let i = 0; i < NG; i++) s += g[i]; if (s <= t.cap) return 0;
+    gtRuns(t.base, t.cap, g, (o, n) => { c += WR[n] * (1 + o); }); if (!t.big) gtScan(t.base, t.cap, g, (o, n) => { c += W[n] * (1 + o); }); return c;
+  };
+  const TC = TL.map((_, k) => tCost(k)), put = (x, g, d) => { GL[g] += d * x.p; x.t.forEach(([k, v]) => { TL[k][g] += d * v; }); }, gc = g => 8 * (GL[g] - mean) ** 2;
   // يجرّب التغيير ويُبقيه إن حسّن النتيجة، وإلا يعيده
-  const tryDo = (gs, ks, go, back) => {
-    const c0 = gs.reduce((a, g) => a + (GL[g] - mean) ** 2, 0) + ks.reduce((a, k) => a + TC[k], 0); go();
-    const n = ks.map(tCost), c1 = gs.reduce((a, g) => a + (GL[g] - mean) ** 2, 0) + n.reduce((a, x) => a + x, 0);
-    if (c1 < c0 - 1e-7) { ks.forEach((k, i) => { TC[k] = n[i]; }); return true; }
+  const tryDo = (a, b, ks, go, back) => {
+    let c0 = gc(a) + gc(b); ks.forEach(k => { c0 += TC[k]; }); go();
+    let c1 = gc(a) + gc(b); const n = []; for (const k of ks) { const c = tCost(k); n.push(c); c1 += c; if (c1 >= c0) break; }
+    if (n.length === ks.length && c1 < c0 - 1e-7) { ks.forEach((k, i) => { TC[k] = n[i]; }); return true; }
     back(); return false;
   };
-  const move = (x, g) => { const o = x.g; return tryDo([o, g], x.t.map(e => e[0]), () => { put(x, o, -1); put(x, g, 1); x.g = g; }, () => { put(x, g, -1); put(x, o, 1); x.g = o; }); };
+  const kOf = new Map(items.map(x => [x, x.t.map(e => e[0])]));
+  const move = (x, g) => { const o = x.g; return tryDo(o, g, kOf.get(x), () => { put(x, o, -1); put(x, g, 1); x.g = g; }, () => { put(x, g, -1); put(x, o, 1); x.g = o; }); };
   const swap = (x, y) => {
     const a = x.g, b = y.g, sw = (p, q) => { put(x, p, -1); put(y, q, -1); put(x, q, 1); put(y, p, 1); x.g = q; y.g = p; };
-    return tryDo([a, b], [...new Set([...x.t, ...y.t].map(e => e[0]))], () => sw(a, b), () => sw(b, a));
+    return tryDo(a, b, [...new Set(kOf.get(x).concat(kOf.get(y)))], () => sw(a, b), () => sw(b, a));
   };
   items.forEach(x => {
     let bg = 0, bv = Infinity;
-    for (let g = 0; g < NG; g++) { put(x, g, 1); const c = GL[g] ** 2 + x.t.reduce((a, [k]) => a + tCost(k), 0) - x.t.reduce((a, [k]) => a + TC[k], 0) - (GL[g] - x.p) ** 2; put(x, g, -1); if (c < bv - 1e-9) { bv = c; bg = g; } }
+    for (let g = 0; g < NG; g++) { const b0 = GL[g] ** 2; put(x, g, 1); const c = GL[g] ** 2 - b0 + x.t.reduce((a, [k]) => a + tCost(k) - TC[k], 0); put(x, g, -1); if (c < bv - 1e-9) { bv = c; bg = g; } }
     x.g = bg; put(x, bg, 1); x.t.forEach(([k]) => { TC[k] = tCost(k); });
   });
-  for (let it = 0, imp = true; imp && it < 60; it++) {
+  for (let it = 0, imp = true; imp && it < 40; it++) {
     imp = false;
     items.forEach((x, a) => {
       for (let g = 0; g < NG; g++) if (g !== x.g && move(x, g)) imp = true;
@@ -4423,7 +4468,6 @@ function cutLine(li, val, key) {
   }
   return ok;
 }
-function lnLoadNow(l) { let s = 0; lnFeeders(l).forEach(u => { const i = S.feeders.findIndex(f => f.uid === u); if (i >= 0 && A.st && A.st[i] && A.st[i].working) s += fPL(S.feeders[i], S.period) || 0; }); return s; }
 function lnBarPaint() {
   const b = document.getElementById('lnbar'); if (!b) return;
   const L = S.lines || [], h = [], ed = can('log', 'edit') && WIN.mode !== 'arc', cl = WIN.mode === 'arc' ? [] : cutLists(), own = new Set();
@@ -4431,10 +4475,9 @@ function lnBarPaint() {
   L.forEach((l, i) => {
     if (l.cut) { const c = l.cut.cid && cl.find(x => x[0].id === l.cut.cid); if (c) own.add(c[0].id);
       h.push(`<span class="lnc">🔌 الخط <b>${esc(lnLabel(l))}</b> مقطوع منذ ${esc(l.cut.t)} (${l.cut.uids.length} مغذي) <button class="btn" data-act="lnrestore" data-i="${i}">↩ إعادة الخط</button>${c && ed ? ` <button class="btn" data-act="cutrest" data-c="${c[0].id}">🔁 إعادة المغذيات (${c[1].length})</button>` : ''}${ed && l.cut.ln ? altBtn('132|' + i, l.cut.ln) : ''}</span>`); for (let p = l.cut.prev; p; p = p.prev) { const q = p.cid && cl.find(x => x[0].id === p.cid); if (q) own.add(q[0].id); h.push(`<span class="lnc">🔌 الخط <b>${esc(lnLabel(l, p.ln))}</b> مقطوع منذ ${esc(p.t)}</span>`); } }
-    const ld = +l.ld; if (ld > 0) { const cur = lnLoadNow(l); if (cur > ld) h.push(`<span class="lnw">⚠ الخط <b>${esc(lnLabel(l))}</b>: حمل المغذيات الشغالة ${cur.toFixed(1)} MW يتجاوز حمل الخط ${ld} MW (اختناق)</span>`); }
   });
   { const r = cl.filter(x => !own.has(x[0].id)), n = r.reduce((a, x) => a + x[1].length, 0); if (r.length) h.push(`<span class="lnc">🔁 ما زالت مطفأة بعد القطع: <b>${n}</b> مغذٍ ${r.length > 1 ? 'في ' + r.length + ' قوائم' : '(' + esc(r[0][0].nm) + ' عند ' + esc(r[0][0].t) + ')'}${ed ? ` <button class="btn" data-act="cutrest" data-c="${r[r.length - 1][0].id}">إعادة المغذيات</button>` : ''}${ed ? r.map(x => { const z = (S.l33 || []).find(q => 'الخط ' + l3key(q) === x[0].nm); return z && z.st !== '' && z.st != null ? altBtn('33|' + +z.st, l3key(z)).replace('🔀 تغذية بديلة', '🔀 تغذية بديلة' + (r.length > 1 ? ' (' + esc(l3key(z)) + ')' : '')) : ''; }).join('') : ''}</span>`); }
-  if (WIN.mode !== 'arc') h.push(...(altBar(ed) || []));
+  if (WIN.mode !== 'arc') h.push(...capBar(), ...(altBar(ed) || []));
   const x = h.join(''); b.style.display = h.length ? '' : 'none'; if (b.__h !== x) { b.__h = x; b.innerHTML = x; }   // لا يُعاد رسمه بلا تغيير، فلا تضيع نقرة على أزراره
 }
 function lnNtfRestore(l, ts, tx) {
@@ -4618,8 +4661,6 @@ function cutLeft(x, at) {
 }
 function cutLists() { const at = new Map(S.feeders.map((f, i) => [f.uid, i])); return (S.cutL || []).filter(x => !x.hid).map(x => [x, cutLeft(x, at)]).filter(x => x[1].length); }
 function cutHide(id) { if (denyLog()) return; const x = (S.cutL || []).find(z => z.id === id); if (!x) return; x.hid = 1; save(); lnBarPaint(); toast('أُخفيت القائمة. لم يتغير وقت أي مغذٍ'); }
-/* مجموع الخط بعد إضافة هذه المغذيات إذا تجاوز حمله المسجل */
-function lnOver(ids) { const out = []; (S.lines || []).forEach(l => { const ld = +l.ld; if (!(ld > 0)) return; const u = new Set(lnFeeders(l)), add = ids.reduce((a, i) => a + (u.has(S.feeders[i].uid) ? (fPL(S.feeders[i], S.period) || 0) : 0), 0); if (add && lnLoadNow(l) + add > ld) out.push('الخط ' + l.name + ': سيصبح الحمل ' + (lnLoadNow(l) + add).toFixed(1) + ' MW > ' + ld + ' MW (اختناق)'); }); return out; }
 function cutRestAsk(id, ts, keep) {
   if (denyLog()) return;
   aggregate(); const all = cutLists(); if (!all.length) { toast('لا توجد مغذيات تنتظر الإعادة'); return; }
@@ -4642,7 +4683,7 @@ function cutRestAsk(id, ts, keep) {
     const us = new Set(cb.filter(e => e.checked).map(e => +e.dataset.cu)); if (!us.size) { toast('حدّد المغذيات أولاً'); return; }
     end(() => { const list = []; S.feeders.forEach((f, i) => { if (us.has(f.uid) && free(i) >= 0) list.push([i, free(i), fmtHM(t)]); }); setCells(list, 'إعادة مغذيات ' + x.nm + ' (' + fmtHM(t) + ')', 0, () => cutRestAsk(x.id, fmtHM(t), us)); });
   });
-  const sum = () => { const ids = [...o.querySelectorAll('[data-cu]:checked')].map(e => S.feeders.findIndex(f => f.uid === +e.dataset.cu)).filter(i => i >= 0), w = ids.reduce((s, i) => s + (fPL(S.feeders[i], S.period) || 0), 0); o.querySelector('#cr-s').innerHTML = `المحدد: <b>${ids.length}</b> مغذٍ، حملها <bdi dir="ltr"><b>${w.toFixed(1)}</b> MW</bdi>، تعادل <b>${A.avgPL > 0 ? (w / A.avgPL).toFixed(2) : '0.00'}</b> مجموعة` + lnOver(ids).map(z => `<div class="cwn">⚠ ${esc(z)}</div>`).join(''); };
+  const sum = () => { const ids = [...o.querySelectorAll('[data-cu]:checked')].map(e => S.feeders.findIndex(f => f.uid === +e.dataset.cu)).filter(i => i >= 0), w = ids.reduce((s, i) => s + (fPL(S.feeders[i], S.period) || 0), 0); o.querySelector('#cr-s').innerHTML = `المحدد: <b>${ids.length}</b> مغذٍ، حملها <bdi dir="ltr"><b>${w.toFixed(1)}</b> MW</bdi>، تعادل <b>${A.avgPL > 0 ? (w / A.avgPL).toFixed(2) : '0.00'}</b> مجموعة` + smOver(ids).map(z => `<div class="cwn">⚠ اختناق ${esc(z)}</div>`).join(''); };
   o.addEventListener('change', e => { if (e.target.id === 'cr-l') cutRestAsk(e.target.value, o.querySelector('#cr-t').value); else sum(); });
   sum();
 }
@@ -5327,7 +5368,7 @@ function grpOp(kind, g0, sk) {
   });
   if (!list.length) { toast('لا توجد مغذيات تحتاج ' + (kind === 'on' ? 'تشغيلاً' : 'إطفاءً') + ' في مجموعة ' + g); return; }
   let chk = '';
-  if (kind === 'on') chk = lnOver(list.map(x => x[0])).map(x => '\n⚠ ' + x).join('');
+  if (kind === 'on') { const w = smOver(list.map(x => x[0])); if (w.length) chk = '\n\n⚠ اختناق بعد التشغيل:\n' + w.join('\n'); }
   if (!confirm((kind === 'on' ? 'تشغيل' : 'إطفاء') + ' مجموعة ' + g + ' عند ' + ts + ' — ' + list.length + ' مغذي' + (skipM ? ' (تخطي ' + skipM + ' في الصيانة)' : '') + (skipS ? ' (تخطي ' + skipS + (kind === 'on' ? ' تحت خط مقطوع أو محطة في الصيانة)' : ' من مغذيات الطوارئ)') : '') + '؟' + chk)) return;
   setCells(list, (kind === 'on' ? 'تشغيل' : 'إطفاء') + ' مجموعة ' + g + ' (' + ts + ')');
   $('#go-t').value = '';
@@ -11808,12 +11849,8 @@ function smBlk() {
   (S.maint || []).forEach(m => { if (!m.t2 && m.st) (m.sf || []).forEach(u => o.set(u, 'محطة في الصيانة')); });
   return o;
 }
-/* خطوط يتجاوز حملها سعتها إن شُغّلت هذه المغذيات */
-function smOver(ids) {
-  const o = lnOver(ids), u = new Set(ids.map(i => S.feeders[i].uid));
-  (S.l33 || []).forEach(z => { const cap = +z.cap; if (!(cap > 0)) return; const s = l33CutSet(z).set; if (!s) return; let add = 0; ids.forEach(i => { if (s.has(S.feeders[i].uid)) add += fPL(S.feeders[i], S.period); }); if (!add) return; const v = setLoad(s).mw + add; if (v > cap + .05) o.push('الخط ' + l3key(z) + ': سيصبح الحمل ' + n1(v) + ' MW وسعته ' + cap + ' MW'); });
-  return o;
-}
+/* ما يتجاوز سعته إن شُغّلت هذه المغذيات */
+const smOver = ids => capOver(ids).map(capTx);
 
 /* ---------- المجموعة التالية ---------- */
 function sgCalc() {
@@ -11850,7 +11887,7 @@ function sgCalc() {
     if (!one.length) { const seq = []; let s = 0; off.slice().sort(dnO).forEach(x => { if (s < need - E) { seq.push(x); s += x.ml; } }); if (seq.length) R.acts.push(nw(act('off', seq[0], { cut: seq.flatMap(x => x.on), own: seq[0].on, mw: seq[0].ml, seq: seq.map(x => x.g), why: [s < need - E ? `إطفاء كل المجموعات العاملة لا يزيل التجاوز البالغ ${mw(need)}.` : `لا تكفي مجموعة واحدة لإزالة التجاوز البالغ ${mw(need)}. الترتيب المقترح: ${seq.map(x => 'مجموعة ' + x.g).join('، ثم ')}.`, R.old ? 'البدء بالأقدم تشغيلاً في السجل.' : `البدء بالأكثر ساعات ${mtx}: ${hr(seq[0].ho)}.`] }), -s)); }
   } else {
     const fit = on.filter(x => x.al <= left + E), full = fit.filter(x => !x.pOn).sort(upO), part = fit.filter(x => x.pOn).sort(upO);
-    const mk = (x, i, L) => { const w = []; if (x.b) w.push(`${x.b} من مغذياتها تحت خط مقطوع أو محطة في الصيانة، فلا يشملها الاقتراح.`); x.ov.forEach(t => w.push(esc(t))); if (x.rOff) w.push('أُطفئت قبل أقل من ساعة.');
+    const mk = (x, i, L) => { const w = []; if (x.b) w.push(`${x.b} من مغذياتها تحت خط مقطوع أو محطة في الصيانة، فلا يشملها الاقتراح.`); x.ov.forEach(t => w.push('اختناق ' + esc(t))); if (x.rOff) w.push('أُطفئت قبل أقل من ساعة.');
       const why = [x.pOn ? `بقي مطفأً منها ${x.off.length} من ${x.n}.` : !i && !L.some(y => y !== x && y.hf < x.hf - 6) ? `الأقل ساعات ${mtx} بين المجموعات التي تتسع لها الحصة: ${hr(x.hf)}.` : `ساعات مغذياتها المطفأة ${mtx}: ${hr(x.hf)}.`];
       if (!i) { const y = on.filter(q => !q.pOn && !fit.includes(q) && q.hf < x.hf - 6).sort(cmp(q => q.hf))[0]; if (y) why.push(`مجموعة ${y.g} أقل ساعات (${smH(y.hf)})، لكنها تحتاج ${mw(y.al)} والمتبقي ${mw(left)}.`); }
       return nw(act('on', x, { add: x.off, mw: x.al, part: x.pOn, why, warn: w }), x.al); };
@@ -13126,10 +13163,9 @@ function xpBar() {
   { const d = dayAlert(); if (d) h.push(`<span class="lnw">📅 ${esc(d.tx)}${ed ? ` <button class="btn" data-act="dayfix" data-d="${d.fix}">${esc(d.bt)}</button>` : ''}</span>`); }
   (S.lines || []).forEach((l, i) => {
     lkCuts(l).forEach((x, n) => { const c = x.cid && cl.find(q => q[0].id === x.cid); if (c) own.add(c[0].id); h.push(`<span class="lnc">🔌 الخط <b>${esc(x.ln ? x.ln + ' — ' + l.name : l.name)}</b> مقطوع منذ ${esc(x.t)} (${(x.uids || []).length} مغذي) <button class="btn" data-act="xprest" data-i="${i}" data-n="${n}">↩ إعادة الخط</button>${c && ed ? ` <button class="btn" data-act="cutrest" data-c="${c[0].id}">🔁 إعادة المغذيات (${c[1].length})</button>` : ''}${ed && x.ln ? altBtn('132|' + i, x.ln) : ''}</span>`); });
-    const ld = +l.ld; if (ld > 0) { const cur = lnLoadNow(l); if (cur > ld) h.push(`<span class="lnw">⚠ الخط <b>${esc(lnLabel(l))}</b>: حمل المغذيات الشغالة ${cur.toFixed(1)} MW يتجاوز حمل الخط ${ld} MW (اختناق)</span>`); }
   });
   { const r = cl.filter(x => !own.has(x[0].id)), n = r.reduce((a, x) => a + x[1].length, 0); if (r.length) h.push(`<span class="lnc">🔁 ما زالت مطفأة بعد القطع: <b>${n}</b> مغذٍ ${r.length > 1 ? 'في ' + r.length + ' قوائم' : '(' + esc(r[0][0].nm) + ' عند ' + esc(r[0][0].t) + ')'}${ed ? ` <button class="btn" data-act="cutrest" data-c="${r[r.length - 1][0].id}">إعادة المغذيات</button>` : ''}${ed ? r.map(x => { const z = (S.l33 || []).find(q => 'الخط ' + l3key(q) === x[0].nm); return z && z.st !== '' && z.st != null ? altBtn('33|' + +z.st, l3key(z)).replace('🔀 تغذية بديلة', '🔀 تغذية بديلة' + (r.length > 1 ? ' (' + esc(l3key(z)) + ')' : '')) : ''; }).join('') : ''}</span>`); }
-  if (!arc) h.push(...(altBar(ed) || [])); const x = h.join(''); b.style.display = h.length ? '' : 'none'; if (b.__h !== x) { b.__h = x; b.innerHTML = x; }
+  if (!arc) h.push(...capBar(), ...(altBar(ed) || [])); const x = h.join(''); b.style.display = h.length ? '' : 'none'; if (b.__h !== x) { b.__h = x; b.innerHTML = x; }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act=xprest]'); if (b) xpRest(+b.dataset.i, +b.dataset.n); });
 function xpDrop(l, c) { if (l.cut === c) { l.cut = c.prev || null; return; } let p = l.cut; while (p && p.prev !== c) p = p.prev; if (p) { if (c.prev) p.prev = c.prev; else delete p.prev; } }
