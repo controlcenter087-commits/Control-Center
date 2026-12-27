@@ -7226,7 +7226,7 @@ function treeOpenWin() {
 const taiCut = (t, n) => { t = String(t || ''); n = Math.max(3, Math.floor(n)); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 function renderTreeAI() {
   const host = $('#p-tree'); if (!host) return;
-  const D = taiState(taiData()), vis = D.fd.filter(f => !f.hid), on = vis.filter(f => f.on), N0 = lvSee() ? lvNow() : null, sum = a => N0 ? N0.G.reduce((x, g) => x + g.mw, 0) : a.reduce((x, f) => x + f.now, 0);
+  const D = taiState(taiData()), vis = D.fd.filter(f => !f.hid), on = vis.filter(f => f.on), N0 = lvSee() ? lvNow() : null, sum = a => N0 ? N0.tot : a.reduce((x, f) => x + f.now, 0);
   if (TAI.l == null || !D.s132[TAI.l]) { const k = D.s33.findIndex((s, i) => D.own[i] != null); TAI.l = k >= 0 ? D.own[k] : 0; }
   if (TAI.st == null || !D.s33[TAI.st]) { const k = D.s33.findIndex((s, i) => D.own[i] === TAI.l); TAI.st = k >= 0 ? k : 0; }
   const kp = [[vis.length, 'مغذي'], [on.length, 'شغّال ON'], [sum(on).toFixed(0), 'MW مجهز'], [D.s33.filter(s => !s.hide).length, 'محطة 33/11']];
@@ -8976,7 +8976,7 @@ function lxData(D) {
   /* مجموع محولات محطة 132 المقروءة، إلا إذا كانت محطاتها تسحب أكثر منه، فهو لا يشمل محولاتها كلها */
   const H = D.s132.map((l, i) => { const K = taiKids(D, i).map(k => X[k]).filter(x => x && (x.F.length || x.T.length)); return { i, nm: taiLN(l.n), K, mw: Math.max(l.mw || 0, K.reduce((a, s) => a + s.mw, 0)) }; }).filter(h => h.K.length);
   const O = X.filter(x => x && D.own[x.k] == null && x.F.length); if (O.length) H.push({ i: -1, nm: 'بلا محطة 132', K: O, mw: O.reduce((a, s) => a + s.mw, 0) });
-  return { X, H, tot: H.reduce((a, h) => a + h.mw, 0), em: !!N };
+  return { X, H, tot: N ? N.tot : H.reduce((a, h) => a + h.mw, 0), em: !!N };
 }
 const lxBox = (W, H) => { const w = Math.max(1120, Math.min(1560, W * 1.12)); return [w, H * w / W, W / w]; };
 const lx33 = (D, j) => j == null ? 0 : D.c3[j] ? 1 : D.a3[j] ? 2 : 0, lx132 = (D, j) => D.c1[j] ? 1 : D.a1[j] ? 2 : 0;
@@ -9046,10 +9046,25 @@ function lvPool(o, K, on) {
   own.forEach((x, k) => { const b = J.get(k), y = b && !own.has(b) && T.get(b); P.push({ mw: o.get(k).mw, fd: (x.fd || []).concat(y ? y.fd : []), tr: [k].concat(y ? [b] : []), nm: nmT(k), k }); });
   const got = new Set(P.flatMap(p => p.tr));
   S.l33.forEach(z => { const v = z.id && o.get('L:' + z.id); if (!v) return; let mw = v.mw; const fd = [], tr = []; S.stations.forEach(s => (s.trs || []).forEach(x => { if (!x.idr || x.idr.l33 !== z.id) return; const k = 'T:' + x.id; if (own.has(k)) mw -= own.get(k) && o.get(k).mw; else if (!got.has(k)) { fd.push(...(x.fd || [])); tr.push(k); } })); if (tr.length) P.push({ mw: Math.max(0, mw), fd, tr, nm: 'خط ' + l3key(z), k: 'L:' + z.id }); });
+  /* خط بلا مقياس: باقي محولة 132 بعد خطوطها المقروءة. لا يُحسب إذا كان خط منها غير محدد المحولة، أو بلا مغذيات في البرنامج، فالباقي عندها ليس لهذه المغذيات وحدها */
+  (S.lines || []).forEach(l => (l.tid || []).forEach((id, j) => {
+    const v = id && o.get('S:' + id), Z = S.l33.filter(z => z.from === l.name); if (!v || l.trN !== 1 && Z.some(z => !z.ftr)) return; const M = Z.filter(z => l.trN === 1 || +z.ftr === j + 1), U = M.filter(z => !o.get('L:' + z.id)); if (!U.length) return;
+    let mw = v.mw - M.reduce((a, z) => a + (o.get('L:' + z.id) || { mw: 0 }).mw, 0); const fd = [], tr = []; if (U.some(z => { let n = 0; S.stations.forEach(s => (s.trs || []).forEach(x => { if (!x.idr || x.idr.l33 !== z.id) return; const k = 'T:' + x.id; n += (x.fd || []).length; if (own.has(k)) mw -= o.get(k).mw; else { fd.push(...(x.fd || [])); tr.push(k); } })); return !n; })) return;
+    if (tr.length) P.push({ mw: Math.max(0, mw), fd, tr, nm: 'مصدر ' + l.name + ' م' + (j + 1), k: 'S:' + id });
+  }));
   const hid = new Map((S.hidF || []).map(f => [f.uid, +f.load || 0])), emg = p => S.stations.reduce((a, s) => a + (s.trs || []).reduce((b, x, j) => b + (p.tr.includes('T:' + x.id) ? (S.emg || []).filter(e => e.st === s.name && +e.tr === j + 1).reduce((c, e) => c + (+e.load || 0), 0) : 0), 0), 0);
   P.forEach(p => { let mw = p.mw, w = 0; p.fd.forEach(u => { const v = o.get(u), i = F.get(u); if (v) mw -= v.mw; else if (i != null) { if (on[i]) w += +S.feeders[i].load || 0; } else w += hid.get(u) || 0; }); p.w = w; p.left = mw; p.E = emg(p); p.q = w > 0 ? Math.max(0, p.E < mw ? (mw - p.E) / w : mw / (w + p.E)) : 0; });
-  return P;
+  return P.filter(p => !/^مصدر/.test(p.nm) || p.q <= 1.5);   // باقٍ أكبر من ذروة العاملة بكثير: معظمه لمغذيات غير مسجلة ON، فلا يُحمّل على واحد
 }
+/* الحمل الكلي: محولات محطات 132 كما في صفحة LOAD TRANSFORMERS، خلايا INC وحدها، والسالب يُحسب موجباً. لا يعتمد على ما سُجل ON.
+   محولة قراءتها مشتركة مع أخرى لا تُعد ناقصة، وما انقطع لحظة يبقى على آخر قراءة سليمة ثلاث دقائق */
+const lvSrcW = new Map(), lvSrcK = (k, m) => { const a = k.split('|'); return /^INC/.test(a[2]) && (!!LV_P[a[0] + '|' + a[1]] || /^[ST]:/.test(String(m[k] || ''))); };
+function lvSrc() {
+  const x = LVF.rows(), m = lvGet().map, n = Date.now(), J = new Set(Object.values(LV_JOIN)), no = []; let mw = 0, c = 0; if (!x || !x.on) return null;
+  x.rows.forEach(r => { if (!lvSrcK(r.k, m)) return; if (r.mw != null && !r.iv && !r.odd && n - r.at < 120000) lvSrcW.set(r.k, { mw: Math.abs(r.mw), at: n }); const w = lvSrcW.get(r.k); if (w && n - w.at < 180000) { mw += w.mw; c++; } else if (!J.has(r.k)) no.push(r.k.split('|').filter((q, i) => i !== 2).join(' ')); });
+  return c ? { mw, n: c, no } : null;
+}
+const lvFrom = r => /^م\d/.test(r.nm) ? 'من ' + r.nm : /^مصدر/.test(r.nm) ? 'من المصدر' : 'من الخط';
 function lvNow() {
   const L = lvLive(); if (!L) return null; const on = S.feeders.map((f, i) => rowStats(i).working), R = new Map(), pool = new Map(); lvPool(L.o, L.k, on).forEach(p => p.fd.forEach(u => pool.set(u, p)));
   S.feeders.forEach((f, i) => {
@@ -9060,7 +9075,7 @@ function lvNow() {
   });
   const G = Array.from({ length: NG + 1 }, () => ({ n: 0, on: 0, mw: 0, pk: 0, no: 0, bad: 0, est: 0 }));
   S.feeders.forEach(f => { const r = R.get(f.uid), g = G[f.g] || G[0]; g.n++; g.mw += r.mw; if (r.bad) g.bad++; if (r.on) { g.on++; if (r.t === 'n') g.no++; else g.pk += +f.load || 0; if (r.t === 't') g.est += r.mw; } });
-  return { R, G, at: L.at, k: L.k };
+  const src = lvSrc(), fmw = G.reduce((a, g) => a + g.mw, 0); return { R, G, at: L.at, k: L.k, src, fmw, tot: src ? src.mw : fmw };
 }
 /* خلايا ما هو ظاهر تُقرأ أولاً */
 function lvLook(w, N, L) { const s = new Set(L.map(f => (N.R.get(f.uid) || {}).k).filter(Boolean)); LVF.look(w, Object.entries(N.k).filter(x => s.has(x[1])).map(x => x[0])); }
@@ -9087,10 +9102,10 @@ const lvbRing = (v, p, on, r, w, t, s) => `<svg viewBox="0 0 ${r * 2 + w} ${r * 
 function lvbPaint() {
   if (!$('#lvb') || !lvSee()) return; const N = lvNow(); lvbSet('#lvb-at', N ? `<i></i>قراءة حية · <bdi>${lvT(N.at)}</bdi>` : 'لا قراءة الآن'); $('#lvb').classList.toggle('nr', !N);
   if (!N) { lvbSet('#lvb-t', '<div class="no">لا توجد قراءة حية الآن. ' + (lvOk() ? 'افتح صفحة «القراءات الحية» وشغّل القراءة. <button class="btn" data-lvb="liv">فتح القراءات الحية</button>' : 'تعود وحدها حين تصل الحاسبة إلى الجهاز.') + '</div>'); return; }
-  const g = N.G, on = g.slice(1).filter(x => x.on), sum = (k, L) => L.reduce((a, x) => a + x[k], 0), bad = sum('bad', g), tot = sum('mw', g);
+  const g = N.G, on = g.slice(1).filter(x => x.on), sum = (k, L) => L.reduce((a, x) => a + x[k], 0), bad = sum('bad', g), tot = N.tot;
   if (!lvbPick) { let b = 0; for (let i = 1; i <= NG; i++) if (g[i].on > (b ? g[b].on : 0)) b = i; lvbG = b || 1; }
   const st = (t, v, c, x, at) => `<${at ? 'button data-lvb="bad"' : 'div'} class="k${at && !lvbG && lvbV === 1 ? ' s' : ''}">${t}<b${c ? ` style="color:${c}"` : ''}><bdi>${v}</bdi></b><small>${x}</small></${at ? 'button' : 'div'}>`;
-  lvbSet('#lvb-t', st('الحمل الكلي الآن', tot.toFixed(1) + ' MW', LX.cy, `منه تقديري ≈ ${sum('est', g).toFixed(1)}`) + st('المجاميع العاملة', on.length + ' / ' + NG, '', on.length ? 'مجاميع فيها مغذٍ شغّال' : 'لا يوجد مغذٍ شغّال') + st('المغذيات العاملة', sum('on', g) + ' / ' + S.feeders.length, '', sum('no', g) ? sum('no', g) + ' منها بلا قراءة' : 'كلها لها قراءة') + st('مخالف للسجل', bad, bad ? LX.bad : LX.ok, bad ? 'اضغط لعرضها' : 'السجل مطابق للجهاز', true));
+  lvbSet('#lvb-t', st('الحمل الكلي الآن', tot.toFixed(1) + ' MW', LX.cy, N.src ? `من محولات المصدر${N.src.no.length ? '، ينقص ' + N.src.no.length : ''}. على المغذيات العاملة ${N.fmw.toFixed(1)}` : `منه تقديري ≈ ${sum('est', g).toFixed(1)}`) + st('المجاميع العاملة', on.length + ' / ' + NG, '', on.length ? 'مجاميع فيها مغذٍ شغّال' : 'لا يوجد مغذٍ شغّال') + st('المغذيات العاملة', sum('on', g) + ' / ' + S.feeders.length, '', sum('no', g) ? sum('no', g) + ' منها بلا قراءة' : 'كلها لها قراءة') + st('مخالف للسجل', bad, bad ? LX.bad : LX.ok, bad ? 'اضغط لعرضها' : 'السجل مطابق للجهاز', true));
   let L = S.feeders;
   if (lvbV === 0) lvbRoom(N, tot); else if (lvbV === 2) lvbWall(); else L = lvbCirc(N, tot);
   lvLook('lvb', N, L);
@@ -9124,9 +9139,9 @@ function lvbWall() {
 /* منحنى اليوم من سجل القراءات: مجموع كل 5 دقائق بقاعدة اللوحة نفسها. القراءة الناقصة تُكمل من سابقتها لربع ساعة لا أكثر */
 let lvbDay = null, lvbPts = [];
 function lvbLoad() {
-  if (lvbDay && Date.now() - lvbDay.at < 60000) return lvbDay.p; const m = lvGet().map, c = {}, on = S.feeders.map((f, i) => rowStats(i).working); Object.values(m).forEach(u => { c[u] = (c[u] || 0) + 1; }); const ks = Object.keys(m).filter(k => c[m[k]] === 1), x = LVF.day ? LVF.day(ks) : null, last = ks.map(() => [0, -99]), p = [];
+  if (lvbDay && Date.now() - lvbDay.at < 60000) return lvbDay.p; const m = lvGet().map, c = {}, on = S.feeders.map((f, i) => rowStats(i).working); Object.values(m).forEach(u => { c[u] = (c[u] || 0) + 1; }); const X0 = LVF.rows ? LVF.rows() : null, sk = (X0 && X0.rows || []).map(r => r.k).filter(k => lvSrcK(k, m)), ks = sk.length ? sk : Object.keys(m).filter(k => c[m[k]] === 1), x = LVF.day ? LVF.day(ks) : null, last = ks.map(() => [0, -99]), p = [];
   const R = (x && x.r || []).map(([t, v]) => [tmin(t), v, v.filter(q => q != null).length]).sort((a, b) => a[0] - b[0]), md = R.map(r => r[2]).sort((a, b) => a - b)[R.length >> 1] || 0;
-  R.forEach(([t, v, n]) => { v.forEach((q, i) => { if (q != null) last[i] = [q, t]; }); if (n < md * .6) return; const o = new Map(); ks.forEach((k, i) => { if (t - last[i][1] <= 15) o.set(m[k], { mw: last[i][0] }); }); let s = 0; S.feeders.forEach(f => { const q = o.get(f.uid); if (q) s += q.mw; }); lvPool(o, m, on).forEach(q => { if (q.left > 0) s += q.E < q.left ? q.left - q.E : q.w > 0 ? q.left * q.w / (q.w + q.E) : 0; }); p.push([t, s]); });
+  R.forEach(([t, v, n]) => { v.forEach((q, i) => { if (q != null) last[i] = [q, t]; }); if (n < md * .6) return; if (sk.length) { p.push([t, last.reduce((a, q) => a + (t - q[1] <= 15 ? Math.abs(q[0]) : 0), 0)]); return; } const o = new Map(); ks.forEach((k, i) => { if (t - last[i][1] <= 15) o.set(m[k], { mw: last[i][0] }); }); let s = 0; S.feeders.forEach(f => { const q = o.get(f.uid); if (q) s += q.mw; }); lvPool(o, m, on).forEach(q => { if (q.left > 0) s += q.E < q.left ? q.left - q.E : q.w > 0 ? q.left * q.w / (q.w + q.E) : 0; }); p.push([t, s]); });
   lvbDay = { at: Date.now(), p }; return p;
 }
 const lvbHm = t => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(Math.round(t) % 60).padStart(2, '0');
@@ -9172,8 +9187,8 @@ function lvcSum(N) {
   const s = $('#log-kpi-strip'); if (!s) return; let k = $('#log-kpi-live'); if (!lvSee() || !LVF.rows) { if (k) k.remove(); return; }
   if (!k) { k = document.createElement('div'); k.id = 'log-kpi-live'; k.className = 'log-kpi-card kpi-live'; k.innerHTML = '<span class="log-kpi-icon" aria-hidden="true">⚡</span><span class="log-kpi-copy"><small>الحمل الكلي الآن</small><strong></strong><small class="d"></small></span>'; s.appendChild(k); }
   let m = 0, e = 0, no = 0; if (N) N.R.forEach(r => { if (r.t === 'm') m += r.mw; else if (r.t === 't') e += r.mw; else if (r.on) no++; });
-  const put = (q, x) => { const b = k.querySelector(q); if (b.textContent !== x) b.textContent = x; }; put('strong', N ? (m + e).toFixed(1) + ' MW' : '—'); put('.d', N ? `مباشر ${m.toFixed(1)} + تقدير ${e.toFixed(1)}` : 'لا قراءة الآن');
-  k.title = N ? `مباشر: من مقاييس المغذيات نفسها. تقدير: من مقياس المحولة أو خط 33 موزعاً على المغذيات العاملة، بعد طرح الطوارئ.${no ? ` لا يدخل فيه ${no} من المغذيات العاملة لأنها بلا قراءة.` : ''}` : 'القراءات الحية متوقفة';
+  const put = (q, x) => { const b = k.querySelector(q); if (b.textContent !== x) b.textContent = x; }; put('strong', N ? N.tot.toFixed(1) + ' MW' : '—'); put('.d', !N ? 'لا قراءة الآن' : N.src ? `${N.src.no.length ? '⚠ ينقص ' + N.src.no.length + ' محولات · ' : ''}على المغذيات ${N.fmw.toFixed(1)}` : `مباشر ${m.toFixed(1)} + تقدير ${e.toFixed(1)}`);
+  k.title = N ? (N.src ? `الحمل الكلي: مجموع ${N.src.n} من محولات محطات 132 كما في صفحة LOAD TRANSFORMERS.${N.src.no.length ? ' بلا قراءة الآن: ' + N.src.no.join('، ') + '.' : ''}\nعلى المغذيات ${N.fmw.toFixed(1)}: ما وُزع على المغذيات المسجلة ON، منه مباشر ${m.toFixed(1)} وتقدير ${e.toFixed(1)}. الفرق حمل مغذيات غير مسجلة ON أو بلا قراءة، والطوارئ، وخطوط لا مغذيات لها في البرنامج.\n` : '') + `مباشر: من مقاييس المغذيات نفسها. تقدير: من مقياس المحولة أو خط 33 موزعاً على المغذيات العاملة، بعد طرح الطوارئ.${no ? ` لا يدخل فيه ${no} من المغذيات العاملة لأنها بلا قراءة.` : ''}` : 'القراءات الحية متوقفة';
 }
 function lvcDraw() {
   if (!ltOn) return; const T = $('#lt'), hd = T.tHead.rows[0]; T.querySelectorAll('.lvq').forEach(c => c.remove()); document.body.classList.toggle('lvqon', lvcOn()); if (!lvcOn() || !hd) { gtabsFit(); return; }
@@ -9188,8 +9203,8 @@ function lvcPaint(all) {
     const c = tr.querySelector('.lvq'), f = S.feeders[+tr.dataset.r]; if (!c || !f) continue; const r = N && N.R.get(f.uid); let h = '<b class="z">—</b>', k = '';
     if (r && r.bad) { k = 'x'; h = `<b>⚠ ${r.mw.toFixed(2)}</b><small>${r.on ? 'ON بلا حمل' : 'OFF وفيه حمل'}</small>`; }
     else if (r && !r.on) h = `<b class="z">${r.t === 'n' ? '—' : '0'}</b>`;
-    else if (r && r.z) h = `<b>⚠ 0</b><small title="قراءة ${esc(r.nm)} صفر الآن">${/^م\d/.test(r.nm) ? 'المحولة' : 'الخط'} بلا حمل</small>`;
-    else if (r && r.t !== 'n') h = `<b class="${r.t}">${r.t === 'm' ? r.mw.toFixed(2) : '≈ ' + r.mw.toFixed(1)}</b><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.t === 'm' ? lvCol(r.p) : '#94a3b8'}"></i></i><small>${r.ph ? 'مقياس ناقص' : r.t === 'm' ? r.a == null ? '' : `<bdi dir="ltr">${r.a.toFixed(0)} A</bdi>` : `<span title="تقدير من قراءة ${esc(r.nm)}${r.hi ? '. أعلى من ذروة المغذي: راجع هل توجد مغذيات أخرى تعمل على المحولة نفسها ولم تُسجل ON' : ''}">${/^م\d/.test(r.nm) ? 'من ' + r.nm : 'من الخط'}${r.hi ? '<br>⚠ فوق الذروة' : ''}</span>`}</small>`;
+    else if (r && r.z) h = `<b>⚠ 0</b><small title="قراءة ${esc(r.nm)} صفر الآن">${/^خط/.test(r.nm) ? 'الخط' : 'المحولة'} بلا حمل</small>`;
+    else if (r && r.t !== 'n') h = `<b class="${r.t}">${r.t === 'm' ? r.mw.toFixed(2) : '≈ ' + r.mw.toFixed(1)}</b><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.t === 'm' ? lvCol(r.p) : '#94a3b8'}"></i></i><small>${r.ph ? 'مقياس ناقص' : r.t === 'm' ? r.a == null ? '' : `<bdi dir="ltr">${r.a.toFixed(0)} A</bdi>` : `<span title="تقدير من قراءة ${esc(r.nm)}${r.hi ? '. أعلى من ذروة المغذي: راجع هل توجد مغذيات أخرى تعمل على المحولة نفسها ولم تُسجل ON' : ''}">${lvFrom(r)}${r.hi ? '<br>⚠ فوق الذروة' : ''}</span>`}</small>`;
     else if (r) h = '<b class="z">—</b><small>بلا قراءة</small>';
     if (c._h !== h) { c._h = h; c.innerHTML = h; } if (c._k !== k) { c._k = k; c.className = 'lvq' + (k ? ' ' + k : ''); }
     if (!tr.classList.contains('hid')) { vs += r ? r.mw : 0; if (gTab !== 'all') V.push(f); }
