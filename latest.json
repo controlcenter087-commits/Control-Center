@@ -1,9 +1,9 @@
 {
- "v": "1.7.33",
+ "v": "1.7.34",
  "el": "45",
- "size": 2688450,
- "sha": "ba22cdab7be225f6dbab6ba0e8c7449f1e9b6675bf3cb98f08f7bbcf15c82e98",
- "file": "app-1.7.33.asar",
- "n": "النسخ واللصق في سجل التشغيل، ومجموع الحمل الحي، والخريطة لكل الحسابات",
- "sig": "bx6usqVKhMCWp7tzfDILts9DS9uTvnZ9OIGnnWfjXZIPOrq3SYJxTIuLwBCN+5P5NxI5wHKdyybRHxie3A7MDg=="
+ "size": 2692085,
+ "sha": "bd81776db984c480712f148aae2d930b6b7b41816f8a1d57dc25293e736e2cf0",
+ "file": "app-1.7.34.asar",
+ "n": "الحمل الكلي من محولات المصدر كما في صفحة أحمال المحولات",
+ "sig": "pPZL3jui3hN8FNkMZJYSQf/vr9noR4wzOyoB+TorWyehYdsWTpfIIUDM5KZNkgYJq+W6o/8jhxUj8jp/jAb/Bg=="
 }
