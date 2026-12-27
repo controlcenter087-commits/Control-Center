@@ -1,9 +1,9 @@
 {
- "v": "1.7.35",
+ "v": "1.7.36",
  "el": "45",
- "size": 2692576,
- "sha": "e9655d673e0c9fdb4211e27b368482c3b30e8d49af6499d28e5b684c74bb002a",
- "file": "app-1.7.35.asar",
- "n": "الحمل الكلي جمع مباشر من RTU بلا أي معالجة",
- "sig": "BkdeKuvcrvo8VkE2kc5fX0zJalRffa+/1G/zdKme1X+XLQXVrVvIKzfcBAjj31FKw6zGUqyiottQu15d/rNuBw=="
+ "size": 2695721,
+ "sha": "7606171530c39846493d12d65679db26b5506fa1655669b06e9cf9da3c0e2c16",
+ "file": "app-1.7.36.asar",
+ "n": "تحذير تجاوز سعة المحولة وخط 33 ومحطة 132، وتوزيع مغذيات كل محطة على أكثر عدد من المجاميع",
+ "sig": "No1r/AnfhJET+88xdcguBLQ5wPvo3skojAqloXmxR4k11UDaLjjC8T0gexjM7fk8VLQaq0n1Ld9GfCeQi5qiDg=="
 }
