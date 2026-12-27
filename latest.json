@@ -1,9 +1,9 @@
 {
- "v": "1.7.37",
+ "v": "1.7.38",
  "el": "45",
- "size": 2700444,
- "sha": "730031f43665b630088c29d6df2e96a875704306879c882192542b73c789434c",
- "file": "app-1.7.37.asar",
- "n": "تنسيق جداول الأحمال والمجاميع: أرقام كاملة وواضحة",
- "sig": "zYbRDp5mYVgnUhEZmJbg/+EhDMcoc68EaxIyx99lXTsVBk9Kd+G5r96eVrzByrLJbtn5wUAH4RamqWfs76qMDw=="
+ "size": 2706644,
+ "sha": "469bd7c5f167765cb97c74abe541bc18c3ab80c78040b78cc0a3d248b7d98a13",
+ "file": "app-1.7.38.asar",
+ "n": "قراءة شمال الرمادي لا تختفي، وقائمة قياسات الجهاز غير المعروفة ومنها كبيسة",
+ "sig": "yywrXUsZvr8RcTS6xHnMhXSieeCaznwTkB4ZWlRuHEUhX25/YgaLACHYqSQyQFQ/Y1lWGwvRXTxskxQw0XWMAg=="
 }
