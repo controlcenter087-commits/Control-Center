@@ -2,7 +2,7 @@
    المستخدم يدخل بنفسه في نافذة الموقع (فيها رمز صورة). بعدها تبقى النافذة مخفية على صفحة العرض، ويُقرأ نصها كما يظهر، بلا طلبات إضافية: الصفحة تجدد نفسها.
    لا يُحفظ اسم ولا كلمة مرور. ويُمنع من هذه النافذة كل ما يعدّل بيانات الموقع. */
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
-const path = require('path'), fs = require('fs'), http = require('http'), crypto = require('crypto');
+const path = require('path'), fs = require('fs'), http = require('http'), crypto = require('crypto'), { spawn } = require('child_process');
 const PART = 'persist:site-read', TEST = process.env.FEEDER_LIVE_TEST === '1', T = (a, b) => TEST ? b : a;
 const EVERY = T(5000, 300), STALE = T(300000, 4000), RETRY = T(60000, 1500), LATE = 900000, HOME = '/DashboardAnbarCenter/Index', TAB = 'Real RTU';
 let ask = false, win = null, disk = null, on = false, err = '', at = 0, data = null, sig = '', moved = 0, went = 0, timer = null, busy = false, quit = false, noted = '';
@@ -104,6 +104,15 @@ function extMake() {
   } catch (e) { return { ok: false, e: 'disk' }; }
   serve(); if (!TEST) shell.openPath(d); return { ok: true, dir: d };
 }
+/* فتح الموقع في كروم المستخدم نفسه: يبقى أمامه للعرض، والإضافة تقرأ منه. إن لم تكن نافذة البرنامج تقرأ تُغلق، فيصير كروم المصدر وحده */
+function chrome(h) {
+  h = String(h || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '') || host(); if (!okHost(h)) return { ok: false, e: 'addr' }; if (h !== saved().host) keep(s => { s.host = h; });
+  let made = false; if (!saved().tok) { const r = extMake(); if (!r.ok) return r; made = true; } serve();
+  if (!data || err || Date.now() - at > T(90000, 2500)) { stop(); keep(s => { delete s.on; }); }
+  const u = base() + HOME, E = process.env, c = [E.PROGRAMFILES, E['PROGRAMFILES(X86)'], E.LOCALAPPDATA].filter(Boolean).map(d => path.join(d, 'Google', 'Chrome', 'Application', 'chrome.exe')).find(f => fs.existsSync(f));
+  if (!TEST) { if (c) { const p = spawn(c, [u], { detached: true, stdio: 'ignore' }); p.on('error', () => shell.openExternal(u)); p.unref(); } else shell.openExternal(u); }
+  return { ok: true, made, found: !!c, dir: extDir(), u: TEST ? u : '' };
+}
 /* الأساس نافذة البرنامج. إن انقطعت دقيقة ونصفاً أخذ من كروم */
 function pick() { const n = Date.now(), a = data && !err && n - at < T(90000, 2500), b = ch.data && n - ch.at < AGE; return a ? { via: 'win', data, at } : b && (!data || ch.data.o.length || n - at > AGE) ? { via: 'chrome', data: ch.data, at: ch.at } : { via: '', data, at }; }
 /* نص الصفحة كما قُرئ، مرة في الساعة، على هذه الحاسبة وحدها: يُراجع منه ما لم يُفهم */
@@ -126,7 +135,7 @@ function register(isMain, getWin, sealed) {
   disk = sealed('site.dat', () => ({ host: '', on: false, in: false }));
   const reg = (ch, bad, fn) => ipcMain.on('site:' + ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('open', { ok: false }, h => open(h, getWin())); reg('auto', false, () => auto(getWin())); reg('state', null, state);
-  reg('ext', { ok: false }, extMake); reg('extOff', false, () => { unserve(); keep(s => { delete s.tok; }); return true; });
+  reg('ext', { ok: false }, extMake); reg('chrome', { ok: false }, chrome); reg('extOff', false, () => { unserve(); keep(s => { delete s.tok; }); return true; });
   reg('stop', false, () => { keep(s => { s.on = false; }); return stop(); });
   reg('forget', false, () => { stop(); unserve(); disk.set({ host: '', on: false, in: false }); ready(); ready.s.clearStorageData().catch(() => { }); ready.s.clearCache().catch(() => { }); return true; });
 }
