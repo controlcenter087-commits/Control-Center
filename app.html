@@ -9056,14 +9056,16 @@ function lvPool(o, K, on) {
   P.forEach(p => { let mw = p.mw, w = 0; p.fd.forEach(u => { const v = o.get(u), i = F.get(u); if (v) mw -= v.mw; else if (i != null) { if (on[i]) w += +S.feeders[i].load || 0; } else w += hid.get(u) || 0; }); p.w = w; p.left = mw; p.E = emg(p); p.q = w > 0 ? Math.max(0, p.E < mw ? (mw - p.E) / w : mw / (w + p.E)) : 0; });
   return P.filter(p => !/^مصدر/.test(p.nm) || p.q <= 1.5);   // باقٍ أكبر من ذروة العاملة بكثير: معظمه لمغذيات غير مسجلة ON، فلا يُحمّل على واحد
 }
-/* الحمل الكلي: محولات محطات 132 كما في صفحة LOAD TRANSFORMERS، خلايا INC وحدها، والسالب يُحسب موجباً. لا يعتمد على ما سُجل ON.
-   محولة قراءتها مشتركة مع أخرى لا تُعد ناقصة، وما انقطع لحظة يبقى على آخر قراءة سليمة ثلاث دقائق */
-const lvSrcW = new Map(), lvSrcK = (k, m) => { const a = k.split('|'); return /^INC/.test(a[2]) && (!!LV_P[a[0] + '|' + a[1]] || /^[ST]:/.test(String(m[k] || ''))); };
+/* الحمل الكلي: جمع مباشر لعمود MW في خلايا محولات محطات 132 (INC) كما أرسله الجهاز، والسالب موجب كما طلب المستخدم. بلا تقدير، ولا تعويض من قراءة سابقة، ولا استبعاد لقيمة.
+   no: محولة لم يرسل لها الجهاز رقماً، ولا تُحسب التي قراءتها مشتركة مع أخرى. old: أقدم قراءة في الجمع بالثواني */
+const lvSrcK = (k, m) => { const a = k.split('|'); return /^INC/.test(a[2]) && (!!LV_P[a[0] + '|' + a[1]] || /^[ST]:/.test(String(m[k] || ''))); };
 function lvSrc() {
-  const x = LVF.rows(), m = lvGet().map, n = Date.now(), J = new Set(Object.values(LV_JOIN)), no = []; let mw = 0, c = 0; if (!x || !x.on) return null;
-  x.rows.forEach(r => { if (!lvSrcK(r.k, m)) return; if (r.mw != null && !r.iv && !r.odd && n - r.at < 120000) lvSrcW.set(r.k, { mw: Math.abs(r.mw), at: n }); const w = lvSrcW.get(r.k); if (w && n - w.at < 180000) { mw += w.mw; c++; } else if (!J.has(r.k)) no.push(r.k.split('|').filter((q, i) => i !== 2).join(' ')); });
-  return c ? { mw, n: c, no } : null;
+  const x = LVF.rows(), m = lvGet().map, n = Date.now(), J = new Set(Object.values(LV_JOIN)), no = []; let mw = 0, c = 0, old = 0; if (!x || !x.on) return null;
+  x.rows.forEach(r => { if (!lvSrcK(r.k, m)) return; const v = r.raw ?? r.mw; if (v != null) { mw += Math.abs(v); c++; old = Math.max(old, Math.round((n - r.at) / 1000)); } else if (!J.has(r.k)) no.push(r.k.split('|').filter((q, i) => i !== 2).join(' ')); });
+  return c ? { mw, n: c, no, old } : null;
 }
+/* المحولات تُقرأ أولاً، بالمعدل نفسه الذي اختاره المستخدم، كي لا يجتمع في الرقم قديم وجديد */
+const lvSrcLook = () => { const x = LVF.rows(), m = lvGet().map; if (x && x.on) LVF.look('sum', x.rows.map(r => r.k).filter(k => lvSrcK(k, m))); };
 const lvFrom = r => /^م\d/.test(r.nm) ? 'من ' + r.nm : /^مصدر/.test(r.nm) ? 'من المصدر' : 'من الخط';
 function lvNow() {
   const L = lvLive(); if (!L) return null; const on = S.feeders.map((f, i) => rowStats(i).working), R = new Map(), pool = new Map(); lvPool(L.o, L.k, on).forEach(p => p.fd.forEach(u => pool.set(u, p)));
@@ -9105,10 +9107,10 @@ function lvbPaint() {
   const g = N.G, on = g.slice(1).filter(x => x.on), sum = (k, L) => L.reduce((a, x) => a + x[k], 0), bad = sum('bad', g), tot = N.tot;
   if (!lvbPick) { let b = 0; for (let i = 1; i <= NG; i++) if (g[i].on > (b ? g[b].on : 0)) b = i; lvbG = b || 1; }
   const st = (t, v, c, x, at) => `<${at ? 'button data-lvb="bad"' : 'div'} class="k${at && !lvbG && lvbV === 1 ? ' s' : ''}">${t}<b${c ? ` style="color:${c}"` : ''}><bdi>${v}</bdi></b><small>${x}</small></${at ? 'button' : 'div'}>`;
-  lvbSet('#lvb-t', st('الحمل الكلي الآن', tot.toFixed(1) + ' MW', LX.cy, N.src ? `من محولات المصدر${N.src.no.length ? '، ينقص ' + N.src.no.length : ''}. على المغذيات العاملة ${N.fmw.toFixed(1)}` : `منه تقديري ≈ ${sum('est', g).toFixed(1)}`) + st('المجاميع العاملة', on.length + ' / ' + NG, '', on.length ? 'مجاميع فيها مغذٍ شغّال' : 'لا يوجد مغذٍ شغّال') + st('المغذيات العاملة', sum('on', g) + ' / ' + S.feeders.length, '', sum('no', g) ? sum('no', g) + ' منها بلا قراءة' : 'كلها لها قراءة') + st('مخالف للسجل', bad, bad ? LX.bad : LX.ok, bad ? 'اضغط لعرضها' : 'السجل مطابق للجهاز', true));
+  lvbSet('#lvb-t', st('الحمل الكلي الآن', tot.toFixed(1) + ' MW', LX.cy, N.src ? `جمع مباشر من RTU، ${N.src.n} محولة${N.src.no.length ? '، بلا قراءة ' + N.src.no.length : ''}` : `منه تقديري ≈ ${sum('est', g).toFixed(1)}`) + st('المجاميع العاملة', on.length + ' / ' + NG, '', on.length ? 'مجاميع فيها مغذٍ شغّال' : 'لا يوجد مغذٍ شغّال') + st('المغذيات العاملة', sum('on', g) + ' / ' + S.feeders.length, '', sum('no', g) ? sum('no', g) + ' منها بلا قراءة' : 'كلها لها قراءة') + st('مخالف للسجل', bad, bad ? LX.bad : LX.ok, bad ? 'اضغط لعرضها' : 'السجل مطابق للجهاز', true));
   let L = S.feeders;
   if (lvbV === 0) lvbRoom(N, tot); else if (lvbV === 2) lvbWall(); else L = lvbCirc(N, tot);
-  lvLook('lvb', N, L);
+  lvLook('lvb', N, L); lvSrcLook();
 }
 const lvbSt = () => lxData(taiState(taiData()));
 function lvbRoom(N, tot) {
@@ -9186,9 +9188,9 @@ let lvcLive = null;
 function lvcSum(N) {
   const s = $('#log-kpi-strip'); if (!s) return; let k = $('#log-kpi-live'); if (!lvSee() || !LVF.rows) { if (k) k.remove(); return; }
   if (!k) { k = document.createElement('div'); k.id = 'log-kpi-live'; k.className = 'log-kpi-card kpi-live'; k.innerHTML = '<span class="log-kpi-icon" aria-hidden="true">⚡</span><span class="log-kpi-copy"><small>الحمل الكلي الآن</small><strong></strong><small class="d"></small></span>'; s.appendChild(k); }
-  let m = 0, e = 0, no = 0; if (N) N.R.forEach(r => { if (r.t === 'm') m += r.mw; else if (r.t === 't') e += r.mw; else if (r.on) no++; });
-  const put = (q, x) => { const b = k.querySelector(q); if (b.textContent !== x) b.textContent = x; }; put('strong', N ? N.tot.toFixed(1) + ' MW' : '—'); put('.d', !N ? 'لا قراءة الآن' : N.src ? `${N.src.no.length ? '⚠ ينقص ' + N.src.no.length + ' محولات · ' : ''}على المغذيات ${N.fmw.toFixed(1)}` : `مباشر ${m.toFixed(1)} + تقدير ${e.toFixed(1)}`);
-  k.title = N ? (N.src ? `الحمل الكلي: مجموع ${N.src.n} من محولات محطات 132 كما في صفحة LOAD TRANSFORMERS.${N.src.no.length ? ' بلا قراءة الآن: ' + N.src.no.join('، ') + '.' : ''}\nعلى المغذيات ${N.fmw.toFixed(1)}: ما وُزع على المغذيات المسجلة ON، منه مباشر ${m.toFixed(1)} وتقدير ${e.toFixed(1)}. الفرق حمل مغذيات غير مسجلة ON أو بلا قراءة، والطوارئ، وخطوط لا مغذيات لها في البرنامج.\n` : '') + `مباشر: من مقاييس المغذيات نفسها. تقدير: من مقياس المحولة أو خط 33 موزعاً على المغذيات العاملة، بعد طرح الطوارئ.${no ? ` لا يدخل فيه ${no} من المغذيات العاملة لأنها بلا قراءة.` : ''}` : 'القراءات الحية متوقفة';
+  if (N) lvSrcLook(); let m = 0, e = 0, no = 0; if (N) N.R.forEach(r => { if (r.t === 'm') m += r.mw; else if (r.t === 't') e += r.mw; else if (r.on) no++; });
+  const put = (q, x) => { const b = k.querySelector(q); if (b.textContent !== x) b.textContent = x; }; put('strong', N ? N.tot.toFixed(1) + ' MW' : '—'); put('.d', !N ? 'لا قراءة الآن' : N.src ? `${N.src.no.length ? '⚠ بلا قراءة: ' + N.src.no.length + ' · ' : ''}مباشر من RTU · ${N.src.n} محولة` : `مباشر ${m.toFixed(1)} + تقدير ${e.toFixed(1)}`);
+  k.title = N ? (N.src ? `الحمل الكلي: جمع مباشر لعمود MW في ${N.src.n} محولة كما أرسله RTU، كما في صفحة LOAD TRANSFORMERS. أقدم قراءة فيه قبل ${N.src.old} ثانية.${N.src.no.length ? ' بلا قراءة الآن: ' + N.src.no.join('، ') + '.' : ''}\nعلى المغذيات ${N.fmw.toFixed(1)}: ما وُزع على المغذيات المسجلة ON، منه مباشر ${m.toFixed(1)} وتقدير ${e.toFixed(1)}. الفرق حمل مغذيات غير مسجلة ON أو بلا قراءة، والطوارئ، وخطوط لا مغذيات لها في البرنامج.\n` : '') + `مباشر: من مقاييس المغذيات نفسها. تقدير: من مقياس المحولة أو خط 33 موزعاً على المغذيات العاملة، بعد طرح الطوارئ.${no ? ` لا يدخل فيه ${no} من المغذيات العاملة لأنها بلا قراءة.` : ''}` : 'القراءات الحية متوقفة';
 }
 function lvcDraw() {
   if (!ltOn) return; const T = $('#lt'), hd = T.tHead.rows[0]; T.querySelectorAll('.lvq').forEach(c => c.remove()); document.body.classList.toggle('lvqon', lvcOn()); if (!lvcOn() || !hd) { gtabsFit(); return; }

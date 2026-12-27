@@ -51,7 +51,7 @@ function rows() {
   return [...o.values()].map(r => {
     const is = ['i1', 'i2', 'i3'].filter(q => r.v[q] != null && !r.bad[q]).map(q => r.v[q]), i = is.length ? is.reduce((a, b) => a + b, 0) / is.length : null;
     const hi = is.length ? Math.max(...is) : 0, mw = r.v.mw != null && !r.bad.mw ? r.v.mw / 1e6 : null, top = is.length ? Math.sqrt(3) * r.kv * Math.max(...is) / 1000 : null;
-    return { k: r.k, st: r.st, kv: r.kv, bay: r.bay, n: r.n, at: r.at, i, mw, pf: r.bad.pf ? null : r.v.pf, iv: r.v.mw != null && !!r.bad.mw, odd: mw != null && top != null && Math.abs(mw) > top * 1.25 + 0.05, ph: hi > 20 && is.length > 1 && Math.min(...is) < hi * .05 };
+    return { k: r.k, st: r.st, kv: r.kv, bay: r.bay, n: r.n, at: r.at, i, mw, pf: r.bad.pf ? null : r.v.pf, raw: r.v.mw != null ? r.v.mw / 1e6 : null, iv: r.v.mw != null && !!r.bad.mw, odd: mw != null && top != null && Math.abs(mw) > top * 1.25 + 0.05, ph: hi > 20 && is.length > 1 && Math.min(...is) < hi * .05 };
   });
 }
 
