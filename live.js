@@ -6,6 +6,8 @@ const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
 const path = require('path'), fs = require('fs');
 const PART = 'live-rtu', MAXP = 800, TEST = process.env.FEEDER_LIVE_TEST === '1', T = (a, b) => TEST ? b : a;
 const HOT = T(5000, 700), COLD = T(60000, 2500), STEP = T(200, 40), WAIT = T(10000, 1500), LOAD = T(25000, 4000), BACK = T(5000, 400), BACKMAX = T(60000, 1500), SETTLE = T(1500, 200), RELOG = 3;
+/* حاسبة يضبطها المطور تقرأ بالفاصل الذي اختاره، وترتاح بين الطلبات أكثر */
+const gap = () => { const s = saved(); return s.rev && s.ev && !TEST ? s.ev * 1000 : HOT; }, step = () => gap() > HOT ? STEP * 2 : STEP;
 const TREE = '/ABBRTU560/PrioI_HwTree';
 let win = null, host = '', on = false, gen = 0, fails = 0, rel = 0, err = '', at = 0, hot = new Set(), box = null, disk = null;
 const pages = new Map();   // رابط الصفحة ← { st, at, pts, hold: لا تُطلب قبله, skip, bad, lost, iv: معدل ما بين قراءتين }
@@ -92,7 +94,7 @@ const isHot = p => p.pts.some(x => hot.has(key(p.st, x)));
 const looks = new Map(); let front = new Set();
 function see() { const n = Date.now(); looks.forEach((x, k) => { if (x.t < n) looks.delete(k); }); front = new Set([...looks.values()].flatMap(x => x.a)); }
 const isFront = p => front.size > 0 && p.pts.some(x => front.has(key(p.st, x)));
-const due = p => Math.max(p.hold, p.at ? p.at + (isFront(p) || isHot(p) ? HOT : COLD) : 0);
+const due = p => Math.max(p.hold, p.at ? p.at + (isFront(p) ? gap() : isHot(p) ? gap() > HOT ? Math.min(COLD, gap() * 3) : HOT : COLD) : 0);
 function fill(p, x) { const n = Date.now(); if (p.at && n - p.at < 180000) p.iv = p.iv ? p.iv * .7 + (n - p.at) * .3 : n - p.at; p.st = x.st; p.pts = x.pts; p.at = n; p.hold = 0; p.skip = false; p.bad = p.lost = 0; good(); }
 /* ما يفتحه المستخدم بنفسه في نافذة الجهاز يُؤخذ أيضاً */
 let looking = false;
@@ -247,7 +249,7 @@ async function loop(g, need) {
       if (++rel > RELOG || !(pend || saved().p && saved().host === host)) { halt('login'); return; }
       if (win && !win.isDestroyed() && win.isVisible()) rest(); await nap((rel - 1) * BACK * 6); need = true; continue;
     } else { p.hold = Date.now() + COLD; if (e === 'page' && ++p.bad > 2) p.skip = true; err = 'net'; await nap(Math.min(BACKMAX, BACK * 2 ** Math.min(fails++, 6))); continue; }
-    const d = Date.now() - t0; await nap(Math.max(STEP - d, d / 2, 50));   // طلب واحد في كل مرة، ويرتاح الجهاز بعده نصف مدة رده على الأقل، فإذا أبطأ أبطأ البرنامج معه
+    const d = Date.now() - t0; await nap(Math.max(step() - d, d / 2, 50));   // طلب واحد في كل مرة، ويرتاح الجهاز بعده نصف مدة رده على الأقل، فإذا أبطأ أبطأ البرنامج معه
   }
 }
 loop.n = 0;
@@ -262,12 +264,21 @@ function start(parent) {
   if (saved().p) { keep(x => { x.auto = true; }); ok = boot(parent); } else if (pages.size && win && !win.isDestroyed()) { rest(); run(false); ok = true; }
   if (!ok) err = 'none'; return ok ? { ok: true } : { ok: false, e: 'none' };
 }
+/* إعداد المطور لهذه الحاسبة. null: أُلغي السماح، فتتوقف القراءة ويُمسح ما أرسله. حساب كتبه المستخدم هنا بنفسه لا يُمسح */
+const BLANK = () => ({ host: '', u: '', p: '', auto: false, pages: [], skip: [] });
+function cfg(o) {
+  const s = saved(); if (!o) { if (!s.rev) return true; stop(true); disk.set(BLANK()); return true; }
+  const { rev, host: h, u, p, ev } = o; if (!Number.isInteger(rev) || rev < 1 || ![5, 10, 30].includes(ev) || typeof h !== 'string' || !priv(h) || typeof u !== 'string' || !u || typeof p !== 'string' || !p) return false;
+  if (s.rev && s.host === h && s.u === u && s.p === p) return keep(x => { x.rev = rev; x.ev = ev; });   // الحساب نفسه: لا يُعاد الدخول
+  stop(true); err = ''; if (disk.set(Object.assign(BLANK(), { host: h, u, p, auto: true, rev, ev }, s.host === h ? { pages: s.pages || [], skip: s.skip || [] } : {}))) return true;
+  disk.set(BLANK()); err = 'seal'; return false;
+}
 /* توقف القراءة وحدها. e سبب التوقف ويبقى ظاهراً */
 function halt(e) { if (wait.length) flush(); store(); on = false; gen++; err = e || ''; }
 /* الإيقاف الكامل: تُغلق نافذة الجهاز وتُمسح الجلسة. الحساب المحفوظ يبقى */
 function stop(all) { halt(''); if (all) { tell(); if (box && !box.w.isDestroyed()) box.w.destroy(); const w = win; win = null; clearInterval(eye); eye = null; pages.clear(); at = 0; pend = null; tries = 0; used.clear(); if (w && !w.isDestroyed()) w.destroy(); if (ready.s) { ready.s.clearStorageData().catch(() => { }); ready.s.clearAuthCache().catch(() => { }); } } return true; }
 const avg = f => { const a = [...pages.values()].filter(p => !p.skip && p.iv && f(p)); return a.length ? Math.round(a.reduce((x, p) => x + p.iv, 0) / a.length) : 0; };
-const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
+const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, rev: s.rev || 0, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
 
 function register(isMain, getWin, sealed) {
   disk = sealed('live.dat', () => ({ host: '', u: '', p: '', auto: false, pages: [], skip: [] }));
@@ -276,10 +287,11 @@ function register(isMain, getWin, sealed) {
   ipcMain.on('lvl:done', (e, v) => { if (!box || e.sender !== box.w.webContents) return; if (Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && v[0]) box.val = [v[0], v[1], v[2] === true]; box.w.close(); });
   const reg = (ch, bad, fn) => ipcMain.on(ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('live:open', { ok: false }, h => open(h, getWin())); reg('live:start', { ok: false }, () => start(getWin()));
-  reg('live:auto', false, () => !on && !win && saved().auto === true && boot(getWin()));
+  reg('live:auto', false, () => !on && !win && (saved().auto === true || !!saved().rev) && boot(getWin()));
   reg('live:hot', false, a => { hot = new Set(Array.isArray(a) ? a.map(String) : []); return true; });
   reg('live:stop', false, () => { keep(x => { x.auto = false; }); return stop(true); });
-  reg('live:forget', false, () => { stop(true); return disk.set({ host: '', u: '', p: '', auto: false, pages: [], skip: [] }); });
+  reg('live:forget', false, () => { stop(true); return disk.set(BLANK()); });
+  reg('live:cfg', false, cfg);
   reg('live:logs', false, () => { fs.mkdirSync(dir(), { recursive: true }); shell.openPath(dir()); return true; });
   reg('live:scan', false, () => { if (!on) return false; scan = true; return true; }); reg('live:state', null, state); reg('live:hours', null, hours);
   /* شجرة التغذية تفتح في نافذة مستقلة: تقرأ القيم وتخبر بما تعرضه، ولا تتحكم بالقراءة */
