@@ -1,9 +1,9 @@
 {
- "v": "1.7.42",
+ "v": "1.7.45",
  "el": "45",
- "size": 2726721,
- "sha": "f2fbaca0a05cdbffab37518368e63b5b60145ac0a8709cfdb85c0ad94249e243",
- "file": "app-1.7.42.asar",
- "n": "التحديث ينتقل مباشرة بين الحاسبات المربوطة على الشبكة المحلية، ولو كان الإنترنت مقطوعاً",
- "sig": "oWhcIX/7S9ceoD2+Efn7tBrCWS/w5EDWpsRUx0PcD63k9wvYbzdbyEwTTq5DdmNqsfr7s6/Hy0/OVhbUZg81Cw=="
+ "size": 2759504,
+ "sha": "a049916ab17ccc0fbadb9410064f429edb4bba62d9d338038bd95a85a0785779",
+ "file": "app-1.7.45.asar",
+ "n": "قراءة الموقع من كروم، وأرقامه في اللوحة الحية",
+ "sig": "TTyjYprnuWvkNn2jixpLUh9vywYd+9TEmzX7FKHptIlnrlMIBhZoi6i9fZ7P23sIRB81SlWroJXh/U2fMfy5AQ=="
 }
