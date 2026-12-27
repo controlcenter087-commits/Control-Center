@@ -1,9 +1,9 @@
 {
- "v": "1.7.38",
+ "v": "1.7.39",
  "el": "45",
- "size": 2706644,
- "sha": "469bd7c5f167765cb97c74abe541bc18c3ab80c78040b78cc0a3d248b7d98a13",
- "file": "app-1.7.38.asar",
- "n": "قراءة شمال الرمادي لا تختفي، وقائمة قياسات الجهاز غير المعروفة ومنها كبيسة",
- "sig": "yywrXUsZvr8RcTS6xHnMhXSieeCaznwTkB4ZWlRuHEUhX25/YgaLACHYqSQyQFQ/Y1lWGwvRXTxskxQw0XWMAg=="
+ "size": 2713545,
+ "sha": "c10eab882424d654bc893208d2308ab769ef37d205ad1ecbf3ccb0a658b3dae4",
+ "file": "app-1.7.39.asar",
+ "n": "قراءة جهاز RTU ثانٍ مثل كبيسة المتنقلة وإضافته إلى الحمل الكلي",
+ "sig": "GMPkX7tjUrQxuB9qKZEEwSD2Kd0i4wLNrsDPRyvpBo7WVVO/ZsT7nI1VVb6+gac5fQIY6lBJfcNYGYkgMPMBCw=="
 }
