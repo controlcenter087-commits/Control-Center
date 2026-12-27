@@ -1,9 +1,9 @@
 {
- "v": "1.7.36",
+ "v": "1.7.37",
  "el": "45",
- "size": 2695721,
- "sha": "7606171530c39846493d12d65679db26b5506fa1655669b06e9cf9da3c0e2c16",
- "file": "app-1.7.36.asar",
- "n": "تحذير تجاوز سعة المحولة وخط 33 ومحطة 132، وتوزيع مغذيات كل محطة على أكثر عدد من المجاميع",
- "sig": "No1r/AnfhJET+88xdcguBLQ5wPvo3skojAqloXmxR4k11UDaLjjC8T0gexjM7fk8VLQaq0n1Ld9GfCeQi5qiDg=="
+ "size": 2700444,
+ "sha": "730031f43665b630088c29d6df2e96a875704306879c882192542b73c789434c",
+ "file": "app-1.7.37.asar",
+ "n": "تنسيق جداول الأحمال والمجاميع: أرقام كاملة وواضحة",
+ "sig": "zYbRDp5mYVgnUhEZmJbg/+EhDMcoc68EaxIyx99lXTsVBk9Kd+G5r96eVrzByrLJbtn5wUAH4RamqWfs76qMDw=="
 }
