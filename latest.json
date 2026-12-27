@@ -1,9 +1,9 @@
 {
- "v": "1.7.30",
+ "v": "1.7.31",
  "el": "45",
- "size": 2663070,
- "sha": "b0842ebe06e6cf4a4a68f00c755de564965afb9ddbe68ed213d87c19ad1ad89a",
- "file": "app-1.7.30.asar",
- "n": "تصاميم جديدة لشجرة التغذية، وعمود المحولة في بطاقة الطوارئ. القراءات الحية والخريطة الإدارية لحساب الأدمن فقط.",
- "sig": "2iyPMAqPlonZMSSIMq/8ZmfnzLTZf5pZF9kmuNRIRDuXsUE5yDTYY7QsUsa8RN62KIaM03/egakWJQ7UU75eDQ=="
+ "size": 2676227,
+ "sha": "13d27b34ad2b98bea40e993752bd9e0fa54dbd84630caa4a2c7a262a5b912135",
+ "file": "app-1.7.31.asar",
+ "n": "القراءات الحية على حاسبات السيطرة من إعدادات المطور",
+ "sig": "B8u4OxpzvolciBhuW4QjJHDhN+4DHLRemIuQIWewyzdKj+0zXX4Frr0iIiWTdpeyO25CUPe9ynwAXlZp3MczDA=="
 }
