@@ -1,8 +1,8 @@
 /* الموقع: الحصة المجهزة والأحمال التي لا تصل من RTU، للقراءة فقط.
    المستخدم يدخل بنفسه في نافذة الموقع (فيها رمز صورة). بعدها تبقى النافذة مخفية على صفحة العرض، ويُقرأ نصها كما يظهر، بلا طلبات إضافية: الصفحة تجدد نفسها.
    لا يُحفظ اسم ولا كلمة مرور. ويُمنع من هذه النافذة كل ما يعدّل بيانات الموقع. */
-const { app, BrowserWindow, ipcMain, session } = require('electron');
-const path = require('path'), fs = require('fs');
+const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+const path = require('path'), fs = require('fs'), http = require('http'), crypto = require('crypto');
 const PART = 'persist:site-read', TEST = process.env.FEEDER_LIVE_TEST === '1', T = (a, b) => TEST ? b : a;
 const EVERY = T(5000, 300), STALE = T(300000, 4000), RETRY = T(60000, 1500), LATE = 900000, HOME = '/DashboardAnbarCenter/Index', TAB = 'Real RTU';
 let ask = false, win = null, disk = null, on = false, err = '', at = 0, data = null, sig = '', moved = 0, went = 0, timer = null, busy = false, quit = false, noted = '';
@@ -53,7 +53,8 @@ const go = () => { went = moved = Date.now(); if (win && !win.isDestroyed()) win
 function halt(e) { on = false; err = e; clearInterval(timer); timer = null; }
 function run() { on = true; err = ''; clearInterval(timer); timer = setInterval(look, EVERY); }
 /* قراءة ما هو ظاهر، كل نص في سطر. تبويب العرض «Real RTU» يُفتح وحده إن لم يكن مفتوحاً، ولا يُضغط غيره */
-const READ = c => `(()=>{const o=[];let z=0;if(document.body){const w=document.createTreeWalker(document.body,4);while(w.nextNode()){const n=w.currentNode,e=n.parentElement,v=n.data.trim();if(!v||!e||/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName)||!e.getClientRects().length)continue;z+=v.length;if(z>200000)break;o.push(v)}}const t=o.join('\\n'),r=/KV SIDE|GATE ?WAY/i.test(t);let b=0;if(${c}&&!r&&!/\\/Account\\//i.test(location.pathname)){const e=[...document.querySelectorAll('a,button,li,[role=tab]')].filter(x=>x.textContent.replace(/\\s+/g,' ').trim().toLowerCase()===${JSON.stringify(TAB.toLowerCase())}).pop();if(e){b=1;if(!window.__rt||Date.now()-window.__rt>20000){window.__rt=Date.now();e.click()}}}return{t,p:location.pathname,r,b}})()`;
+const WALK = `const o=[];let z=0;if(document.body){const w=document.createTreeWalker(document.body,4);while(w.nextNode()){const n=w.currentNode,e=n.parentElement,v=n.data.trim();if(!v||!e||/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName)||!e.getClientRects().length)continue;z+=v.length;if(z>200000)break;o.push(v)}}`;
+const READ = c => `(()=>{${WALK}const t=o.join('\\n'),r=/KV SIDE|GATE ?WAY/i.test(t);let b=0;if(${c}&&!r&&!/\\/Account\\//i.test(location.pathname)){const e=[...document.querySelectorAll('a,button,li,[role=tab]')].filter(x=>x.textContent.replace(/\\s+/g,' ').trim().toLowerCase()===${JSON.stringify(TAB.toLowerCase())}).pop();if(e){b=1;if(!window.__rt||Date.now()-window.__rt>20000){window.__rt=Date.now();e.click()}}}return{t,p:location.pathname,r,b}})()`;
 async function look() {
   if (busy || !win || win.isDestroyed()) return; busy = true; const w = win;
   try {
@@ -68,6 +69,43 @@ async function look() {
   } finally { busy = false; }
 }
 const keptOn = () => !!saved().in;
+/* ---------- إضافة كروم: قراءة احتياطية ----------
+   إضافة صغيرة يثبتها المستخدم في كروم. تقرأ النص الظاهر من صفحة الموقع المفتوحة، ولا تضغط ولا تكتب ولا تقرأ الحساب، وترسله إلى هذا البرنامج داخل الحاسبة نفسها.
+   المنفذ على 127.0.0.1 وحده، فلا تصل إليه حاسبة أخرى. ولا يقبل إلا رسالة من الإضافة نفسها ومعها رمز خاص بهذه الحاسبة، ولا يرد بأي بيانات. لا يُفتح إلا بعد أن يجهّز المستخدم الإضافة */
+const PORT = TEST ? +process.env.FEEDER_SITE_PORT || 47113 : 47113, AGE = T(150000, 3000);
+const EKEY = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoDep1i3D0BMM9qSI6Ymhxw2HWYS8AJjqe96dqBuFnbIkZl7Z/GNEd78aicpnlovjYu4CrqwSpnMOMwtUf95hYnhSTazPtw+dL1kENZtgzUkIi1k6Z8EllfXu1f2OmMrkpyjMSxj4VyVEwhFDJfbEi8imD4Bo3OqnteBnG1LYq5jGfkXiUIJnsp5ZOPLbzhNW/tSY1pPorqP+EfE8wBJCnLsD7pJSTXoXCQnn+e0febyVqbYmGOn5xzOZIVUFbLCVdekfSbitmF/rU8kxRXK+Nq91X/7LiHcRxA9N1925NNNXejn9uCH29IyOpCseDs7NxnVEJFxmjXjangAKgCSYSQIDAQAB', EID = 'mhjjodmonjdpoopnpdeghfghicbdfopm';
+let srv = null, srvErr = '', ch = { at: 0, seen: 0, sig: '', moved: 0, data: null, e: '' };
+function took(m) {
+  const n = Date.now(); ch.seen = n; if (m.login) { ch.e = 'login'; return; }
+  const p = parse(m.t), o = outside(p); if (!o.length && p.g.q == null) { ch.e = 'tab'; return; }
+  const k = JSON.stringify([p.cards, p.g]); if (k !== ch.sig) { ch.sig = k; ch.moved = n; } if (n - ch.moved > STALE) { ch.e = 'old'; return; }
+  ch.at = n; ch.e = o.length ? '' : 'tab'; ch.data = { g: p.g, o };
+}
+function serve() {
+  if (srv || !saved().tok) return; const tok = Buffer.from(saved().tok); srvErr = '';
+  srv = http.createServer((q, r) => {
+    const end = c => { r.writeHead(c, { connection: 'close' }); r.end(); }, t = Buffer.from(String(q.headers['x-token'] || ''));
+    if (q.method !== 'POST' || q.url !== '/site' || q.headers.host !== '127.0.0.1:' + PORT || q.headers.origin && q.headers.origin !== 'chrome-extension://' + EID || t.length !== tok.length || !crypto.timingSafeEqual(t, tok)) { q.resume(); end(403); return; }
+    const b = []; let z = 0; q.on('data', d => { z += d.length; if (z > 1e6) q.destroy(); else b.push(d); }); q.on('end', () => { try { const m = JSON.parse(Buffer.concat(b).toString('utf8')); if (m && (m.login === true || typeof m.t === 'string')) took(m); end(204); } catch (e) { end(400); } });
+  });
+  srv.on('error', e => { srvErr = e.code === 'EADDRINUSE' ? 'port' : 'srv'; srv = null; }); srv.requestTimeout = 5000; srv.maxConnections = 8; srv.listen(PORT, '127.0.0.1');
+}
+const unserve = () => { if (srv) srv.close(); srv = null; ch = { at: 0, seen: 0, sig: '', moved: 0, data: null, e: '' }; };
+const extDir = () => path.join(app.getPath('documents'), 'EOC-Chrome');
+/* ملفات الإضافة تُكتب على هذه الحاسبة بعنوان الموقع ورمزها، فلا يدخل أي منهما في كود البرنامج */
+function extMake() {
+  const h = host(); if (!h) return { ok: false, e: 'addr' }; let tok = saved().tok; if (!tok) { tok = crypto.randomBytes(24).toString('hex'); keep(s => { s.host = h; s.tok = tok; }); }
+  const d = extDir(), at = (TEST ? 'http://' + h.split(':')[0] : 'https://' + h) + '/*';
+  try {
+    fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify({ manifest_version: 3, name: 'EOC - قراءة الموقع (للمشاهدة فقط)', version: '1.0', description: 'ترسل الأرقام الظاهرة في صفحة الموقع إلى برنامج تشغيل وتحكم المغذيات على هذه الحاسبة. لا تضغط ولا تكتب شيئاً.', key: EKEY, minimum_chrome_version: '110', permissions: ['alarms'], host_permissions: [at, 'http://127.0.0.1/*'], background: { service_worker: 'bg.js' }, content_scripts: [{ matches: [at], js: ['read.js'], run_at: 'document_idle' }] }, null, 1));
+    fs.writeFileSync(path.join(d, 'read.js'), `/* يقرأ النص الظاهر وحده */\nconst read=()=>{if(/^\\/Account\\//i.test(location.pathname))return{login:true};${WALK}return{t:o.join('\\n')}};\nconst send=()=>{try{chrome.runtime.sendMessage(read()).catch(()=>{})}catch(e){}};\nsetInterval(send,${EVERY});send();\nchrome.runtime.onMessage.addListener(m=>{if(m==='read')send()});\n`);
+    fs.writeFileSync(path.join(d, 'bg.js'), `const go=m=>fetch('http://127.0.0.1:${PORT}/site',{method:'POST',headers:{'x-token':'${tok}','content-type':'application/json'},body:JSON.stringify(m)}).catch(()=>{});\nchrome.runtime.onMessage.addListener((m,s)=>{if(s.id!==chrome.runtime.id||!s.tab)return;chrome.tabs.update(s.tab.id,{autoDiscardable:false}).catch(()=>{});go(m)});\n/* كروم يبطئ الصفحات غير الظاهرة، فتوقظها الإضافة كل نصف دقيقة */\nchrome.alarms.create('r',{periodInMinutes:.5});chrome.alarms.onAlarm.addListener(async()=>{for(const t of await chrome.tabs.query({url:'${at}'}))chrome.tabs.sendMessage(t.id,'read').catch(()=>{})});\n`);
+  } catch (e) { return { ok: false, e: 'disk' }; }
+  serve(); if (!TEST) shell.openPath(d); return { ok: true, dir: d };
+}
+/* الأساس نافذة البرنامج. إن انقطعت دقيقة ونصفاً أخذ من كروم */
+function pick() { const n = Date.now(), a = data && !err && n - at < T(90000, 2500), b = ch.data && n - ch.at < AGE; return a ? { via: 'win', data, at } : b && (!data || ch.data.o.length || n - at > AGE) ? { via: 'chrome', data: ch.data, at: ch.at } : { via: '', data, at }; }
 /* نص الصفحة كما قُرئ، مرة في الساعة، على هذه الحاسبة وحدها: يُراجع منه ما لم يُفهم */
 function note(t) { const k = new Date().toISOString().slice(0, 13) + (data ? 1 : 0); if (k === noted) return; noted = k; try { const d = path.join(app.getPath('userData'), 'live-log'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'website.txt'), String(t).slice(0, 30000)); } catch (e) { } }
 function open(h, parent) {
@@ -77,18 +115,19 @@ function open(h, parent) {
   return { ok: true };
 }
 /* عند فتح البرنامج: إن بقيت جلسة الموقع مفتوحة تعود القراءة وحدها، وإلا يُطلب الدخول */
-function auto(parent) { if (on || win || !saved().on || !host()) return false; make(parent, false); go(); run(); return true; }
+function auto(parent) { serve(); if (on || win || !saved().on || !host()) return false; make(parent, false); go(); run(); return true; }
 function stop() { halt(''); const w = win; win = null; data = null; at = 0; sig = ''; if (w && !w.isDestroyed()) w.destroy(); return true; }
 /* خلايا بصيغة خلايا الجهاز: المحطة، 33، اسم السطر، WEB */
 function rows() {
-  const seen = new Set(); if (!data) return []; return data.o.map(x => ({ k: [x.st, 33, x.n, 'WEB'].join('|'), st: x.st, kv: 33, bay: x.n, n: 'WEB', at, i: null, mw: x.old ? null : x.v, pf: null, raw: x.old ? null : x.v, iv: x.old, odd: false, ph: false })).filter(r => !seen.has(r.k) && seen.add(r.k));
+  const seen = new Set(), { data, at } = pick(); if (!data) return []; return data.o.map(x => ({ k: [x.st, 33, x.n, 'WEB'].join('|'), st: x.st, kv: 33, bay: x.n, n: 'WEB', at, i: null, mw: x.old ? null : x.v, pf: null, raw: x.old ? null : x.v, iv: x.old, odd: false, ph: false })).filter(r => !seen.has(r.k) && seen.add(r.k));
 }
-const state = () => ({ on, err, at, host: host(), saved: !!saved().on, vis: !!win && !win.isDestroyed() && win.isVisible(), g: data ? data.g : null, rows: rows() });
+const state = () => { const p = pick(); return { on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !!saved().tok, extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, dir: saved().tok ? extDir() : '' }; };
 function register(isMain, getWin, sealed) {
   disk = sealed('site.dat', () => ({ host: '', on: false, in: false }));
   const reg = (ch, bad, fn) => ipcMain.on('site:' + ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('open', { ok: false }, h => open(h, getWin())); reg('auto', false, () => auto(getWin())); reg('state', null, state);
+  reg('ext', { ok: false }, extMake); reg('extOff', false, () => { unserve(); keep(s => { delete s.tok; }); return true; });
   reg('stop', false, () => { keep(s => { s.on = false; }); return stop(); });
-  reg('forget', false, () => { stop(); disk.set({ host: '', on: false, in: false }); ready(); ready.s.clearStorageData().catch(() => { }); ready.s.clearCache().catch(() => { }); return true; });
+  reg('forget', false, () => { stop(); unserve(); disk.set({ host: '', on: false, in: false }); ready(); ready.s.clearStorageData().catch(() => { }); ready.s.clearCache().catch(() => { }); return true; });
 }
-module.exports = { register, owns, rows, stop, end: () => { quit = true; stop(); }, _parse: parse, _outside: outside };
+module.exports = { register, owns, rows, stop, end: () => { quit = true; stop(); unserve(); }, _parse: parse, _outside: outside };
