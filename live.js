@@ -3,7 +3,7 @@
    المعروض على الشاشة يُقرأ كل 5 ثوانٍ، ثم بقية الخلايا المطابقة بقدر ما يسمح به الجهاز، والبقية كل دقيقة. الجهاز نفسه يجدد حمل كل مغذٍ كل 34 ثانية تقريباً.
    الحساب يُحفظ مشفراً بحماية ويندوز (DPAPI) إذا طلب المستخدم، ولا يُسلَّم إلا لعنوان الجهاز. إذا رفضه الجهاز مرة واحدة تُمسح كلمة المرور ولا تُعاد، حتى لا يُقفل الحساب. */
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
-const path = require('path'), fs = require('fs');
+const path = require('path'), fs = require('fs'), site = require('./site.js');
 /* قارئ لكل جهاز، ولكل واحد جلسته وحسابه وعنوانه. ID: '' جهاز المركز، و'2' جهاز ثانٍ لمحطة لها RTU مستقل: تُقرأ عداداته وحدها، ويحفظ الأول قراءاته مع ملفه */
 const boxes = [];
 function reader(ID, peer) {
@@ -59,7 +59,7 @@ function meters() {
   return L.map(({ k, st, kv, bay, r, is, i }) => { const v = r.mw.v / (unit.get(st) || 100), hi = is.length ? Math.max(...is) : 0; return { k, st, kv, bay, n: 'DIRIS', at: r.mw.at, i, mw: r.mw.bad ? null : v, pf: r.pf && !r.pf.bad ? r.pf.v : null, raw: v, iv: r.mw.bad, odd: !r.mw.bad && is.length > 0 && Math.abs(v) > Math.sqrt(3) * kv * hi / 1000 * 1.25 + .05, ph: hi > 20 && is.length > 1 && Math.min(...is) < hi * .05 }; });
 }
 /* خلايا هذا الجهاز ومعها عدادات الجهاز الثاني. ما وصل من الاثنين يؤخذ من جهازه نفسه ما دامت قراءته حديثة */
-function cells() { const a = rows().concat(meters()); if (!peer) return a; const m = new Map(a.map(r => [r.k, r])), n = Date.now(); peer.meters().forEach(r => { const c = m.get(r.k); if (!c || r.at > c.at || n - r.at < 60000) m.set(r.k, r); }); return [...m.values()]; }
+function cells() { const a = rows().concat(meters(), ID ? [] : site.rows()); if (!peer) return a; const m = new Map(a.map(r => [r.k, r])), n = Date.now(); peer.meters().forEach(r => { const c = m.get(r.k); if (!c || r.at > c.at || n - r.at < 60000) m.set(r.k, r); }); return [...m.values()]; }
 /* خلية واحدة من نقاطها. القدرة تصل بالواط رغم أن اسم النقطة MW، فتُحوَّل ثم تُقارن بما يسمح به التيار والفولتية */
 function rows() {
   const o = new Map();

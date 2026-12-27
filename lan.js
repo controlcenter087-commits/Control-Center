@@ -4,6 +4,8 @@ const { ipcMain } = require('electron');
 const net = require('net'), dgram = require('dgram'), os = require('os'), crypto = require('crypto');
 const PORT = +process.env.FEEDER_LAN_PORT || 47851, UDP = +process.env.FEEDER_LAN_UDP || 47852, MAX = 48 * 1024 * 1024, BEAT = 2000, DEAD = 7000, LOOP = !!process.env.FEEDER_LAN_LOOP;   // LOOP: للاختبار على جهاز واحد
 
+/* تحديث البرنامج يمر على الاتصال نفسه برسائل من نوع u، يتولاها update.js. الإصدارات الأقدم من 1.7.42 تتجاهلها */
+const link = { up: () => { }, hear: () => { }, post: (d, o) => { const c = live.get(d); return !!c && c.send(JSON.stringify(o), 'u'); }, each: () => [...live.keys()] };
 let tell = () => { }, box = null, me = null, srv = null, udp = null, port = 0, timer = null, gen = 0, busyPort = 0;
 const peers = new Map();   // الحاسبة ← {ip, p, next, wait, err}
 const live = new Map();    // الحاسبة ← اتصال تحقق مفتاحه
@@ -44,13 +46,13 @@ function wrap(sock, out, dev) {
   const open = b => {
     if (b.length < 17) return kill(); const d = crypto.createDecipheriv('aes-256-gcm', c.kr, iv(c.rx++)); d.setAuthTag(b.subarray(b.length - 16)); const x = Buffer.concat([d.update(b.subarray(0, b.length - 16)), d.final()]);
     c.seen = Date.now(); const k = String.fromCharCode(x[0]);
-    if (!c.dev) { if (k !== 'h') return kill(); up(); return; } if (k === 'm') tell('lan:msg', c.dev, x.subarray(1).toString('utf8'));
+    if (!c.dev) { if (k !== 'h') return kill(); up(); return; } if (k === 'm') tell('lan:msg', c.dev, x.subarray(1).toString('utf8')); else if (k === 'u') { try { link.hear(c.dev, JSON.parse(x.subarray(1).toString('utf8'))); } catch (e) { console.error('lan upd', e); } }
   };
   /* اتصل الطرفان معاً: يبقى الاتصال الذي بدأه صاحب الرقم الأصغر عند الاثنين */
   const up = () => {
     c.dev = c.peer; clearTimeout(c.t); const o = live.get(c.dev), keep = (out ? me.dev : c.peer) < (out ? c.peer : me.dev);
     if (o && !o.dead) { if (!keep) { c.dev = ''; setTimeout(() => { c.dead || kill(); }, 300); return; } live.set(c.dev, c); o.dev = ''; setTimeout(o.kill, 300); tell('lan:down', c.dev); } else live.set(c.dev, c);
-    const p = peers.get(c.dev) || {}; peers.set(c.dev, Object.assign(p, { ip: [...new Set([c.ip].concat(p.ip || []))].slice(0, 6), err: '', wait: 0 })); store(); tell('lan:up', c.dev); paint();
+    const p = peers.get(c.dev) || {}; peers.set(c.dev, Object.assign(p, { ip: [...new Set([c.ip].concat(p.ip || []))].slice(0, 6), err: '', wait: 0 })); store(); tell('lan:up', c.dev); link.up(c.dev); paint();
   };
   sock.on('data', d => {
     if (c.dead) return; c.buf.push(d); c.len += d.length;
@@ -124,4 +126,4 @@ function register(isMain, send, sealed) {
   on('lan:state', null, state); on('lan:nets', [], () => nets().map(a => ({ ip: a.ip, w: a.w })));
   ipcMain.on('lan:send', (e, dev, text) => { if (!isMain(e)) return; const c = live.get(dev); if (c) c.send(String(text)); });
 }
-module.exports = { register, stop };
+module.exports = { register, stop, link };

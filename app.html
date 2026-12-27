@@ -5563,7 +5563,7 @@ function updBtn() {
 }
 const updUp = () => { try { if (!inFrame && window.nativeFS && nativeFS.upd) nativeFS.upd.up(); } catch (e) { } };
 const updGet = () => { try { return !inFrame && window.nativeFS && nativeFS.upd ? nativeFS.upd.get() : null; } catch (e) { return null; } };
-function updBar() { const e = document.getElementById('upd-bar'); if (!e) return; const u = updGet(); e.style.display = u && u.ready ? '' : 'none'; if (u && u.ready) e.innerHTML = `<span class="cnd"></span><b>وصل التحديث ${esc(u.ready)}</b><span>${esc(u.n || '')}</span><button type="button" class="btn" id="upd-go">تشغيل التحديث الآن</button><small>أو يعمل وحده عند فتح البرنامج في المرة القادمة</small>`; }
+function updBar() { const e = document.getElementById('upd-bar'); if (!e) return; const u = updGet(); e.style.display = u && u.ready ? '' : 'none'; if (u && u.ready) e.innerHTML = `<span class="cnd"></span><b>وصل التحديث ${esc(u.ready)}${u.lan ? ' من الشبكة المحلية' : ''}</b><span>${esc(u.n || '')}</span><button type="button" class="btn" id="upd-go">تشغيل التحديث الآن</button><small>أو يعمل وحده عند فتح البرنامج في المرة القادمة</small>`; }
 document.addEventListener('click', e => { if (e.target.id === 'upd-go') { e.target.disabled = true; appReopen(); } });
 if (window.parent === window && window.nativeFS && nativeFS.upd) nativeFS.upd.on(() => { updBar(); updBtn(); if (typeof toast === 'function' && CU) toast('وصل تحديث جديد للبرنامج'); });
 $('#b-wclose').onclick = () => { window.flushSave && window.flushSave(); if (inFrame) { parent.postMessage({ tabClose: 1 }, '*'); return; } window.close(); setTimeout(() => toast('أغلق النافذة يدوياً'), 400); };
@@ -8651,7 +8651,7 @@ const LVF = accFS && accFS.live || null, LVK = 'feederApp.live.v1', LV_OLD = 900
 const lvOk = () => !!(LVF && CU && CU.admin), LVM = 'feederApp.live.on';
 /* المشاهدة: المدير، وكل حساب على حاسبة سمح لها المطور ما لم يُخفها عنه. الإدارة والمطابقة وكتابة الأحمال للمدير وحده */
 const lvSee = () => !!(LVF && CU && (CU.admin || store.get(LVM) === '1') && dvMine().lvb !== 'none');
-function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0, ign: Array.isArray(d.ign) ? d.ign : [], ...(Number.isInteger(d.col) ? { col: d.col } : {}), noc: d.noc ? 1 : 0, ...([1, 2].includes(d.vw) ? { vw: d.vw } : {}) }; }
+function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0, ign: Array.isArray(d.ign) ? d.ign : [], ...(Number.isInteger(d.col) ? { col: d.col } : {}), noc: d.noc ? 1 : 0, ...(d.sq ? { sq: 1 } : {}), ...([1, 2].includes(d.vw) ? { vw: d.vw } : {}) }; }
 function lvSet(f) { const d = lvGet(); f(d); store.set(LVK, JSON.stringify(d)); }
 const LV_E = { addr: 'العنوان غير صحيح. اكتب عنوان الجهاز في الشبكة الداخلية، مثل 192.168.1.10', none: 'اضغط «فتح صفحة الجهاز» وادخل بحسابك أولاً.', net: 'لا يصل البرنامج إلى الجهاز الآن، ويعيد المحاولة وحده.', login: 'انتهت جلسة الدخول. اضغط «فتح صفحة الجهاز» وادخل من جديد.', win: 'أُغلقت صفحة الجهاز.', pass: 'لم يقبل الجهاز اسم المستخدم أو كلمة المرور مرتين، فتوقف الطلب حتى لا يُقفل الحساب. تأكد منهما في كروم ثم اضغط «إيقاف وقطع الاتصال» وابدأ من جديد.', pass1: 'لم يقبل الجهاز الحساب المحفوظ، فحُذفت كلمة المرور ولم تُعد المحاولة. اضغط «فتح صفحة الجهاز» وادخل من جديد.', canc: 'لم يكتمل الدخول. اضغط «إيقاف وقطع الاتصال» ثم افتح صفحة الجهاز من جديد.', max: 'صفحات الجهاز أكثر من الحد الأعلى (800)، فلن تُقرأ كلها.', tree: 'لم يعثر البرنامج على صفحات القياسات وحده. افتح في صفحة الجهاز Hardware Tree، ثم صفحة قياسات MFI واحدة.', seal: 'تعمل القراءة، لكن تعذّر حفظ الحساب مشفراً، فسيُطلب في المرة القادمة.' };
 const lvBay = b => { const m = /(\d+)\s*$/.exec(String(b || '')); return m ? +m[1] : null; };
@@ -8689,7 +8689,7 @@ function lvHvSet(u, on) {
 /* المطابقة المقترحة من أسماء خلايا الجهاز: مغذٍ أو محولة باسم المحطة، أو خط 33 برمزه */
 const LV_P = {"RAMDI-EAST|11":{"s":"محطة الصوفية 33/11 كف","f":{"FD03|BOKHALFIA":"البوخليفة","FD04|MUHNED":"المهند","FD05|SHOORTIA":"الشرطة","FD06|BOSHBEIAL":"البو شبيل","FD08|ALFORQAN":"الفرقان","FD09|ALSORIA":"السورة","FD12|ALKHALID":"الخالد","FD14|SOFEIA1":"صوفية 1","FD18|SOFEIA2":"صوفية 2","FD19|ALBOSODIA":"البوسوده","FD20|ALBOGNEM":"البوغانم","FD21|ALHOUER":"الهور","FD22|ALBOSGL":"البوسحل","FD23|ALBOMAHEL":"البومحل","FD25|JOBEIA":"جويبة","FD26|SOFEIA3":"صوفية 3","FD27|SOFEIA5":"صوفية 5","FD28|SOFEIA4":"صوفية 4","FD30|ALBOFAHD":"البوفهد"},"t":{"INC01|TA":"1/4 1/5","INC02|TB":"2/4 2/5","INC03|TC":"5/5","INC04|TD":"3/4 3/5","INC05|TE":"4/4 4/5"},"m":{"INC02|TB":"قراءة TB في الجهاز تشمل TC أيضاً."}},"RAMDI-EAST|33":{"l":{"FD01|HASEBIA":"L33-0003","FD03|JOBEIA2":"L33-0002","FD09|JOBEIA1":"L33-0001","FD08|HUSEEN1":"L33-0004","FD11|HUSEEN2":"L33-0005","FD10|RMDSUTHMOB":"L33-0036","FD13|ANBARHotel":"L33-0006"},"s132":{"INC01|TA":"S132-0001/1","INC02|TB":"S132-0001/2","INC03|TC":"S132-0001/3"}},"HEET|11":{"s":"هيت 33/11 كف","f":{"FD01|AL-EMAIL":"العمال","FD02|AL-QADESIA":"القادسية الغربي","FD03|IBN-SENIA":"ابن سينا","FD04|AL-JBEIAL":"الجبل","FD06|AL-SOQ":"السوق","FD07|AL-MEALMEN2":"المعلمين 2","FD08|AL-JERAY":"الجري","FD09|AL-MEALMEN1":"المعلمين1","FD10|AL-MAMORIA":"المعمورة","FD11|AL-BAKER":"البكر","FD12|AL-JEIMEIA":"الجمعية الغربية","FD13|AL-BASTMEIA":"البسطامية","FD14|AL-MUSKER":"المعسكر","FD15|HAY-AMEINA":"حي امينة","FD16|AL-EMERIA":"عميرة"},"t":{"INC01|TA":"1/3","INC02|TB":"2/3","INC03|TC":"3/3"}},"HEET|33":{"s":"هيت 33/11 كف","f":{"FD03|ABU-TEBAN":"ابوطيبان","FD09|AL-SEKAK":"السكك"},"l":{"FD04|AL-FURAT 1":"L33-0009","FD08|AL-FURAT 2":"L33-0010","FD06|MASHTAL 1":"L33-0012","FD15|MASHTAL 2":"L33-0013","FD12|AL-EROEA":"L33-0014"},"s132":{"INC01|TA":"S132-0002/1","INC02|TB":"S132-0002/2","INC03|TC":"S132-0002/3"}},"JAZERIA AL-KHALDIA|11":{"s":"جزيرة الخالدية 33/11 كف","f":{"FD01|AL-BOBALE 3":"بوبالي3","FD03|AL-BOBALE 2":"بوبالي2","FD04|AL-BOBALE 1":"بوبالي1","FD05|KORTAN 1":"كرطان 1","FD06|KORTAN 2":"كرطان2"},"t":{"INC01|TA":"1/1"}},"JAZERIA AL-KHALDIA|33":{"l":{"FD01|AL-KHALDAYA":"L33-0046","FD02|AL-MALAHMA":"L33-0047","FD1|SHAHED LATEF":"L33-0048"},"s132":{"INC01|TA":"S132-0009/1","INC02|TB":"S132-0009/2"}},"RAMADI NORTH|33":{"l":{"FD01|JARSHI 1":"L33-0015","FD3|JARSHI 2":"L33-0016","FD02|HAMDIA":"L33-0017","FD4|JAZRA RMDI 1":"L33-0018","FD5|TARAH":"الجزيرة الثانوية (2)"},"s132":{"INC01|TA":"S132-0003/1","INC03|TB":"S132-0003/2"}},"RAMDI NEW|33":{"l":{"FD02|7 KILO":"L33-0029","FD03|ALTHARAR":"L33-0022","FD04|ALWARAR1":"L33-0020","FD10|ALWARAR2":"L33-0021","FD05|RMDI WST1":"L33-0019","FD08|JAMEIA1":"L33-0025","FD16|JAMEIA2":"L33-0026","FD09|QADESIA1":"L33-0023","FD17|QADESIA2":"L33-0024","FD11|ELAAM1":"L33-0028","FD15|SHABAB":"L33-0027","FD14|RMDI WST2":"غرب الرمادي (2)"},"s132":{"INC01|TA":"S132-0004/1","INC02|TB":"S132-0004/2","INC03|TC":"S132-0004/3"}},"RAMDI WEST|33":{"s":"مغذيات 33KV — غرب الرمادي 132","f":{"FD03|NW VLAGE":"القرية العصرية"},"l":{"FD02|7 KILO":"L33-0042","FD08|ZANKORIA1":"L33-0043","FD12|ZANKORIA2":"L33-0044","FD10|ALWAFA":"L33-0045"},"s132":{"INC01|TA":"S132-0006/1","INC02|TB":"S132-0006/2","INC03|TC":"S132-0006/3"}},"SUTH RMDI|33":{"l":{"FD02|HOIS2":"L33-0031","FD15|HOIS1":"L33-0030","FD05|ASKAN1":"L33-0032","FD10|ASKAN2":"L33-0033","FD14|JNOBRAMADI1":"L33-0034","FD07|JNOBRAMADI2":"L33-0035"},"s132":{"INC01|TA":"S132-0005/1","INC02|TB":"S132-0005/2","INC03|TC":"S132-0005/3","INC04|TD":"S132-0005/4","INC05|TE":"S132-0005/5"}}};
 /* كبيسة: رقم الخلية K في الجهاز هو رقم الخلية F في الشبكة. K01 مدخل المحولة، وH02 جهة 33 */
-LV_P['KUBESIA|11'] = { s: 'كبيسة المتنقلة 33/11 كف', f: { 'K02|DIRIS': 'الحي العسكري', 'K03|DIRIS': 'حي الرشيد', 'K04|DIRIS': 'حي كبيسة', 'K05|DIRIS': 'الحي الصناعي', 'K07|DIRIS': 'حي الفاروق' }, t: { 'K01|DIRIS': '1/1' } }; LV_P['KUBESIA|33'] = { l: { 'H02|DIRIS': 'L33-0038' } };
+LV_P['KUBESIA|11'] = { s: 'كبيسة المتنقلة 33/11 كف', f: { 'K02|DIRIS': 'الحي العسكري', 'K03|DIRIS': 'حي الرشيد', 'K04|DIRIS': 'حي كبيسة', 'K05|DIRIS': 'الحي الصناعي', 'K07|DIRIS': 'حي الفاروق' }, t: { 'K01|DIRIS': '1/1' } }; LV_P['SEEKEK|33'] = { l: { 'FD 33KV SEEKEK|WEB': 'L33-0049' } }; LV_P['KUBESIA|33'] = { l: { 'H02|DIRIS': 'L33-0038' } };
 function lvSug() {
   const o = {}, T = lvTrs();
   Object.entries(LV_P).forEach(([k, v]) => {
@@ -8796,7 +8796,7 @@ const lvIgn = () => { try { const a = JSON.parse(store.get(LVK)).ign; return Arr
 /* الخلية جديدة إن لم تُربط، أو كان ما رُبطت به قد حُذف. والتي بلا قراءة تُذكر عدداً فقط، لأنها خلايا فارغة في الغالب */
 function lvNews(rows) {
   const m = lvGet().map, G = lvSug(), ign = new Set(lvIgn()), T = lvTrs(), F = new Set(netAllF().map(f => String(f.uid))), is = u => u != null && (T.has(String(u)) || F.has(String(u)));
-  const a = rows.filter(r => !is(m[r.k]) && !LV_NOT.test(r.bay) && !LV_NOT.test(r.n)), n = a.filter(r => !G[r.k]), off = r => ign.has(r.k) || r.st === 'AL-BUSTAMEIA', dead = r => r.iv || r.mw == null || r.n === 'DIRIS' && Math.abs(r.mw) < .01;   // البسطامية لا تُراد في البرنامج
+  const a = rows.filter(r => r.n !== 'WEB' && !is(m[r.k]) && !LV_NOT.test(r.bay) && !LV_NOT.test(r.n)), n = a.filter(r => !G[r.k]), off = r => ign.has(r.k) || r.st === 'AL-BUSTAMEIA', dead = r => r.iv || r.mw == null || r.n === 'DIRIS' && Math.abs(r.mw) < .01;   // البسطامية لا تُراد في البرنامج
   return { known: a.length - n.length, L: n.filter(r => !off(r) && !dead(r)), none: n.filter(r => !off(r) && dead(r)), ign: n.filter(off) };
 }
 /* العنصر الذي يُضاف الآن: يُربط بالخلية عندما يظهر في الشبكة بعد التأكيد */
@@ -8877,8 +8877,39 @@ document.addEventListener('click', e => {
   else if (w === 'forget' && confirm('يُمسح عنوان الجهاز الثاني وحسابه من هذه الحاسبة، وتتوقف قراءته. هل تتابع؟')) { LVF.two.forget(); $('#lv-2').innerHTML = ''; }
   lvPaint();
 });
+/* الموقع: الحصة والأحمال التي لا تصل من RTU. الدخول بيد المستخدم، والقراءة من نص الصفحة وحده */
+const lwS = () => LVF && LVF.site ? LVF.site.state() : null, LWK = 'feederApp.live.site';
+const LW_E = { addr: 'العنوان غير صحيح. اكتبه بلا https ولا مسار.', login: 'ادخل إلى الموقع: اضغط «فتح الموقع» واكتب الحساب ورمز الصورة.', net: 'الموقع لا يستجيب الآن، ويعيد البرنامج المحاولة وحده.', page: 'لم يجد البرنامج الأرقام في الصفحة.', tab: 'يفتح تبويب «Real RTU»…' };
+const LW_N = [[/^RUT/, 'الرطبة'], [/^SEE?K/, 'السكك (الحبانية)'], [/^AN[HK]/, 'العنكور'], [/^HEET Al-A[rn]w/i, 'الإروائي (هيت)']], lwN = r => { const x = LW_N.find(q => q[0].test(r.st + ' ' + r.bay)); return x ? x[1] : ''; };
+let lwOpen = false;
+function lwDraw() {
+  const b = $('#lv-w'), z = lwS(); if (!b || !z) return; const g = z.g || {}, R = z.rows, n = Date.now(), d = lvGet(), v = x => x == null ? '—' : String(+(+x).toFixed(2));
+  if (!b.firstChild) {
+    b.innerHTML = `<details class="lvd lvc" data-lwd${lwOpen || z.on || z.saved ? ' open' : ''}><summary>الموقع: الحصة المجهزة والأحمال خارج RTU</summary><div class="srow"><span>عنوان الموقع</span><input id="lw-h" class="keep" dir="ltr" autocomplete="off" value="${esc(z.host || '')}" placeholder="scada.example.com"> <button class="btn keep" data-lw="open">فتح الموقع</button> <button class="btn keep" data-lw="stop">■ إيقاف</button> <button class="btn keep" data-lw="forget">نسيان الدخول</button></div><div><b id="lw-s" role="status"></b></div><div id="lw-t"></div><div class="srow"><label><input type="checkbox" class="keep" id="lw-q"> اكتب الحصة في السجل وحدها عندما تتغير في الموقع</label></div><div class="mut">ادخل أنت إلى الموقع، ثم تختفي نافذته ويقرأ البرنامج منها. أحمال الموقع تدخل في الحمل الكلي. لا يكتب البرنامج شيئاً في الموقع، ولا يحفظ كلمة المرور.</div></details>`;
+    b.querySelector('details').addEventListener('toggle', e => { lwOpen = e.target.open; });
+  }
+  const t = (z.err ? LW_E[z.err] || '' : z.on && z.at ? 'القراءة مستمرة. ' : z.on ? 'يفتح الموقع…' : '') + (z.at ? ` آخر قراءة ${lvT(z.at)}.` : ''), s = $('#lw-s'); if (s.textContent !== t) s.textContent = t; s.className = z.err && z.err !== 'tab' ? 'lvx' : z.on && z.at ? 'lvg' : '';
+  const h = z.g ? `<div class="lvw"><table class="lvt"><thead><tr><th>الحصة</th><th>المجهز</th><th>المطلوب</th><th>القطع</th></tr></thead><tbody><tr><td><b>${v(g.q)}</b></td><td>${v(g.sup)}</td><td>${v(g.dem)}</td><td>${v(g.shed)}</td></tr></tbody></table></div>${R.length ? `<div class="lvw"><table class="lvt"><thead><tr><th>الحمل خارج RTU</th><th>MW</th><th>الحالة</th></tr></thead><tbody>${R.map(r => `<tr><td>${lwN(r) ? '<b>' + esc(lwN(r)) + '</b> ' : ''}<bdi dir="ltr">${esc(r.st)} · ${esc(r.bay)}</bdi></td><td>${r.mw == null ? '—' : r.mw.toFixed(2)}</td><td>${r.iv ? 'قديمة في الموقع نفسه، ولا تُحسب' : 'في الحمل الكلي'}</td></tr>`).join('')}</tbody></table></div>` : ''}` : '';
+  const q = $('#lw-t'); if (q._h !== h) { q._h = h; q.innerHTML = h; } const c = $('#lw-q'); if (c.checked !== !!d.sq) c.checked = !!d.sq; b.querySelector('[data-lw=stop]').hidden = !z.on; b.querySelector('[data-lw=forget]').hidden = !z.saved;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-lw]'); if (!b || !lvOk() || !LVF.site) return; const w = b.dataset.lw;
+  if (w === 'open') { const r = LVF.site.open($('#lw-h').value); if (!r.ok) toast(LW_E[r.e] || 'تعذّر الفتح'); } else if (w === 'stop') LVF.site.stop();
+  else if (w === 'forget' && confirm('يُنسى الدخول إلى الموقع على هذه الحاسبة، وتتوقف قراءته. هل تتابع؟')) { LVF.site.forget(); $('#lv-w').innerHTML = ''; }
+  lwDraw();
+});
+document.addEventListener('change', e => { if (e.target.id !== 'lw-q' || !lvOk()) return; const on = e.target.checked; lvSet(d => { d.sq = on ? 1 : 0; }); if (on) store.set(LWK, ''); });
+/* الحصة تُكتب في سجل اليوم وحده، بوقتها، حين تتغير في الموقع. وما يكتبه المستخدم بيده بعدها يبقى حتى تتغير في الموقع مرة أخرى */
+let lwQ = null;
+function lwQuota() {
+  if (inFrame || WIN.mode || LOCKED || IDARC || NTX || !lvOk() || !can('log', 'edit') || !lvGet().sq || S.date !== todayS()) return; const z = lwS(); if (!z || !z.on || !z.g || Date.now() - z.at > 120000) return;
+  const q = +z.g.q; if (!(q > 0 && q < 5000)) return; const v = String(+q.toFixed(2)), was = lwQ; lwQ = v; if (was !== v) return;   // قراءتان متطابقتان قبل الكتابة
+  const k = S.date + ' ' + v; if (store.get(LWK) === k) return;
+  if (String(S.quota == null ? '' : S.quota).trim() !== v) lvQuiet(() => { const o = S.quota; S.quota = v; const n = qlogOf(S).length; qlogAdd(o); const L = qlogOf(S); if (L.length > n) L[L.length - 1].by = 'الموقع'; });
+  store.set(LWK, k);
+}
 /* أسماء مغذيات العدادات: الاسم المقترح ظاهر فوراً، ويُعتمد بضغطة أو يُغيَّر من القائمة. أول اختيار يعتمد المعروض كله */
-const lvKRow = s => s.rows.filter(r => r.n === 'DIRIS').sort((a, b) => a.st.localeCompare(b.st) || b.kv - a.kv || lvBay(a.bay) - lvBay(b.bay));
+const lvKRow = s => s.rows.filter(r => r.n === 'DIRIS' && r.st === 'KUBESIA').sort((a, b) => a.st.localeCompare(b.st) || b.kv - a.kv || lvBay(a.bay) - lvBay(b.bay));
 function lvKGo(ch) {
   const R = lvKRow(LVF.state()), m = lvGet().map, G = lvSug(), nw = !R.some(r => m[r.k] != null && !lvX(m[r.k]));
   lvSet(d => { if (nw) R.forEach(r => { if (G[r.k]) d.map[r.k] = G[r.k]; }); Object.keys(d.map).forEach(k => { if (/ DIRIS /.test(k) && lvX(d.map[k])) delete d.map[k]; }); if (ch) { if (ch[1]) d.map[ch[0]] = /^\d+$/.test(ch[1]) ? +ch[1] : ch[1]; else delete d.map[ch[0]]; } }); lvPaint();
@@ -9015,12 +9046,12 @@ function renderLiv() {
   h.innerHTML = `<h3>القراءات الحية</h3><div class="box"><div class="sbody"><div class="note">للقراءة فقط: لا يرسل البرنامج أي أمر إلى الجهاز، ولا يغيّر الذروة ولا السجل.</div>
   <div class="srow"><span>عنوان الجهاز</span><input id="lv-h" class="keep" dir="ltr" value="${esc(s.host || d.host)}" placeholder="192.168.1.10"> <button class="btn keep" data-lv="open">فتح صفحة الجهاز</button></div>
   <ol class="lvs"><li>ادخل مرة واحدة بحساب المشاهدة (Viewer). بعدها يجد البرنامج صفحات القياسات ويقرؤها وحده، ويبدأ تلقائياً كلما دخلت بهذا الحساب إلى البرنامج.</li><li>اختر لكل خلية المغذي المقابل. وإذا كان العداد على محولة أو خط 33 أو على محولة 132 فاختره من آخر القائمة. زر «طبّق المطابقة المقترحة» يملأ الخلايا غير المطابقة، ويسألك قبل تغيير ما اخترته، ثم راجعها.</li></ol>
-  <div class="srow"><button class="btn keep" data-lv="start">▶ تشغيل القراءة</button> <button class="btn keep" data-lv="stop">■ إيقاف وقطع الاتصال</button> <button class="btn keep" data-lv="forget">نسيان الحساب المحفوظ</button> <button class="btn keep" data-lv="logs">فتح مجلد القراءات</button> <button class="btn keep" data-lv="sug">طبّق المطابقة المقترحة</button> <b id="lv-s" role="status"></b></div><div class="srow" id="lv-f" hidden><span>محطة الجهاز</span><select id="lv-q" class="keep"></select></div></div></div><div id="lv-2"></div><div id="lv-k"></div><div id="lv-fx"></div><div id="lv-ck"></div><div id="lv-b"></div><div id="lv-h1"></div><div id="lv-c"></div>`;
+  <div class="srow"><button class="btn keep" data-lv="start">▶ تشغيل القراءة</button> <button class="btn keep" data-lv="stop">■ إيقاف وقطع الاتصال</button> <button class="btn keep" data-lv="forget">نسيان الحساب المحفوظ</button> <button class="btn keep" data-lv="logs">فتح مجلد القراءات</button> <button class="btn keep" data-lv="sug">طبّق المطابقة المقترحة</button> <b id="lv-s" role="status"></b></div><div class="srow" id="lv-f" hidden><span>محطة الجهاز</span><select id="lv-q" class="keep"></select></div></div></div><div id="lv-w"></div><div id="lv-2"></div><div id="lv-k"></div><div id="lv-fx"></div><div id="lv-ck"></div><div id="lv-b"></div><div id="lv-h1"></div><div id="lv-c"></div>`;
   lvPaint();
 }
 function lvPaint() {
   const box = $('#lv-b'); if (!box || !lvOk()) return; const s = LVF.state(); if (!s) return;
-  lv2Draw(s); lvKDraw(s); lvFxDraw(); lvChkDraw(s); const n = Date.now(), st = $('#lv-s'), pg = s.pages.length;
+  lwDraw(); lv2Draw(s); lvKDraw(s); lvFxDraw(); lvChkDraw(s); const n = Date.now(), st = $('#lv-s'), pg = s.pages.length;
   st.textContent = (s.on ? 'القراءة مستمرة. ' : pg ? 'القراءة متوقفة. ' : '') + (pg ? `صفحات القياسات: ${pg}. ` + (s.left ? `بقي فحص ${s.left} صفحة. ` : '') + (s.on && s.fast ? `المعروض هنا يُقرأ كل ${Math.max(1, Math.round(s.fast / 1000))} ث${s.slow ? `، وبقية المطابق كل ${Math.round(s.slow / 1000)} ث` : ''}. ` : '') + `آخر قراءة ${lvT(s.at)}. ` + (s.keptErr === 'busy' ? 'ملف القراءات مفتوح في برنامج آخر، وستُكتب بعد إغلاقه. ' : s.keptErr ? 'تعذّر حفظ القراءات في الملف. ' : s.kept ? `آخر حفظ ${lvT(s.kept)}. ` : '') : s.on ? 'يدخل إلى الجهاز ويبحث عن صفحات القياسات… ' : '') + (LV_E[s.err] || ''); st.className = s.err ? 'lvx' : s.on ? 'lvg' : '';
   document.querySelector('[data-lv=forget]').hidden = !s.saved;
   const Z = [...new Set(s.rows.map(r => r.st))].sort(), q = $('#lv-q'), zs = JSON.stringify(Z); $('#lv-f').hidden = Z.length < 2; if (!Z.includes(lvSt)) { const m = lvGet().map, a = s.rows.find(r => m[r.k]); lvSt = a ? a.st : Z[0] || ''; }   // تبدأ القائمة بمحطة فيها مطابقة
@@ -9073,8 +9104,8 @@ let lvTk = 0;
 setInterval(() => {
   if (curPage === 'liv' && onScreen()) lvPaint();
   if (curPage === 'tree' && onScreen()) lvTree();
-  if (!inFrame && !WIN.mode && (++lvTk % 15 === 0 || lvGet().back)) try { lvHour(); } catch (e) { console.error('live hour', e); }
-  if (!inFrame && !WIN.mode) { if (!lvOk() && !(CU && store.get(LVM) === '1')) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); LVF.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
+  if (!inFrame && !WIN.mode && (++lvTk % 15 === 0 || lvGet().back)) try { lvHour(); lwQuota(); } catch (e) { console.error('live hour', e); }
+  if (!inFrame && !WIN.mode) { if (!lvOk() && !(CU && store.get(LVM) === '1')) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); LVF.auto(); if (lvOk() && LVF.site) LVF.site.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
 }, 1000);
 
 /* ---------- تصاميم شجرة التغذية الحديثة: الجناحان، خريطة المترو، مسار المحطة ----------
@@ -9191,12 +9222,12 @@ function lvPool(o, K, on) {
 }
 /* الحمل الكلي: جمع مباشر لعمود MW في خلايا محولات محطات 132 (INC) كما أرسله الجهاز، والسالب موجب كما طلب المستخدم. بلا تقدير، ولا تعويض من قراءة سابقة، ولا استبعاد لقيمة.
    no: محولة لم يرسل لها الجهاز رقماً، ولا تُحسب التي قراءتها مشتركة مع أخرى. old: أقدم قراءة في الجمع بالثواني */
-const lvSrcK = (k, m) => { const a = k.split('|'); return a[3] === 'DIRIS' ? /^T:/.test(String(m[k] || '')) : /^INC/.test(a[2]) && (!!LV_P[a[0] + '|' + a[1]] || /^[ST]:/.test(String(m[k] || ''))); };
+const lvSrcK = (k, m) => { const a = k.split('|'); return a[3] === 'WEB' ? true : a[3] === 'DIRIS' ? /^T:/.test(String(m[k] || '')) : /^INC/.test(a[2]) && (!!LV_P[a[0] + '|' + a[1]] || /^[ST]:/.test(String(m[k] || ''))); };
 function lvSrc() {
-  const x = LVF.rows(), m = lvGet().map, n = Date.now(), J = new Set(Object.values(LV_JOIN)), no = []; let mw = 0, c = 0, old = 0; if (!x || !x.on) return null; const dm = x.rows.some(r => r.n === 'DIRIS' && lvSrcK(r.k, m));
-  x.rows.forEach(r => { if (!lvSrcK(r.k, m)) return; const v = r.raw ?? r.mw; if (v != null) { mw += Math.abs(v); c++; old = Math.max(old, Math.round((n - r.at) / 1000)); } else if (!J.has(r.k)) no.push(r.k.split('|').filter((q, i) => i !== 2).join(' ')); });
+  const x = LVF.rows(), m = lvGet().map, n = Date.now(), J = new Set(Object.values(LV_JOIN)), no = []; let mw = 0, c = 0, old = 0, web = 0; if (!x || !x.on) return null; const dm = x.rows.some(r => r.n === 'DIRIS' && lvSrcK(r.k, m));
+  x.rows.forEach(r => { if (!lvSrcK(r.k, m)) return; const v = r.raw ?? r.mw; if (v != null) { mw += Math.abs(v); if (r.n === 'WEB') { if (n - r.at > 6e5) { mw -= Math.abs(v); return; } web += Math.abs(v); return; } c++; old = Math.max(old, Math.round((n - r.at) / 1000)); } else if (!J.has(r.k) && r.n !== 'WEB') no.push(r.k.split('|').filter((q, i) => i !== 2).join(' ')); });
   Object.keys(m).forEach(k => { const d = lvX(m[k]); if (!d || dm && / DIRIS /.test(k)) return; const o = (x.oth || []).find(q => q.k === k); if (!o) { no.push(k.split('|').filter((q, i) => i === 0 || i === 3).join(' ')); return; } mw += Math.abs(o.v) / d; c++; old = Math.max(old, Math.round((n - o.at) / 1000)); });
-  return c ? { mw, n: c, no, old } : null;
+  return c ? { mw, n: c, no, old, web } : null;
 }
 /* المحولات تُقرأ أولاً، بالمعدل نفسه الذي اختاره المستخدم، كي لا يجتمع في الرقم قديم وجديد */
 const lvSrcLook = () => { const x = LVF.rows(), m = lvGet().map; if (x && x.on) LVF.look('sum', x.rows.map(r => r.k).filter(k => lvSrcK(k, m)).concat(Object.keys(m).filter(k => lvX(m[k])))); };
@@ -9325,8 +9356,8 @@ function lvcSum(N) {
   const s = $('#log-kpi-strip'); if (!s) return; let k = $('#log-kpi-live'); if (!lvSee() || !LVF.rows) { if (k) k.remove(); return; }
   if (!k) { k = document.createElement('div'); k.id = 'log-kpi-live'; k.className = 'log-kpi-card kpi-live'; k.innerHTML = '<span class="log-kpi-icon" aria-hidden="true">⚡</span><span class="log-kpi-copy"><small>الحمل الكلي الآن</small><strong></strong><small class="d"></small></span>'; s.appendChild(k); }
   if (N) lvSrcLook(); let m = 0, e = 0, no = 0; if (N) N.R.forEach(r => { if (r.t === 'm') m += r.mw; else if (r.t === 't') e += r.mw; else if (r.on) no++; });
-  const put = (q, x) => { const b = k.querySelector(q); if (b.textContent !== x) b.textContent = x; }; put('strong', N ? N.tot.toFixed(1) + ' MW' : '—'); put('.d', !N ? 'لا قراءة الآن' : N.src ? `${N.src.no.length ? '⚠ بلا قراءة: ' + N.src.no.length + ' · ' : ''}مباشر من RTU · ${N.src.n} محولة` : `مباشر ${m.toFixed(1)} + تقدير ${e.toFixed(1)}`);
-  k.title = N ? (N.src ? `الحمل الكلي: جمع مباشر لعمود MW في ${N.src.n} محولة كما أرسله RTU، كما في صفحة LOAD TRANSFORMERS. أقدم قراءة فيه قبل ${N.src.old} ثانية.${N.src.no.length ? ' بلا قراءة الآن: ' + N.src.no.join('، ') + '.' : ''}\nعلى المغذيات ${N.fmw.toFixed(1)}: ما وُزع على المغذيات المسجلة ON، منه مباشر ${m.toFixed(1)} وتقدير ${e.toFixed(1)}. الفرق حمل مغذيات غير مسجلة ON أو بلا قراءة، والطوارئ، وخطوط لا مغذيات لها في البرنامج.\n` : '') + `مباشر: من مقاييس المغذيات نفسها. تقدير: من مقياس المحولة أو خط 33 موزعاً على المغذيات العاملة، بعد طرح الطوارئ.${no ? ` لا يدخل فيه ${no} من المغذيات العاملة لأنها بلا قراءة.` : ''}` : 'القراءات الحية متوقفة';
+  const put = (q, x) => { const b = k.querySelector(q); if (b.textContent !== x) b.textContent = x; }; put('strong', N ? N.tot.toFixed(1) + ' MW' : '—'); put('.d', !N ? 'لا قراءة الآن' : N.src ? `${N.src.no.length ? '⚠ بلا قراءة: ' + N.src.no.length + ' · ' : ''}مباشر من RTU · ${N.src.n} محولة${N.src.web ? ' · منه ' + N.src.web.toFixed(1) + ' من الموقع' : ''}` : `مباشر ${m.toFixed(1)} + تقدير ${e.toFixed(1)}`);
+  k.title = N ? (N.src ? `الحمل الكلي: جمع مباشر لعمود MW في ${N.src.n} محولة كما أرسله RTU، كما في صفحة LOAD TRANSFORMERS. أقدم قراءة فيه قبل ${N.src.old} ثانية.${N.src.no.length ? ' بلا قراءة الآن: ' + N.src.no.join('، ') + '.' : ''}${N.src.web ? ` ومعه ${N.src.web.toFixed(1)} MW من الموقع لأحمال لا تصل من RTU.` : ''}\nعلى المغذيات ${N.fmw.toFixed(1)}: ما وُزع على المغذيات المسجلة ON، منه مباشر ${m.toFixed(1)} وتقدير ${e.toFixed(1)}. الفرق حمل مغذيات غير مسجلة ON أو بلا قراءة، والطوارئ، وخطوط لا مغذيات لها في البرنامج.\n` : '') + `مباشر: من مقاييس المغذيات نفسها. تقدير: من مقياس المحولة أو خط 33 موزعاً على المغذيات العاملة، بعد طرح الطوارئ.${no ? ` لا يدخل فيه ${no} من المغذيات العاملة لأنها بلا قراءة.` : ''}` : 'القراءات الحية متوقفة';
 }
 function lvcDraw() {
   if (!ltOn) return; const T = $('#lt'), hd = T.tHead.rows[0]; T.querySelectorAll('.lvq').forEach(c => c.remove()); document.body.classList.toggle('lvqon', lvcOn()); if (!lvcOn() || !hd) { gtabsFit(); return; }
