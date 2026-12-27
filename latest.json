@@ -1,9 +1,9 @@
 {
- "v": "1.7.39",
+ "v": "1.7.41",
  "el": "45",
- "size": 2713545,
- "sha": "c10eab882424d654bc893208d2308ab769ef37d205ad1ecbf3ccb0a658b3dae4",
- "file": "app-1.7.39.asar",
- "n": "قراءة جهاز RTU ثانٍ مثل كبيسة المتنقلة وإضافته إلى الحمل الكلي",
- "sig": "GMPkX7tjUrQxuB9qKZEEwSD2Kd0i4wLNrsDPRyvpBo7WVVO/ZsT7nI1VVb6+gac5fQIY6lBJfcNYGYkgMPMBCw=="
+ "size": 2723303,
+ "sha": "180a51544e81476653125c1b6bd9a89db9ce5370fb50e0a6a7e247e65c497b08",
+ "file": "app-1.7.41.asar",
+ "n": "كبيسة: أسماء المغذيات على العدادات، وتدخل القراءات في السجل والشجرة والحمل الكلي",
+ "sig": "yG/xnMU8jxCeSVUZFc04libHvys51R+26sz6p9cfv5aF8PfGFnY5f7qzOp9VP7TPFN4qlGXhCzTo2hRHB/79AQ=="
 }
