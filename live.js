@@ -4,11 +4,14 @@
    الحساب يُحفظ مشفراً بحماية ويندوز (DPAPI) إذا طلب المستخدم، ولا يُسلَّم إلا لعنوان الجهاز. إذا رفضه الجهاز مرة واحدة تُمسح كلمة المرور ولا تُعاد، حتى لا يُقفل الحساب. */
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
 const path = require('path'), fs = require('fs');
-const PART = 'live-rtu', MAXP = 800, TEST = process.env.FEEDER_LIVE_TEST === '1', T = (a, b) => TEST ? b : a;
+/* قارئ لكل جهاز، ولكل واحد جلسته وحسابه وعنوانه. ID: '' جهاز المركز، و'2' جهاز ثانٍ لمحطة لها RTU مستقل: تُقرأ عداداته وحدها، ويحفظ الأول قراءاته مع ملفه */
+const boxes = [];
+function reader(ID, peer) {
+const PART = 'live-rtu' + ID, MAXP = 800, TEST = process.env.FEEDER_LIVE_TEST === '1', T = (a, b) => TEST ? b : a;
 const HOT = T(5000, 700), COLD = T(60000, 2500), STEP = T(200, 40), WAIT = T(10000, 1500), LOAD = T(25000, 4000), BACK = T(5000, 400), BACKMAX = T(60000, 1500), SETTLE = T(1500, 200), RELOG = 3;
 /* حاسبة يضبطها المطور تقرأ بالفاصل الذي اختاره، وترتاح بين الطلبات أكثر */
 const gap = () => { const s = saved(); return s.rev && s.ev && !TEST ? s.ev * 1000 : HOT; }, step = () => gap() > HOT ? STEP * 2 : STEP;
-const TREE = '/ABBRTU560/PrioI_HwTree';
+const TREE = '/ABBRTU560/PrioI_HwTree', TREES = ID ? [TREE, '/ABBRTU540/PrioI_HwTree', '/ABBRTU520/PrioI_HwTree', '/ABBRTU500/PrioI_HwTree'] : [TREE];
 let win = null, host = '', on = false, gen = 0, fails = 0, rel = 0, err = '', at = 0, hot = new Set(), box = null, disk = null;
 const pages = new Map();   // رابط الصفحة ← { st, at, pts, hold: لا تُطلب قبله, skip, bad, lost, iv: معدل ما بين قراءتين }
 const saved = () => disk ? disk.get() : {};
@@ -28,7 +31,7 @@ const plain = h => String(h).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').r
   .replace(/&nbsp;|&#160;/gi, ' ').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/g, "'").replace(/&amp;/gi, '&');
 const Q = [['i1', 'I1'], ['i2', 'I2'], ['i3', 'I3'], ['kwh', 'KWH'], ['mx', 'MX MW'], ['mva', 'SM MVA'], ['mvar', 'SM MVAR'], ['mw', 'SM MW'], ['pf', 'SUM P.F']];
 function parse(text) {
-  const t = String(text).replace(/[ \t\r\u00a0]+/g, ' '), h = /RTU\d+: *([^\n]+)/.exec(t.slice(0, Math.max(0, t.search(/MFI:/)))), st = h ? h[1].trim() : '', pts = [], oth = [];
+  const t = String(text).replace(/[ \t\r\u00a0]+/g, ' '), h = /(?:RTU\d+|IED): *([^\n]+)/.exec(t.slice(0, Math.max(0, t.search(/MFI:/)))), st = h ? h[1].trim() : '', pts = [], oth = [];
   // الاسم ثم القيمة وعلاماتها، ثم الوقت وعلاماته بين قوسين. القيمة لا تُعدّ حية مع: IV غير صالحة، NT غير محدّثة، SB بديلة، BL محجوبة. أما TIV فتعني أن وقت الجهاز غير مضبوط
   const re = /MFI:\s*([^\n]*?)\s+(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*([A-Z][A-Z, ]*)?\s*\((\d{4}-\d\d-\d\d[^)\n]*)/g; let m;
   while ((m = re.exec(t))) {
@@ -91,13 +94,14 @@ function good() { tries = 0; fails = 0; pno = false; at = Date.now(); if (['net'
 /* ---------- صفحات القياسات ---------- */
 /* الصفحة تضيف POS إلى رابطها، فيوحَّد الرابط حتى لا تُحسب مرتين.
    NOSESSRETRIGGER=1 كما تفعل الصفحة نفسها: القراءة الآلية لا تمدد جلسة الدخول، فيبقى وقت انتهائها كما حدده الجهاز، ثم يدخل البرنامج من جديد */
-function same(u) {
-  let x; try { x = new URL(u, 'http://' + host + TREE); } catch (e) { return ''; }
+function same(u, t) {
+  let x; try { x = new URL(u, new URL(t || TREE, 'http://' + host)); } catch (e) { return ''; }
   if (!mine(x.href) || !/^\/[\w-]+\/hwTree_pdInfoMon$/.test(x.pathname) || !/^\d+$/.test(x.searchParams.get('IDNR') || '') || !/^\d+$/.test(x.searchParams.get('REF') || '') || x.searchParams.get('MODE') !== '1') return '';
   return x.origin + x.pathname + '?IDNR=' + x.searchParams.get('IDNR') + '&REF=' + x.searchParams.get('REF') + '&MODE=1&NOSESSRETRIGGER=1';
 }
-function links(h) { let n = 0; for (const m of String(h).replace(/&amp;/gi, '&').matchAll(/[\w./:-]*hwTree_pdInfoMon\?[\w=&%.-]+/g)) { const u = same(m[0]); if (u) { n++; put(u); } } return n; }
+function links(h, t) { let n = 0; for (const m of String(h).replace(/&amp;/gi, '&').matchAll(/[\w./:-]*hwTree_pdInfoMon\?[\w=&%.-]+/g)) { const u = same(m[0], t); if (u) { n++; put(u); } } return n; }
 function put(u) { if (pages.has(u)) return pages.get(u); if (pages.size >= MAXP) { err = 'max'; return null; } const p = { st: '', at: 0, pts: [], hold: 0, iv: 0, skip: (saved().skip || []).includes(u) && saved().host === host, bad: 0, lost: 0 }; pages.set(u, p); return p; }
+const isMeter = p => !!ID && (p.oth || []).some(x => /(^|\W)ACTIVE POWER/i.test(x.n));   // عداد في الجهاز الثاني
 const isHot = p => p.pts.some(x => hot.has(key(p.st, x))) || isOth(p);
 const isOth = p => (p.oth || []).some(x => hot.has(okey(p.st || p.ost || '', x)));
 /* ما تعرضه النوافذ المفتوحة الآن: صفحة القراءات وشجرة التغذية. يُنسى بعد 15 ثانية إن لم تكرره النافذة */
@@ -114,8 +118,8 @@ async function look() {
     for (const f of win.webContents.mainFrame.framesInSubtree) {
       if (!mine(f.url)) continue; let t = null;
       try { t = await f.executeJavaScript('[document.body?document.body.innerText:"",document.documentElement.outerHTML.slice(0,4e6)]'); } catch (e) { continue; }
-      if (/MFI:/.test(t[0])) { const x = parse(t[0]), u = same(f.url), p = x.pts.length && u && put(u); if (p) { fill(p, x); if (!on) run(false); } }
-      else if (!on && links(t[1])) run(false);
+      if (/MFI:/.test(t[0])) { const x = parse(t[0]), u = same(f.url), p = (x.pts.length || ID && x.oth.length) && u && put(u); if (p) { fill(p, x); if (!on) run(false); } }
+      else if (!on && links(t[1], f.url)) run(false);
     }
   } finally { looking = false; }
 }
@@ -127,7 +131,7 @@ function log() {
   const n = Date.now(), k = Math.floor(n / EACH); if (k === slot || (!slot && n - began < T(120000, 1000))) return; slot = k;   // أول دقيقتين لإكمال قراءة الصفحات
   const d = new Date(n), day = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), hm = two(d.getHours()) + ':' + two(d.getMinutes());
   const R = rows().filter(r => n - r.at < FRESH); if (!R.length) return;
-  wait.push([day, R.map(r => [day, hm, r.st, r.kv, r.bay, r.n, r.mw == null ? '' : r.mw.toFixed(3), r.i == null ? '' : r.i.toFixed(1), r.iv ? 'غير صالحة' : r.fl ? FLT : r.mw == null ? 'بلا حمل' : r.odd ? 'لا تتفق مع التيار' : 'سليمة'].map(cell).join(',') + '\r\n').join('') + others().filter(x => n - x.at < FRESH).map(x => [day, hm, ...x.k.split('|'), x.v, '', 'سليمة'].map(cell).join(',') + '\r\n').join('')]); if (wait.length > 288) wait.shift();
+  wait.push([day, R.map(r => [day, hm, r.st, r.kv, r.bay, r.n, r.mw == null ? '' : r.mw.toFixed(3), r.i == null ? '' : r.i.toFixed(1), r.iv ? 'غير صالحة' : r.fl ? FLT : r.mw == null ? 'بلا حمل' : r.odd ? 'لا تتفق مع التيار' : 'سليمة'].map(cell).join(',') + '\r\n').join('') + others().concat(peer ? peer.others() : []).filter(x => n - x.at < FRESH).map(x => [day, hm, ...x.k.split('|'), x.v, '', 'سليمة'].map(cell).join(',') + '\r\n').join('')]); if (wait.length > 288) wait.shift();
   flush();
 }
 function flush() {
@@ -173,7 +177,7 @@ function count() {
 }
 function store() { if (!H) return; wrote = Date.now(); const K = Object.keys(H).sort(); K.slice(0, Math.max(0, K.length - HOURS)).forEach(k => { delete H[k]; }); try { const f = hf(); fs.writeFileSync(f + '.tmp', JSON.stringify(H)); fs.renameSync(f + '.tmp', f); } catch (e) { } }
 async function find(g) {
-  const r = await get('http://' + host + TREE); if (g !== gen) return; let n = 0; if (r.t) n = links(r.t);
+  let n = 0; for (const t of TREES) { const r = await get('http://' + host + t); if (g !== gen) return; if (r.t) n = links(r.t, t); if (n || r.e === 'net') break; }
   if (!n) (saved().host === host && saved().pages || []).forEach(u => { if (same(u) === u && put(u)) n++; });
   else scanAt = Date.now();
 }
@@ -230,7 +234,7 @@ async function get(u) {
 async function one(u, p, g) {
   const r = await get(u); if (g !== gen) return ''; if (r.e) return r.e;
   const x = parse(plain(r.t)); if (x.pts.length && (!p.st || x.st === p.st)) { fill(p, x); return ''; }
-  if (/Monitoring Information/i.test(r.t) && x.oth.length) { p.oth = x.oth; p.ost = x.st; p.oat = Date.now(); if (isOth(p)) { fill(p, x); return ''; } }
+  if (/Monitoring Information/i.test(r.t) && x.oth.length) { p.oth = x.oth; p.ost = x.st; p.oat = Date.now(); if (isOth(p) || isMeter(p)) { fill(p, x); return ''; } }
   if (/Monitoring Information/i.test(r.t) && !p.at) { p.skip = true; good(); return ''; }   // صفحة إشارات لا قياسات أحمال: لا تُطلب بعدها
   return 'login';   // صفحة أخرى: انتهت الجلسة غالباً
 }
@@ -244,7 +248,7 @@ function next() {
 }
 async function loop(g, need) {
   while (g === gen) {
-    log(); count();
+    if (!ID) { log(); count(); }
     if (need) {
       const r = await enter(LOAD); if (g !== gen) return;
       if (r === 'net') { err = 'net'; await nap(Math.min(BACKMAX, BACK * 2 ** Math.min(fails++, 6))); continue; }
@@ -285,21 +289,30 @@ function cfg(o) {
   disk.set(BLANK()); err = 'seal'; return false;
 }
 /* توقف القراءة وحدها. e سبب التوقف ويبقى ظاهراً */
-function halt(e) { if (wait.length) flush(); store(); on = false; gen++; err = e || ''; }
+function halt(e) { if (!ID) { if (wait.length) flush(); store(); } on = false; gen++; err = e || ''; }
 /* الإيقاف الكامل: تُغلق نافذة الجهاز وتُمسح الجلسة. الحساب المحفوظ يبقى */
 function stop(all) { halt(''); if (all) { tell(); if (box && !box.w.isDestroyed()) box.w.destroy(); const w = win; win = null; clearInterval(eye); eye = null; pages.clear(); at = 0; pend = null; tries = 0; used.clear(); if (w && !w.isDestroyed()) w.destroy(); if (ready.s) { ready.s.clearStorageData().catch(() => { }); ready.s.clearAuthCache().catch(() => { }); } } return true; }
 const avg = f => { const a = [...pages.values()].filter(p => !p.skip && p.iv && f(p)); return a.length ? Math.round(a.reduce((x, p) => x + p.iv, 0) / a.length) : 0; };
-const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, rev: s.rev || 0, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), oth: others(true).slice(0, 1500), pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
+const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, rev: s.rev || 0, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), oth: others(true).slice(0, 1500), noT: err === 'tree', pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
 
+/* أوامر الجهاز الثاني، وجهاز المركز يحمل بقية القنوات */
+function second(isMain, getWin, sealed) {
+  disk = sealed('live2.dat', () => BLANK()); app.on('login', login); boxes.push(() => ({ box, host }));
+  const reg = (ch, bad, fn) => ipcMain.on('live2:' + ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
+  reg('open', { ok: false }, h => open(h, getWin())); reg('start', { ok: false }, () => start(getWin())); reg('stop', false, () => { keep(x => { x.auto = false; }); return stop(true); });
+  reg('forget', false, () => { stop(true); return disk.set(BLANK()); }); reg('scan', false, () => { if (!on) return false; scan = true; return true; }); reg('state', null, state);
+}
+const setHot = a => { hot = new Set(a); pages.forEach(p => { if (p.skip && isOth(p)) p.skip = false; }); }, setLook = (k, x) => { looks.set(k, x); }, auto = w => !on && !win && saved().auto === true && boot(w);
 function register(isMain, getWin, sealed) {
   disk = sealed('live.dat', () => ({ host: '', u: '', p: '', auto: false, pages: [], skip: [] }));
   app.on('login', login);
-  ipcMain.handle('lvl:get', e => ({ again: !!box && e.sender === box.w.webContents && box.again, host }));
-  ipcMain.on('lvl:done', (e, v) => { if (!box || e.sender !== box.w.webContents) return; if (Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && v[0]) box.val = [v[0], v[1], v[2] === true]; box.w.close(); });
+  boxes.push(() => ({ box, host })); const boxOf = e => boxes.map(f => f()).find(x => x.box && !x.box.w.isDestroyed() && e.sender === x.box.w.webContents) || { box: null, host: '' };
+  ipcMain.handle('lvl:get', e => { const { box, host } = boxOf(e); return { again: !!box && box.again, host }; });
+  ipcMain.on('lvl:done', (e, v) => { const { box } = boxOf(e); if (!box) return; if (Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && v[0]) box.val = [v[0], v[1], v[2] === true]; box.w.close(); });
   const reg = (ch, bad, fn) => ipcMain.on(ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('live:open', { ok: false }, h => open(h, getWin())); reg('live:start', { ok: false }, () => start(getWin()));
-  reg('live:auto', false, () => !on && !win && (saved().auto === true || !!saved().rev) && boot(getWin()));
-  reg('live:hot', false, a => { hot = new Set(Array.isArray(a) ? a.map(String) : []); pages.forEach(p => { if (p.skip && isOth(p)) p.skip = false; }); return true; });
+  reg('live:auto', false, () => { if (peer) peer.auto(getWin()); return !on && !win && (saved().auto === true || !!saved().rev) && boot(getWin()); });
+  reg('live:hot', false, a => { a = Array.isArray(a) ? a.map(String) : []; setHot(a); if (peer) peer.setHot(a); return true; });
   reg('live:stop', false, () => { keep(x => { x.auto = false; }); return stop(true); });
   reg('live:forget', false, () => { stop(true); return disk.set(BLANK()); });
   reg('live:cfg', false, cfg);
@@ -312,7 +325,10 @@ function register(isMain, getWin, sealed) {
   ipcMain.on('live:map', e => { let v = ''; if (own(e)) for (const f of [geo(), path.join(app.getPath('userData'), 'updates', 'geo-map.json')]) try { v = fs.readFileSync(f, 'utf8'); break; } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:mapPut', (e, t) => { let v = false; try { if (own(e) && typeof t === 'string' && t.length < 4e7 && JSON.parse(t).v === 1) { fs.writeFileSync(geo() + '.tmp', t); fs.renameSync(geo() + '.tmp', geo()); v = true; } } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:day', (e, a) => { let v = null; try { if (own(e) && Array.isArray(a)) v = day(a.slice(0, 600).map(String)); } catch (x) { } e.returnValue = v; });
-  ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: rows(), oth: others() } : null; });
-  ipcMain.on('live:look', (e, w, a) => { if (own(e) && Array.isArray(a)) looks.set(e.sender.id + ':' + String(w).slice(0, 9), { t: Date.now() + 15000, a: a.slice(0, 600).map(String) }); e.returnValue = true; });
+  ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: rows(), oth: others().concat(peer ? peer.others() : []) } : null; });
+  ipcMain.on('live:look', (e, w, a) => { if (own(e) && Array.isArray(a)) { const k = e.sender.id + ':' + String(w).slice(0, 9), x = { t: Date.now() + 15000, a: a.slice(0, 600).map(String) }; setLook(k, x); if (peer) peer.setLook(k, x); } e.returnValue = true; });
 }
-module.exports = { register, owns, stop: () => stop(true), end: () => { quit = true; stop(true); }, _parse: parse, _plain: plain, _priv: priv };
+return { register, second, owns, others, auto, setHot, setLook, stop: () => stop(true), end: () => { quit = true; stop(true); }, _parse: parse, _plain: plain, _priv: priv };
+}
+const two = reader('2', null), one = reader('', two);
+module.exports = { register: (...a) => { two.second(...a); one.register(...a); }, owns: (c, u) => one.owns(c, u) || two.owns(c, u), stop: () => { two.stop(); return one.stop(); }, end: () => { two.end(); one.end(); }, _parse: one._parse, _plain: one._plain, _priv: one._priv };
