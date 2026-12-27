@@ -2599,6 +2599,10 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 .lxf{stroke:#d9f3ff;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1.5 14.5;animation:lxfl 2.6s steps(26) infinite}@keyframes lxfl{to{stroke-dashoffset:-32}}#p-tree svg .tnd.tdim{opacity:1}#p-tree svg [data-tr]{cursor:pointer}#p-tree #tai-d optgroup{color:inherit;background:inherit}
 @media(prefers-reduced-motion:reduce){.lxf{animation:none}}
 #p-dev .dvw1{background:#fdecea;color:#7a1a12}#p-dev .lvd input,#p-dev .lvd select{width:100%;max-width:24em;box-sizing:border-box}
+#clipm{position:fixed;z-index:9999;min-width:190px;background:#fff;color:#0b1f3a;border:1px solid #9bb0c6;border-radius:12px;padding:6px;box-shadow:0 10px 30px #0005}#clipm button{display:flex;justify-content:space-between;gap:24px;width:100%;font:inherit;font-weight:700;background:none;color:inherit;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}#clipm button:is(:hover,:focus){background:#e3eefb;outline:0}#clipm kbd{font:600 .82em Inter,Consolas,monospace;color:#475569;direction:ltr}#clipm small{display:block;padding:5px 12px 3px;color:#475569}body.dark #clipm{background:#12243d;color:#E6EDF5;border-color:#2c5078}body.dark #clipm button:is(:hover,:focus){background:#1f3d63}body.dark #clipm :is(kbd,small){color:#a9c1de}
+#lt .lvu{display:block;direction:ltr;font-size:1.02em;white-space:nowrap}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live{border-color:#4ade80!important;background:linear-gradient(145deg,#0e3f5c,#0a2a47)!important}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live .log-kpi-icon{color:#fde047!important}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live strong{direction:ltr;unicode-bidi:isolate}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live .d{color:#d3e8f8!important}
+@media(max-width:1700px){html body.solo.logview #bar#bar #log-kpi-strip .kpi-live .log-kpi-copy{display:grid!important;grid-template-columns:auto auto;gap:0 6px!important;line-height:1.15}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live .d{grid-column:1/-1;font-size:.66rem!important}}
+@media(max-width:1700px){html body.solo.logview #bar#bar #log-kpi-strip .log-kpi-icon{display:none!important}html body.solo.logview #bar#bar #log-kpi-strip .log-kpi-card{padding:3px 7px!important}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live{line-height:1.1}}
 #p-geo{padding:0!important;overflow:hidden!important}body.solo:has(#p-geo #geo) #pbtn{display:none!important}body.treewin #geo{height:100vh}
 #geo{--bg:#eef2f7;--cd:#fffffff5;--ink:#14233a;--mu:#5b6b82;--ln:#d5deea;--ac:#0b63ce;--on:#fff;--hv:#e8f0fb;position:relative;height:100%;min-height:420px;overflow:hidden;background:var(--bg);color:var(--ink);direction:rtl;text-align:right;font-size:14px;font-weight:500;line-height:1.45}
 #geo[data-k="1"]{--bg:#0c1524;--cd:#142036f5;--ink:#edf3fb;--mu:#9fb1c9;--ln:#25364f;--ac:#5cb3ff;--on:#06182c;--hv:#1d2e4a}
@@ -5052,6 +5056,7 @@ document.addEventListener('mousedown', e => {
   const t = e.target;
   if (!t.closest('#tw') && !t.closest('#fillbar')) { if (sel.a) clearSel(); return; }
   const c = cellOf(t); if (!c) return;
+  if (e.button === 2 && clHas(c)) { e.preventDefault(); return; }   // الزر الأيمن فوق المحدد لا يلغيه
   if (e.shiftKey && sel.a) { sel.b = c; paintSel(); e.preventDefault(); if (document.activeElement) document.activeElement.blur(); return; }
   sel = { a: c, b: c }; dragging = true; dragMoved = false; paintSel();
 });
@@ -5189,34 +5194,45 @@ document.addEventListener('focusin', e => { const t = e.target; if (t && t.datas
     });
   }, true);
 })();
-document.addEventListener('copy', e => {
-  const cells = selCells();
-  if (cells.length < 2 || !(e.target.dataset && e.target.dataset.r != null)) return;
-  const byRow = {}; cells.forEach(([r, c]) => (byRow[r] = byRow[r] || []).push(S.rows[r][c]));
-  e.clipboardData.setData('text/plain', Object.keys(byRow).map(r => byRow[r].join('\t')).join('\n')); e.preventDefault();
+/* ---------- النسخ والقص واللصق في سجل التشغيل: Ctrl+C وCtrl+X وCtrl+V، والزر الأيمن ----------
+   بعد السحب يخرج المؤشر من الخلية، فيصل الأمر إلى الصفحة لا إلى الخلية: المعتمد هو التحديد نفسه */
+const clCell = t => !!(t && t.dataset && t.dataset.r != null && t.closest && t.closest('#lt'));
+const clOn = t => ltOn && sel.a && (clCell(t) || t === document.body || t === document.documentElement);
+/* المستخدم يكتب داخل الخلية أو حدد جزءاً من نصها: يبقى النسخ واللصق العادي */
+const clTyping = t => clCell(t) && (t.selectionStart !== t.selectionEnd && !(t.selectionStart === 0 && t.selectionEnd === t.value.length) || t.value !== (S.rows[+t.dataset.r] || [])[+t.dataset.c]);
+function clText() { const m = new Map(); selCells().forEach(([r, c]) => { if (!m.has(r)) m.set(r, []); m.get(r).push(S.rows[r][c]); }); return [...m.values()].map(a => a.join('\t')).join('\n'); }
+function clPaste(txt) {
+  const cells = selCells(); if (!cells.length || !txt.trim()) return; const G = txt.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t')), R = [...new Set(cells.map(x => x[0]))], C = [...new Set(cells.map(x => x[1]))], w = Math.max(...G.map(l => l.length));
+  /* المحدد مضاعف للمنسوخ: يُكرر فيه. وإلا يُلصق المنسوخ مرة من أول خلية محددة */
+  const tile = R.length % G.length === 0 && C.length % w === 0, list = []; let bad = 0; const put = (r, c, v) => { const n = normVal(v); if (n === null) bad++; else list.push([r, c, n]); };
+  if (tile) R.forEach((r, i) => C.forEach((c, j) => { const v = G[i % G.length][j % w]; if (v !== undefined) put(r, c, v); }));
+  else { const rows = ltRows(); let r = R[0]; for (const l of G) { while (r < rows.length && rows[r].classList.contains('hid')) r++; if (r >= rows.length) break; l.forEach((v, j) => { if (C[0] + j < NP * 2) put(r, C[0] + j, v); }); r++; } }
+  if (bad) toast('تجاهلت ' + bad + ' قيمة ليست وقتاً'); if (list.length) setCells(list, 'لصق');
+}
+const clWipe = () => setCells(selCells().map(([r, c]) => [r, c, '']), 'قص');
+['copy', 'cut'].forEach(n => document.addEventListener(n, e => {
+  if (!clOn(e.target) || clTyping(e.target) || String(getSelection()) && !clCell(e.target)) return; const k = selCells().length; if (!k) return;
+  e.clipboardData.setData('text/plain', clText()); e.preventDefault(); if (n === 'cut') clWipe(); else toast(k > 1 ? 'نُسخت ' + k + ' خلية' : 'نُسخت الخلية');
+}));
+document.addEventListener('paste', e => { if (!clOn(e.target)) return; const x = e.clipboardData.getData('text'); if (!x || clTyping(e.target) && !/[\t\n]/.test(x.trim())) return; e.preventDefault(); clPaste(x); });
+const clHas = c => c && selCells().some(x => x[0] === c.r && x[1] === c.c), clShut = () => { const m = $('#clipm'); if (m) m.remove(); };
+document.addEventListener('contextmenu', e => {
+  clShut(); const c = ltOn && cellOf(e.target); if (!c) return; e.preventDefault(); if (!clHas(c)) { sel = { a: c, b: c }; paintSel(); }
+  const m = document.createElement('div'), n = selCells().length; m.id = 'clipm'; m.setAttribute('role', 'menu'); m.innerHTML = [['c', 'نسخ', 'Ctrl+C'], ['v', 'لصق', 'Ctrl+V'], ['x', 'قص', 'Ctrl+X'], ['d', 'مسح', 'Delete']].map(([k, t, h]) => `<button role="menuitem" data-clm="${k}">${t}<kbd>${h}</kbd></button>`).join('') + `<small>${n > 1 ? 'المحدد ' + n + ' خلية' : 'خلية واحدة'}</small>`;
+  document.body.appendChild(m); m.style.left = Math.max(4, Math.min(e.clientX, innerWidth - m.offsetWidth - 6)) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - m.offsetHeight - 6) + 'px'; m.firstChild.focus();
 });
-document.addEventListener('paste', e => {
-  const t = e.target;
-  if (!(t.dataset && t.dataset.r != null)) return;
-  const txt = (e.clipboardData || window.clipboardData).getData('text');
-  if (!txt) return;
-  const cells = selCells();
-  const grid = txt.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t'));
-  const single = grid.length === 1 && grid[0].length === 1;
-  if (single && cells.length < 2) return;           // normal single paste
-  e.preventDefault();
-  if (single) { fillSelected(grid[0][0]); return; }
-  const start = cells.length ? { r: Math.min(...cells.map(x => x[0])), c: Math.min(...cells.map(x => x[1])) } : { r: +t.dataset.r, c: +t.dataset.c };
-  const rows = $('#lt tbody').rows, list = []; let bad = 0, r = start.r;
-  for (const line of grid) {
-    while (r < rows.length && rows[r].classList.contains('hid')) r++;
-    if (r >= rows.length) break;
-    line.forEach((v, j) => { const c = start.c + j; if (c >= NP * 2) return; const n = normVal(v); if (n === null) bad++; else list.push([r, c, n]); });
-    r++;
-  }
-  if (bad) toast('تجاهلت ' + bad + ' قيمة غير صالحة');
-  setCells(list, 'لصق');
-});
+document.addEventListener('mousedown', e => { const m = $('#clipm'); if (m && !m.contains(e.target)) clShut(); if (m && m.contains(e.target)) e.stopImmediatePropagation(); }, true);
+document.addEventListener('keydown', e => { const m = $('#clipm'); if (!m) return; const B = [...m.querySelectorAll('button')], i = B.indexOf(document.activeElement); if (e.key === 'Escape') clShut(); else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') B[(i + (e.key === 'ArrowDown' ? 1 : 3)) % 4].focus(); else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+window.addEventListener('blur', clShut); document.addEventListener('scroll', clShut, true);
+async function clDo(k) {
+  try {
+    window.focus(); if (k === 'v') clPaste(await navigator.clipboard.readText()); else if (k === 'd') fillSelected('');
+    else if (!document.execCommand('copy')) throw 0; else if (k === 'x') clWipe();   // حدث النسخ أعلاه يضع المحدد في الحافظة
+  } catch (x) { toast('لم يسمح ويندوز بالوصول إلى الحافظة. استعمل Ctrl+C وCtrl+V'); }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-clm]'); if (b) { clShut(); clDo(b.dataset.clm); } });
+/* لا يصل حدث القص إلى الصفحة بعد السحب، لأن المؤشر خارج الخلايا */
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyX' && !clCell(e.target) && clOn(e.target) && !String(getSelection())) { e.preventDefault(); clDo('x'); } });
 
 
 /* ---------- auto fit to screen ---------- */
@@ -7217,7 +7233,7 @@ function renderTreeAI() {
   host.innerHTML = `<div class="tai"><div class="tai-top"><span class="tai-logo">⚡ شجرة التغذية الذكية</span><span class="tai-pill tai-live">مباشر</span><span class="tai-pill">الفترة <b>${taiEsc((S.periods[S.period] || [''])[0])}</b></span>${lvPill(D)}
    <select id="tai-d" title="التصميم">${taiOpts()}</select>
    <input id="tai-q" class="tai-search" placeholder="🔍 ابحث: محطة أو مغذي ثم Enter" value="${taiEsc(TAI.q)}">
-   <span class="tai-tools">${lvOk() ? '<button class="tai-btn" data-geo="open" title="محطات ومسارات المغذيات، في نافذة مستقلة">🗺️ الخريطة</button>' : ''}<button class="tai-btn" data-ta="zin" title="تكبير (+)">＋</button><button class="tai-btn" data-ta="zout" title="تصغير (−)">－</button><button class="tai-btn" data-ta="fit" title="ملاءمة الشاشة (0)">⤢</button><button class="tai-btn" data-ta="np" title="إظهار/إخفاء اللوحات">${TAI.np ? '◧ اللوحات' : '▣ ملء الرسم'}</button><button class="tai-btn${TAI.tn ? ' p' : ''}" data-ta="tn" aria-pressed="${!!TAI.tn}" title="عند الضغط على مصدر أو خط أو محطة أو مغذٍ يضيء ما يتغذى منه وطريقه إلى المصدر">🔦 تتبع</button>${TAI.tr ? '<button class="tai-btn" data-ta="clr" title="إنهاء التتبع (Esc)">✕ إنهاء التتبع</button>' : ''}${TAI.prev ? '<button class="tai-btn p" data-ta="back" title="رجوع للتصميم السابق">↩ رجوع</button>' : ''}${(WIN.mode === 'pg' && WIN.t === 'tree') ? '<button class="tai-btn" data-ta="fs" title="ملء الشاشة (F11)">⛶</button>' : '<button class="tai-btn" data-ta="pop" title="فتح في نافذة مستقلة">🖥</button>'}</span>
+   <span class="tai-tools">${geoSee() ? '<button class="tai-btn" data-geo="open" title="محطات ومسارات المغذيات، في نافذة مستقلة">🗺️ الخريطة</button>' : ''}<button class="tai-btn" data-ta="zin" title="تكبير (+)">＋</button><button class="tai-btn" data-ta="zout" title="تصغير (−)">－</button><button class="tai-btn" data-ta="fit" title="ملاءمة الشاشة (0)">⤢</button><button class="tai-btn" data-ta="np" title="إظهار/إخفاء اللوحات">${TAI.np ? '◧ اللوحات' : '▣ ملء الرسم'}</button><button class="tai-btn${TAI.tn ? ' p' : ''}" data-ta="tn" aria-pressed="${!!TAI.tn}" title="عند الضغط على مصدر أو خط أو محطة أو مغذٍ يضيء ما يتغذى منه وطريقه إلى المصدر">🔦 تتبع</button>${TAI.tr ? '<button class="tai-btn" data-ta="clr" title="إنهاء التتبع (Esc)">✕ إنهاء التتبع</button>' : ''}${TAI.prev ? '<button class="tai-btn p" data-ta="back" title="رجوع للتصميم السابق">↩ رجوع</button>' : ''}${(WIN.mode === 'pg' && WIN.t === 'tree') ? '<button class="tai-btn" data-ta="fs" title="ملء الشاشة (F11)">⛶</button>' : '<button class="tai-btn" data-ta="pop" title="فتح في نافذة مستقلة">🖥</button>'}</span>
    <div class="tai-k">${kp.map(([v, t]) => `<div class="tai-kpi"><b>${v}</b><span>${t}</span></div>`).join('')}</div></div>
    <div class="tai-main${TAI.np ? ' np' : ''}"><svg id="tai-svg"></svg><div id="tai-tip" class="tai-tip"></div><div class="tai-ai"><h4>🤖 المساعد الذكي — قراءة الشبكة الآن</h4>${taiInsights(D).map(([c, i, t]) => `<div class="it"><i class="${c}">${i}</i><span>${t}</span></div>`).join('')}</div><div class="tai-det" id="tai-det"></div></div></div>`;
   const svg = $('#tai-svg'), r = svg.getBoundingClientRect(), W = Math.max(900, r.width), H = Math.max(520, r.height);
@@ -7936,7 +7952,7 @@ const DV_BTN = [
   ['days', 'الأيام السابقة والأرشيف', '#b-days,#b-arc,[data-av],[data-ao]', ['viewArchive']],
   ['look', 'تغيير الألوان والمظهر', '#b-mode,.sb-skin,.sb-col,.sb-bg,.sb-fnt', ['setUI']]
 ];
-const DV_PG = [['lvb', 'القراءات الحية (اللوحة والعمود والشجرة)', '📡'], ['cht', 'المحادثات', '💬'], ['brf', 'الموقف والتسليم', '📝'], ['sma', 'الاقتراحات والتحليل', '💡']];
+const DV_PG = [['lvb', 'القراءات الحية (اللوحة والعمود والشجرة)', '📡'], ['geo', 'الخريطة الإدارية', '🗺️'], ['cht', 'المحادثات', '💬'], ['brf', 'الموقف والتسليم', '📝'], ['sma', 'الاقتراحات والتحليل', '💡']];
 const dvBlk = (id, quiet) => { if (!dvBtn(id)) return false; if (!quiet) toast('هذا الزر مخفي عن حسابك من المطور'); return true; };
 { const st = document.createElement('style'); st.textContent = DV_BTN.map(([k, , s]) => s.split(',').map(x => `body[data-dvh~=${k}] ${x}`).join() + '{display:none!important}').join('\n'); document.head.appendChild(st); }
 window.addEventListener('click', e => { if (!CU || !e.target.closest) return; const b = DV_BTN.find(([k, , s]) => dvBtn(k) && e.target.closest(s)); if (b) { e.stopImmediatePropagation(); e.preventDefault(); dvBlk(b[0]); } }, true);
@@ -7999,7 +8015,7 @@ function evGuard(n, e) {
 /* الصفحات والنوافذ: من يحق له فتحها */
 function pageOk(p) {
   if (!CU) return false;
-  if (p === 'home' || p === 'set') return true; if (p === 'usr') return !!CU.admin; if (p === 'dev') return dvOk(); if (p === 'liv' || p === 'geo') return lvOk(); if (p === 'lvb') return lvSee(); if (dvMine()[p] === 'none') return false; if (p === 'cht') return can('ntf'); if (p === 'sta') return false;
+  if (p === 'home' || p === 'set') return true; if (p === 'usr') return !!CU.admin; if (p === 'dev') return dvOk(); if (p === 'liv') return lvOk(); if (p === 'geo') return geoSee(); if (p === 'lvb') return lvSee(); if (dvMine()[p] === 'none') return false; if (p === 'cht') return can('ntf'); if (p === 'sta') return false;
   return p === 'lgs' ? LGS.some(k => can(k)) : p === 'sma' ? smTabs().length > 0 : p === 'last' || p === 'brf' ? can('log') : can(p);
 }
 const winOk = (kind, t) => kind === 'pg' ? pageOk(t) : kind === 'arc' ? can('log', 'edit') && !dvBtn('days') : kind === 'log' || kind === 'cards' ? can('log') : kind === 'm132' ? can('rem') : can(kind);
@@ -9151,15 +9167,23 @@ const lvcOn = () => WIN.mode === 'log' && lvSee() && !!LVF.rows && !lvcGet().off
 const lvcOk = i => i < 0 || i > COLKEYS.length ? false : i === COLKEYS.length || !(i > 4 && i < 4 + NP * 2 && (i - 4) % 2) && !hiddenCols.includes(COLKEYS[i]);
 function lvcStep(d) { let i = lvcGet().at + d; while (i >= 0 && i <= COLKEYS.length && !lvcOk(i)) i += d; return i >= 0 && i <= COLKEYS.length ? i : null; }
 let lvcLive = null;
+/* الحمل الكلي في شريط السجل: المقاس مباشرة، وما قُدّر من محولة أو خط. يظهر ولو كان العمود مخفياً */
+function lvcSum(N) {
+  const s = $('#log-kpi-strip'); if (!s) return; let k = $('#log-kpi-live'); if (!lvSee() || !LVF.rows) { if (k) k.remove(); return; }
+  if (!k) { k = document.createElement('div'); k.id = 'log-kpi-live'; k.className = 'log-kpi-card kpi-live'; k.innerHTML = '<span class="log-kpi-icon" aria-hidden="true">⚡</span><span class="log-kpi-copy"><small>الحمل الكلي الآن</small><strong></strong><small class="d"></small></span>'; s.appendChild(k); }
+  let m = 0, e = 0, no = 0; if (N) N.R.forEach(r => { if (r.t === 'm') m += r.mw; else if (r.t === 't') e += r.mw; else if (r.on) no++; });
+  const put = (q, x) => { const b = k.querySelector(q); if (b.textContent !== x) b.textContent = x; }; put('strong', N ? (m + e).toFixed(1) + ' MW' : '—'); put('.d', N ? `مباشر ${m.toFixed(1)} + تقدير ${e.toFixed(1)}` : 'لا قراءة الآن');
+  k.title = N ? `مباشر: من مقاييس المغذيات نفسها. تقدير: من مقياس المحولة أو خط 33 موزعاً على المغذيات العاملة، بعد طرح الطوارئ.${no ? ` لا يدخل فيه ${no} من المغذيات العاملة لأنها بلا قراءة.` : ''}` : 'القراءات الحية متوقفة';
+}
 function lvcDraw() {
   if (!ltOn) return; const T = $('#lt'), hd = T.tHead.rows[0]; T.querySelectorAll('.lvq').forEach(c => c.remove()); document.body.classList.toggle('lvqon', lvcOn()); if (!lvcOn() || !hd) { gtabsFit(); return; }
   const i = lvcGet().at, put = (tr, c) => { c.className = 'lvq'; tr.insertBefore(c, tr.cells[i] || null); }, h = document.createElement('th');
   h.title = 'اسحب العمود إلى المكان الذي تريده'; const b = (d, t, a) => `<button data-lvc="${d}" title="${t}" aria-label="${t}"${lvcStep(d) == null ? ' disabled' : ''}>${a}</button>`;
-  h.innerHTML = `<span class="lvn">الحمل الحي</span><span class="lvm">${b(-1, 'نقل العمود إلى اليمين', '▶')}<span>MW</span>${b(1, 'نقل العمود إلى اليسار', '◀')}</span>`; put(hd, h);
+  h.innerHTML = `<span class="lvn">الحمل الحي</span><span class="lvu" title="مجموع المغذيات المعروضة في الجدول"></span><span class="lvm">${b(-1, 'نقل العمود إلى اليمين', '▶')}<span>MW</span>${b(1, 'نقل العمود إلى اليسار', '◀')}</span>`; put(hd, h);
   [...T.tBodies[0].rows].forEach(tr => put(tr, document.createElement('td'))); lvcPaint(true); gtabsFit();
 }
 function lvcPaint(all) {
-  if (!ltOn || !lvcOn()) return; if (!$('#lt .lvq')) { lvcDraw(); return; } const N = lvcLive = lvNow(), rows = $('#lt tbody').rows, V = [];
+  if (!ltOn || !lvcOn()) return; if (!$('#lt .lvq')) { lvcDraw(); return; } const N = lvcLive = lvNow(), rows = $('#lt tbody').rows, V = []; lvcSum(N); let vs = 0;
   for (const tr of rows) {
     const c = tr.querySelector('.lvq'), f = S.feeders[+tr.dataset.r]; if (!c || !f) continue; const r = N && N.R.get(f.uid); let h = '<b class="z">—</b>', k = '';
     if (r && r.bad) { k = 'x'; h = `<b>⚠ ${r.mw.toFixed(2)}</b><small>${r.on ? 'ON بلا حمل' : 'OFF وفيه حمل'}</small>`; }
@@ -9168,8 +9192,9 @@ function lvcPaint(all) {
     else if (r && r.t !== 'n') h = `<b class="${r.t}">${r.t === 'm' ? r.mw.toFixed(2) : '≈ ' + r.mw.toFixed(1)}</b><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.t === 'm' ? lvCol(r.p) : '#94a3b8'}"></i></i><small>${r.ph ? 'مقياس ناقص' : r.t === 'm' ? r.a == null ? '' : `<bdi dir="ltr">${r.a.toFixed(0)} A</bdi>` : `<span title="تقدير من قراءة ${esc(r.nm)}${r.hi ? '. أعلى من ذروة المغذي: راجع هل توجد مغذيات أخرى تعمل على المحولة نفسها ولم تُسجل ON' : ''}">${/^م\d/.test(r.nm) ? 'من ' + r.nm : 'من الخط'}${r.hi ? '<br>⚠ فوق الذروة' : ''}</span>`}</small>`;
     else if (r) h = '<b class="z">—</b><small>بلا قراءة</small>';
     if (c._h !== h) { c._h = h; c.innerHTML = h; } if (c._k !== k) { c._k = k; c.className = 'lvq' + (k ? ' ' + k : ''); }
-    if (!tr.classList.contains('hid') && gTab !== 'all') V.push(f);
+    if (!tr.classList.contains('hid')) { vs += r ? r.mw : 0; if (gTab !== 'all') V.push(f); }
   }
+  { const u = $('#lt .lvu'), x = N ? 'Σ ' + vs.toFixed(1) : ''; if (u && u.textContent !== x) u.textContent = x; }
   if (N && V.length) lvLook('lvc', N, V);
 }
 function lvcTo(i) { if (i == null || !lvcOk(i)) return; lvSet(d => { if (i >= COLKEYS.length) delete d.col; else d.col = i; }); lvcDraw(); }
@@ -9189,7 +9214,7 @@ let lvbTk = 0;
 setInterval(() => {
   if (!lvSee() || !onScreen()) return;
   if (curPage === 'lvb') { if (!$('#lvb')) renderLvb(); else if (++lvbTk % 3 === 0) lvbPaint(); }
-  else if (WIN.mode === 'log' && ltOn) { if (++lvbTk % 3 === 0) lvcPaint(); }
+  else if (WIN.mode === 'log' && ltOn) { if (++lvbTk % 3 === 0) { if (lvcOn()) lvcPaint(); else lvcSum(lvNow()); } }
   else if (curPage === 'tree') lvTreeTo();
 }, 1000);
 
@@ -9298,9 +9323,9 @@ const geoP = () => GEO_L[GEO.o.k], geoS = k => GEO.q.X[k], geoSc = k => geoP().p
 const geoIn = s => { const z = GEO.sel; return !z || (z.t === 'f' ? (GEO.F.get(z.i) || {}).s === s : z.t === 's' ? z.i === s : z.t === 'h' ? (GEO.src.get(s) || {}).i === z.i : true); };
 
 function renderGeo() {
-  const p = $('#p-geo'); if (!lvOk()) { p.innerHTML = ''; return; } const pop = WIN.mode === 'pg' && WIN.t === 'geo' && !(window.parent && window.parent !== window); if (pop) { document.body.classList.add('treewin'); document.title = 'الخريطة الإدارية'; }
+  const p = $('#p-geo'); if (!geoSee()) { p.innerHTML = ''; return; } const pop = WIN.mode === 'pg' && WIN.t === 'geo' && !(window.parent && window.parent !== window); if (pop) { document.body.classList.add('treewin'); document.title = 'الخريطة الإدارية'; }
   if (!GEO.m) geoLoad(); GEO.o = geoGet();
-  if (!GEO.m) { p.innerHTML = '<div id="geo" class="em"><div class="gc"><h2>الخريطة الإدارية</h2><p>اختر ملف الخريطة بصيغة KML من هذه الحاسبة. يُقرأ ويُحفظ عليها وحدها، ولا يُرسل إلى أي مكان.</p><button class="pr" data-geo="file">اختيار ملف الخريطة</button><p id="geo-m" role="status"></p></div></div>'; return; }
+  if (!GEO.m) { p.innerHTML = '<div id="geo" class="em"><div class="gc"><h2>الخريطة الإدارية</h2>' + (lvOk() ? '<p>اختر ملف الخريطة بصيغة KML من هذه الحاسبة. يُحفظ عليها، ويصل تلقائياً إلى الحاسبات المرتبطة وحدها، ولا يظهر في الموقع.</p><button class="pr" data-geo="file">اختيار ملف الخريطة</button>' : '<p>لم تصل الخريطة إلى هذه الحاسبة بعد. تصل وحدها حين تكون متصلة بالأونلاين.</p>') + '<p id="geo-m" role="status"></p></div></div>'; return; }
   p.innerHTML = `<div id="geo"><canvas id="geo-c" tabindex="0" aria-label="الخريطة"></canvas><section class="gc" id="geo-p"><header><h2>الخريطة الإدارية</h2><small id="geo-at"></small></header><input id="geo-q" placeholder="ابحث عن محطة أو مغذٍ" autocomplete="off"><div id="geo-l"></div></section><div id="geo-tl"><div class="gc sg" id="geo-k"></div><div class="gc" id="geo-o"></div></div><div class="gc sg" id="geo-a"></div><div class="gc" id="geo-z"><button data-geo="z+" title="تكبير">+</button><button data-geo="z-" title="تصغير">−</button><button data-geo="fit" title="الخريطة كلها">⤢</button></div><div id="geo-t"></div></div>`;
   if (!GEO.x) geoLink(); GEO.sig = ''; geoData(); geoSize(); geoUi(); if (!GEO.set) { GEO.set = 1; const a = geoAreas()[0]; if (a) GEO.v = geoFit(a[1]); } geoWire(); if (!GEO.raf) { GEO.raf = 1; requestAnimationFrame(geoTick); }
 }
@@ -9365,7 +9390,7 @@ const geoB = (t, i, c, n, s, r) => `<button class="i" data-geo="${t}" data-i="${
 const geoFi = (f, st) => geoB('f', f.u, geoFc(f), f.n, st ? geoN(f.s) : GEO.x.f.has(f.u) ? '' : 'بلا مسار', geoMw(f)), geoSi = s => geoB('s', s.k, s.on ? geoSc(s.k) : geoP().off, s.nm, GEO.x.s[s.k] ? '' : 'بلا موقع', s.on ? `<b>${s.mw.toFixed(1)}</b>` : '<em>مطفأة</em>');
 function geoUi() {
   const o = GEO.o, L = geoP(); $('#geo').dataset.k = o.k; $('#geo-k').innerHTML = GEO_L.map((l, i) => `<button data-geo="k" data-i="${i}" aria-pressed="${i === o.k}">${l.n}</button>`).join('') + (WIN.t === 'geo' && window.parent === window ? '' : '<button data-geo="pop" title="فتح في نافذة مستقلة للشاشة الثانية">🖥 نافذة مستقلة</button>');
-  const no = S.feeders.filter(f => !GEO.x.f.has(f.uid)).length; $('#geo-o').innerHTML = `<label><input type="checkbox" data-gq="by" ${o.by ? 'checked' : ''}>تلوين حسب الحمل</label>${o.by ? `<div class="lg">${GEO_C.map(c => `<span><i style="background:${c[0]}"></i>${c[1]}</span>`).join('')}</div>` : ''}${[['zn', 'مناطق المحطات'], ['l3', 'خطوط 33'], ['all', 'كل تفرعات المغذيات'], ['off', 'المغذيات المطفأة'], ['tr', 'محولات التوزيع']].map(([k, n]) => `<label><input type="checkbox" data-gq="${k}" ${o[k] ? 'checked' : ''}>${n}</label>`).join('')}<label><input type="checkbox" data-gq="un" ${GEO.un ? 'checked' : ''}>مسارات غير مربوطة (${GEO.x.un.length})</label><button class="ln" data-geo="no">مغذيات بلا مسار (${no})</button><button class="ln" data-geo="file">تبديل ملف الخريطة</button>`;
+  const no = S.feeders.filter(f => !GEO.x.f.has(f.uid)).length; $('#geo-o').innerHTML = `<label><input type="checkbox" data-gq="by" ${o.by ? 'checked' : ''}>تلوين حسب الحمل</label>${o.by ? `<div class="lg">${GEO_C.map(c => `<span><i style="background:${c[0]}"></i>${c[1]}</span>`).join('')}</div>` : ''}${[['zn', 'مناطق المحطات'], ['l3', 'خطوط 33'], ['all', 'كل تفرعات المغذيات'], ['off', 'المغذيات المطفأة'], ['tr', 'محولات التوزيع']].map(([k, n]) => `<label><input type="checkbox" data-gq="${k}" ${o[k] ? 'checked' : ''}>${n}</label>`).join('')}${lvOk() ? `<label><input type="checkbox" data-gq="un" ${GEO.un ? 'checked' : ''}>مسارات غير مربوطة (${GEO.x.un.length})</label><button class="ln" data-geo="no">مغذيات بلا مسار (${no})</button><button class="ln" data-geo="file">تبديل ملف الخريطة</button>` : ''}`;
   $('#geo-a').innerHTML = geoAreas().map((a, i) => `<button data-geo="a" data-i="${i}">${esc(a[0])}</button>`).join(''); geoPan();
 }
 function geoPan() {
@@ -9373,9 +9398,9 @@ function geoPan() {
   if (q) h = X.filter(s => geoNz(s.nm).includes(q)).map(geoSi).join('') + F.filter(f => geoNz(f.n).includes(q)).slice(0, 40).map(f => geoFi(f, 1)).join('') || '<p>لا نتيجة بهذا الاسم.</p>';
   else if (z && z.t === 'f' && GEO.F.has(z.i)) {
     const f = GEO.F.get(z.i), x = GEO.x.f.get(z.i), pk = +(S.feeders.find(q => q.uid === z.i) || {}).load || 0, s = GEO.src.get(f.s), l = (GEO.D.k3[f.s] || []).map(j => GEO.D.l33[j].k), hand = x && x.I.some(i => GEO.o.f[GEO.m.f[i].k]);
-    h = `<button class="bk" data-geo="s" data-i="${f.s}">→ محطة ${esc(geoN(f.s))}</button><div class="dt"><h3>${esc(f.n)}</h3><div class="sb">المجموعة ${f.g || '—'} · ${f.on ? 'عامل' : 'مطفأ'}${f.bad ? ' · <span class="w">يخالف السجل</span>' : ''}</div>${f.on && f.t === 'n' && GEO.live ? '<p>لا قراءة حية لهذا المغذي.</p>' : f.on || f.bad ? `<div class="n">${f.mw.toFixed(2)} <small>MW</small></div><div class="br"><i style="width:${Math.min(100, f.p)}%;background:${geoLc(f)}"></i></div><div class="sb">${f.p}% من الذروة ${pk} MW${f.t === 't' ? '، تقدير من محولته' : f.t === 'm' ? '، من مقياسه' : ''}</div>` : `<div class="sb">الذروة ${pk} MW</div>`}${x ? `<div class="g"><div><b>${x.km.toFixed(1)}</b><small>كم المسار</small></div><div><b>${x.t.length}</b><small>محولة</small></div><div><b>${(x.kva / 1000).toFixed(1)}</b><small>MVA</small></div></div>` : '<p>لا مسار له بهذا الاسم في ملف الخريطة. اختر مساره من القائمة:</p>'}${x && !hand ? '' : `<select id="geo-lk" data-u="${f.u}"><option value="">${x ? 'المسار مربوط بيدك' : 'اختر المسار'}</option>${x ? '<option value="-">إلغاء هذا الربط</option>' : GEO.x.un.map(q => [q.sn + ' · ' + (q.n || 'بلا اسم'), q.I[0]]).sort((a, b) => a[0].localeCompare(b[0], 'ar')).map(q => `<option value="${q[1]}">${esc(q[0])}</option>`).join('')}</select>`}<div class="sb hd">الطريق من المصدر</div><div class="rt"><div><u style="--c:#e08600"></u>${esc(s ? s.nm + (s.i >= 0 ? ' 132' : '') : 'محطة 132 غير محددة')}</div><div><u style="--c:${geoP().l3}"></u>${esc(l.length ? 'خط 33: ' + l.join('، ') : 'خط 33 غير محدد')}</div><div><u style="--c:${geoSc(f.s)}"></u>محطة ${esc(geoN(f.s))}</div><div><u style="--c:${geoFc(f)}"></u>${esc(f.n)}</div></div><button class="ln" data-geo="tree" data-i="${f.u}">فتحه في شجرة التغذية</button></div>`;
+    h = `<button class="bk" data-geo="s" data-i="${f.s}">→ محطة ${esc(geoN(f.s))}</button><div class="dt"><h3>${esc(f.n)}</h3><div class="sb">المجموعة ${f.g || '—'} · ${f.on ? 'عامل' : 'مطفأ'}${f.bad ? ' · <span class="w">يخالف السجل</span>' : ''}</div>${f.on && f.t === 'n' && GEO.live ? '<p>لا قراءة حية لهذا المغذي.</p>' : f.on || f.bad ? `<div class="n">${f.mw.toFixed(2)} <small>MW</small></div><div class="br"><i style="width:${Math.min(100, f.p)}%;background:${geoLc(f)}"></i></div><div class="sb">${f.p}% من الذروة ${pk} MW${f.t === 't' ? '، تقدير من محولته' : f.t === 'm' ? '، من مقياسه' : ''}</div>` : `<div class="sb">الذروة ${pk} MW</div>`}${x ? `<div class="g"><div><b>${x.km.toFixed(1)}</b><small>كم المسار</small></div><div><b>${x.t.length}</b><small>محولة</small></div><div><b>${(x.kva / 1000).toFixed(1)}</b><small>MVA</small></div></div>` : `<p>لا مسار له بهذا الاسم في ملف الخريطة.${lvOk() ? ' اختر مساره من القائمة:' : ''}</p>`}${x && !hand || !lvOk() ? '' : `<select id="geo-lk" data-u="${f.u}"><option value="">${x ? 'المسار مربوط بيدك' : 'اختر المسار'}</option>${x ? '<option value="-">إلغاء هذا الربط</option>' : GEO.x.un.map(q => [q.sn + ' · ' + (q.n || 'بلا اسم'), q.I[0]]).sort((a, b) => a[0].localeCompare(b[0], 'ar')).map(q => `<option value="${q[1]}">${esc(q[0])}</option>`).join('')}</select>`}<div class="sb hd">الطريق من المصدر</div><div class="rt"><div><u style="--c:#e08600"></u>${esc(s ? s.nm + (s.i >= 0 ? ' 132' : '') : 'محطة 132 غير محددة')}</div><div><u style="--c:${geoP().l3}"></u>${esc(l.length ? 'خط 33: ' + l.join('، ') : 'خط 33 غير محدد')}</div><div><u style="--c:${geoSc(f.s)}"></u>محطة ${esc(geoN(f.s))}</div><div><u style="--c:${geoFc(f)}"></u>${esc(f.n)}</div></div><button class="ln" data-geo="tree" data-i="${f.u}">فتحه في شجرة التغذية</button></div>`;
   } else if (z && z.t === 's' && geoS(z.i)) {
-    const s = geoS(z.i), p = GEO.x.s[z.i], e = GEO.src.get(z.i), on = s.F.filter(f => f.on).length; h = `${bk}<div class="dt"><h3>محطة ${esc(s.nm)}</h3><div class="sb">${e ? 'من ' + esc(e.nm) + (e.i >= 0 ? ' 132' : '') : ''}</div>${s.on ? `<div class="n">${s.mw.toFixed(1)} <small>MW</small></div><div class="br"><i style="width:${Math.min(100, s.p)}%;background:${s.p >= 95 ? GEO_C[2][0] : s.p >= 80 ? GEO_C[1][0] : GEO_C[0][0]}"></i></div>` : ''}<div class="sb">${s.cap && s.on ? s.p + '% من السعة · ' : ''}يعمل ${on} من ${s.F.length}</div>${!p || p.w !== 1 ? `<p>${GEO.pin === z.i ? 'اضغط الآن على مكان المحطة في الخريطة.' : !p ? 'لا موقع لها في ملف الخريطة.' : p.w ? 'موقعها تقديري من بدايات مغذياتها.' : 'حددت موقعها بيدك.'}</p><button class="ln" data-geo="pin" data-i="${z.i}">${GEO.pin === z.i ? 'إلغاء' : 'تحديد الموقع على الخريطة'}</button>` : ''}</div>${s.F.map(f => geoFi(f)).join('')}`;
+    const s = geoS(z.i), p = GEO.x.s[z.i], e = GEO.src.get(z.i), on = s.F.filter(f => f.on).length; h = `${bk}<div class="dt"><h3>محطة ${esc(s.nm)}</h3><div class="sb">${e ? 'من ' + esc(e.nm) + (e.i >= 0 ? ' 132' : '') : ''}</div>${s.on ? `<div class="n">${s.mw.toFixed(1)} <small>MW</small></div><div class="br"><i style="width:${Math.min(100, s.p)}%;background:${s.p >= 95 ? GEO_C[2][0] : s.p >= 80 ? GEO_C[1][0] : GEO_C[0][0]}"></i></div>` : ''}<div class="sb">${s.cap && s.on ? s.p + '% من السعة · ' : ''}يعمل ${on} من ${s.F.length}</div>${!p || p.w !== 1 ? `<p>${GEO.pin === z.i ? 'اضغط الآن على مكان المحطة في الخريطة.' : !p ? 'لا موقع لها في ملف الخريطة.' : p.w ? 'موقعها تقديري من بدايات مغذياتها.' : 'موقعها محدد باليد.'}</p>${lvOk() ? `<button class="ln" data-geo="pin" data-i="${z.i}">${GEO.pin === z.i ? 'إلغاء' : 'تحديد الموقع على الخريطة'}</button>` : ''}` : ''}</div>${s.F.map(f => geoFi(f)).join('')}`;
   } else if (z && z.t === 'h') { const e = GEO.q.H.find(x => x.i === z.i); h = bk + (e ? `<div class="dt"><h3>${esc(e.nm)} 132</h3><div class="n">${e.mw.toFixed(1)} <small>MW</small></div></div>${e.K.map(geoSi).join('')}` : '<p>لا محطات مرتبطة بها في البرنامج.</p>'); }
   else if (z && z.t === 'u') { const x = GEO.x.un.find(q => q.I[0] === z.i); h = bk + (x ? `<div class="dt"><h3>${esc(x.n || 'مسار بلا اسم')}</h3><div class="sb">اسمه في الملف، ومحطته: ${esc(x.sn || 'غير مكتوبة')} · ${x.km.toFixed(1)} كم</div><p>لأي مغذٍ في البرنامج هذا المسار؟</p><select id="geo-lu" data-i="${x.I[0]}"><option value="">اختر المغذي</option>${F.filter(f => !GEO.x.f.has(f.u)).sort((a, b) => a.s - b.s).map(f => `<option value="${f.u}">${esc(geoN(f.s) + ' · ' + f.n)}</option>`).join('')}</select></div>` : ''); }
   else if (z && z.t === 'no') { const A = F.filter(f => !GEO.x.f.has(f.u)).sort((a, b) => a.s - b.s); h = `${bk}<div class="dt"><h3>مغذيات بلا مسار</h3><div class="sb">اضغط المغذي واختر مساره من ملف الخريطة.</div></div>${A.map(f => geoFi(f, 1)).join('')}`; }
@@ -9404,25 +9429,56 @@ function geoWire() {
 async function geoFile() {
   const i = document.createElement('input'); i.type = 'file'; i.accept = '.kml'; i.onchange = async () => {
     const f = i.files[0], m = $('#geo-m'); if (!f) return; if (m) m.textContent = 'يُقرأ الملف…'; await new Promise(r => setTimeout(r, 60)); let M = null; try { M = geoParse(await f.text()); } catch (e) { }
-    if (!M) { const t = 'لم نجد مسارات مغذيات 11 في هذا الملف. اختر ملف KML الذي فيه طبقات المحطات والمغذيات.'; if (m) m.textContent = t; else toast(t); return; } if (!LVF.mapPut(JSON.stringify(M))) { toast('لم يُحفظ ملف الخريطة على هذه الحاسبة'); return; } GEO.m = null; GEO.x = null; GEO.sel = null; GEO.set = 0; renderGeo(); toast('حُفظت الخريطة على هذه الحاسبة');
+    if (!M) { const t = 'لم نجد مسارات مغذيات 11 في هذا الملف. اختر ملف KML الذي فيه طبقات المحطات والمغذيات.'; if (m) m.textContent = t; else toast(t); return; } if (!LVF.mapPut(JSON.stringify(M))) { toast('لم يُحفظ ملف الخريطة على هذه الحاسبة'); return; } gsPut({ ...gsGet(), w: 1 }); GEO.m = null; GEO.x = null; GEO.sel = null; GEO.set = 0; renderGeo(); toast('حُفظت الخريطة على هذه الحاسبة');
   }; i.click();
 }
 /* نافذة مستقلة للشاشة الثانية، كنافذة شجرة التغذية */
 function geoPop() { try { localStorage.setItem('feederApp.treeTok', CU ? CU.u : ''); } catch (e) { } let n = null; try { n = window.nativeFS || window.parent !== window && window.parent.nativeFS; } catch (e) { } if (n && n.openMap) { n.openMap(); toast('فُتحت الخريطة في نافذة مستقلة'); } }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-geo]'); if (!b || !lvOk()) return; const k = b.dataset.geo, i = b.dataset.i; if (k === 'file') { geoFile(); return; } if (k === 'open') { geoPop(); return; } if (curPage !== 'geo' || !GEO.x) return;
+  const b = e.target.closest && e.target.closest('[data-geo]'); if (!b || !geoSee()) return; const k = b.dataset.geo, i = b.dataset.i; if ((k === 'file' || k === 'pin' || k === 'no') && !lvOk()) return; if (k === 'file') { geoFile(); return; } if (k === 'open') { geoPop(); return; } if (curPage !== 'geo' || !GEO.x) return;
   if (k === 'k') { geoSet(o => { o.k = +i; }); geoUi(); } else if (k === 'a') { GEO.sel = null; geoPan(); geoFly(geoAreas()[+i][1]); } else if (k === 'fit') { GEO.sel = null; geoPan(); geoFly(geoAreas().pop()[1]); } else if (k[0] === 'z') geoZoom(k === 'z+' ? 1.5 : 1 / 1.5, GEO.W / 2, GEO.H / 2); else if (k === 'pop') geoPop();
   else if (k === 'pin') { GEO.pin = GEO.pin === +i ? null : +i; geoPan(); } else if (k === 'tree') { localStorage.setItem('feederApp.lvt', i + '|' + Date.now()); treeOpenWin(); } else geoPick(k, i);
 });
 document.addEventListener('change', e => {
-  const t = e.target; if (curPage !== 'geo' || !lvOk() || !t.closest('#geo')) return; const k = t.dataset.gq; if (k === 'un') { GEO.un = t.checked; GEO.dirty = true; return; } if (k) { geoSet(o => { o[k] = t.checked ? 1 : 0; }); geoUi(); return; }
+  const t = e.target; if (curPage !== 'geo' || !geoSee() || !t.closest('#geo')) return; const k = t.dataset.gq; if (!lvOk() && (!k || k === 'un')) return; if (k === 'un') { GEO.un = t.checked; GEO.dirty = true; return; } if (k) { geoSet(o => { o[k] = t.checked ? 1 : 0; }); geoUi(); return; }
   const key = i => GEO.m.f[i].k, re = u => { geoLink(); geoData(); geoUi(); geoPick('f', u); }; if (!t.value) return; if (t.id === 'geo-lu') { geoSet(o => { o.f[key(+t.dataset.i)] = +t.value; }); re(+t.value); }
   else if (t.id === 'geo-lk') { const u = +t.dataset.u; geoSet(o => { if (t.value === '-') Object.keys(o.f).forEach(q => { if (o.f[q] === u) delete o.f[q]; }); else o.f[key(+t.value)] = u; }); re(u); }
 });
 document.addEventListener('keydown', e => { if (curPage === 'geo' && e.key === 'Escape' && GEO.x) { GEO.pin = null; geoPick(0); } });
 window.addEventListener('resize', () => { if (curPage === 'geo') geoSize(); });
 let geoSn = '';
-setInterval(() => { if (curPage !== 'geo' || !lvOk() || !onScreen() || !$('#geo-c') || !GEO.x) return; const n = JSON.stringify([S.stations.map(s => [s.id, s.name]), S.feeders.map(f => [f.uid, f.n, f.s])]); if (geoSn && n !== geoSn) { geoLink(); GEO.sig = ''; } geoSn = n; if (geoData() && document.activeElement !== $('#geo-lk') && document.activeElement !== $('#geo-lu')) geoPan(); }, 3000);
+setInterval(() => { if (curPage !== 'geo' || !geoSee() || !onScreen() || !$('#geo-c') || !GEO.x) return; const n = JSON.stringify([S.stations.map(s => [s.id, s.name]), S.feeders.map(f => [f.uid, f.n, f.s])]); if (geoSn && n !== geoSn) { geoLink(); GEO.sig = ''; } geoSn = n; if (geoData() && document.activeElement !== $('#geo-lk') && document.activeElement !== $('#geo-lu')) geoPan(); }, 3000);
+/* ---------- الخريطة لكل الحسابات ----------
+   حاسبة المدير ترسل الخريطة وما رُبط باليد إلى الخدمة، وكل حاسبة مرتبطة تأخذها مرة، ثم ما يتغير وحده. المشاهدة لكل حساب، والربط وتبديل الملف للمدير.
+   GEOS: m وl رقما ما عندنا، k ما رُبط باليد عند آخر مزامنة، w ملف جديد لم يُرسل بعد */
+const GEOS = 'feederApp.geo.sync';
+const geoSee = () => !!(LVF && LVF.map && CU && (CU.admin || dvMine().geo !== 'none'));
+const gsGet = () => { try { const d = JSON.parse(localStorage.getItem(GEOS)); if (d) return { m: +d.m || 0, l: +d.l || 0, k: d.k || '', w: d.w ? 1 : 0 }; } catch (e) { } return { m: 0, l: 0, k: '', w: 0 }; }, gsPut = d => localStorage.setItem(GEOS, JSON.stringify(d));
+const gsMine = () => { const d = geoGet(), s = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]])); return { f: s(d.f), p: s(d.p) }; };
+let gsBusy = false, gsErr = 0;
+async function geoSync(d) {
+  if (!isRoot || !LVF || !LVF.map || !CU || !CNT.dv || typeof d.gm !== 'string' || d.st !== 'ok' || gsBusy || Date.now() - gsErr < 6e4) return;
+  const [M, L] = d.gm.split('.').map(Number), s = gsGet(), adm = lvOk() && CNT.role === 'admin', K = JSON.stringify(gsMine()), dirty = adm && K !== s.k && (!!s.k || K !== '{"f":{},"p":{}}');
+  const own = adm && (!M || s.w) ? LVF.map() : ''; if (M === s.m && L === s.l && !dirty && !own) return; gsBusy = true;
+  const go = b => syApi('ctl_map', { p_dev: cnDev(), ...b }), fail = r => { if (r && r.ok) return false; gsErr = Date.now(); return true; };
+  try {
+    if (own) { const r = await go({ p_m: M, p_map: JSON.parse(own) }); if (fail(r)) return; s.m = r.m; s.w = 0; gsPut(s); }
+    if (M !== s.m && !own || L !== s.l) {
+      const r = await go({ p_m: s.m, p_l: s.l }); if (fail(r)) return;
+      if (r.map) { if (!LVF.mapPut(JSON.stringify(r.map))) { gsErr = Date.now(); return; } } s.m = r.m;
+      if (r.ln) { /* ما تغير هنا بيد المدير ولم يُرسل بعد يبقى فوق ما وصل */
+        const was = s.k ? JSON.parse(s.k) : { f: {}, p: {} }, my = gsMine(), mix = k => { const o = { ...r.ln[k] }; if (dirty) { Object.keys(my[k]).forEach(q => { if (JSON.stringify(my[k][q]) !== JSON.stringify(was[k][q])) o[q] = my[k][q]; }); Object.keys(was[k]).forEach(q => { if (!(q in my[k])) delete o[q]; }); } return o; }, f = mix('f'), p = mix('p');
+        geoSet(o => { o.f = f; o.p = p; }); s.l = r.l; s.k = JSON.stringify({ f: r.ln.f, p: r.ln.p }); { const q = gsMine(), z = JSON.parse(s.k), n = o => JSON.stringify(Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1)); if (n(q.f) === n(z.f) && n(q.p) === n(z.p)) s.k = JSON.stringify(q); }
+      }
+      gsPut(s); geoNew();
+    }
+    { const k = JSON.stringify(gsMine()); if (adm && k !== s.k && (s.k || k !== '{"f":{},"p":{}}')) { const r = await go({ p_l: s.l, p_ln: JSON.parse(k) }); if (fail(r)) return; s.l = r.l; s.k = k; gsPut(s); } }
+  } finally { gsBusy = false; }
+}
+/* وصلت خريطة أو ربط جديد: تُقرأ من جديد في كل نافذة مفتوحة */
+function geoNew() { localStorage.setItem('feederApp.geo.new', String(Date.now())); geoFresh(); }
+function geoFresh() { GEO.m = null; GEO.x = null; if (curPage === 'geo' && CU) renderGeo(); else if (curPage === 'home' && CU && isRoot) renderHome(); }
+window.addEventListener('storage', e => { if (e.key === 'feederApp.geo.new') geoFresh(); });
 function renderHome() {
   aggregate();
   const stat = { log: `${A.on} في العمل / ${A.off} خارج العمل`, per: S.periods[S.period] ? 'الفترة الحالية: ' + S.periods[S.period][0] : '', sta: S.stations.length + ' محطة · ' + (S.lines || []).length + ' خط', hrs: 'الجدول الشهري', grp: NG + ' مجموعة', sum: 'الحصة والمجاميع', usr: USERS.length + ' حساب', set: 'المظهر والحساب' };
@@ -9434,7 +9490,7 @@ function renderHome() {
   if (LGS.some(k => can(k))) all.lgs = ['lgs', 'الأحمال والمجاميع', '📈', 'المجموعات وأحمال المحطات ومجاميع المحطة', ''];
   if (lvOk()) all.liv = ['liv', 'القراءات الحية', '📡', 'أحمال المغذيات الحية من جهاز RTU، للقراءة فقط', ''];
   if (lvSee()) all.lvb = ['lvb', 'اللوحة الحية', '🖥️', 'حمل المجاميع والمغذيات الآن، وما يخالف السجل', ''];
-  if (lvOk()) all.geo = ['geo', 'الخريطة الإدارية', '🗺️', 'مواقع المحطات ومسارات المغذيات بأحمالها', ''];
+  if (geoSee()) all.geo = ['geo', 'الخريطة الإدارية', '🗺️', 'مواقع المحطات ومسارات المغذيات بأحمالها', ''];
   if (dvOk()) all.dev = ['dev', 'إعدادات المطور', '🛠️', 'الحاسبات والتحديثات وما يراه كل حساب والهوية', ''];
   all.set = ['set', 'الإعدادات', '⚙️', 'الألوان والخطوط والخلفيات والحساب', ''];
   if (can('rem')) { try { remBackfill(); } catch (e) { } const ro = (S.remote || []).filter(x => !x.t2).length; all.rem = ['rem', 'إطفائات وحوادث 132KV', '⚡', 'إطفاءات خطوط 132 كف (الحمل المفصول، أوقات وتواريخ الإطفاء والإعادة) وصيانات وحوادث محطات 132KV', ro ? ro + ' مطفأ' : '']; }
@@ -14228,7 +14284,7 @@ async function dvTake(d) {
   dvO = { upd: d.upd || null, back: d.back || null };
   const g = d.st === 'cut' ? { mode: 'auto' } : { mode: d.mode || 'auto', v: d.upd ? d.upd.v : '' }, gs = JSON.stringify(g);
   if (gs !== dvGateS && window.nativeFS && nativeFS.upd && nativeFS.upd.gate) { dvGateS = gs; try { nativeFS.upd.gate(g).then(() => { updBar(); updBtn(); dvTick(); }); } catch (e) { } }
-  dvSet(d.st); dvTick(); lvTake(d).catch(() => { }); if (d.st !== 'ok' || dvBusy) return;
+  dvSet(d.st); dvTick(); lvTake(d).catch(() => { }); geoSync(d).catch(() => { gsErr = Date.now(); }); if (d.st !== 'ok' || dvBusy) return;
   dvBusy = true;
   try {
     if (CNT.role === 'admin') { let l = []; try { l = JSON.parse(store.get(DVR)) || []; } catch (e) { } for (; l.length; l = l.slice(1), store.set(DVR, JSON.stringify(l))) { await syApi('dev_ren', { p_a: l[0][0], p_b: l[0][1] }); d.cr = -1; } }
