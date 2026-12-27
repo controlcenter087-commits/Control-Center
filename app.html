@@ -2504,18 +2504,44 @@ html body #lt tr.mnt td.s3{background-color:#e0242c!important;background-image:n
 :is(#p-lod,#p-grp) table.gen td:not(:has(input,select)){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#p-lod,#p-grp) table.gen input,:is(#p-lod,#p-grp) table.gen select{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;padding:2px 3px!important;font-size:inherit!important;text-align:center;height:25px}
 /* أعمدة جدول مجموع المحطات */
-#p-lod table.gen:not(#ld-t) th:nth-child(1){width:23%}#p-lod table.gen:not(#ld-t) th:nth-child(2){width:8%}
 /* أعمدة جدول مغذيات الأحمال */
-#ld-t th:nth-child(1){width:3.5%}#ld-t th:nth-child(2){width:18%}#ld-t th:nth-child(3){width:13%}
 #ld-t tr.ldh td{height:26px;padding:2px 10px!important}
 /* المجموعات */
-#p-grp table.gen th:nth-child(1){width:3.5%}#p-grp table.gen th:nth-child(2){width:12%}#p-grp table.gen th:nth-child(3){width:14%}#p-grp table.gen th:nth-child(4){width:12%}
 #p-grp .gcards{grid-template-columns:repeat(auto-fit,minmax(7.4em,1fr))!important;gap:5px!important;margin:4px 0 6px!important}
 #p-grp .gcard .gt{padding:1px!important;font-size:12px}
 #p-grp .gcard .gl{font-size:1.35em!important;padding:0!important}
 #p-grp .gcard .gs{font-size:.74em!important;padding:0 2px 2px!important;line-height:1.25}
 #p-grp .gcard .gp{font-size:.68em!important;grid-template-columns:repeat(2,1fr)!important}#p-grp .gcard .gp div{font-size:1em!important;white-space:nowrap;overflow:hidden}
 #p-grp .gcard .dl{top:20px!important;font-size:11px;padding:0 4px!important}
+/* أرقام الجداول كاملة: عرض ثابت لعمود الفترة، وتمرير أفقي عند ضيق الشاشة، والأسماء ثابتة على اليمين */
+:is(#p-lod,#p-grp) table.lt{--c:3.25em;overflow:clip!important;font-variant-numeric:tabular-nums;border-collapse:separate!important;border-spacing:0}
+:is(#p-lod,#p-grp) table.lt :is(th,td){word-break:normal!important;overflow-wrap:normal!important}
+:is(#p-lod,#p-grp) table.lt th{white-space:nowrap!important;padding:6px 0!important;font-size:.92em}
+:is(#p-lod,#p-grp) table.lt td{padding:2px 1px!important;height:31px}
+:is(#p-lod,#p-grp) table.lt td.nm{padding:2px 5px!important;text-align:right;white-space:normal!important;overflow:visible!important;font-size:.94em;line-height:1.15}
+:is(#p-lod,#p-grp) table.lt td.pk,:is(#p-lod,#p-grp) table.lt td.pk input{font-weight:800!important}
+:is(#p-lod,#p-grp) table.lt tbody td:not(.nm):not(.pk):not([style]):not(:has(input,select)){font-weight:600}
+:is(#p-lod,#p-grp) table.lt input{padding:0!important;height:27px;letter-spacing:0;font-weight:600;border-radius:5px!important}
+:is(#p-lod,#p-grp) table.lt input::placeholder{color:#334155;opacity:1;font-weight:600}
+body.dark :is(#p-lod,#p-grp) table.lt input::placeholder{color:#C3D3E6}
+:is(#p-lod,#p-grp) table.lt input:focus{outline:2px solid #1f7ac4;outline-offset:-1px}
+#p-lod table.lt.a th:nth-child(1){width:15.22em}#p-lod table.lt.a th:nth-child(2){width:3.70em}#p-lod table.lt.a th:nth-child(3){width:4.24em}
+#p-lod table.lt.b th:nth-child(1){width:2.50em}#p-lod table.lt.b th:nth-child(2){width:10.2em}#p-lod table.lt.b th:nth-child(3){width:8.9em}#p-lod table.lt.b th:nth-child(4){width:3.91em}
+#p-grp table.lt.a th:nth-child(1){width:7.61em}#p-grp table.lt.a th:nth-child(2){width:4.35em}#p-grp table.lt.a th:nth-child(3){width:5.00em}
+#p-grp table.lt.b th:nth-child(1){width:2.50em}#p-grp table.lt.b th:nth-child(2){width:4.13em}#p-grp table.lt.b th:nth-child(3){width:10.2em}#p-grp table.lt.b th:nth-child(4){width:8.8em}#p-grp table.lt.b th:nth-child(5){width:3.91em}
+:is(#p-lod,#p-grp) table.lt.a{--l:21.6em;--ln:21.6}:is(#p-lod,#p-grp) table.lt.b{--l:27.2em;--ln:27.2}
+@media print{:is(#p-lod,#p-grp) table.lt{font-size:min(13px,calc(1040px/(var(--ln) + var(--np)*3.25)))!important}:is(#p-lod,#p-grp) table.lt td{height:auto!important}:is(#p-lod,#p-grp) table.lt input{height:auto!important}}
+:is(#p-lod,#p-grp) table.lt input:not(:placeholder-shown){font-weight:800}
+@media screen{
+:is(#p-lod,#p-grp){padding-bottom:56px!important}
+:is(#p-lod,#p-grp) table.lt{font-size:clamp(12.5px,calc((100vw - 44px)/(var(--ln) + var(--np)*3.25)),15.5px)!important}
+:is(#p-lod,#p-grp){overflow-x:auto!important}
+:is(#p-lod,#p-grp) table.lt{max-width:none!important;min-width:calc(var(--l) + var(--np)*var(--c))!important}
+:is(#p-lod,#p-grp) table.lt .fx{position:sticky;right:-10px;z-index:2}:is(#p-lod,#p-grp) table.lt th.fx{z-index:4}
+}
+#p-lod table.lt tr.sum td{background:#0C447C!important;color:#fff!important;font-weight:800!important}
+#p-grp .gcard .dl{position:static!important;display:block;width:max-content;margin:0 auto 2px;border-radius:6px}
+#p-grp .gcard .gs{font-size:12px!important}#p-grp .gcard .gp{font-size:12px!important;grid-template-columns:1fr!important}#p-grp .gcard .gp div{padding:1px 0;font-variant-numeric:tabular-nums}
 /* مجاميع المحطة */
 #p-stg .tools{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 10px!important;padding:6px 10px!important}
 #p-stg .tools>*{width:auto!important;min-width:0}
@@ -4023,7 +4049,7 @@ let gBasis = -1, prevG = null;
 const gF = { q: '', s: '', g: '' };
 function applyGrpFilter() {
   const q = gF.q.trim().toLowerCase(); let n = 0, tot = 0;
-  document.querySelectorAll('#p-grp tbody tr').forEach((tr, k) => {
+  document.querySelectorAll('#g-t tbody tr').forEach((tr, k) => {
     const f = S.feeders[k]; if (!f) return; tot++;
     const ok = (!q || (f.n + ' ' + S.stations[f.s].name).toLowerCase().includes(q)) && (gF.s === '' || f.s === +gF.s) && (gF.g === '' || f.g === +gF.g);
     tr.classList.toggle('hid', !ok); if (ok) n++;
@@ -4038,17 +4064,17 @@ function renderGrp() {
   let h = `<h3>المجاميع</h3>
   <div class="note">الأرقام تتحدث مباشرة عند نقل أي مغذٍ من مجموعة إلى أخرى أو تعديل حمله. المجموعات الـ${NG} ثابتة.
    <button class="btn" data-act="autod">⚖ توزيع تلقائي</button> <button class="btn" data-act="autoundo" id="autoundo"${autoBak ? '' : ' style="display:none"'}>↶ تراجع عن التوزيع</button>  <select id="g-basis"><option value="-1">الذروة</option>${S.periods.map((p, i) => `<option value="${i}">فترة ${esc(p[0])}</option>`).join('')}</select></div>
-  <div id="gavg" class="note"></div><div class="gcards" id="gcards"></div>
+  <div id="gavg" class="note"></div><div class="gcards" id="gcards"></div><div id="gper"></div>
   <div class="fbox" style="margin:8px 0"><div class="row"><b>بحث:</b>
    <input id="g-q" placeholder="ابحث باسم المغذي أو المحطة…" style="flex:1;min-width:12em" value="${esc(gF.q)}">
    <select id="g-fs"><option value="">كل المحطات</option>${stOpts.replace(`value="${gF.s}"`, `value="${gF.s}" selected`)}</select>
    <select id="g-fg"><option value="">كل المجموعات</option>${gOpts.replace(`value="${gF.g}"`, `value="${gF.g}" selected`)}</select>
    <button class="btn" data-act="gclr">مسح</button><span id="g-cnt" class="note"></span></div></div>
-  <table class="gen"><thead><tr><th>#</th><th>المجموعة</th><th>المحطة</th><th>المغذي</th><th>الحمل (الذروة)</th>${S.periods.map(p => `<th>حمل ${esc(p[0])}</th>`).join('')}</tr></thead><tbody>`;
+  <table class="gen lt b" id="g-t" style="--np:${S.periods.length}"><thead><tr><th>#</th><th title="المجموعة">مج</th><th>المحطة</th><th class="fx">المغذي</th><th title="حمل الذروة MW">الذروة</th>${S.periods.map(p => `<th title="حمل ${esc(p[0])} MW">${esc(p[0])}</th>`).join('')}</tr></thead><tbody>`;
   S.feeders.forEach((f, i) => {
     h += `<tr><td>${i + 1}</td><td style="background:#${GCOL[f.g] || 'fff'}"><select data-fg="${i}">${f.g ? '' : '<option value="0" selected>— بلا مجموعة —</option>'}${gOpts.replace(`value="${f.g}"`, `value="${f.g}" selected`)}</select></td>` +
-      `<td style="background:#${SCOL[f.s] || 'fff'}">${esc(S.stations[f.s].name)}</td>` +
-      `<td style="background:#${f.oc || 'fff'}">${esc(f.n)}</td><td><input data-fl="${i}" value="${f.load}" inputmode="decimal"></td>` +
+      `<td class="nm" style="background:#${SCOL[f.s] || 'fff'}" title="${esc(S.stations[f.s].name)}">${esc(lodSt(S.stations[f.s].name))}</td>` +
+      `<td class="nm fx" style="background:#${f.oc || 'fff'}" title="${esc(f.n)}">${esc(f.n)}</td><td class="pk"><input data-fl="${i}" value="${f.load}" inputmode="decimal"></td>` +
       S.periods.map((p, k) => `<td><input data-fp="${i}:${k}" value="${f.pl && f.pl[k] !== '' && f.pl[k] != null ? f.pl[k] : ''}" inputmode="decimal"></td>`).join('') + '</tr>';
   });
   $('#p-grp').innerHTML = h + '</tbody></table>';
@@ -4223,15 +4249,18 @@ function updateGrpCards() {
     const dd = loads.map((v, g) => v - prevG.loads[g]);
     if (dd.some(x => Math.abs(x) > 1e-9)) { prevG.shown = dd; prevG.loads = loads.slice(); }
   }
-  let html = '';
+  let html = ''; const many = S.periods.length > 8;
   for (let g = 1; g <= NG; g++) {
     const d = prevG.shown[g] || 0, ch = Math.abs(d) > 1e-9, diff = loads[g] - avg;
     html += `<div class="gcard${ch ? ' chg' : ''}"><div class="gt" style="background:#${GCOL[g] || 'ddd'}">مجموعة ${g}</div>` +
-      (ch ? `<div class="dl ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ '}${d.toFixed(2)}</div>` : '') +
-      `<div class="gl">${loads[g].toFixed(2)}</div><div class="gs">${counts[g]} مغذي — <span class="${Math.abs(diff) <= 3 ? 'ok' : 'warn'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)} عن المعدل</span></div>` +
-      `<div class="gp">${S.periods.map((p, k) => `<div>${esc(p[0])}: ${gLoadP(g, k).toFixed(1)}</div>`).join('')}</div></div>`;
+      `<div class="gl">${loads[g].toFixed(2)}</div>` +
+      (ch ? `<div class="dl ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ '}${d.toFixed(2)}</div>` : '') + `<div class="gs">${counts[g]} مغذي — <span class="${Math.abs(diff) <= 3 ? 'ok' : 'warn'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)} عن المعدل</span></div>` +
+      (many ? '' : `<div class="gp">${S.periods.map((p, k) => `<div>${esc(p[0])}: ${gLoadP(g, k).toFixed(1)}</div>`).join('')}</div>`) + '</div>';
   }
   box.innerHTML = html;
+  // الفترات الكثيرة (كل ساعة) تُعرض جدولاً واحداً بدل حشرها داخل البطاقات
+  $('#gper').innerHTML = !many ? '' : `<h4>حمل كل مجموعة حسب الفترة (MW)</h4><table class="gen lt a" style="--np:${S.periods.length}"><thead><tr><th class="fx">المجموعة</th><th>المغذيات</th><th>الذروة</th>${S.periods.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody>` +
+    Array.from({ length: NG }, (_, i) => i + 1).map(g => `<tr><td class="fx" style="background:#${GCOL[g] || 'ddd'}">مجموعة ${g}</td><td>${counts[g]}</td><td class="pk">${gLoadB(g, -1).toFixed(1)}</td>${S.periods.map((p, k) => `<td>${gLoadP(g, k).toFixed(1)}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
   $('#gavg').innerHTML = `معدل حمل المجموعة: <b>${avg.toFixed(2)}</b> MW — الأعلى: <b>${Math.max(...loads.slice(1)).toFixed(2)}</b> — الأدنى: <b>${Math.min(...loads.slice(1)).toFixed(2)}</b>` + gtHtml();
   document.querySelectorAll('#p-grp input[data-fp]').forEach(inp => {
     if (inp.value === '') { const [i, k] = inp.dataset.fp.split(':'); inp.placeholder = ((+S.feeders[+i].load || 0) * S.periods[+k][1]).toFixed(2); }
@@ -10624,6 +10653,8 @@ function lodTotals(mon) {
   R.forEach(({ st, e }) => { const r = at.get(st); r.c++; r.l += +e.l || 0; S.periods.forEach((_, i) => r.p[i] += lodVal(e, i)); });
   return rows.filter(r => r.c || r.i >= 0);
 }
+/* «محطة» و«33/11 كف» تتكرر في كل صف فتُحذف من العرض، والاسم الكامل يظهر عند الوقوف عليه */
+const lodSt = n => { const x = String(n).replace(/^محطة\s+/, '').replace(/\s*33\s*\/\s*11\s*(كف|KV)?\s*$/i, '').trim(); return x || n; };
 function renderLod() {
   if (!lodMon) lodMon = lodNow();
   const has = !!LM[lodMon];
@@ -10638,15 +10669,15 @@ function renderLod() {
    <div class="note">عدّل الأحمال هنا لأي شهر ثم اعتمدها لتُستعمل في المجاميع والحسابات. صدّر ملف Excel (مقسّم حسب المحطة)، أدخل الأحمال يدوياً، ثم استورده: تُحفظ للشهر وتُعتمد في البرنامج وتُوزَّع المغذيات على المجاميع تلقائياً.</div></div>`;
   if (!has) { $('#p-lod').innerHTML = h + '<div class="note">لا توجد أحمال محفوظة لهذا الشهر. اضغط «أخذ الأحمال الحالية لهذا الشهر» لإنشائها ثم عدّلها.</div>'; return; }
   const P = S.periods;
-  h += `<h4>مجموع كل محطة</h4><table class="gen"><thead><tr><th>المحطة</th><th>المغذيات</th><th>أعلى حمل</th>${P.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody id="ld-st"></tbody></table>
+  h += `<h4>مجموع كل محطة</h4><table class="gen lt a" style="--np:${P.length}"><thead><tr><th class="fx">المحطة</th><th title="عدد المغذيات">العدد</th><th title="أعلى حمل MW">الأعلى</th>${P.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody id="ld-st"></tbody></table>
   <h4>أحمال المغذيات</h4><div class="fbox" style="margin:4px 0"><div class="row"><input id="ld-q" class="keep" placeholder="ابحث باسم المغذي أو المحطة…" style="flex:1"></div></div>
-  <table class="gen" id="ld-t"><thead><tr><th>#</th><th>المحطة</th><th>المغذي</th><th>أعلى حمل</th>${P.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody>`;
+  <table class="gen lt b" id="ld-t" style="--np:${P.length}"><thead><tr><th>#</th><th>المحطة</th><th class="fx">المغذي</th><th title="أعلى حمل MW">الأعلى</th>${P.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody>`;
   const R = lodRows(lodMon), pos = stPos(R.map(x => x.st)); let ls = null, n = 0;
   R.slice().sort((x, y) => pos.get(x.st) - pos.get(y.st)).forEach(({ f, i, e, st }) => {
     const sc = SCOL[stIx(st)];
     if (st !== ls) { ls = st; h += `<tr class="ldh"><td colspan="${4 + P.length}" style="background:#${sc || 'ddd'};font-weight:700;text-align:right;padding:4px 10px">${esc(st)}</td></tr>`; }
-    h += `<tr data-fi="${i}"${i < 0 ? ' title="ليس في الشبكة الحالية، فحمله للقراءة فقط"' : ''}><td>${++n}</td><td style="background:#${sc || 'fff'}">${esc(st)}</td><td style="background:#${f.oc || 'fff'}">${esc(f.n)}</td>` +
-      (i < 0 ? `<td>${r2n(+e.l || 0)}</td>` + P.map((_, k) => `<td>${r2n(lodVal(e, k))}</td>`).join('') + '</tr>' : `<td><input data-ld1="${i}:l" value="${e.l}" inputmode="decimal"></td>` + P.map((_, k) => `<td><input data-ld1="${i}:${k}" value="${e.p[k] === '' ? '' : e.p[k]}" placeholder="${r2n(lodVal({ l: e.l, p: [] }, k))}" inputmode="decimal"></td>`).join('') + '</tr>');
+    h += `<tr data-fi="${i}"${i < 0 ? ' title="ليس في الشبكة الحالية، فحمله للقراءة فقط"' : ''}><td>${++n}</td><td class="nm" style="background:#${sc || 'fff'}" title="${esc(st)}">${esc(lodSt(st))}</td><td class="nm fx" style="background:#${f.oc || 'fff'}" title="${esc(f.n)}">${esc(f.n)}</td>` +
+      (i < 0 ? `<td class="pk">${r2n(+e.l || 0)}</td>` + P.map((_, k) => `<td>${r2n(lodVal(e, k))}</td>`).join('') + '</tr>' : `<td class="pk"><input data-ld1="${i}:l" value="${e.l}" inputmode="decimal"></td>` + P.map((_, k) => `<td><input data-ld1="${i}:${k}" value="${e.p[k] === '' ? '' : e.p[k]}" placeholder="${r2n(lodVal({ l: e.l, p: [] }, k))}" inputmode="decimal"></td>`).join('') + '</tr>');
   });
   $('#p-lod').innerHTML = h + '</tbody></table>';
   lodPaintTotals();
@@ -10654,8 +10685,8 @@ function renderLod() {
 function lodPaintTotals() {
   const tb = $('#ld-st'); if (!tb) return;
   const rows = lodTotals(lodMon); let tc = 0, tl = 0; const tp = S.periods.map(() => 0);
-  tb.innerHTML = rows.map(r => { tc += r.c; tl += r.l; r.p.forEach((v, i) => tp[i] += v); return `<tr><td style="background:#${SCOL[r.i] || 'fff'}">${esc(r.n)}</td><td>${r.c}</td><td>${r2n(r.l)}</td>${r.p.map(v => `<td>${r2n(v)}</td>`).join('')}</tr>`; }).join('') +
-    `<tr style="background:#ddebf7"><td>المجموع</td><td>${tc}</td><td>${r2n(tl)}</td>${tp.map(v => `<td>${r2n(v)}</td>`).join('')}</tr>`;
+  tb.innerHTML = rows.map(r => { tc += r.c; tl += r.l; r.p.forEach((v, i) => tp[i] += v); return `<tr><td class="nm fx" style="background:#${SCOL[r.i] || 'fff'}" title="${esc(r.n)}">${esc(lodSt(r.n))}</td><td>${r.c}</td><td class="pk" title="${r2n(r.l)}">${r.l.toFixed(1)}</td>${r.p.map(v => `<td title="${r2n(v)}">${v.toFixed(1)}</td>`).join('')}</tr>`; }).join('') +
+    `<tr class="sum"><td class="nm fx">المجموع</td><td>${tc}</td><td title="${r2n(tl)}">${tl.toFixed(0)}</td>${tp.map(v => `<td title="${r2n(v)}">${v.toFixed(0)}</td>`).join('')}</tr>`;
 }
 function lodApplyLive(mon) {
   const m = LM[mon]; if (!m) return 0; let n = 0;
