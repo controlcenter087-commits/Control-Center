@@ -1,5 +1,6 @@
-/* التحديث من الإنترنت.
+/* التحديث من الإنترنت ومن الشبكة المحلية.
    يُنزَّل الإصدار الجديد إلى مجلد بيانات البرنامج، ولا يُمس الملف المثبّت. يعمل به البرنامج عند الفتح التالي.
+   والحاسبة التي تعمل بإصدار أحدث تعطيه مباشرة للحاسبات المربوطة بها على الشبكة المحلية، ولو كان الإنترنت مقطوعاً.
    لا يُقبل ملف إلا بتوقيع مفتاح التحديث وبصمته الصحيحة، فلا أثر لمن يغيّر الملف في الطريق أو في مكان النشر.
    إن لم تظهر شاشة الدخول مرتين متتاليتين بعد التحديث يعود البرنامج وحده إلى الإصدار الذي قبله. */
 const { app, ipcMain } = require('electron');
@@ -75,29 +76,57 @@ function info() {
 }
 
 /* التنزيل */
-const St = { v: OWN, ready: '', n: '', at: 0, err: '', last: '' }; let busy = null, tell = () => { };
+const St = { v: OWN, ready: '', n: '', at: 0, err: '', last: '', lan: 0 }; let busy = null, tell = () => { };
 async function get(f, ms) {
   const { net } = require('electron'); let last;
   for (const u of SRC) { try { const [url, headers] = u(f), r = await net.fetch(url, { headers, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error('http ' + r.status); return Buffer.from(await r.arrayBuffer()); } catch (e) { last = e; } }
   throw last;
+}
+/* إصدار أحدث من هذا المعروض، موجود على القرص وصالح للفتح التالي */
+const ahead = (v, s) => { const c = s.cur; return !!c && cmp(c.v, v) > 0 && signed(c) && fits(c) && !(s.bad || []).includes(c.v) && may(c.v) && whole(c); };
+const ready = (m, lan) => { St.ready = m.v; St.n = String(m.n || ''); St.lan = lan ? 1 : 0; tell(); };
+/* يفحص الملف ويحفظه للفتح التالي، من أي طريق وصل */
+async function take(m, load, lan) {
+  const s = read();
+  if (!(s.cur && s.cur.v === m.v && s.cur.sha === m.sha && whole(m))) {
+    const b = zlib.gunzipSync(await load(), { maxOutputLength: 64 << 20 }); if (b.length !== m.size || sha(b) !== m.sha) { St.err = 'file'; return; }
+    const f = path.join(DIR, m.file); fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(f + '.tmp', b); fs.renameSync(f + '.tmp', f); if (!whole(m)) { St.err = 'disk'; return; }
+    const z = read(); z.prev = RUNS && z.run && z.run.v === OWN ? (z.cur && z.cur.v === OWN ? z.cur : z.prev) : null; z.cur = { v: m.v, el: m.el, size: m.size, sha: m.sha, file: m.file, n: m.n, sig: m.sig }; if (!may(m.v)) return; write(z);
+  }
+  ready(m, lan);
 }
 function check() {
   return busy = busy || (async () => {
     try {
       const m = JSON.parse((await get('latest.json', 15000)).toString('utf8')), s = read(); St.at = Date.now(); St.err = '';
       if (!signed(m)) { St.err = 'sign'; return St; } St.last = m.v;
-      if (!fits(m) || cmp(m.v, OWN) <= 0 || (s.bad || []).includes(m.v)) return St; if (!may(m.v)) { St.ready = ''; return St; }
-      if (!(s.cur && s.cur.v === m.v && s.cur.sha === m.sha && whole(m))) {
-        const b = zlib.gunzipSync(await get(m.file + '.gz', 180000), { maxOutputLength: 64 << 20 }); if (b.length !== m.size || sha(b) !== m.sha) { St.err = 'file'; return St; }
-        const f = path.join(DIR, m.file); fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(f + '.tmp', b); fs.renameSync(f + '.tmp', f); if (!whole(m)) { St.err = 'disk'; return St; }
-        const z = read(); z.prev = RUNS && z.run && z.run.v === OWN ? (z.cur && z.cur.v === OWN ? z.cur : z.prev) : null; z.cur = { v: m.v, el: m.el, size: m.size, sha: m.sha, file: m.file, n: m.n, sig: m.sig }; if (!may(m.v)) return St; write(z);
-      }
-      St.ready = m.v; St.n = String(m.n || ''); tell();
+      if (!fits(m) || cmp(m.v, OWN) <= 0 || (s.bad || []).includes(m.v)) return St; if (!may(m.v)) { if (!(St.ready && may(St.ready))) St.ready = ''; return St; }
+      if (ahead(m.v, s)) { if (St.ready !== s.cur.v) ready(s.cur); return St; }   // وصل من الشبكة المحلية أحدث مما على الإنترنت
+      await take(m, () => get(m.file + '.gz', 180000), St.lan && St.ready === m.v);
     } catch (e) { St.err = 'net'; }
     return St;
   })().finally(() => { busy = null; });
 }
-function register(send) {
+/* الشبكة المحلية: كل حاسبة تعلن الإصدار الذي تعمل به، ومن كان أقدم يطلب ملفه منها.
+   لا يُعطى إلا إصدار فُتح هنا بنجاح. وhold في state.json يوقف نقل إصدار وُضع للتجربة على حاسبة واحدة، إلى أن يُنشر على الإنترنت */
+let lan = null, want = null;
+function mine() {
+  if (!RUNS) return null; const s = read(), m = [s.cur, s.prev].find(x => x && x.v === OWN);
+  if (!m || !signed(m) || !s.run || s.run.v !== OWN || s.run.n || (s.bad || []).includes(OWN) || s.hold === OWN && !(St.last && cmp(St.last, OWN) >= 0)) return null; return m;
+}
+const offer = d => { const m = mine(); if (m) lan.post(d, { t: 'v', m }); };
+async function hear(d, o) {
+  if (o.t === 'v') {
+    const m = o.m, s = read(); if (!signed(m) || !fits(m) || cmp(m.v, OWN) <= 0 || (s.bad || []).includes(m.v) || !may(m.v) || s.cur && s.cur.v === m.v && whole(s.cur) || ahead(m.v, s)) return;
+    if (want && want.d !== d && Date.now() - want.at < 60000) return; want = { d, m, at: Date.now() }; lan.post(d, { t: 'get', v: m.v });
+  } else if (o.t === 'get') { const m = mine(); if (m && m.v === o.v && whole(m)) lan.post(d, { t: 'file', v: m.v, b: zlib.gzipSync(fs.readFileSync(path.join(DIR, m.file))).toString('base64') }); }
+  else if (o.t === 'file' && want && want.d === d && want.m.v === o.v) {
+    const m = want.m; want = null; while (busy) await busy; if (!may(m.v) || ahead(m.v, read())) return;
+    busy = take(m, async () => Buffer.from(String(o.b), 'base64'), true).catch(() => { St.err = 'file'; }).finally(() => { busy = null; }); await busy;
+  }
+}
+function register(send, link) {
+  if (link) { lan = link; link.up = offer; link.hear = (d, o) => { hear(d, o).catch(e => console.error('lan upd', e)); }; setInterval(() => link.each().forEach(offer), 120000); }
   tell = () => send('upd:ready', { ...St });
   ipcMain.on('upd:up', healthy); ipcMain.on('upd:get', e => { e.returnValue = { ...St }; }); ipcMain.handle('upd:check', async () => ({ ...await check() }));
   ipcMain.handle('upd:gate', async (e, g) => { gateSet(g); if (busy) await busy; return { ...await check() }; });

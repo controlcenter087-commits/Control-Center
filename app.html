@@ -5563,7 +5563,7 @@ function updBtn() {
 }
 const updUp = () => { try { if (!inFrame && window.nativeFS && nativeFS.upd) nativeFS.upd.up(); } catch (e) { } };
 const updGet = () => { try { return !inFrame && window.nativeFS && nativeFS.upd ? nativeFS.upd.get() : null; } catch (e) { return null; } };
-function updBar() { const e = document.getElementById('upd-bar'); if (!e) return; const u = updGet(); e.style.display = u && u.ready ? '' : 'none'; if (u && u.ready) e.innerHTML = `<span class="cnd"></span><b>وصل التحديث ${esc(u.ready)}</b><span>${esc(u.n || '')}</span><button type="button" class="btn" id="upd-go">تشغيل التحديث الآن</button><small>أو يعمل وحده عند فتح البرنامج في المرة القادمة</small>`; }
+function updBar() { const e = document.getElementById('upd-bar'); if (!e) return; const u = updGet(); e.style.display = u && u.ready ? '' : 'none'; if (u && u.ready) e.innerHTML = `<span class="cnd"></span><b>وصل التحديث ${esc(u.ready)}${u.lan ? ' من الشبكة المحلية' : ''}</b><span>${esc(u.n || '')}</span><button type="button" class="btn" id="upd-go">تشغيل التحديث الآن</button><small>أو يعمل وحده عند فتح البرنامج في المرة القادمة</small>`; }
 document.addEventListener('click', e => { if (e.target.id === 'upd-go') { e.target.disabled = true; appReopen(); } });
 if (window.parent === window && window.nativeFS && nativeFS.upd) nativeFS.upd.on(() => { updBar(); updBtn(); if (typeof toast === 'function' && CU) toast('وصل تحديث جديد للبرنامج'); });
 $('#b-wclose').onclick = () => { window.flushSave && window.flushSave(); if (inFrame) { parent.postMessage({ tabClose: 1 }, '*'); return; } window.close(); setTimeout(() => toast('أغلق النافذة يدوياً'), 400); };

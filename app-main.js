@@ -67,7 +67,7 @@ function createWindow() {
   win.on('closed', () => { win = null; live.end(); closeOthers(); });   // إغلاق النافذة الرئيسية ينهي البرنامج، فلا تبقى نافذة بصلاحية من أغلقها
 }
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-app.whenReady().then(() => { if (!primary || !dataReady()) return; gdrive.register(); secure.register(isMain); lan.register(isMain, (c, a, b) => { if (win && !win.isDestroyed()) win.webContents.send(c, a, b); }, secure.sealed); live.register(isMain, () => win, secure.sealed); update.register((c, d) => { if (win && !win.isDestroyed()) win.webContents.send(c, d); }); createWindow(); });
+app.whenReady().then(() => { if (!primary || !dataReady()) return; gdrive.register(); secure.register(isMain); lan.register(isMain, (c, a, b) => { if (win && !win.isDestroyed()) win.webContents.send(c, a, b); }, secure.sealed); live.register(isMain, () => win, secure.sealed); update.register((c, d) => { if (win && !win.isDestroyed()) win.webContents.send(c, d); }, lan.link); createWindow(); });
 app.on('window-all-closed', () => { live.end(); lan.stop(); app.quit(); });
 
 /* نسخ الملفات إلى مجلد يختاره المستخدم (مثلاً مجلد Google Drive المزامن) */
