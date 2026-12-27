@@ -9039,7 +9039,7 @@ function lvNow() {
   S.feeders.forEach((f, i) => {
     const v = L.o.get(f.uid), p = pool.get(f.uid), pk = +f.load || 0; let r;
     if (v) { const bad = on[i] ? v.mw < .05 : v.mw > Math.max(.15, pk * .05); r = { t: 'm', mw: v.mw, a: v.i, ph: v.ph, bad: bad && !lvFresh(i), k: f.uid }; }
-    else r = p ? { t: 't', mw: on[i] ? pk * p.q : 0, nm: p.nm, k: p.k } : { t: 'n', mw: 0 };
+    else r = p ? { t: 't', mw: on[i] ? pk * p.q : 0, nm: p.nm, k: p.k, ...(on[i] && p.mw < .05 ? { z: 1 } : on[i] && p.q > 1.15 ? { hi: 1 } : {}) } : { t: 'n', mw: 0 };
     r.on = on[i]; r.p = pk ? Math.round(r.mw / pk * 100) : null; R.set(f.uid, r);
   });
   const G = Array.from({ length: NG + 1 }, () => ({ n: 0, on: 0, mw: 0, pk: 0, no: 0, bad: 0, est: 0 }));
@@ -9066,7 +9066,7 @@ function renderLvb() {
 function lvbBody() { const b = $('#lvb-b'); if (!b) return; b.className = 'mn v' + lvbV; b.innerHTML = LVB_B[lvbV]; $('#lvb-v').innerHTML = LVV.map((n, i) => `<button data-lvb="v${i}" aria-pressed="${i === lvbV}">${n}</button>`).join(''); }
 const lvbSet = (id, h) => { const b = $(id); if (b && b._h !== h) { b._h = h; b.innerHTML = h; } };
 const lvbVal = (r, d) => r.bad ? '⚠ ' + r.mw.toFixed(2) : r.t === 'n' ? r.on ? 'بلا قراءة' : '—' : !r.on ? '0' : (r.t === 'm' ? '● ' : '≈ ') + r.mw.toFixed(d ?? 2);
-const lvbRow = (f, r, g) => `<button class="r${r.bad ? ' x' : ''}${r.on ? '' : ' o'}" data-lvb="f" data-u="${f.uid}" title="فتح في شجرة التغذية"><u class="${r.on ? 'on' : ''}"></u><span>${esc(f.n)}<small>${esc(lvSN(S.stations[f.s]))}${g ? ' · مج ' + (f.g || '—') : ''}</small></span><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.bad ? LX.bad : lxC(r.p, r.on)}"></i></i><em class="${r.t}">${lvbVal(r)}</em>${r.bad ? `<small class="w">${r.on ? 'السجل ON، والجهاز بلا حمل' : 'السجل OFF، وفي الجهاز حمل'}</small>` : r.ph ? '<small class="w">مقياس ناقص</small>' : ''}</button>`;
+const lvbRow = (f, r, g) => `<button class="r${r.bad ? ' x' : ''}${r.on ? '' : ' o'}" data-lvb="f" data-u="${f.uid}" title="فتح في شجرة التغذية"><u class="${r.on ? 'on' : ''}"></u><span>${esc(f.n)}<small>${esc(lvSN(S.stations[f.s]))}${g ? ' · مج ' + (f.g || '—') : ''}</small></span><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.bad ? LX.bad : lxC(r.p, r.on)}"></i></i><em class="${r.t}">${lvbVal(r)}</em>${r.bad ? `<small class="w">${r.on ? 'السجل ON، والجهاز بلا حمل' : 'السجل OFF، وفي الجهاز حمل'}</small>` : r.z ? '<small class="w">مصدره بلا حمل الآن</small>' : r.hi ? '<small class="w">فوق الذروة، راجع السجل</small>' : r.ph ? '<small class="w">مقياس ناقص</small>' : ''}</button>`;
 const lvbRing = (v, p, on, r, w, t, s) => `<svg viewBox="0 0 ${r * 2 + w} ${r * 2 + w}" style="width:${s || r * 2 + w}px" aria-hidden="true">${lxR(r + w / 2, r + w / 2, r, p, lxC(p, on), w)}${v}</svg>`;
 function lvbPaint() {
   if (!$('#lvb') || !lvSee()) return; const N = lvNow(); lvbSet('#lvb-at', N ? `<i></i>قراءة حية · <bdi>${lvT(N.at)}</bdi>` : 'لا قراءة الآن'); $('#lvb').classList.toggle('nr', !N);
@@ -9164,7 +9164,8 @@ function lvcPaint(all) {
     const c = tr.querySelector('.lvq'), f = S.feeders[+tr.dataset.r]; if (!c || !f) continue; const r = N && N.R.get(f.uid); let h = '<b class="z">—</b>', k = '';
     if (r && r.bad) { k = 'x'; h = `<b>⚠ ${r.mw.toFixed(2)}</b><small>${r.on ? 'ON بلا حمل' : 'OFF وفيه حمل'}</small>`; }
     else if (r && !r.on) h = `<b class="z">${r.t === 'n' ? '—' : '0'}</b>`;
-    else if (r && r.t !== 'n') h = `<b class="${r.t}">${r.t === 'm' ? r.mw.toFixed(2) : '≈ ' + r.mw.toFixed(1)}</b><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.t === 'm' ? lvCol(r.p) : '#94a3b8'}"></i></i><small>${r.ph ? 'مقياس ناقص' : r.t === 'm' ? r.a == null ? '' : `<bdi dir="ltr">${r.a.toFixed(0)} A</bdi>` : `<span title="تقدير من قراءة ${esc(r.nm)}">${/^م\d/.test(r.nm) ? 'من ' + r.nm : 'من الخط'}</span>`}</small>`;
+    else if (r && r.z) h = `<b>⚠ 0</b><small title="قراءة ${esc(r.nm)} صفر الآن">${/^م\d/.test(r.nm) ? 'المحولة' : 'الخط'} بلا حمل</small>`;
+    else if (r && r.t !== 'n') h = `<b class="${r.t}">${r.t === 'm' ? r.mw.toFixed(2) : '≈ ' + r.mw.toFixed(1)}</b><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.t === 'm' ? lvCol(r.p) : '#94a3b8'}"></i></i><small>${r.ph ? 'مقياس ناقص' : r.t === 'm' ? r.a == null ? '' : `<bdi dir="ltr">${r.a.toFixed(0)} A</bdi>` : `<span title="تقدير من قراءة ${esc(r.nm)}${r.hi ? '. أعلى من ذروة المغذي: راجع هل توجد مغذيات أخرى تعمل على المحولة نفسها ولم تُسجل ON' : ''}">${/^م\d/.test(r.nm) ? 'من ' + r.nm : 'من الخط'}${r.hi ? '<br>⚠ فوق الذروة' : ''}</span>`}</small>`;
     else if (r) h = '<b class="z">—</b><small>بلا قراءة</small>';
     if (c._h !== h) { c._h = h; c.innerHTML = h; } if (c._k !== k) { c._k = k; c.className = 'lvq' + (k ? ' ' + k : ''); }
     if (!tr.classList.contains('hid') && gTab !== 'all') V.push(f);
