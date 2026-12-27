@@ -1,9 +1,9 @@
 {
- "v": "1.7.11",
+ "v": "1.7.30",
  "el": "45",
- "size": 2450092,
- "sha": "61c924c76c775694e7582e3dad231cba07393b5c0bcb0b14bf838a603c5b8f3c",
- "file": "app-1.7.11.asar",
- "n": "توزيع تلقائي حسب الذروة وسعة المحولات، والتداخلات متتالية",
- "sig": "UK5Y3Us2DGty5p+R1Td5Jo99TcVebXQActtHtu12O+OBvqMjhrh4KXc6mWYvHatF5PxfEfsfVrqgfwCZ2JddDg=="
+ "size": 2663070,
+ "sha": "b0842ebe06e6cf4a4a68f00c755de564965afb9ddbe68ed213d87c19ad1ad89a",
+ "file": "app-1.7.30.asar",
+ "n": "تصاميم جديدة لشجرة التغذية، وعمود المحولة في بطاقة الطوارئ. القراءات الحية والخريطة الإدارية لحساب الأدمن فقط.",
+ "sig": "2iyPMAqPlonZMSSIMq/8ZmfnzLTZf5pZF9kmuNRIRDuXsUE5yDTYY7QsUsa8RN62KIaM03/egakWJQ7UU75eDQ=="
 }
