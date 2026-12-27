@@ -1,9 +1,9 @@
 {
- "v": "1.7.41",
+ "v": "1.7.42",
  "el": "45",
- "size": 2723303,
- "sha": "180a51544e81476653125c1b6bd9a89db9ce5370fb50e0a6a7e247e65c497b08",
- "file": "app-1.7.41.asar",
- "n": "كبيسة: أسماء المغذيات على العدادات، وتدخل القراءات في السجل والشجرة والحمل الكلي",
- "sig": "yG/xnMU8jxCeSVUZFc04libHvys51R+26sz6p9cfv5aF8PfGFnY5f7qzOp9VP7TPFN4qlGXhCzTo2hRHB/79AQ=="
+ "size": 2726721,
+ "sha": "f2fbaca0a05cdbffab37518368e63b5b60145ac0a8709cfdb85c0ad94249e243",
+ "file": "app-1.7.42.asar",
+ "n": "التحديث ينتقل مباشرة بين الحاسبات المربوطة على الشبكة المحلية، ولو كان الإنترنت مقطوعاً",
+ "sig": "oWhcIX/7S9ceoD2+Efn7tBrCWS/w5EDWpsRUx0PcD63k9wvYbzdbyEwTTq5DdmNqsfr7s6/Hy0/OVhbUZg81Cw=="
 }
