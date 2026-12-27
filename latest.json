@@ -1,9 +1,9 @@
 {
- "v": "1.7.34",
+ "v": "1.7.35",
  "el": "45",
- "size": 2692085,
- "sha": "bd81776db984c480712f148aae2d930b6b7b41816f8a1d57dc25293e736e2cf0",
- "file": "app-1.7.34.asar",
- "n": "الحمل الكلي من محولات المصدر كما في صفحة أحمال المحولات",
- "sig": "pPZL3jui3hN8FNkMZJYSQf/vr9noR4wzOyoB+TorWyehYdsWTpfIIUDM5KZNkgYJq+W6o/8jhxUj8jp/jAb/Bg=="
+ "size": 2692576,
+ "sha": "e9655d673e0c9fdb4211e27b368482c3b30e8d49af6499d28e5b684c74bb002a",
+ "file": "app-1.7.35.asar",
+ "n": "الحمل الكلي جمع مباشر من RTU بلا أي معالجة",
+ "sig": "BkdeKuvcrvo8VkE2kc5fX0zJalRffa+/1G/zdKme1X+XLQXVrVvIKzfcBAjj31FKw6zGUqyiottQu15d/rNuBw=="
 }
