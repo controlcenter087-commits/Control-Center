@@ -2504,18 +2504,44 @@ html body #lt tr.mnt td.s3{background-color:#e0242c!important;background-image:n
 :is(#p-lod,#p-grp) table.gen td:not(:has(input,select)){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#p-lod,#p-grp) table.gen input,:is(#p-lod,#p-grp) table.gen select{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;padding:2px 3px!important;font-size:inherit!important;text-align:center;height:25px}
 /* أعمدة جدول مجموع المحطات */
-#p-lod table.gen:not(#ld-t) th:nth-child(1){width:23%}#p-lod table.gen:not(#ld-t) th:nth-child(2){width:8%}
 /* أعمدة جدول مغذيات الأحمال */
-#ld-t th:nth-child(1){width:3.5%}#ld-t th:nth-child(2){width:18%}#ld-t th:nth-child(3){width:13%}
 #ld-t tr.ldh td{height:26px;padding:2px 10px!important}
 /* المجموعات */
-#p-grp table.gen th:nth-child(1){width:3.5%}#p-grp table.gen th:nth-child(2){width:12%}#p-grp table.gen th:nth-child(3){width:14%}#p-grp table.gen th:nth-child(4){width:12%}
 #p-grp .gcards{grid-template-columns:repeat(auto-fit,minmax(7.4em,1fr))!important;gap:5px!important;margin:4px 0 6px!important}
 #p-grp .gcard .gt{padding:1px!important;font-size:12px}
 #p-grp .gcard .gl{font-size:1.35em!important;padding:0!important}
 #p-grp .gcard .gs{font-size:.74em!important;padding:0 2px 2px!important;line-height:1.25}
 #p-grp .gcard .gp{font-size:.68em!important;grid-template-columns:repeat(2,1fr)!important}#p-grp .gcard .gp div{font-size:1em!important;white-space:nowrap;overflow:hidden}
 #p-grp .gcard .dl{top:20px!important;font-size:11px;padding:0 4px!important}
+/* أرقام الجداول كاملة: عرض ثابت لعمود الفترة، وتمرير أفقي عند ضيق الشاشة، والأسماء ثابتة على اليمين */
+:is(#p-lod,#p-grp) table.lt{--c:3.25em;overflow:clip!important;font-variant-numeric:tabular-nums;border-collapse:separate!important;border-spacing:0}
+:is(#p-lod,#p-grp) table.lt :is(th,td){word-break:normal!important;overflow-wrap:normal!important}
+:is(#p-lod,#p-grp) table.lt th{white-space:nowrap!important;padding:6px 0!important;font-size:.92em}
+:is(#p-lod,#p-grp) table.lt td{padding:2px 1px!important;height:31px}
+:is(#p-lod,#p-grp) table.lt td.nm{padding:2px 5px!important;text-align:right;white-space:normal!important;overflow:visible!important;font-size:.94em;line-height:1.15}
+:is(#p-lod,#p-grp) table.lt td.pk,:is(#p-lod,#p-grp) table.lt td.pk input{font-weight:800!important}
+:is(#p-lod,#p-grp) table.lt tbody td:not(.nm):not(.pk):not([style]):not(:has(input,select)){font-weight:600}
+:is(#p-lod,#p-grp) table.lt input{padding:0!important;height:27px;letter-spacing:0;font-weight:600;border-radius:5px!important}
+:is(#p-lod,#p-grp) table.lt input::placeholder{color:#334155;opacity:1;font-weight:600}
+body.dark :is(#p-lod,#p-grp) table.lt input::placeholder{color:#C3D3E6}
+:is(#p-lod,#p-grp) table.lt input:focus{outline:2px solid #1f7ac4;outline-offset:-1px}
+#p-lod table.lt.a th:nth-child(1){width:15.22em}#p-lod table.lt.a th:nth-child(2){width:3.70em}#p-lod table.lt.a th:nth-child(3){width:4.24em}
+#p-lod table.lt.b th:nth-child(1){width:2.50em}#p-lod table.lt.b th:nth-child(2){width:10.2em}#p-lod table.lt.b th:nth-child(3){width:8.9em}#p-lod table.lt.b th:nth-child(4){width:3.91em}
+#p-grp table.lt.a th:nth-child(1){width:7.61em}#p-grp table.lt.a th:nth-child(2){width:4.35em}#p-grp table.lt.a th:nth-child(3){width:5.00em}
+#p-grp table.lt.b th:nth-child(1){width:2.50em}#p-grp table.lt.b th:nth-child(2){width:4.13em}#p-grp table.lt.b th:nth-child(3){width:10.2em}#p-grp table.lt.b th:nth-child(4){width:8.8em}#p-grp table.lt.b th:nth-child(5){width:3.91em}
+:is(#p-lod,#p-grp) table.lt.a{--l:21.6em;--ln:21.6}:is(#p-lod,#p-grp) table.lt.b{--l:27.2em;--ln:27.2}
+@media print{:is(#p-lod,#p-grp) table.lt{font-size:min(13px,calc(1040px/(var(--ln) + var(--np)*3.25)))!important}:is(#p-lod,#p-grp) table.lt td{height:auto!important}:is(#p-lod,#p-grp) table.lt input{height:auto!important}}
+:is(#p-lod,#p-grp) table.lt input:not(:placeholder-shown){font-weight:800}
+@media screen{
+:is(#p-lod,#p-grp){padding-bottom:56px!important}
+:is(#p-lod,#p-grp) table.lt{font-size:clamp(12.5px,calc((100vw - 44px)/(var(--ln) + var(--np)*3.25)),15.5px)!important}
+:is(#p-lod,#p-grp){overflow-x:auto!important}
+:is(#p-lod,#p-grp) table.lt{max-width:none!important;min-width:calc(var(--l) + var(--np)*var(--c))!important}
+:is(#p-lod,#p-grp) table.lt .fx{position:sticky;right:-10px;z-index:2}:is(#p-lod,#p-grp) table.lt th.fx{z-index:4}
+}
+#p-lod table.lt tr.sum td{background:#0C447C!important;color:#fff!important;font-weight:800!important}
+#p-grp .gcard .dl{position:static!important;display:block;width:max-content;margin:0 auto 2px;border-radius:6px}
+#p-grp .gcard .gs{font-size:12px!important}#p-grp .gcard .gp{font-size:12px!important;grid-template-columns:1fr!important}#p-grp .gcard .gp div{padding:1px 0;font-variant-numeric:tabular-nums}
 /* مجاميع المحطة */
 #p-stg .tools{flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 10px!important;padding:6px 10px!important}
 #p-stg .tools>*{width:auto!important;min-width:0}
@@ -2623,7 +2649,7 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #geo-t{position:absolute;pointer-events:none;display:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}#geo.em{display:grid;place-items:center}#geo.em .gc{padding:26px 30px;max-width:440px}#geo .pr{border:0;border-radius:10px;padding:10px 20px;background:var(--ac);color:var(--on);font-weight:700}
 @media(max-width:900px){#geo-p{width:250px;max-height:55%}#geo-o{display:none!important}#geo-a{left:60px;right:14px;transform:none;max-width:none}}
 .lvc{border:1px solid #8884;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.9}.lvk label{display:block;padding:6px 0}.lvs{margin:4px 22px;line-height:1.8}.lvg{color:#1b7a3d}.lvx{color:#c0392b}.lvw{overflow:auto;margin-top:8px}.lvt{border-collapse:collapse;width:100%}.lvt :is(th,td){border:1px solid #8884;padding:4px 8px;text-align:center}.lvt select{width:100%;min-width:300px}.lvf{font-size:.88em;opacity:.8;margin-top:3px}#lv-h{max-width:220px}#p-liv .srow{justify-content:flex-start;gap:12px}.lvt .m{font-weight:700}.lvt tr.old td{opacity:.55}.lvt tr.bad .z{color:#c0392b;font-weight:700}
-#gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
+.cpo{display:inline-block;margin:0 5px;padding:0 7px;border-radius:7px;background:#0001;white-space:nowrap}#gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
 .acpv{font-family:Consolas,monospace;font-size:1.25em;font-weight:700;letter-spacing:.06em;padding:9px 12px;border:1px solid #9bb0c6;border-radius:8px;background:#f3f7fb;color:#0f2b46;user-select:all;text-align:center}
 </style>
@@ -4023,7 +4049,7 @@ let gBasis = -1, prevG = null;
 const gF = { q: '', s: '', g: '' };
 function applyGrpFilter() {
   const q = gF.q.trim().toLowerCase(); let n = 0, tot = 0;
-  document.querySelectorAll('#p-grp tbody tr').forEach((tr, k) => {
+  document.querySelectorAll('#g-t tbody tr').forEach((tr, k) => {
     const f = S.feeders[k]; if (!f) return; tot++;
     const ok = (!q || (f.n + ' ' + S.stations[f.s].name).toLowerCase().includes(q)) && (gF.s === '' || f.s === +gF.s) && (gF.g === '' || f.g === +gF.g);
     tr.classList.toggle('hid', !ok); if (ok) n++;
@@ -4038,17 +4064,17 @@ function renderGrp() {
   let h = `<h3>المجاميع</h3>
   <div class="note">الأرقام تتحدث مباشرة عند نقل أي مغذٍ من مجموعة إلى أخرى أو تعديل حمله. المجموعات الـ${NG} ثابتة.
    <button class="btn" data-act="autod">⚖ توزيع تلقائي</button> <button class="btn" data-act="autoundo" id="autoundo"${autoBak ? '' : ' style="display:none"'}>↶ تراجع عن التوزيع</button>  <select id="g-basis"><option value="-1">الذروة</option>${S.periods.map((p, i) => `<option value="${i}">فترة ${esc(p[0])}</option>`).join('')}</select></div>
-  <div id="gavg" class="note"></div><div class="gcards" id="gcards"></div>
+  <div id="gavg" class="note"></div><div class="gcards" id="gcards"></div><div id="gper"></div>
   <div class="fbox" style="margin:8px 0"><div class="row"><b>بحث:</b>
    <input id="g-q" placeholder="ابحث باسم المغذي أو المحطة…" style="flex:1;min-width:12em" value="${esc(gF.q)}">
    <select id="g-fs"><option value="">كل المحطات</option>${stOpts.replace(`value="${gF.s}"`, `value="${gF.s}" selected`)}</select>
    <select id="g-fg"><option value="">كل المجموعات</option>${gOpts.replace(`value="${gF.g}"`, `value="${gF.g}" selected`)}</select>
    <button class="btn" data-act="gclr">مسح</button><span id="g-cnt" class="note"></span></div></div>
-  <table class="gen"><thead><tr><th>#</th><th>المجموعة</th><th>المحطة</th><th>المغذي</th><th>الحمل (الذروة)</th>${S.periods.map(p => `<th>حمل ${esc(p[0])}</th>`).join('')}</tr></thead><tbody>`;
+  <table class="gen lt b" id="g-t" style="--np:${S.periods.length}"><thead><tr><th>#</th><th title="المجموعة">مج</th><th>المحطة</th><th class="fx">المغذي</th><th title="حمل الذروة MW">الذروة</th>${S.periods.map(p => `<th title="حمل ${esc(p[0])} MW">${esc(p[0])}</th>`).join('')}</tr></thead><tbody>`;
   S.feeders.forEach((f, i) => {
     h += `<tr><td>${i + 1}</td><td style="background:#${GCOL[f.g] || 'fff'}"><select data-fg="${i}">${f.g ? '' : '<option value="0" selected>— بلا مجموعة —</option>'}${gOpts.replace(`value="${f.g}"`, `value="${f.g}" selected`)}</select></td>` +
-      `<td style="background:#${SCOL[f.s] || 'fff'}">${esc(S.stations[f.s].name)}</td>` +
-      `<td style="background:#${f.oc || 'fff'}">${esc(f.n)}</td><td><input data-fl="${i}" value="${f.load}" inputmode="decimal"></td>` +
+      `<td class="nm" style="background:#${SCOL[f.s] || 'fff'}" title="${esc(S.stations[f.s].name)}">${esc(lodSt(S.stations[f.s].name))}</td>` +
+      `<td class="nm fx" style="background:#${f.oc || 'fff'}" title="${esc(f.n)}">${esc(f.n)}</td><td class="pk"><input data-fl="${i}" value="${f.load}" inputmode="decimal"></td>` +
       S.periods.map((p, k) => `<td><input data-fp="${i}:${k}" value="${f.pl && f.pl[k] !== '' && f.pl[k] != null ? f.pl[k] : ''}" inputmode="decimal"></td>`).join('') + '</tr>';
   });
   $('#p-grp').innerHTML = h + '</tbody></table>';
@@ -4060,80 +4086,125 @@ function renderGrp() {
 
 /* ---------- توزيع تلقائي للمجاميع ---------- */
 let autoBak = null;
-/* محولات محطات 33/11 العاملة وسعاتها. base حمل دائم لا يتبع أي مجموعة: الطوارئ والمغذيات المخفية من السجل */
-function gtTrs() {
-  const vis = new Map(S.feeders.map((f, i) => [f.uid, i])), hid = new Map((S.hidF || []).map(f => [f.uid, +f.load || 0])), T = [];
-  S.stations.forEach(s => (s.trs || []).forEach((t, j) => {
-    const cap = +t.cap || (+t.mva || 0) * .9; if (!(cap > 0) || njIs(t.off)) return;
-    const fd = [], x = { nm: s.name + (s.trs.length > 1 ? ' م' + (j + 1) : ''), cap, base: 0, fd };
-    new Set(t.fd || []).forEach(u => { if (vis.has(u)) fd.push(vis.get(u)); else x.base += hid.get(u) || 0; });
-    (S.emg || []).forEach(e => { if (njIs(e) && e.st === s.name && +e.tr === j + 1) x.base += num(e.load); });
-    if (fd.length) T.push(x);
+/* ---------- السعات: محولات 33/11، خطوط 33، محطات 132 ومحولاتها ---------- */
+/* us مغذيات السجل على العنصر. fx أحماله الدائمة خارج السجل: الطوارئ والمغذيات المخفية.
+   now: يحسب التغذية البديلة المسجلة الآن. بلا now يأخذ الربط الأصلي، وهو ما يُبنى عليه توزيع المجاميع */
+function capL(now) {
+  const vis = new Set(S.feeders.map(f => f.uid)), hid = new Map((S.hidF || []).map(f => [f.uid, f])), T = [], L = [];
+  const add = (k, nm, cap, us, fx) => { cap = +cap; if (cap > 0 && us.size) L.push({ k, nm, cap, us, fx }); };
+  S.stations.forEach((s, i) => (s.trs || []).forEach((t, j) => {
+    if (njIs(t.off)) return; const us = new Set(), fx = [];
+    (t.fd || []).forEach(u => { if (vis.has(u)) us.add(u); else if (hid.has(u)) fx.push(hid.get(u)); });
+    (S.emg || []).forEach(e => { if (njIs(e) && e.st === s.name && +e.tr === j + 1) fx.push({ load: num(e.load) }); });
+    T.push({ us, fx }); add('t33', s.name + (s.trs.length > 1 ? ' م' + (j + 1) : ''), cmCap(t), us, fx);
   }));
-  return T;
+  const fxOf = us => T.filter(t => [...t.us].some(u => us.has(u))).flatMap(t => t.fx), l3 = z => new Set([...((now ? l33CutSet(z) : l33Own(z)).set || [])].filter(u => vis.has(u)));
+  const Z = (S.l33 || []).map(z => ({ z, us: l3(z) }));
+  Z.forEach(({ z, us }) => add('l33', 'خط ' + l3key(z), z.cap, us, fxOf(us)));
+  (S.lines || []).forEach(l => {
+    (l.tid || l.trs || []).forEach((_, j) => {
+      if (njIs((l.tro || [])[j])) return; const us = new Set(((l.tf || [])[j] || []).filter(u => vis.has(u)));
+      Z.forEach(x => { if (x.z.from === l.name && +x.z.ftr === j + 1) x.us.forEach(u => us.add(u)); });
+      add('t132', l.name + ' م' + (j + 1), +(l.trw || [])[j] || (+(l.trc || [])[j] || 0) * .9, us, fxOf(us));
+    });
+    const us = new Set(lnFeeders(l)); add('s132', l.name, l.ld, us, fxOf(us));
+  });
+  return L;
 }
-/* كل اختيار من مجموعة إلى أربع مجاميع تعمل معاً ويتجاوز حملها على المحولة سعتها. g حمل المحولة في كل مجموعة. f(الزائد، العدد، المجاميع) */
+/* ما يتجاوز سعته الآن، أو بعد تشغيل المغذيات ids. الأحمال أحمال الفترة الحالية */
+function capOver(ids) {
+  const at = new Map(S.feeders.map((f, i) => [f.uid, i])), nw = ids && new Set(ids.map(i => S.feeders[i].uid));
+  return capL(1).map(x => {
+    let v = x.fx.reduce((a, f) => a + (fPL(f, S.period) || 0), 0), w = 0, n = 0;
+    x.us.forEach(u => { const i = at.get(u), on = A.st[i] && A.st[i].working; if (on) n++; else if (nw && nw.has(u)) w++; else return; v += fPL(S.feeders[i], S.period) || 0; });
+    return (nw ? w : n) && v > x.cap + .05 ? Object.assign(x, { v }) : null;
+  }).filter(Boolean);
+}
+const capTx = x => `${x.nm}: ${n1(x.v)} من ${+x.cap.toFixed(2)} MW`;
+/* شريط السجل، ورسالة عند أول تجاوز لكل عنصر */
+let capSeen = null;
+function capBar() {
+  if (WIN.mode === 'arc') return []; const L = capOver(), K = new Set(L.map(x => x.k + x.nm)), nw = capSeen ? L.filter(x => !capSeen.has(x.k + x.nm)) : [];
+  capSeen = K; if (nw.length) toast('⚠ اختناق: ' + nw.slice(0, 3).map(capTx).join('، ') + (nw.length > 3 ? ' و' + (nw.length - 3) + ' غيرها' : ''));
+  return L.length ? [`<span class="lnw">⚠ <b>اختناق</b> ${L.map(x => `<span class="cpo">${esc(x.nm)} <bdi dir="ltr">${n1(x.v)} / ${+x.cap.toFixed(2)} MW</bdi></span>`).join('')}</span>`] : [];
+}
+/* عناصر التوزيع بحمل الذروة. إن حمل عنصران المغذيات نفسها بقي الأقل سعة */
+function gtTrs() {
+  const at = new Map(S.feeders.map((f, i) => [f.uid, i])), M = new Map();
+  capL().forEach(x => { const k = [...x.us].sort((a, b) => a - b).join(), y = { nm: x.nm, cap: x.cap, big: x.k === 's132' || x.k === 't132', base: x.fx.reduce((a, f) => a + num(f.load), 0), fd: [...x.us].map(u => at.get(u)) }, o = M.get(k); if (!o || y.cap - y.base < o.cap - o.base) M.set(k, y); });
+  return [...M.values()];
+}
+/* كل اختيار من مجموعة إلى أربع مجاميع تعمل معاً ويتجاوز حملها سعة العنصر. g حمله في كل مجموعة. f(الزائد، العدد، المجاميع) */
 function gtScan(base, cap, g, f) {
   const c = cap - base + .005, L = []; let sum = 0; g.forEach((v, i) => { sum += v; if (v) L.push(i); }); if (sum <= c) return;
-  // المجاميع التي لا حمل لها على المحولة لا تغيّر شيئاً، فتُعدّ الاختيارات من المجاميع المؤثرة وحدها
-  const go = (k, v, m) => { for (let i = k; i < L.length; i++) { const w = v + g[L[i]], n = m.concat(L[i] + 1); if (w > c) f(w - c + .005, n.length, n); if (n.length < 4) go(i + 1, w, n); } };
-  go(0, 0, []);
+  // المجاميع التي لا حمل لها على العنصر لا تغيّر شيئاً، فتُعدّ الاختيارات من المجاميع المؤثرة وحدها
+  const m = [], go = (k, v) => { for (let i = k; i < L.length; i++) { const w = v + g[L[i]]; m.push(L[i] + 1); if (w > c) f(w - c + .005, m.length, m); if (m.length < 4) go(i + 1, w); m.pop(); } };
+  go(0, 0);
 }
-/* solo: محولات يتجاوز سعتها حمل مجموعة واحدة. bad: أقل المجاميع التي إن عملت معاً اختنقت محولة، مجموعتان أو ثلاث */
+/* مجاميع متتالية (وبعد الأخيرة تعود الأولى) من مجموعتين إلى أربع يتجاوز حملها السعة. f(الزائد، العدد، أول مجموعة) */
+function gtRuns(base, cap, g, f) { const c = cap - base + .005; for (let i = 0; i < NG; i++) { let v = g[i]; for (let n = 2; n < 5; n++) { v += g[(i + n - 1) % NG]; if (v > c) f(v - c + .005, n, i + 1); } } }
+const gtLoads = fd => { const g = Array(NG).fill(0); fd.forEach(i => { const f = S.feeders[i]; if (f.g >= 1 && f.g <= NG) g[f.g - 1] += +f.load || 0; }); return g; };
+/* solo: عنصر يتجاوز سعته حمل مجموعة واحدة. runs: أربع مجاميع متتالية تخنق عنصراً. bad: أقل المجاميع التي إن عملت معاً حصل اختناق، مجموعتان أو ثلاث */
 function gtCheck() {
-  const solo = [], M = new Map();
+  const solo = [], M = new Map(), runs = new Map(), put = (M, m, t) => { const k = m.join('+'); if (!M.has(k)) M.set(k, { g: m, t: [] }); M.get(k).t.push(t); };
   gtTrs().forEach(t => {
-    const g = Array(NG).fill(0); t.fd.forEach(i => { const f = S.feeders[i]; if (f.g >= 1 && f.g <= NG) g[f.g - 1] += +f.load || 0; });
-    const min = []; gtScan(t.base, t.cap, g, (o, n, m) => { if (n < 4) min.push([n, m, t.cap + o]); });
-    min.sort((a, b) => a[0] - b[0]).filter(([n, m], i, L) => !L.some(([k, q]) => k < n && q.every(x => m.includes(x)))).forEach(([n, m, mw]) => {
-      if (n === 1) solo.push({ nm: t.nm, cap: t.cap, g: m[0], mw }); else { const k = m.join('+'); if (!M.has(k)) M.set(k, { g: m, t: [] }); M.get(k).t.push({ nm: t.nm, cap: t.cap, mw }); }
-    });
+    const g = gtLoads(t.fd), one = g.some(v => v > t.cap - t.base + .005);
+    if (!one) gtRuns(t.base, t.cap, g, (o, n, a) => { if (n === 4) put(runs, [0, 1, 2, 3].map(q => (a + q - 1) % NG + 1), { nm: t.nm, cap: t.cap, mw: t.cap + o }); });
+    if (t.big && !one) return;
+    const min = []; gtScan(t.base, t.cap, g, (o, n, m) => { if (n < 4) min.push([n, m.slice(), t.cap + o]); });
+    min.sort((a, b) => a[0] - b[0]).filter(([n, m], i, L) => !L.some(([k, q]) => k < n && q.every(x => m.includes(x)))).forEach(([n, m, mw]) => { const x = { nm: t.nm, cap: t.cap, mw }; if (n === 1) solo.push(Object.assign(x, { g: m[0] })); else put(M, m, x); });
   });
   const L = [...M.values()], P = L.filter(x => x.g.length === 2);
-  return { solo, bad: P.concat(L.filter(x => x.g.length === 3 && !P.some(p => p.g.every(q => x.g.includes(q))))) };
+  return { solo, runs: [...runs.values()].sort((a, b) => a.g[0] - b.g[0]), bad: P.concat(L.filter(x => x.g.length === 3 && !P.some(p => p.g.every(q => x.g.includes(q))))) };
 }
 function gtHtml() {
-  const R = gtCheck(), b = g => g.map(x => `<span class="gtg" style="background:#${GCOL[x] || 'ddd'}">${x}</span>`).join('+'), w = t => `${esc(t.nm)} <bdi dir="ltr">${t.mw.toFixed(1)} / ${t.cap} MW</bdi>`;
-  const P = R.bad.filter(x => x.g.length === 2), Q = R.bad.filter(x => x.g.length === 3), li = L => L.map(x => `<div>${b(x.g)} ${x.t.map(w).join('، ')}</div>`).join('');
-  return `<div id="gtr">${R.solo.map(t => `<div class="warn">⚠ مجموعة ${b([t.g])} وحدها فوق سعة المحولة: ${w(t)}</div>`).join('')}` +
-    (P.length ? `<div class="warn">⚠ مجاميع لا تعمل معاً (اختناق محولة):</div>${li(P)}` : '<div>✔ أي مجموعتين تعملان معاً بلا اختناق محولة</div>') + (Q.length ? `<details><summary>ثلاث مجاميع لا تعمل معاً (${Q.length})</summary>${li(Q)}</details>` : '') + '</div>';
+  const R = gtCheck(), b = g => g.map(x => `<span class="gtg" style="background:#${GCOL[x] || 'ddd'}">${x}</span>`).join('+'), w = t => `${esc(t.nm)} <bdi dir="ltr">${n1(t.mw)} / ${+t.cap.toFixed(2)} MW</bdi>`;
+  const P = R.bad.filter(x => x.g.length === 2), Q = R.bad.filter(x => x.g.length === 3), li = L => L.map(x => `<div>${b(x.g)} ${x.t.map(w).join('، ')}</div>`).join(''), dt = (n, L, o) => L.length ? `<details${o ? ' open' : ''}><summary>${n} (${L.length})</summary>${li(L)}</details>` : '';
+  return `<div id="gtr">${R.solo.map(t => `<div class="warn">⚠ مجموعة ${b([t.g])} وحدها فوق السعة: ${w(t)}</div>`).join('')}` +
+    (R.runs.length ? dt('⚠ أربع مجاميع متتالية تسبب اختناقاً', R.runs, 1) : '<div class="ok">✔ أي أربع مجاميع متتالية تعمل معاً بلا اختناق</div>') + dt('مجموعتان لا تعملان معاً', P, P.length < 6) + dt('ثلاث مجاميع لا تعمل معاً', Q) + '</div>';
 }
-/* يوزع على حمل الذروة: يمنع أولاً تجاوز سعة محولات المحطات، ثم يساوي أحمال المجاميع. مغذيات التداخل الواحد لا تُفرَّق */
+/* يوزع على حمل الذروة: يمنع أولاً تجاوز السعات، وأهمها عند تشغيل مجاميع متتالية، ثم يفرّق مغذيات كل محطة على أكثر عدد من المجاميع، ثم يساوي أحمالها. مغذيات التداخل الواحد لا تُفرَّق */
 function autoDistribute(silent) {
   if (!can('grp', 'edit')) { toast('لا تملك صلاحية تعديل المجاميع'); return false; }
-  if (!silent && !confirm('سيُعاد توزيع كل المغذيات على ' + NG + ' مجموعة حسب حمل الذروة وسعة محولات المحطات. المغذيات المتداخلة تبقى معاً وتظهر متتالية في سجل التشغيل. متابعة؟')) return;
-  const TR = gtTrs(), trOfI = new Map(); TR.forEach((t, k) => t.fd.forEach(i => trOfI.set(i, k)));
+  if (!silent && !confirm('سيُعاد توزيع كل المغذيات على ' + NG + ' مجموعة حسب حمل الذروة وسعة المحولات وخطوط 33. تتفرق مغذيات كل محطة على أكثر عدد من المجاميع، والمتداخلة تبقى معاً ومتتالية في سجل التشغيل. متابعة؟')) return;
+  const TR = gtTrs(), nT = TR.length, on = S.feeders.map(() => []); TR.forEach((t, k) => t.fd.forEach(i => on[i].push(k)));
+  S.feeders.forEach((f, i) => on[i].push(nT + f.s));   // بعد عناصر السعة: كل محطة عنصر لتفريق مغذياتها
   // العناصر: مجموعات التداخل أو مغذٍ مفرد
   const items = [], seen = new Set();
   S.feeders.forEach((f, i) => {
     if (seen.has(i)) return;
     const m = f.ov != null ? ovMembers(i) : [i], t = new Map(); let p = 0;
-    m.forEach(j => { seen.add(j); const v = +S.feeders[j].load || 0, k = trOfI.get(j); p += v; if (k != null) t.set(k, (t.get(k) || 0) + v); });
+    m.forEach(j => { seen.add(j); const v = +S.feeders[j].load || 0; p += v; on[j].forEach(k => t.set(k, (t.get(k) || 0) + v)); });
     items.push({ m, p, t: [...t], g: 0 });
   });
   items.sort((a, b) => b.p - a.p);
-  const mean = items.reduce((a, x) => a + x.p, 0) / NG, GL = Array(NG).fill(0), TL = TR.map(() => Array(NG).fill(0)), W = [0, 1e4, 600, 60, 6];
-  // كلفة المحولة: كل اختيار مجاميع يخنقها، والأثقل وزناً ما يحصل بعدد أقل من المجاميع العاملة معاً
-  const tCost = k => { let c = 0; gtScan(TR[k].base, TR[k].cap, TL[k], (o, n) => { c += W[n] * (1 + o); }); return c; };
-  const TC = TR.map((_, k) => tCost(k)), put = (x, g, d) => { GL[g] += d * x.p; x.t.forEach(([k, v]) => { TL[k][g] += d * v; }); };
+  const mean = items.reduce((a, x) => a + x.p, 0) / NG, GL = Array(NG).fill(0), TL = Array.from({ length: nT + S.stations.length }, () => Array(NG).fill(0)), W = [0, 1e4, 600, 60, 6], WR = [0, 0, 4e3, 2e3, 1e3];
+  const tCost = k => {
+    const g = TL[k]; let c = 0;
+    if (k >= nT) { for (let i = 0; i < NG; i++) c += .6 * g[i] ** 2 + .06 * (g[i] + g[(i + 1) % NG] + g[(i + 2) % NG] + g[(i + 3) % NG]) ** 2; return c; }
+    const t = TR[k]; let s = t.base; for (let i = 0; i < NG; i++) s += g[i]; if (s <= t.cap) return 0;
+    gtRuns(t.base, t.cap, g, (o, n) => { c += WR[n] * (1 + o); }); if (!t.big) gtScan(t.base, t.cap, g, (o, n) => { c += W[n] * (1 + o); }); return c;
+  };
+  const TC = TL.map((_, k) => tCost(k)), put = (x, g, d) => { GL[g] += d * x.p; x.t.forEach(([k, v]) => { TL[k][g] += d * v; }); }, gc = g => 8 * (GL[g] - mean) ** 2;
   // يجرّب التغيير ويُبقيه إن حسّن النتيجة، وإلا يعيده
-  const tryDo = (gs, ks, go, back) => {
-    const c0 = gs.reduce((a, g) => a + (GL[g] - mean) ** 2, 0) + ks.reduce((a, k) => a + TC[k], 0); go();
-    const n = ks.map(tCost), c1 = gs.reduce((a, g) => a + (GL[g] - mean) ** 2, 0) + n.reduce((a, x) => a + x, 0);
-    if (c1 < c0 - 1e-7) { ks.forEach((k, i) => { TC[k] = n[i]; }); return true; }
+  const tryDo = (a, b, ks, go, back) => {
+    let c0 = gc(a) + gc(b); ks.forEach(k => { c0 += TC[k]; }); go();
+    let c1 = gc(a) + gc(b); const n = []; for (const k of ks) { const c = tCost(k); n.push(c); c1 += c; if (c1 >= c0) break; }
+    if (n.length === ks.length && c1 < c0 - 1e-7) { ks.forEach((k, i) => { TC[k] = n[i]; }); return true; }
     back(); return false;
   };
-  const move = (x, g) => { const o = x.g; return tryDo([o, g], x.t.map(e => e[0]), () => { put(x, o, -1); put(x, g, 1); x.g = g; }, () => { put(x, g, -1); put(x, o, 1); x.g = o; }); };
+  const kOf = new Map(items.map(x => [x, x.t.map(e => e[0])]));
+  const move = (x, g) => { const o = x.g; return tryDo(o, g, kOf.get(x), () => { put(x, o, -1); put(x, g, 1); x.g = g; }, () => { put(x, g, -1); put(x, o, 1); x.g = o; }); };
   const swap = (x, y) => {
     const a = x.g, b = y.g, sw = (p, q) => { put(x, p, -1); put(y, q, -1); put(x, q, 1); put(y, p, 1); x.g = q; y.g = p; };
-    return tryDo([a, b], [...new Set([...x.t, ...y.t].map(e => e[0]))], () => sw(a, b), () => sw(b, a));
+    return tryDo(a, b, [...new Set(kOf.get(x).concat(kOf.get(y)))], () => sw(a, b), () => sw(b, a));
   };
   items.forEach(x => {
     let bg = 0, bv = Infinity;
-    for (let g = 0; g < NG; g++) { put(x, g, 1); const c = GL[g] ** 2 + x.t.reduce((a, [k]) => a + tCost(k), 0) - x.t.reduce((a, [k]) => a + TC[k], 0) - (GL[g] - x.p) ** 2; put(x, g, -1); if (c < bv - 1e-9) { bv = c; bg = g; } }
+    for (let g = 0; g < NG; g++) { const b0 = GL[g] ** 2; put(x, g, 1); const c = GL[g] ** 2 - b0 + x.t.reduce((a, [k]) => a + tCost(k) - TC[k], 0); put(x, g, -1); if (c < bv - 1e-9) { bv = c; bg = g; } }
     x.g = bg; put(x, bg, 1); x.t.forEach(([k]) => { TC[k] = tCost(k); });
   });
-  for (let it = 0, imp = true; imp && it < 60; it++) {
+  for (let it = 0, imp = true; imp && it < 40; it++) {
     imp = false;
     items.forEach((x, a) => {
       for (let g = 0; g < NG; g++) if (g !== x.g && move(x, g)) imp = true;
@@ -4178,15 +4249,18 @@ function updateGrpCards() {
     const dd = loads.map((v, g) => v - prevG.loads[g]);
     if (dd.some(x => Math.abs(x) > 1e-9)) { prevG.shown = dd; prevG.loads = loads.slice(); }
   }
-  let html = '';
+  let html = ''; const many = S.periods.length > 8;
   for (let g = 1; g <= NG; g++) {
     const d = prevG.shown[g] || 0, ch = Math.abs(d) > 1e-9, diff = loads[g] - avg;
     html += `<div class="gcard${ch ? ' chg' : ''}"><div class="gt" style="background:#${GCOL[g] || 'ddd'}">مجموعة ${g}</div>` +
-      (ch ? `<div class="dl ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ '}${d.toFixed(2)}</div>` : '') +
-      `<div class="gl">${loads[g].toFixed(2)}</div><div class="gs">${counts[g]} مغذي — <span class="${Math.abs(diff) <= 3 ? 'ok' : 'warn'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)} عن المعدل</span></div>` +
-      `<div class="gp">${S.periods.map((p, k) => `<div>${esc(p[0])}: ${gLoadP(g, k).toFixed(1)}</div>`).join('')}</div></div>`;
+      `<div class="gl">${loads[g].toFixed(2)}</div>` +
+      (ch ? `<div class="dl ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲ +' : '▼ '}${d.toFixed(2)}</div>` : '') + `<div class="gs">${counts[g]} مغذي — <span class="${Math.abs(diff) <= 3 ? 'ok' : 'warn'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)} عن المعدل</span></div>` +
+      (many ? '' : `<div class="gp">${S.periods.map((p, k) => `<div>${esc(p[0])}: ${gLoadP(g, k).toFixed(1)}</div>`).join('')}</div>`) + '</div>';
   }
   box.innerHTML = html;
+  // الفترات الكثيرة (كل ساعة) تُعرض جدولاً واحداً بدل حشرها داخل البطاقات
+  $('#gper').innerHTML = !many ? '' : `<h4>حمل كل مجموعة حسب الفترة (MW)</h4><table class="gen lt a" style="--np:${S.periods.length}"><thead><tr><th class="fx">المجموعة</th><th>المغذيات</th><th>الذروة</th>${S.periods.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody>` +
+    Array.from({ length: NG }, (_, i) => i + 1).map(g => `<tr><td class="fx" style="background:#${GCOL[g] || 'ddd'}">مجموعة ${g}</td><td>${counts[g]}</td><td class="pk">${gLoadB(g, -1).toFixed(1)}</td>${S.periods.map((p, k) => `<td>${gLoadP(g, k).toFixed(1)}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
   $('#gavg').innerHTML = `معدل حمل المجموعة: <b>${avg.toFixed(2)}</b> MW — الأعلى: <b>${Math.max(...loads.slice(1)).toFixed(2)}</b> — الأدنى: <b>${Math.min(...loads.slice(1)).toFixed(2)}</b>` + gtHtml();
   document.querySelectorAll('#p-grp input[data-fp]').forEach(inp => {
     if (inp.value === '') { const [i, k] = inp.dataset.fp.split(':'); inp.placeholder = ((+S.feeders[+i].load || 0) * S.periods[+k][1]).toFixed(2); }
@@ -4423,7 +4497,6 @@ function cutLine(li, val, key) {
   }
   return ok;
 }
-function lnLoadNow(l) { let s = 0; lnFeeders(l).forEach(u => { const i = S.feeders.findIndex(f => f.uid === u); if (i >= 0 && A.st && A.st[i] && A.st[i].working) s += fPL(S.feeders[i], S.period) || 0; }); return s; }
 function lnBarPaint() {
   const b = document.getElementById('lnbar'); if (!b) return;
   const L = S.lines || [], h = [], ed = can('log', 'edit') && WIN.mode !== 'arc', cl = WIN.mode === 'arc' ? [] : cutLists(), own = new Set();
@@ -4431,10 +4504,9 @@ function lnBarPaint() {
   L.forEach((l, i) => {
     if (l.cut) { const c = l.cut.cid && cl.find(x => x[0].id === l.cut.cid); if (c) own.add(c[0].id);
       h.push(`<span class="lnc">🔌 الخط <b>${esc(lnLabel(l))}</b> مقطوع منذ ${esc(l.cut.t)} (${l.cut.uids.length} مغذي) <button class="btn" data-act="lnrestore" data-i="${i}">↩ إعادة الخط</button>${c && ed ? ` <button class="btn" data-act="cutrest" data-c="${c[0].id}">🔁 إعادة المغذيات (${c[1].length})</button>` : ''}${ed && l.cut.ln ? altBtn('132|' + i, l.cut.ln) : ''}</span>`); for (let p = l.cut.prev; p; p = p.prev) { const q = p.cid && cl.find(x => x[0].id === p.cid); if (q) own.add(q[0].id); h.push(`<span class="lnc">🔌 الخط <b>${esc(lnLabel(l, p.ln))}</b> مقطوع منذ ${esc(p.t)}</span>`); } }
-    const ld = +l.ld; if (ld > 0) { const cur = lnLoadNow(l); if (cur > ld) h.push(`<span class="lnw">⚠ الخط <b>${esc(lnLabel(l))}</b>: حمل المغذيات الشغالة ${cur.toFixed(1)} MW يتجاوز حمل الخط ${ld} MW (اختناق)</span>`); }
   });
   { const r = cl.filter(x => !own.has(x[0].id)), n = r.reduce((a, x) => a + x[1].length, 0); if (r.length) h.push(`<span class="lnc">🔁 ما زالت مطفأة بعد القطع: <b>${n}</b> مغذٍ ${r.length > 1 ? 'في ' + r.length + ' قوائم' : '(' + esc(r[0][0].nm) + ' عند ' + esc(r[0][0].t) + ')'}${ed ? ` <button class="btn" data-act="cutrest" data-c="${r[r.length - 1][0].id}">إعادة المغذيات</button>` : ''}${ed ? r.map(x => { const z = (S.l33 || []).find(q => 'الخط ' + l3key(q) === x[0].nm); return z && z.st !== '' && z.st != null ? altBtn('33|' + +z.st, l3key(z)).replace('🔀 تغذية بديلة', '🔀 تغذية بديلة' + (r.length > 1 ? ' (' + esc(l3key(z)) + ')' : '')) : ''; }).join('') : ''}</span>`); }
-  if (WIN.mode !== 'arc') h.push(...(altBar(ed) || []));
+  if (WIN.mode !== 'arc') h.push(...capBar(), ...(altBar(ed) || []));
   const x = h.join(''); b.style.display = h.length ? '' : 'none'; if (b.__h !== x) { b.__h = x; b.innerHTML = x; }   // لا يُعاد رسمه بلا تغيير، فلا تضيع نقرة على أزراره
 }
 function lnNtfRestore(l, ts, tx) {
@@ -4618,8 +4690,6 @@ function cutLeft(x, at) {
 }
 function cutLists() { const at = new Map(S.feeders.map((f, i) => [f.uid, i])); return (S.cutL || []).filter(x => !x.hid).map(x => [x, cutLeft(x, at)]).filter(x => x[1].length); }
 function cutHide(id) { if (denyLog()) return; const x = (S.cutL || []).find(z => z.id === id); if (!x) return; x.hid = 1; save(); lnBarPaint(); toast('أُخفيت القائمة. لم يتغير وقت أي مغذٍ'); }
-/* مجموع الخط بعد إضافة هذه المغذيات إذا تجاوز حمله المسجل */
-function lnOver(ids) { const out = []; (S.lines || []).forEach(l => { const ld = +l.ld; if (!(ld > 0)) return; const u = new Set(lnFeeders(l)), add = ids.reduce((a, i) => a + (u.has(S.feeders[i].uid) ? (fPL(S.feeders[i], S.period) || 0) : 0), 0); if (add && lnLoadNow(l) + add > ld) out.push('الخط ' + l.name + ': سيصبح الحمل ' + (lnLoadNow(l) + add).toFixed(1) + ' MW > ' + ld + ' MW (اختناق)'); }); return out; }
 function cutRestAsk(id, ts, keep) {
   if (denyLog()) return;
   aggregate(); const all = cutLists(); if (!all.length) { toast('لا توجد مغذيات تنتظر الإعادة'); return; }
@@ -4642,7 +4712,7 @@ function cutRestAsk(id, ts, keep) {
     const us = new Set(cb.filter(e => e.checked).map(e => +e.dataset.cu)); if (!us.size) { toast('حدّد المغذيات أولاً'); return; }
     end(() => { const list = []; S.feeders.forEach((f, i) => { if (us.has(f.uid) && free(i) >= 0) list.push([i, free(i), fmtHM(t)]); }); setCells(list, 'إعادة مغذيات ' + x.nm + ' (' + fmtHM(t) + ')', 0, () => cutRestAsk(x.id, fmtHM(t), us)); });
   });
-  const sum = () => { const ids = [...o.querySelectorAll('[data-cu]:checked')].map(e => S.feeders.findIndex(f => f.uid === +e.dataset.cu)).filter(i => i >= 0), w = ids.reduce((s, i) => s + (fPL(S.feeders[i], S.period) || 0), 0); o.querySelector('#cr-s').innerHTML = `المحدد: <b>${ids.length}</b> مغذٍ، حملها <bdi dir="ltr"><b>${w.toFixed(1)}</b> MW</bdi>، تعادل <b>${A.avgPL > 0 ? (w / A.avgPL).toFixed(2) : '0.00'}</b> مجموعة` + lnOver(ids).map(z => `<div class="cwn">⚠ ${esc(z)}</div>`).join(''); };
+  const sum = () => { const ids = [...o.querySelectorAll('[data-cu]:checked')].map(e => S.feeders.findIndex(f => f.uid === +e.dataset.cu)).filter(i => i >= 0), w = ids.reduce((s, i) => s + (fPL(S.feeders[i], S.period) || 0), 0); o.querySelector('#cr-s').innerHTML = `المحدد: <b>${ids.length}</b> مغذٍ، حملها <bdi dir="ltr"><b>${w.toFixed(1)}</b> MW</bdi>، تعادل <b>${A.avgPL > 0 ? (w / A.avgPL).toFixed(2) : '0.00'}</b> مجموعة` + smOver(ids).map(z => `<div class="cwn">⚠ اختناق ${esc(z)}</div>`).join(''); };
   o.addEventListener('change', e => { if (e.target.id === 'cr-l') cutRestAsk(e.target.value, o.querySelector('#cr-t').value); else sum(); });
   sum();
 }
@@ -5327,7 +5397,7 @@ function grpOp(kind, g0, sk) {
   });
   if (!list.length) { toast('لا توجد مغذيات تحتاج ' + (kind === 'on' ? 'تشغيلاً' : 'إطفاءً') + ' في مجموعة ' + g); return; }
   let chk = '';
-  if (kind === 'on') chk = lnOver(list.map(x => x[0])).map(x => '\n⚠ ' + x).join('');
+  if (kind === 'on') { const w = smOver(list.map(x => x[0])); if (w.length) chk = '\n\n⚠ اختناق بعد التشغيل:\n' + w.join('\n'); }
   if (!confirm((kind === 'on' ? 'تشغيل' : 'إطفاء') + ' مجموعة ' + g + ' عند ' + ts + ' — ' + list.length + ' مغذي' + (skipM ? ' (تخطي ' + skipM + ' في الصيانة)' : '') + (skipS ? ' (تخطي ' + skipS + (kind === 'on' ? ' تحت خط مقطوع أو محطة في الصيانة)' : ' من مغذيات الطوارئ)') : '') + '؟' + chk)) return;
   setCells(list, (kind === 'on' ? 'تشغيل' : 'إطفاء') + ' مجموعة ' + g + ' (' + ts + ')');
   $('#go-t').value = '';
@@ -8771,16 +8841,27 @@ function lvChkHtml(s) {
   return `<h4>فحص الشبكة من القراءات</h4><div class="lvc"><div>${N.L.length ? `<b class="lvx">في الجهاز خلايا فيها حمل وليست في شبكتك: ${N.L.length}.</b>` : '<b class="lvg">لا جديد في الجهاز.</b>'} ${all.length ? `محولات فُحصت مجاميعها: ${all.length}، ${no ? `<b class="lvx">غير المتطابق منها: ${no}</b>` : '<b class="lvg">لا خلاف في أي منها</b>'}.` : ''}${N.known ? ` وخلايا معروفة لم تُربط بعد: ${N.known}، يربطها زر «طبّق المطابقة المقترحة».` : ''}</div><div class="srow"><button class="btn keep" data-lv="scan"${s.on ? '' : ' disabled'}>افحص الجهاز الآن</button> ${s.scan ? `<span class="mut">آخر بحث عن صفحات جديدة ${lvT(s.scan)}</span>` : ''}${N.ign.length + N.none.length ? ` <button class="btn keep" data-lv="ign">${lvIgnShow ? 'إخفاء الباقي' : 'إظهار الفارغة والمتجاهلة (' + (N.ign.length + N.none.length) + ')'}</button>` : ''}</div></div>
    ${H.map(h => `<div class="lvc">الأرجح أن <b>${esc(h.x.nm)}</b> على <b>${esc(h.to.nm)}</b>${h.a ? ' وليس على ' + esc(h.a.nm) : ''}، لأن المجاميع تتطابق بذلك. <button class="btn sm" data-lvx="mv" data-a="${esc(h.x.k)}" data-b="${esc(h.to.id)}">معاينة النقل</button></div>`).join('')}
    ${N.L.length || lvIgnShow && N.ign.length + N.none.length ? `<div class="lvw"><table class="lvt"><thead><tr><th>خلية الجهاز</th><th>النوع</th><th>القراءة</th><th>ماذا تريد؟</th></tr></thead><tbody>${N.L.concat(lvIgnShow ? N.none : []).map(r => row(r, `<button class="btn sm" data-lvx="add" data-a="${esc(r.k)}">إضافة إلى الشبكة</button> <button class="btn sm" data-lvx="go" data-a="${esc(r.k)}">ربط بموجود</button> <button class="btn sm" data-lvx="ig" data-a="${esc(r.k)}">تجاهل</button>`)).join('')}${lvIgnShow ? N.ign.map(r => row(r, `<button class="btn sm" data-lvx="un" data-a="${esc(r.k)}">إلغاء التجاهل</button>`)).join('') : ''}</tbody></table></div>` : ''}
-   ${all.length ? `<details class="lvd"${lvOpen ? ' open' : ''}><summary>مجاميع المحولات</summary><div class="lvw"><table class="lvt"><thead><tr><th>المحولة</th><th>قراءتها A</th><th>مجموع ما عليها A</th><th>النتيجة</th></tr></thead><tbody>${all.sort((a, b) => /hi|lo/.test(b.z) - /hi|lo/.test(a.z)).map(x => `<tr><td>${esc(x.nm)}</td><td>${x.i.toFixed(0)}</td><td>${x.sum.toFixed(0)}<div class="lvf">${esc(x.L.filter(q => q.i != null).map(q => q.nm + ' ' + q.i.toFixed(0)).join('، '))}</div></td><td><span class="${Z[x.z][1]}">${Z[x.z][0]}</span>${x.no.length ? `<div class="lvf">بلا قراءة: ${esc(x.no.join('، '))}</div>` : ''}</td></tr>`).join('')}</tbody></table></div></details>` : ''}`;
+   ${all.length ? `<details class="lvd"${lvOpen ? ' open' : ''}><summary>مجاميع المحولات</summary><div class="lvw"><table class="lvt"><thead><tr><th>المحولة</th><th>قراءتها A</th><th>مجموع ما عليها A</th><th>النتيجة</th></tr></thead><tbody>${all.sort((a, b) => /hi|lo/.test(b.z) - /hi|lo/.test(a.z)).map(x => `<tr><td>${esc(x.nm)}</td><td>${x.i.toFixed(0)}</td><td>${x.sum.toFixed(0)}<div class="lvf">${esc(x.L.filter(q => q.i != null).map(q => q.nm + ' ' + q.i.toFixed(0)).join('، '))}</div></td><td><span class="${Z[x.z][1]}">${Z[x.z][0]}</span>${x.no.length ? `<div class="lvf">بلا قراءة: ${esc(x.no.join('، '))}</div>` : ''}</td></tr>`).join('')}</tbody></table></div></details>` : ''}${lvOthHtml(s)}`;
 }
+/* قياسات لم يتعرف عليها البرنامج: تُعرض كما أرسلها الجهاز، ويضيف المدير ما يريد منها إلى الحمل الكلي */
+let lvOthQ = '', lvOthOpen = false; const lvDiv = v => { v = Math.abs(v); return v >= 1e5 ? 1e6 : v >= 500 ? 1e3 : 1; };
+function lvOthHtml(s) {
+  const m = lvGet().map, A = s.oth || [], w = Object.keys(m).filter(k => lvX(m[k])); if (!A.length && !w.length) return '';
+  const z = lvOthQ.trim().toLowerCase(), on = A.filter(x => lvX(m[x.k])), off = A.filter(x => !lvX(m[x.k]) && (!z || (x.st + ' ' + x.n).toLowerCase().includes(z))), miss = w.filter(k => !A.some(x => x.k === k));
+  const tr = x => { const d = lvX(m[x.k]), f = d || lvDiv(x.v); return `<tr><td><bdi dir="ltr">${esc(x.st)} · ${esc(x.n)}</bdi></td><td><bdi dir="ltr">${esc(String(x.v))}</bdi>${x.bad ? '<div class="lvf">علّمها الجهاز غير صالحة</div>' : ''}</td><td>${d ? `<b class="lvg"><bdi dir="ltr">${(Math.abs(x.v) / d).toFixed(2)} MW</bdi> في الحمل الكلي</b> <button class="btn sm" data-lvx="xo" data-a="${esc(x.k)}">إخراجه</button>` : /MW\b|POWER|_P\b/i.test(x.n) && !/MWH|MAX|MX/i.test(x.n) ? `<button class="btn sm" data-lvx="xi" data-a="${esc(x.k)}" data-b="${f}">احسبه في الحمل الكلي: <bdi dir="ltr">${(Math.abs(x.v) / f).toFixed(2)} MW</bdi></button>` : ''}</td></tr>`; };
+  return `<details class="lvd" data-oth${lvOthOpen ? ' open' : ''}><summary>قياسات في الجهاز لا يعرف البرنامج اسمها (${A.length})${on.length + miss.length ? '، منها في الحمل الكلي ' + (on.length + miss.length) : ''}</summary><div class="srow"><label>بحث <input id="lv-oq" autocomplete="off" dir="ltr" value="${esc(lvOthQ)}"></label></div><div class="lvw"><table class="lvt"><thead><tr><th>الاسم في الجهاز</th><th>القيمة كما أرسلها</th><th>الحمل الكلي</th></tr></thead><tbody>${miss.map(k => `<tr><td><bdi dir="ltr">${esc(k.split('|')[0] + ' · ' + k.split('|')[3])}</bdi></td><td>بلا قراءة الآن</td><td><button class="btn sm" data-lvx="xo" data-a="${esc(k)}">إخراجه</button></td></tr>`).join('')}${on.concat(off).slice(0, 200).map(tr).join('')}</tbody></table></div>${off.length > 200 ? '<div class="mut">المعروض أول 200. اكتب في البحث للوصول إلى الباقي.</div>' : ''}</details>`;
+}
+document.addEventListener('input', e => { if (e.target.id !== 'lv-oq') return; lvOthQ = e.target.value; const p = e.target.selectionStart; lvPaint(); const q = $('#lv-oq'); if (q && q !== document.activeElement) { q.focus(); q.setSelectionRange(p, p); } });
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details[data-oth]')) lvOthOpen = e.target.open; }, true);
 let lvOpen = false;
 function lvChkDraw(s) {
-  lvPendDo(); const b = $('#lv-ck'); if (!b) return; const n = Date.now(), g = store.get(LVK) + lvIgnShow + s.on + s.rows.length + (s.scan || 0); if (b._g === g && n - (b._t || 0) < 5000) return; b._g = g; b._t = n;
-  const x = s.rows.length ? lvChkHtml(s) : ''; if (b._h !== x) { b._h = x; b.innerHTML = x; const d = b.querySelector('.lvd'); if (d) d.addEventListener('toggle', () => { lvOpen = d.open; }); }
+  lvPendDo(); const b = $('#lv-ck'); if (!b) return; const n = Date.now(), g = store.get(LVK) + lvIgnShow + lvOthQ + s.on + s.rows.length + (s.scan || 0); if (b._g === g && n - (b._t || 0) < 5000) return; b._g = g; b._t = n;
+  const x = s.rows.length ? lvChkHtml(s) : ''; if (b._h !== x) { b._h = x; b.innerHTML = x; const d = b.querySelector('.lvd:not([data-oth])'); if (d) d.addEventListener('toggle', () => { lvOpen = d.open; }); }
 }
 function lvChkClick(b) {
   const a = b.dataset.a, c = b.dataset.lvx;
-  if (c === 'add') lvAddDlg(a); else if (c === 'mv') lvMove(a, b.dataset.b);
+  if (c === 'xi') { lvSet(d => { d.map[a] = 'X:' + b.dataset.b; }); toast('أُضيف إلى الحمل الكلي'); } else if (c === 'xo') lvSet(d => { delete d.map[a]; });
+  else if (c === 'add') lvAddDlg(a); else if (c === 'mv') lvMove(a, b.dataset.b);
   else if (c === 'ig') lvSet(d => { d.ign = [...new Set(lvIgn().concat(a))]; }); else if (c === 'un') lvSet(d => { d.ign = lvIgn().filter(x => x !== a); });
   else if (c === 'go') { lvSt = a.split('|')[0]; const q = $('#lv-q'); if (q) q.value = lvSt; lvPaint(); const t = [...document.querySelectorAll('#lv-b tr[data-k]')].find(x => x.dataset.k === a); if (t) { t.scrollIntoView({ block: 'center' }); t.querySelector('select').focus(); } return; }
   lvPaint();
@@ -8829,7 +8910,7 @@ function lvHourHtml() {
 /* القيم السليمة الآن: المقابل ← { mw, i, at, ph }. ما له خليتان لا يُؤخذ */
 function lvLive() {
   if (!lvSee() || !LVF.rows) return null; const x = LVF.rows(); if (!x || !x.on || !x.rows.length) return null; const m = lvGet().map, o = new Map(), two = new Set(), n = Date.now(); let at = 0;
-  x.rows.forEach(r => { const u = m[r.k]; if (!u) return; if (o.has(u) || two.has(u)) { two.add(u); o.delete(u); return; } at = Math.max(at, r.at); if (r.mw == null || r.iv || r.odd || n - r.at > 120000) return; o.set(u, { mw: Math.abs(r.mw), i: r.i, at: r.at, ph: r.ph }); });
+  x.rows.forEach(r => { const u = m[r.k]; if (!u) return; if (o.has(u) || two.has(u)) { two.add(u); o.delete(u); return; } at = Math.max(at, r.at); if (r.mw == null || r.iv || r.odd || n - r.at > 120000) return; o.set(u, { mw: Math.abs(r.mw), i: r.i, at: r.at, ph: r.ph, fl: r.fl }); });
   return { o, at, k: m };
 }
 /* حمل المحطة الحي: من محولاتها إن قُرئت كلها، وإلا من خطوطها، وإلا من مغذياتها. لا يُجمع ناقص على أنه الكل */
@@ -8843,7 +8924,7 @@ function lvDress(D) {
   });
   return D;
 }
-const lvTx = v => v ? `<div style="color:#4ade80">● القراءة الحية <bdi dir="ltr">${v.mw.toFixed(2)} MW${v.i == null ? '' : ' · ' + v.i.toFixed(0) + ' A'}</bdi> · ${lvT(v.at)}${v.ph ? ' · عداد ناقص' : ''}</div>` : '';
+const lvTx = v => v ? `<div style="color:#4ade80">● القراءة الحية <bdi dir="ltr">${v.mw.toFixed(2)} MW${v.i == null ? '' : ' · ' + v.i.toFixed(0) + ' A'}</bdi> · ${lvT(v.at)}${v.ph ? ' · عداد ناقص' : ''}${v.fl ? ' · علّمها الجهاز غير صالحة' : ''}</div>` : '';
 const lvPill = D => D.lv ? (n => `<span class="tai-pill tai-live" id="tai-lv">قراءات حية · مغذيات: ${n(D.fd)} · محطات: ${D.s33.filter(s => s.lv != null).length} · ${lvT(D.lv.at)}</span>`)(a => a.filter(f => f.lv && !f.hid).length) : '';
 /* خلايا ما هو ظاهر في الشجرة: محطة 132 المختارة ومحطاتها، فتُقرأ أولاً */
 function lvTreeKeys(D) {
@@ -8905,7 +8986,7 @@ function lvPaint() {
     const r = R[tr.dataset.k]; if (!r) return; const u = map[r.k], f = by[u], t = T.get(u), two = (f || t) && cnt[u] > 1, old = n - r.at > (u ? LV_OLD : LV_OLD2), bad = r.iv || r.mw == null || r.odd;
     tr.querySelector('.m').textContent = r.mw == null ? '—' : r.mw.toFixed(2); tr.querySelector('.i').textContent = r.i == null ? '—' : r.i.toFixed(1); tr.querySelector('.p').textContent = f && +f.load ? 'الذروة ' + (+f.load).toFixed(2) : t && t.cap ? 'السعة ' + t.cap.toFixed(2) : '—';
     tr.querySelector('.lvf').textContent = t && t.h ? lvSum(t, r, s.rows, map) : t ? 'القراءة لحمل ' + (t.l ? 'الخط كله' : 'المحولة كلها') + '. المغذيات: ' + (t.fd.map(x => by[x] && by[x].n).filter(Boolean).join('، ') || 'لا يوجد') + lvMemo(r.k) : '';
-    tr.querySelector('.z').textContent = [two ? (t ? t.l ? 'الخط مطابق' : 'المحولة مطابقة' : 'المغذي مطابق') + ' لأكثر من خلية' : '', r.iv ? 'الجهاز يعدّها غير صالحة' : r.mw == null ? 'لا توجد قراءة حمل' : r.odd ? 'الحمل لا يتفق مع التيار' : r.ph ? 'تيار أحد الأطوار صفر، فلا تُعتمد في أحمال الساعات' : r.i > 30 && Math.abs(r.mw) < r.i * r.kv * Math.sqrt(3) / 1000 * .75 ? 'الحمل أقل مما يدل عليه التيار' : r.mw < -.1 ? 'الإشارة معكوسة في الجهاز' : '', old ? 'قديمة منذ ' + lvT(r.at) : ''].filter(Boolean).join('، ') || 'سليمة، قبل ' + Math.max(0, Math.round((n - r.at) / 1000)) + ' ث';
+    tr.querySelector('.z').textContent = [two ? (t ? t.l ? 'الخط مطابق' : 'المحولة مطابقة' : 'المغذي مطابق') + ' لأكثر من خلية' : '', r.iv ? 'الجهاز يعدّها غير صالحة' : r.fl ? 'علّمها الجهاز غير صالحة الآن، والرقم كما في HMI' : r.mw == null ? 'لا توجد قراءة حمل' : r.odd ? 'الحمل لا يتفق مع التيار' : r.ph ? 'تيار أحد الأطوار صفر، فلا تُعتمد في أحمال الساعات' : r.i > 30 && Math.abs(r.mw) < r.i * r.kv * Math.sqrt(3) / 1000 * .75 ? 'الحمل أقل مما يدل عليه التيار' : r.mw < -.1 ? 'الإشارة معكوسة في الجهاز' : '', old ? 'قديمة منذ ' + lvT(r.at) : ''].filter(Boolean).join('، ') || 'سليمة، قبل ' + Math.max(0, Math.round((n - r.at) / 1000)) + ' ث';
     tr.className = old ? 'old' : bad || two ? 'bad' : '';
   });
   const hb = $('#lv-h1'); if (hb && n - (hb._t || 0) > 10000 || hb && hb._g !== store.get(LVK) + store.get(LVH)) { hb._t = n; hb._g = store.get(LVK) + store.get(LVH); const x = lvHourHtml(); if (hb._h !== x) { hb._h = x; hb.innerHTML = x; } }
@@ -9062,10 +9143,13 @@ const lvSrcK = (k, m) => { const a = k.split('|'); return /^INC/.test(a[2]) && (
 function lvSrc() {
   const x = LVF.rows(), m = lvGet().map, n = Date.now(), J = new Set(Object.values(LV_JOIN)), no = []; let mw = 0, c = 0, old = 0; if (!x || !x.on) return null;
   x.rows.forEach(r => { if (!lvSrcK(r.k, m)) return; const v = r.raw ?? r.mw; if (v != null) { mw += Math.abs(v); c++; old = Math.max(old, Math.round((n - r.at) / 1000)); } else if (!J.has(r.k)) no.push(r.k.split('|').filter((q, i) => i !== 2).join(' ')); });
+  Object.keys(m).forEach(k => { const d = lvX(m[k]); if (!d) return; const o = (x.oth || []).find(q => q.k === k); if (!o) { no.push(k.split('|').filter((q, i) => i === 0 || i === 3).join(' ')); return; } mw += Math.abs(o.v) / d; c++; old = Math.max(old, Math.round((n - o.at) / 1000)); });
   return c ? { mw, n: c, no, old } : null;
 }
 /* المحولات تُقرأ أولاً، بالمعدل نفسه الذي اختاره المستخدم، كي لا يجتمع في الرقم قديم وجديد */
-const lvSrcLook = () => { const x = LVF.rows(), m = lvGet().map; if (x && x.on) LVF.look('sum', x.rows.map(r => r.k).filter(k => lvSrcK(k, m))); };
+const lvSrcLook = () => { const x = LVF.rows(), m = lvGet().map; if (x && x.on) LVF.look('sum', x.rows.map(r => r.k).filter(k => lvSrcK(k, m)).concat(Object.keys(m).filter(k => lvX(m[k])))); };
+/* قياس بصيغة اسم غير معروفة أضافه المدير إلى الحمل الكلي: قيمته في المطابقة X: ثم ما يُقسم عليه ليصير MW */
+const lvX = u => { const a = /^X:(\d+)$/.exec(String(u || '')); return a ? +a[1] : 0; };
 const lvFrom = r => /^م\d/.test(r.nm) ? 'من ' + r.nm : /^مصدر/.test(r.nm) ? 'من المصدر' : 'من الخط';
 function lvNow() {
   const L = lvLive(); if (!L) return null; const on = S.feeders.map((f, i) => rowStats(i).working), R = new Map(), pool = new Map(); lvPool(L.o, L.k, on).forEach(p => p.fd.forEach(u => pool.set(u, p)));
@@ -9141,7 +9225,7 @@ function lvbWall() {
 /* منحنى اليوم من سجل القراءات: مجموع كل 5 دقائق بقاعدة اللوحة نفسها. القراءة الناقصة تُكمل من سابقتها لربع ساعة لا أكثر */
 let lvbDay = null, lvbPts = [];
 function lvbLoad() {
-  if (lvbDay && Date.now() - lvbDay.at < 60000) return lvbDay.p; const m = lvGet().map, c = {}, on = S.feeders.map((f, i) => rowStats(i).working); Object.values(m).forEach(u => { c[u] = (c[u] || 0) + 1; }); const X0 = LVF.rows ? LVF.rows() : null, sk = (X0 && X0.rows || []).map(r => r.k).filter(k => lvSrcK(k, m)), ks = sk.length ? sk : Object.keys(m).filter(k => c[m[k]] === 1), x = LVF.day ? LVF.day(ks) : null, last = ks.map(() => [0, -99]), p = [];
+  if (lvbDay && Date.now() - lvbDay.at < 60000) return lvbDay.p; const m = lvGet().map, c = {}, on = S.feeders.map((f, i) => rowStats(i).working); Object.values(m).forEach(u => { c[u] = (c[u] || 0) + 1; }); const X0 = LVF.rows ? LVF.rows() : null, sk = (X0 && X0.rows || []).map(r => r.k).filter(k => lvSrcK(k, m)).concat(Object.keys(m).filter(k => lvX(m[k]))), ks = sk.length ? sk : Object.keys(m).filter(k => c[m[k]] === 1), x = LVF.day ? (d => { if (d) d.r.forEach(r => { r[1] = r[1].map((v, i) => v == null ? v : v / (lvX(m[ks[i]]) || 1)); }); return d; })(LVF.day(ks)) : null, last = ks.map(() => [0, -99]), p = [];
   const R = (x && x.r || []).map(([t, v]) => [tmin(t), v, v.filter(q => q != null).length]).sort((a, b) => a[0] - b[0]), md = R.map(r => r[2]).sort((a, b) => a - b)[R.length >> 1] || 0;
   R.forEach(([t, v, n]) => { v.forEach((q, i) => { if (q != null) last[i] = [q, t]; }); if (n < md * .6) return; if (sk.length) { p.push([t, last.reduce((a, q) => a + (t - q[1] <= 15 ? Math.abs(q[0]) : 0), 0)]); return; } const o = new Map(); ks.forEach((k, i) => { if (t - last[i][1] <= 15) o.set(m[k], { mw: last[i][0] }); }); let s = 0; S.feeders.forEach(f => { const q = o.get(f.uid); if (q) s += q.mw; }); lvPool(o, m, on).forEach(q => { if (q.left > 0) s += q.E < q.left ? q.left - q.E : q.w > 0 ? q.left * q.w / (q.w + q.E) : 0; }); p.push([t, s]); });
   lvbDay = { at: Date.now(), p }; return p;
@@ -10583,6 +10667,8 @@ function lodTotals(mon) {
   R.forEach(({ st, e }) => { const r = at.get(st); r.c++; r.l += +e.l || 0; S.periods.forEach((_, i) => r.p[i] += lodVal(e, i)); });
   return rows.filter(r => r.c || r.i >= 0);
 }
+/* «محطة» و«33/11 كف» تتكرر في كل صف فتُحذف من العرض، والاسم الكامل يظهر عند الوقوف عليه */
+const lodSt = n => { const x = String(n).replace(/^محطة\s+/, '').replace(/\s*33\s*\/\s*11\s*(كف|KV)?\s*$/i, '').trim(); return x || n; };
 function renderLod() {
   if (!lodMon) lodMon = lodNow();
   const has = !!LM[lodMon];
@@ -10597,15 +10683,15 @@ function renderLod() {
    <div class="note">عدّل الأحمال هنا لأي شهر ثم اعتمدها لتُستعمل في المجاميع والحسابات. صدّر ملف Excel (مقسّم حسب المحطة)، أدخل الأحمال يدوياً، ثم استورده: تُحفظ للشهر وتُعتمد في البرنامج وتُوزَّع المغذيات على المجاميع تلقائياً.</div></div>`;
   if (!has) { $('#p-lod').innerHTML = h + '<div class="note">لا توجد أحمال محفوظة لهذا الشهر. اضغط «أخذ الأحمال الحالية لهذا الشهر» لإنشائها ثم عدّلها.</div>'; return; }
   const P = S.periods;
-  h += `<h4>مجموع كل محطة</h4><table class="gen"><thead><tr><th>المحطة</th><th>المغذيات</th><th>أعلى حمل</th>${P.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody id="ld-st"></tbody></table>
+  h += `<h4>مجموع كل محطة</h4><table class="gen lt a" style="--np:${P.length}"><thead><tr><th class="fx">المحطة</th><th title="عدد المغذيات">العدد</th><th title="أعلى حمل MW">الأعلى</th>${P.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody id="ld-st"></tbody></table>
   <h4>أحمال المغذيات</h4><div class="fbox" style="margin:4px 0"><div class="row"><input id="ld-q" class="keep" placeholder="ابحث باسم المغذي أو المحطة…" style="flex:1"></div></div>
-  <table class="gen" id="ld-t"><thead><tr><th>#</th><th>المحطة</th><th>المغذي</th><th>أعلى حمل</th>${P.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody>`;
+  <table class="gen lt b" id="ld-t" style="--np:${P.length}"><thead><tr><th>#</th><th>المحطة</th><th class="fx">المغذي</th><th title="أعلى حمل MW">الأعلى</th>${P.map(p => `<th>${esc(p[0])}</th>`).join('')}</tr></thead><tbody>`;
   const R = lodRows(lodMon), pos = stPos(R.map(x => x.st)); let ls = null, n = 0;
   R.slice().sort((x, y) => pos.get(x.st) - pos.get(y.st)).forEach(({ f, i, e, st }) => {
     const sc = SCOL[stIx(st)];
     if (st !== ls) { ls = st; h += `<tr class="ldh"><td colspan="${4 + P.length}" style="background:#${sc || 'ddd'};font-weight:700;text-align:right;padding:4px 10px">${esc(st)}</td></tr>`; }
-    h += `<tr data-fi="${i}"${i < 0 ? ' title="ليس في الشبكة الحالية، فحمله للقراءة فقط"' : ''}><td>${++n}</td><td style="background:#${sc || 'fff'}">${esc(st)}</td><td style="background:#${f.oc || 'fff'}">${esc(f.n)}</td>` +
-      (i < 0 ? `<td>${r2n(+e.l || 0)}</td>` + P.map((_, k) => `<td>${r2n(lodVal(e, k))}</td>`).join('') + '</tr>' : `<td><input data-ld1="${i}:l" value="${e.l}" inputmode="decimal"></td>` + P.map((_, k) => `<td><input data-ld1="${i}:${k}" value="${e.p[k] === '' ? '' : e.p[k]}" placeholder="${r2n(lodVal({ l: e.l, p: [] }, k))}" inputmode="decimal"></td>`).join('') + '</tr>');
+    h += `<tr data-fi="${i}"${i < 0 ? ' title="ليس في الشبكة الحالية، فحمله للقراءة فقط"' : ''}><td>${++n}</td><td class="nm" style="background:#${sc || 'fff'}" title="${esc(st)}">${esc(lodSt(st))}</td><td class="nm fx" style="background:#${f.oc || 'fff'}" title="${esc(f.n)}">${esc(f.n)}</td>` +
+      (i < 0 ? `<td class="pk">${r2n(+e.l || 0)}</td>` + P.map((_, k) => `<td>${r2n(lodVal(e, k))}</td>`).join('') + '</tr>' : `<td class="pk"><input data-ld1="${i}:l" value="${e.l}" inputmode="decimal"></td>` + P.map((_, k) => `<td><input data-ld1="${i}:${k}" value="${e.p[k] === '' ? '' : e.p[k]}" placeholder="${r2n(lodVal({ l: e.l, p: [] }, k))}" inputmode="decimal"></td>`).join('') + '</tr>');
   });
   $('#p-lod').innerHTML = h + '</tbody></table>';
   lodPaintTotals();
@@ -10613,8 +10699,8 @@ function renderLod() {
 function lodPaintTotals() {
   const tb = $('#ld-st'); if (!tb) return;
   const rows = lodTotals(lodMon); let tc = 0, tl = 0; const tp = S.periods.map(() => 0);
-  tb.innerHTML = rows.map(r => { tc += r.c; tl += r.l; r.p.forEach((v, i) => tp[i] += v); return `<tr><td style="background:#${SCOL[r.i] || 'fff'}">${esc(r.n)}</td><td>${r.c}</td><td>${r2n(r.l)}</td>${r.p.map(v => `<td>${r2n(v)}</td>`).join('')}</tr>`; }).join('') +
-    `<tr style="background:#ddebf7"><td>المجموع</td><td>${tc}</td><td>${r2n(tl)}</td>${tp.map(v => `<td>${r2n(v)}</td>`).join('')}</tr>`;
+  tb.innerHTML = rows.map(r => { tc += r.c; tl += r.l; r.p.forEach((v, i) => tp[i] += v); return `<tr><td class="nm fx" style="background:#${SCOL[r.i] || 'fff'}" title="${esc(r.n)}">${esc(lodSt(r.n))}</td><td>${r.c}</td><td class="pk" title="${r2n(r.l)}">${r.l.toFixed(1)}</td>${r.p.map(v => `<td title="${r2n(v)}">${v.toFixed(1)}</td>`).join('')}</tr>`; }).join('') +
+    `<tr class="sum"><td class="nm fx">المجموع</td><td>${tc}</td><td title="${r2n(tl)}">${tl.toFixed(0)}</td>${tp.map(v => `<td title="${r2n(v)}">${v.toFixed(0)}</td>`).join('')}</tr>`;
 }
 function lodApplyLive(mon) {
   const m = LM[mon]; if (!m) return 0; let n = 0;
@@ -11808,12 +11894,8 @@ function smBlk() {
   (S.maint || []).forEach(m => { if (!m.t2 && m.st) (m.sf || []).forEach(u => o.set(u, 'محطة في الصيانة')); });
   return o;
 }
-/* خطوط يتجاوز حملها سعتها إن شُغّلت هذه المغذيات */
-function smOver(ids) {
-  const o = lnOver(ids), u = new Set(ids.map(i => S.feeders[i].uid));
-  (S.l33 || []).forEach(z => { const cap = +z.cap; if (!(cap > 0)) return; const s = l33CutSet(z).set; if (!s) return; let add = 0; ids.forEach(i => { if (s.has(S.feeders[i].uid)) add += fPL(S.feeders[i], S.period); }); if (!add) return; const v = setLoad(s).mw + add; if (v > cap + .05) o.push('الخط ' + l3key(z) + ': سيصبح الحمل ' + n1(v) + ' MW وسعته ' + cap + ' MW'); });
-  return o;
-}
+/* ما يتجاوز سعته إن شُغّلت هذه المغذيات */
+const smOver = ids => capOver(ids).map(capTx);
 
 /* ---------- المجموعة التالية ---------- */
 function sgCalc() {
@@ -11850,7 +11932,7 @@ function sgCalc() {
     if (!one.length) { const seq = []; let s = 0; off.slice().sort(dnO).forEach(x => { if (s < need - E) { seq.push(x); s += x.ml; } }); if (seq.length) R.acts.push(nw(act('off', seq[0], { cut: seq.flatMap(x => x.on), own: seq[0].on, mw: seq[0].ml, seq: seq.map(x => x.g), why: [s < need - E ? `إطفاء كل المجموعات العاملة لا يزيل التجاوز البالغ ${mw(need)}.` : `لا تكفي مجموعة واحدة لإزالة التجاوز البالغ ${mw(need)}. الترتيب المقترح: ${seq.map(x => 'مجموعة ' + x.g).join('، ثم ')}.`, R.old ? 'البدء بالأقدم تشغيلاً في السجل.' : `البدء بالأكثر ساعات ${mtx}: ${hr(seq[0].ho)}.`] }), -s)); }
   } else {
     const fit = on.filter(x => x.al <= left + E), full = fit.filter(x => !x.pOn).sort(upO), part = fit.filter(x => x.pOn).sort(upO);
-    const mk = (x, i, L) => { const w = []; if (x.b) w.push(`${x.b} من مغذياتها تحت خط مقطوع أو محطة في الصيانة، فلا يشملها الاقتراح.`); x.ov.forEach(t => w.push(esc(t))); if (x.rOff) w.push('أُطفئت قبل أقل من ساعة.');
+    const mk = (x, i, L) => { const w = []; if (x.b) w.push(`${x.b} من مغذياتها تحت خط مقطوع أو محطة في الصيانة، فلا يشملها الاقتراح.`); x.ov.forEach(t => w.push('اختناق ' + esc(t))); if (x.rOff) w.push('أُطفئت قبل أقل من ساعة.');
       const why = [x.pOn ? `بقي مطفأً منها ${x.off.length} من ${x.n}.` : !i && !L.some(y => y !== x && y.hf < x.hf - 6) ? `الأقل ساعات ${mtx} بين المجموعات التي تتسع لها الحصة: ${hr(x.hf)}.` : `ساعات مغذياتها المطفأة ${mtx}: ${hr(x.hf)}.`];
       if (!i) { const y = on.filter(q => !q.pOn && !fit.includes(q) && q.hf < x.hf - 6).sort(cmp(q => q.hf))[0]; if (y) why.push(`مجموعة ${y.g} أقل ساعات (${smH(y.hf)})، لكنها تحتاج ${mw(y.al)} والمتبقي ${mw(left)}.`); }
       return nw(act('on', x, { add: x.off, mw: x.al, part: x.pOn, why, warn: w }), x.al); };
@@ -13126,10 +13208,9 @@ function xpBar() {
   { const d = dayAlert(); if (d) h.push(`<span class="lnw">📅 ${esc(d.tx)}${ed ? ` <button class="btn" data-act="dayfix" data-d="${d.fix}">${esc(d.bt)}</button>` : ''}</span>`); }
   (S.lines || []).forEach((l, i) => {
     lkCuts(l).forEach((x, n) => { const c = x.cid && cl.find(q => q[0].id === x.cid); if (c) own.add(c[0].id); h.push(`<span class="lnc">🔌 الخط <b>${esc(x.ln ? x.ln + ' — ' + l.name : l.name)}</b> مقطوع منذ ${esc(x.t)} (${(x.uids || []).length} مغذي) <button class="btn" data-act="xprest" data-i="${i}" data-n="${n}">↩ إعادة الخط</button>${c && ed ? ` <button class="btn" data-act="cutrest" data-c="${c[0].id}">🔁 إعادة المغذيات (${c[1].length})</button>` : ''}${ed && x.ln ? altBtn('132|' + i, x.ln) : ''}</span>`); });
-    const ld = +l.ld; if (ld > 0) { const cur = lnLoadNow(l); if (cur > ld) h.push(`<span class="lnw">⚠ الخط <b>${esc(lnLabel(l))}</b>: حمل المغذيات الشغالة ${cur.toFixed(1)} MW يتجاوز حمل الخط ${ld} MW (اختناق)</span>`); }
   });
   { const r = cl.filter(x => !own.has(x[0].id)), n = r.reduce((a, x) => a + x[1].length, 0); if (r.length) h.push(`<span class="lnc">🔁 ما زالت مطفأة بعد القطع: <b>${n}</b> مغذٍ ${r.length > 1 ? 'في ' + r.length + ' قوائم' : '(' + esc(r[0][0].nm) + ' عند ' + esc(r[0][0].t) + ')'}${ed ? ` <button class="btn" data-act="cutrest" data-c="${r[r.length - 1][0].id}">إعادة المغذيات</button>` : ''}${ed ? r.map(x => { const z = (S.l33 || []).find(q => 'الخط ' + l3key(q) === x[0].nm); return z && z.st !== '' && z.st != null ? altBtn('33|' + +z.st, l3key(z)).replace('🔀 تغذية بديلة', '🔀 تغذية بديلة' + (r.length > 1 ? ' (' + esc(l3key(z)) + ')' : '')) : ''; }).join('') : ''}</span>`); }
-  if (!arc) h.push(...(altBar(ed) || [])); const x = h.join(''); b.style.display = h.length ? '' : 'none'; if (b.__h !== x) { b.__h = x; b.innerHTML = x; }
+  if (!arc) h.push(...capBar(), ...(altBar(ed) || [])); const x = h.join(''); b.style.display = h.length ? '' : 'none'; if (b.__h !== x) { b.__h = x; b.innerHTML = x; }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act=xprest]'); if (b) xpRest(+b.dataset.i, +b.dataset.n); });
 function xpDrop(l, c) { if (l.cut === c) { l.cut = c.prev || null; return; } let p = l.cut; while (p && p.prev !== c) p = p.prev; if (p) { if (c.prev) p.prev = c.prev; else delete p.prev; } }

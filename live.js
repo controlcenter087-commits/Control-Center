@@ -28,18 +28,23 @@ const plain = h => String(h).replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').r
   .replace(/&nbsp;|&#160;/gi, ' ').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#39;/g, "'").replace(/&amp;/gi, '&');
 const Q = [['i1', 'I1'], ['i2', 'I2'], ['i3', 'I3'], ['kwh', 'KWH'], ['mx', 'MX MW'], ['mva', 'SM MVA'], ['mvar', 'SM MVAR'], ['mw', 'SM MW'], ['pf', 'SUM P.F']];
 function parse(text) {
-  const t = String(text).replace(/[ \t\r\u00a0]+/g, ' '), h = /RTU\d+: *([^\n]+)/.exec(t.slice(0, Math.max(0, t.search(/MFI:/)))), st = h ? h[1].trim() : '', pts = [];
+  const t = String(text).replace(/[ \t\r\u00a0]+/g, ' '), h = /RTU\d+: *([^\n]+)/.exec(t.slice(0, Math.max(0, t.search(/MFI:/)))), st = h ? h[1].trim() : '', pts = [], oth = [];
   // الاسم ثم القيمة وعلاماتها، ثم الوقت وعلاماته بين قوسين. القيمة لا تُعدّ حية مع: IV غير صالحة، NT غير محدّثة، SB بديلة، BL محجوبة. أما TIV فتعني أن وقت الجهاز غير مضبوط
   const re = /MFI:\s*([^\n]*?)\s+(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*([A-Z][A-Z, ]*)?\s*\((\d{4}-\d\d-\d\d[^)\n]*)/g; let m;
   while ((m = re.exec(t))) {
     let n = m[1].trim(); if (st && n.startsWith(st + ' ')) n = n.slice(st.length + 1);
-    const q = Q.find(x => n.endsWith(' ' + x[1])); if (!q) continue;
-    const b = /^(\d+) ?KV ?(\S+) (.+)$/.exec(n.slice(0, -q[1].length - 1)); if (!b) continue;
-    pts.push({ kv: +b[1], bay: b[2], n: b[3].trim(), q: q[0], v: +m[2], bad: /\b(IV|NT|SB|BL)\b/.test((m[3] || '') + ' ' + m[4]) });
+    const bad = /\b(IV|NT|SB|BL)\b/.test((m[3] || '') + ' ' + m[4]), odd = () => { if (oth.length < 300) oth.push({ n: n.replace(/[|,\s]+/g, ' ').trim(), v: +m[2], bad }); }, q = Q.find(x => n.endsWith(' ' + x[1])); if (!q) { odd(); continue; }
+    const b = /^(\d+) ?KV ?(\S+) (.+)$/.exec(n.slice(0, -q[1].length - 1)); if (!b) { odd(); continue; }
+    pts.push({ kv: +b[1], bay: b[2], n: b[3].trim(), q: q[0], v: +m[2], bad });
   }
-  return { st, pts };
+  return { st, pts, oth };
 }
 const key = (st, x) => [st, x.kv, x.bay, x.n].join('|');
+/* قياسات لا يعرف البرنامج صيغة اسمها: مفتاحها محطة الجهاز ثم الاسم. تُقرأ باستمرار التي اختارها المدير للحمل الكلي وحدها */
+const okey = (st, x) => [String(st).replace(/[|,]/g, ' ').trim(), 0, 'X', x.n].join('|');
+function others(all) { const o = new Map(); pages.forEach(p => (p.oth || []).forEach(x => { const k = okey(p.st || p.ost || '', x); if (!o.has(k) && (all || hot.has(k))) o.set(k, { k, st: p.st || p.ost || '', n: x.n, v: x.v, bad: x.bad, at: p.oat || 0 }); })); return [...o.values()]; }
+/* الجهاز يعلّم قراءة سليمة بأنها غير صالحة للحظات، وHMI يبقي رقمها ظاهراً. إن كانت سليمة قبل أقل من ربع ساعة فرقمها الحالي يُعرض مع التنبيه (fl). أما الدائمة فتبقى بلا قراءة */
+const okAt = new Map(), FLAG = T(900000, 3000), FLT = 'علّمها الجهاز غير صالحة';
 /* خلية واحدة من نقاطها. القدرة تصل بالواط رغم أن اسم النقطة MW، فتُحوَّل ثم تُقارن بما يسمح به التيار والفولتية */
 function rows() {
   const o = new Map();
@@ -51,6 +56,10 @@ function rows() {
   return [...o.values()].map(r => {
     const is = ['i1', 'i2', 'i3'].filter(q => r.v[q] != null && !r.bad[q]).map(q => r.v[q]), i = is.length ? is.reduce((a, b) => a + b, 0) / is.length : null;
     const hi = is.length ? Math.max(...is) : 0, mw = r.v.mw != null && !r.bad.mw ? r.v.mw / 1e6 : null, top = is.length ? Math.sqrt(3) * r.kv * Math.max(...is) / 1000 : null;
+    if (mw != null) okAt.set(r.k, r.at); else if (r.v.mw != null && r.at - (okAt.get(r.k) || 0) < FLAG) {
+      const a = ['i1', 'i2', 'i3'].map(q => r.v[q]).filter(v => v != null);
+      return { k: r.k, st: r.st, kv: r.kv, bay: r.bay, n: r.n, at: r.at, i: a.length ? a.reduce((x, y) => x + y, 0) / a.length : null, mw: r.v.mw / 1e6, pf: r.v.pf, raw: r.v.mw / 1e6, iv: false, fl: true, odd: false, ph: false };
+    }
     return { k: r.k, st: r.st, kv: r.kv, bay: r.bay, n: r.n, at: r.at, i, mw, pf: r.bad.pf ? null : r.v.pf, raw: r.v.mw != null ? r.v.mw / 1e6 : null, iv: r.v.mw != null && !!r.bad.mw, odd: mw != null && top != null && Math.abs(mw) > top * 1.25 + 0.05, ph: hi > 20 && is.length > 1 && Math.min(...is) < hi * .05 };
   });
 }
@@ -89,13 +98,14 @@ function same(u) {
 }
 function links(h) { let n = 0; for (const m of String(h).replace(/&amp;/gi, '&').matchAll(/[\w./:-]*hwTree_pdInfoMon\?[\w=&%.-]+/g)) { const u = same(m[0]); if (u) { n++; put(u); } } return n; }
 function put(u) { if (pages.has(u)) return pages.get(u); if (pages.size >= MAXP) { err = 'max'; return null; } const p = { st: '', at: 0, pts: [], hold: 0, iv: 0, skip: (saved().skip || []).includes(u) && saved().host === host, bad: 0, lost: 0 }; pages.set(u, p); return p; }
-const isHot = p => p.pts.some(x => hot.has(key(p.st, x)));
+const isHot = p => p.pts.some(x => hot.has(key(p.st, x))) || isOth(p);
+const isOth = p => (p.oth || []).some(x => hot.has(okey(p.st || p.ost || '', x)));
 /* ما تعرضه النوافذ المفتوحة الآن: صفحة القراءات وشجرة التغذية. يُنسى بعد 15 ثانية إن لم تكرره النافذة */
 const looks = new Map(); let front = new Set();
 function see() { const n = Date.now(); looks.forEach((x, k) => { if (x.t < n) looks.delete(k); }); front = new Set([...looks.values()].flatMap(x => x.a)); }
-const isFront = p => front.size > 0 && p.pts.some(x => front.has(key(p.st, x)));
+const isFront = p => front.size > 0 && (p.pts.some(x => front.has(key(p.st, x))) || (p.oth || []).some(x => front.has(okey(p.st || p.ost || '', x))));
 const due = p => Math.max(p.hold, p.at ? p.at + (isFront(p) ? gap() : isHot(p) ? gap() > HOT ? Math.min(COLD, gap() * 3) : HOT : COLD) : 0);
-function fill(p, x) { const n = Date.now(); if (p.at && n - p.at < 180000) p.iv = p.iv ? p.iv * .7 + (n - p.at) * .3 : n - p.at; p.st = x.st; p.pts = x.pts; p.at = n; p.hold = 0; p.skip = false; p.bad = p.lost = 0; good(); }
+function fill(p, x) { const n = Date.now(); if (p.at && n - p.at < 180000) p.iv = p.iv ? p.iv * .7 + (n - p.at) * .3 : n - p.at; p.st = x.st; p.pts = x.pts; p.oth = x.oth; p.at = p.oat = n; p.hold = 0; p.skip = false; p.bad = p.lost = 0; good(); }
 /* ما يفتحه المستخدم بنفسه في نافذة الجهاز يُؤخذ أيضاً */
 let looking = false;
 async function look() {
@@ -117,7 +127,7 @@ function log() {
   const n = Date.now(), k = Math.floor(n / EACH); if (k === slot || (!slot && n - began < T(120000, 1000))) return; slot = k;   // أول دقيقتين لإكمال قراءة الصفحات
   const d = new Date(n), day = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), hm = two(d.getHours()) + ':' + two(d.getMinutes());
   const R = rows().filter(r => n - r.at < FRESH); if (!R.length) return;
-  wait.push([day, R.map(r => [day, hm, r.st, r.kv, r.bay, r.n, r.mw == null ? '' : r.mw.toFixed(3), r.i == null ? '' : r.i.toFixed(1), r.iv ? 'غير صالحة' : r.mw == null ? 'بلا حمل' : r.odd ? 'لا تتفق مع التيار' : 'سليمة'].map(cell).join(',') + '\r\n').join('')]); if (wait.length > 288) wait.shift();
+  wait.push([day, R.map(r => [day, hm, r.st, r.kv, r.bay, r.n, r.mw == null ? '' : r.mw.toFixed(3), r.i == null ? '' : r.i.toFixed(1), r.iv ? 'غير صالحة' : r.fl ? FLT : r.mw == null ? 'بلا حمل' : r.odd ? 'لا تتفق مع التيار' : 'سليمة'].map(cell).join(',') + '\r\n').join('') + others().filter(x => n - x.at < FRESH).map(x => [day, hm, ...x.k.split('|'), x.v, '', 'سليمة'].map(cell).join(',') + '\r\n').join('')]); if (wait.length > 288) wait.shift();
   flush();
 }
 function flush() {
@@ -136,7 +146,7 @@ function day(ks) {
     if (z > dc.pos) {
       const b = Buffer.alloc(z - dc.pos), h = fs.openSync(f, 'r'); let g = 0; try { g = fs.readSync(h, b, 0, b.length, dc.pos); } finally { fs.closeSync(h); } dc.pos += g;
       const a = Buffer.concat([dc.rest, b.subarray(0, g)]), e = a.lastIndexOf(10) + 1; dc.rest = a.subarray(e);
-      a.subarray(0, e).toString('utf8').split(/\r?\n/).forEach(l => { const c = l.split(','); if (c.length !== 9 || c[8] !== 'سليمة' || c[6] === '' || !/^\d\d:\d\d$/.test(c[1])) return; let m = dc.t.get(c[1]); if (!m) dc.t.set(c[1], m = new Map()); m.set([c[2], c[3], c[4], c[5]].join('|'), Math.abs(+c[6])); });
+      a.subarray(0, e).toString('utf8').split(/\r?\n/).forEach(l => { const c = l.split(','); if (c.length !== 9 || c[8] !== 'سليمة' && c[8] !== FLT || c[6] === '' || !/^\d\d:\d\d$/.test(c[1])) return; let m = dc.t.get(c[1]); if (!m) dc.t.set(c[1], m = new Map()); m.set([c[2], c[3], c[4], c[5]].join('|'), Math.abs(+c[6])); });
     }
   } catch (e) { }
   return { d, r: [...dc.t].map(([t, m]) => [t, ks.map(k => m.has(k) ? m.get(k) : null)]) };
@@ -158,7 +168,7 @@ function hours() {
 }
 function count() {
   const n = Date.now(), k = Math.floor(n / MIN); if (k === tick) return; tick = k; hours(); const h = hk(new Date(n));
-  rows().forEach(r => { if (r.mw != null && !r.iv && !r.odd && !r.ph && n - r.at < SAMPLE) add(h, r.k, r.mw, r.i, 1); });
+  rows().forEach(r => { if (r.mw != null && !r.iv && !r.fl && !r.odd && !r.ph && n - r.at < SAMPLE) add(h, r.k, r.mw, r.i, 1); });
   if (n - wrote > T(300000, 1000)) store();
 }
 function store() { if (!H) return; wrote = Date.now(); const K = Object.keys(H).sort(); K.slice(0, Math.max(0, K.length - HOURS)).forEach(k => { delete H[k]; }); try { const f = hf(); fs.writeFileSync(f + '.tmp', JSON.stringify(H)); fs.renameSync(f + '.tmp', f); } catch (e) { } }
@@ -220,6 +230,7 @@ async function get(u) {
 async function one(u, p, g) {
   const r = await get(u); if (g !== gen) return ''; if (r.e) return r.e;
   const x = parse(plain(r.t)); if (x.pts.length && (!p.st || x.st === p.st)) { fill(p, x); return ''; }
+  if (/Monitoring Information/i.test(r.t) && x.oth.length) { p.oth = x.oth; p.ost = x.st; p.oat = Date.now(); if (isOth(p)) { fill(p, x); return ''; } }
   if (/Monitoring Information/i.test(r.t) && !p.at) { p.skip = true; good(); return ''; }   // صفحة إشارات لا قياسات أحمال: لا تُطلب بعدها
   return 'login';   // صفحة أخرى: انتهت الجلسة غالباً
 }
@@ -278,7 +289,7 @@ function halt(e) { if (wait.length) flush(); store(); on = false; gen++; err = e
 /* الإيقاف الكامل: تُغلق نافذة الجهاز وتُمسح الجلسة. الحساب المحفوظ يبقى */
 function stop(all) { halt(''); if (all) { tell(); if (box && !box.w.isDestroyed()) box.w.destroy(); const w = win; win = null; clearInterval(eye); eye = null; pages.clear(); at = 0; pend = null; tries = 0; used.clear(); if (w && !w.isDestroyed()) w.destroy(); if (ready.s) { ready.s.clearStorageData().catch(() => { }); ready.s.clearAuthCache().catch(() => { }); } } return true; }
 const avg = f => { const a = [...pages.values()].filter(p => !p.skip && p.iv && f(p)); return a.length ? Math.round(a.reduce((x, p) => x + p.iv, 0) / a.length) : 0; };
-const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, rev: s.rev || 0, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
+const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, rev: s.rev || 0, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), oth: others(true).slice(0, 1500), pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: rows() }; };
 
 function register(isMain, getWin, sealed) {
   disk = sealed('live.dat', () => ({ host: '', u: '', p: '', auto: false, pages: [], skip: [] }));
@@ -288,7 +299,7 @@ function register(isMain, getWin, sealed) {
   const reg = (ch, bad, fn) => ipcMain.on(ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('live:open', { ok: false }, h => open(h, getWin())); reg('live:start', { ok: false }, () => start(getWin()));
   reg('live:auto', false, () => !on && !win && (saved().auto === true || !!saved().rev) && boot(getWin()));
-  reg('live:hot', false, a => { hot = new Set(Array.isArray(a) ? a.map(String) : []); return true; });
+  reg('live:hot', false, a => { hot = new Set(Array.isArray(a) ? a.map(String) : []); pages.forEach(p => { if (p.skip && isOth(p)) p.skip = false; }); return true; });
   reg('live:stop', false, () => { keep(x => { x.auto = false; }); return stop(true); });
   reg('live:forget', false, () => { stop(true); return disk.set(BLANK()); });
   reg('live:cfg', false, cfg);
@@ -301,7 +312,7 @@ function register(isMain, getWin, sealed) {
   ipcMain.on('live:map', e => { let v = ''; if (own(e)) for (const f of [geo(), path.join(app.getPath('userData'), 'updates', 'geo-map.json')]) try { v = fs.readFileSync(f, 'utf8'); break; } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:mapPut', (e, t) => { let v = false; try { if (own(e) && typeof t === 'string' && t.length < 4e7 && JSON.parse(t).v === 1) { fs.writeFileSync(geo() + '.tmp', t); fs.renameSync(geo() + '.tmp', geo()); v = true; } } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:day', (e, a) => { let v = null; try { if (own(e) && Array.isArray(a)) v = day(a.slice(0, 600).map(String)); } catch (x) { } e.returnValue = v; });
-  ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: rows() } : null; });
+  ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: rows(), oth: others() } : null; });
   ipcMain.on('live:look', (e, w, a) => { if (own(e) && Array.isArray(a)) looks.set(e.sender.id + ':' + String(w).slice(0, 9), { t: Date.now() + 15000, a: a.slice(0, 600).map(String) }); e.returnValue = true; });
 }
 module.exports = { register, owns, stop: () => stop(true), end: () => { quit = true; stop(true); }, _parse: parse, _plain: plain, _priv: priv };
