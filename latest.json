@@ -1,9 +1,9 @@
 {
- "v": "1.7.31",
+ "v": "1.7.33",
  "el": "45",
- "size": 2676227,
- "sha": "13d27b34ad2b98bea40e993752bd9e0fa54dbd84630caa4a2c7a262a5b912135",
- "file": "app-1.7.31.asar",
- "n": "القراءات الحية على حاسبات السيطرة من إعدادات المطور",
- "sig": "B8u4OxpzvolciBhuW4QjJHDhN+4DHLRemIuQIWewyzdKj+0zXX4Frr0iIiWTdpeyO25CUPe9ynwAXlZp3MczDA=="
+ "size": 2688450,
+ "sha": "ba22cdab7be225f6dbab6ba0e8c7449f1e9b6675bf3cb98f08f7bbcf15c82e98",
+ "file": "app-1.7.33.asar",
+ "n": "النسخ واللصق في سجل التشغيل، ومجموع الحمل الحي، والخريطة لكل الحسابات",
+ "sig": "bx6usqVKhMCWp7tzfDILts9DS9uTvnZ9OIGnnWfjXZIPOrq3SYJxTIuLwBCN+5P5NxI5wHKdyybRHxie3A7MDg=="
 }
