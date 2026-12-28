@@ -8973,6 +8973,7 @@ let lvTk = 0;
 setInterval(() => {
   if (curPage === 'liv' && onScreen()) lvPaint();
   if (curPage === 'tree' && onScreen()) lvTree();
+  if (!inFrame && !WIN.mode && CU) slPush().catch(e => console.error('site live', e));
   if (lvTk % 5 === 0) try { lwAlert(); if (!inFrame && !WIN.mode && CU) laRun(); } catch (e) { console.error('live alert', e); }
   if (!WIN.mode || CU) try { laPaint(); } catch (e) { console.error('load alert', e); }
   if (!inFrame && !WIN.mode && (++lvTk % 15 === 0 || lvGet().back)) try { lvHour(); lwQuota(); } catch (e) { console.error('live hour', e); }
@@ -9168,6 +9169,26 @@ document.addEventListener('click', e => {
   if (k === 'ok') { localStorage.setItem(LAX, b.dataset.k + '|' + Date.now()); localStorage.setItem(LAK, JSON.stringify(laGet().filter(a => a.k !== b.dataset.k))); laPaint(); return; }
   localStorage.setItem('feederApp.lvt', (+b.dataset.u ? b.dataset.u : 's' + b.dataset.s) + '|' + Date.now()); if (curPage === 'tree') lvTreeTo(); else openWin('pg', 'tree');
 });
+
+/* ---------- القراءات الحية في الموقع الإلكتروني ----------
+   ما يعرضه السجل واللوحة الحية نفسه، من النافذة الرئيسية وحدها، كل 10 ثوانٍ، وفقط حين تقول الخدمة إن أحداً يفتح الصفحة.
+   f: لكل مغذٍ مقروء [النوع، MW، A، نسبة الذروة، التنبيه، المصدر]. tr: [0 مصدر 132، 1 خط 33، 2 محولة محطة، 3 خارج RTU، المجموعة، الاسم، MW، A] */
+const SL = { at: 0, see: false, by: 0, busy: false, sup: null };
+function slData() {
+  const N = lvNow(), L = lvLive(), n = Date.now(); if (!N || !L) return null; const X = N.src, z = lwS(), r1 = v => v == null || !isFinite(v) ? null : +(+v).toFixed(2), num0 = v => { const s = String(v == null ? '' : v).trim(); return s === '' ? null : r1(num(s)); }, f = {}, tr = [];
+  const web = !!(z && z.via && z.g && n - z.at < 150000); if (web && z.g.sup != null) SL.sup = [+z.g.sup, n]; const ok = SL.sup && n - SL.sup[1] < 6e5;
+  N.R.forEach((r, u) => { if (r.t === 'n') return; f[u] = [r.t, r1(r.mw), r.a == null ? null : Math.round(r.a), r.p, r.bad ? r.on ? 'z' : 'x' : !r.on ? 'o' : r.z ? 'l' : r.hi ? 'h' : r.ph ? 'p' : '', r.t === 't' ? r.nm : '']; });
+  const want = new Set(Object.values(L.k).map(String)), src = {}, st = k => lvSN(S.stations[k]);
+  lvTrs().forEach((t, k) => { const v = L.o.get(k); if (!v && !want.has(k)) return; const c = k[0], id = k.slice(2), l = c === 'L' ? S.l33.find(y => String(y.id) === id) : null, m = /^(.*) (م\d+)$/.exec(t.nm); tr.push([c === 'S' ? 0 : c === 'L' ? 1 : 2, c === 'S' ? m ? m[1] : t.nm : c === 'L' ? (l && l.from) || '' : st(t.s), c === 'L' ? t.nm : m ? m[2] : t.nm, v ? r1(v.mw) : null, v && v.i != null ? Math.round(v.i) : null]); });
+  const x = LVF.rows(); ((x && x.rows) || []).forEach(r => { if (r.n !== 'WEB') return; const v = r.raw ?? r.mw; tr.push([3, '', lwN(r) || r.bay, v == null || n - r.at > 6e5 ? null : r1(Math.abs(v)), null]); });
+  return { v: 1, date: S.date, tot: X || N.tot > 0 ? r1(N.tot) : null, est: X ? 0 : 1, rtu: X ? r1(N.tot - X.web) : null, no: X ? X.no.length : 0, q: web && z.g.q != null ? r1(z.g.q) : num0(S.quota), sup: ok ? r1(SL.sup[0]) : null, f, tr };
+}
+async function slPush() {
+  const d = CNT.dv, n = Date.now(); if (SL.busy || !(CNT.ver >= 11) || !d || !CU || !cnGet().on || dvSt() || !['admin', 'operator'].includes(CNT.role) || !CNT.tok || n > CNT.exp || !lvSee()) return;
+  if (d.sl && CNT.pgAt > SL.at) SL.see = true; if (!SL.see || n - SL.at < (SL.by ? 20000 : 9500)) return;
+  const D = slData(); if (!D) return; lvSrcLook(); SL.busy = true; SL.at = n;
+  try { const r = await syApi('site_live_put', { p_dev: cnDev(), p_sc: D.sup == null ? 1 : 2, p_d: D }); SL.see = !!(r && r.see); SL.by = r && r.by ? 1 : 0; SL.at = n; } catch (e) { SL.at = Date.now() + 10000; } finally { SL.busy = false; }
+}
 
 /* ---------- صفحة «اللوحة الحية»: ثلاثة أشكال بأزرار تبديل، والاختيار محفوظ على هذه الحاسبة ----------
    0 غرفة المراقبة، 1 دائرة المجاميع، 2 جدار المحطات */
