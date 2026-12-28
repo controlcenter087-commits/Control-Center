@@ -8892,7 +8892,7 @@ function lwDraw() {
   }
   const X = !z.ext ? 'غير مجهزة.' : z.extErr === 'port' || z.extErr === 'srv' ? 'المنفذ المحلي مشغول ببرنامج آخر، فلا تصل قراءة كروم.' : z.extOld && n - z.extSeen < 150000 ? 'الإضافة في كروم قديمة. أغلق كروم كله وافتحه، أو اضغط زر التحديث الدائري على بطاقة الإضافة في chrome://extensions.' : !z.extSeen || n - z.extSeen > 150000 ? 'لا يصل شيء من كروم الآن. ثبّت الإضافة، وافتح صفحة الموقع في كروم.' : z.extErr === 'login' ? 'كروم مفتوح على صفحة الدخول. ادخل إلى الموقع فيه.' : z.extErr === 'old' ? 'صفحة كروم متوقفة عن التجديد. حدّثها.' : z.extErr === 'tab' ? 'كروم متصل، والإضافة تنتقل إلى «Real RTU» وحدها…' : 'كروم متصل وجاهز. آخر وصول ' + lvT(z.extAt) + '.', x = $('#lw-x');
   const xh = `<b class="${z.ext && !z.extErr && z.extSeen && n - z.extSeen < 150000 ? 'lvg' : ''}">${X}</b>` + (z.ext && !z.extSeen ? `<ol class="lvs"><li>افتح في كروم العنوان <bdi dir="ltr">chrome://extensions</bdi> وشغّل «Developer mode» من الأعلى.</li><li>اضغط «Load unpacked» واختر المجلد <bdi dir="ltr">${esc(z.dir)}</bdi></li><li>إن طلب الموقع الدخول فادخل مرة واحدة. تفتح الإضافة صفحة القراءة وتنتقل إلى «Real RTU» وحدها.</li></ol>` : ''); if (x._h !== xh) { x._h = xh; x.innerHTML = xh; } b.querySelector('[data-lw=extOff]').hidden = !z.ext;
-  const t = (z.via === 'chrome' ? 'القراءة الآن من كروم. ' : z.via === 'lan' ? 'الأرقام تصل من حاسبة أخرى على الشبكة المحلية، ولا يلزم فتح الموقع هنا. ' : '') + (z.via === 'lan' ? '' : z.err ? LW_E[z.err] || '' : z.on && z.at ? 'القراءة مستمرة. ' : z.on ? 'يفتح الموقع…' : '') + (z.at ? ` آخر قراءة ${lvT(z.at)}.` : ''), s = $('#lw-s'); if (s.textContent !== t) s.textContent = t; s.className = z.via !== 'lan' && z.err && z.err !== 'tab' ? 'lvx' : z.via ? 'lvg' : '';
+  const t = (z.via === 'chrome' ? 'القراءة الآن من كروم. ' : '') + (z.err ? LW_E[z.err] || '' : z.on && z.at ? 'القراءة مستمرة. ' : z.on ? 'يفتح الموقع…' : '') + (z.at ? ` آخر قراءة ${lvT(z.at)}.` : ''), s = $('#lw-s'); if (s.textContent !== t) s.textContent = t; s.className = z.err && z.err !== 'tab' ? 'lvx' : z.via ? 'lvg' : '';
   const h = z.g ? `<div class="lvw"><table class="lvt"><thead><tr><th>الحصة</th><th>المجهز</th><th>المطلوب</th><th>القطع</th></tr></thead><tbody><tr><td><b>${v(g.q)}</b></td><td>${v(g.sup)}</td><td>${v(g.dem)}</td><td>${v(g.shed)}</td></tr></tbody></table></div>${R.length ? `<div class="lvw"><table class="lvt"><thead><tr><th>الحمل خارج RTU</th><th>MW</th><th>الحالة</th></tr></thead><tbody>${R.map(r => `<tr><td>${lwN(r) ? '<b>' + esc(lwN(r)) + '</b> ' : ''}<bdi dir="ltr">${esc(r.st)} · ${esc(r.bay)}</bdi></td><td>${r.mw == null ? '—' : r.mw.toFixed(2)}</td><td>${r.iv ? 'قديمة في الموقع نفسه، ولا تُحسب' : 'في الحمل الكلي'}</td></tr>`).join('')}</tbody></table></div>` : ''}` : '';
   const q = $('#lw-t'); if (q._h !== h) { q._h = h; q.innerHTML = h; } const c = $('#lw-q'); if (c.checked !== !!d.sq) c.checked = !!d.sq; b.querySelector('[data-lw=stop]').hidden = !z.on; b.querySelector('[data-lw=forget]').hidden = !z.saved;
 }
@@ -8908,13 +8908,13 @@ document.addEventListener('change', e => { if (e.target.id !== 'lw-q' || !lvOk()
 /* تنبيه الانقطاع في النافذة الرئيسية: لا نافذة ولا كروم منذ 3 دقائق، أو كروم وحده يعمل */
 let lwOk = 0, lwWinOk = 0, lwHush = 0, lwBad = '';
 function lwAlert() {
-  if (inFrame || WIN.mode) return; let e = $('#lw-al'); const z = CU && !LOCKED && lvOk() ? lwS() : null, n = Date.now(), LIM = 180000; if (!z || !z.got || !z.saved && !z.ext) { lwOk = lwWinOk = 0; lwBad = ''; if (e) e.remove(); return; }
+  if (inFrame || WIN.mode) return; let e = $('#lw-al'); const z = CU && !LOCKED && lvSee() ? lwS() : null, n = Date.now(), LIM = 180000; if (!z || !z.got || !z.saved && !z.ext) { lwOk = lwWinOk = 0; lwBad = ''; if (e) e.remove(); return; }
   if (!lwOk) lwOk = lwWinOk = n; if (z.via && n - z.at < 150000 && z.rows.length) lwOk = n; if (z.via === 'win' || !z.saved) lwWinOk = n;
   const k = n - lwOk > LIM ? 'x' : n - lwWinOk > LIM ? 'c' : ''; if (k !== lwBad) { lwBad = k; lwHush = 0; if (k === 'x') { cnBeep(); cnBeep(); } } if (!k || n < lwHush) { if (e) e.remove(); return; }
   if (!e) { e = document.createElement('div'); e.id = 'lw-al'; e.setAttribute('role', 'alert'); e.style.cssText = 'position:fixed;z-index:99990;bottom:16px;left:50%;transform:translateX(-50%);max-width:92vw;padding:12px 18px;border-radius:12px;color:#fff;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;flex-wrap:wrap'; document.body.appendChild(e); }
-  e.style.background = k === 'x' ? '#b91c1c' : '#92400e'; const h = `<span>${k === 'x' ? (z.via === 'chrome' ? '⚠ الأحمال خارج RTU لا تصل من كروم. حدّث صفحة الموقع فيه.' : `⚠ انقطعت قراءة الموقع منذ ${Math.round((n - lwOk) / 60000)} دقائق. الحصة والأحمال خارج RTU لا تتجدد.`) : `انتهى الدخول في نافذة الموقع. القراءة مستمرة ${z.via === 'lan' ? 'من حاسبة أخرى' : 'من كروم'}.`}</span><button class="btn sm keep" data-lwa="open">فتح في كروم</button><button class="btn sm keep" data-lwa="hush">ذكّرني بعد ساعة</button>`; if (e._h !== h) { e._h = h; e.innerHTML = h; }
+  e.style.background = k === 'x' ? '#b91c1c' : '#92400e'; const h = `<span>${k === 'x' ? (z.via === 'chrome' ? '⚠ الأحمال خارج RTU لا تصل من كروم. حدّث صفحة الموقع فيه.' : `⚠ انقطعت قراءة الموقع منذ ${Math.round((n - lwOk) / 60000)} دقائق. الحصة والأحمال خارج RTU لا تتجدد.`) : 'انتهى الدخول في نافذة الموقع. القراءة مستمرة من كروم.'}</span><button class="btn sm keep" data-lwa="open">فتح في كروم</button><button class="btn sm keep" data-lwa="hush">ذكّرني بعد ساعة</button>`; if (e._h !== h) { e._h = h; e.innerHTML = h; }
 }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lwa]'); if (!b || !lvOk()) return; if (b.dataset.lwa === 'open') { if (lwChrome('')) lwHush = Date.now() + 120000; } else lwHush = Date.now() + 3600000; lwAlert(); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lwa]'); if (!b || !lvSee()) return; if (b.dataset.lwa === 'open') { if (lwChrome('')) lwHush = Date.now() + 120000; } else lwHush = Date.now() + 3600000; lwAlert(); });
 /* الحصة تُكتب في سجل اليوم وحده، بوقتها، حين تتغير في الموقع. وما يكتبه المستخدم بيده بعدها يبقى حتى تتغير في الموقع مرة أخرى */
 let lwQ = null;
 function lwQuota() {
@@ -9122,7 +9122,7 @@ setInterval(() => {
   if (curPage === 'tree' && onScreen()) lvTree();
   if (lvTk % 5 === 0) try { lwAlert(); } catch (e) { console.error('site alert', e); }
   if (!inFrame && !WIN.mode && (++lvTk % 15 === 0 || lvGet().back)) try { lvHour(); lwQuota(); } catch (e) { console.error('live hour', e); }
-  if (!inFrame && !WIN.mode) { if (!lvOk() && !(CU && store.get(LVM) === '1')) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); LVF.auto(); if (lvOk() && LVF.site) LVF.site.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
+  if (!inFrame && !WIN.mode) { if (!lvOk() && !(CU && store.get(LVM) === '1')) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); LVF.auto(); if (lvSee() && LVF.site) LVF.site.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
 }, 1000);
 
 /* ---------- تصاميم شجرة التغذية الحديثة: الجناحان، خريطة المترو، مسار المحطة ----------
@@ -9298,9 +9298,9 @@ function lvbPaint() {
 }
 /* شريط الموقع: الحصة والمجهز والمطلوب والقطع والأحمال خارج RTU. إن انقطع الموقع تبهت الأرقام ويظهر وقت آخر قراءة */
 function lvbSite() {
-  const z = lvSee() ? lwS() : null; if (!z || !lvOk() && !z.g) { lvbSet('#lvb-q', ''); return; } const g = z.g, ok = !!z.via && Date.now() - z.at < 150000, v = x => x == null ? '—' : (+x).toFixed(1), c = (t, x, k) => `<span class="q${k || ''}">${t}<b><bdi>${x}</bdi></b></span>`;
-  const st = ok && !z.rows.length ? `<span class="ql">${z.extOld ? 'حدّث الإضافة في كروم حتى تصل الأحمال خارج RTU' : 'الإضافة تنتقل إلى «Real RTU»…'}</span>` : ok ? `<span class="ql ok">الموقع · <bdi>${lvT(z.at)}</bdi>${z.via === 'chrome' ? ' · من كروم' : z.via === 'lan' ? ' · من حاسبة أخرى' : ''}</span>` : `<span class="ql">${z.at ? `الموقع منقطع، آخر قراءة <bdi>${lvT(z.at)}</bdi>` : 'الموقع غير مفتوح'}</span>`;
-  lvbSet('#lvb-q', `<div class="qs${ok ? '' : ' old'}">` + (g ? c('الحصة', v(g.q), ' m') + c('المجهز', v(g.sup)) + c('المطلوب', v(g.dem)) + c('القطع', v(g.shed)) + z.rows.map(r => c(esc(lwN(r) || r.st) + (z.rows.filter(x => lwN(x) === lwN(r)).length > 1 ? ' ' + esc(r.bay.split(' ')[0]) : ''), r.mw == null ? '—' : r.mw.toFixed(2), ' ex')).join('') : '<span class="q">الحصة والمجهز والمطلوب والأحمال خارج RTU تظهر هنا بعد الدخول إلى الموقع.</span>') + st + (lvOk() && z.via !== 'lan' ? '<button data-lvb="site">فتح في كروم</button>' : '') + '</div>');
+  const z = lvSee() ? lwS() : null; if (!z || !lvOk() && !z.g && !z.ext) { lvbSet('#lvb-q', ''); return; } const g = z.g, ok = !!z.via && Date.now() - z.at < 150000, v = x => x == null ? '—' : (+x).toFixed(1), c = (t, x, k) => `<span class="q${k || ''}">${t}<b><bdi>${x}</bdi></b></span>`;
+  const st = ok && !z.rows.length ? `<span class="ql">${z.extOld ? 'حدّث الإضافة في كروم حتى تصل الأحمال خارج RTU' : 'الإضافة تنتقل إلى «Real RTU»…'}</span>` : ok ? `<span class="ql ok">الموقع · <bdi>${lvT(z.at)}</bdi>${z.via === 'chrome' ? ' · من كروم' : ''}</span>` : `<span class="ql">${z.at ? `الموقع منقطع، آخر قراءة <bdi>${lvT(z.at)}</bdi>` : 'الموقع غير مفتوح'}</span>`;
+  lvbSet('#lvb-q', `<div class="qs${ok ? '' : ' old'}">` + (g ? c('الحصة', v(g.q), ' m') + c('المجهز', v(g.sup)) + c('المطلوب', v(g.dem)) + c('القطع', v(g.shed)) + z.rows.map(r => c(esc(lwN(r) || r.st) + (z.rows.filter(x => lwN(x) === lwN(r)).length > 1 ? ' ' + esc(r.bay.split(' ')[0]) : ''), r.mw == null ? '—' : r.mw.toFixed(2), ' ex')).join('') : '<span class="q">الحصة والمجهز والمطلوب والأحمال خارج RTU تظهر هنا بعد الدخول إلى الموقع.</span>') + st + (lvOk() || z.ext ? '<button data-lvb="site">فتح في كروم</button>' : '') + '</div>');
 }
 const lvbSt = () => lxData(taiState(taiData()));
 function lvbRoom(N, tot) {
@@ -9352,7 +9352,7 @@ document.addEventListener('pointermove', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-lvb]'); if (!b || !lvSee()) return; const k = b.dataset.lvb, to = v => { if (v === lvbV) return; lvbV = v; lvSet(d => { if (v) d.vw = v; else delete d.vw; }); lvbBody(); };
-  if (k === 'site') { const z = lwS(); if (!z || !lvOk() || !z.host || !z.ext || !lwChrome('')) openWin('pg', 'liv'); return; }
+  if (k === 'site') { const z = lwS(); if (!z || !z.host || !z.ext || !lwChrome('')) { if (lvOk()) openWin('pg', 'liv'); } return; }
   if (k === 'liv') { openWin('pg', 'liv'); return; }
   if (k === 'f' || k === 's') { localStorage.setItem('feederApp.lvt', (k === 's' ? 's' + b.dataset.s : b.dataset.u) + '|' + Date.now()); openWin('pg', 'tree'); return; }
   if (k[0] === 'v') { to(+k[1]); lvbPaint(); return; }
@@ -14276,8 +14276,6 @@ async function syTakeNew() {
    LN.B: ما اتُّفق عليه مع الجامعة. SY.B: ما اتُّفق عليه مع الخدمة. لكل منهما أصله، فلا يختلط ما وصل من طريق بما وصل من الآخر. */
 const LNF = isRoot && window.nativeFS && nativeFS.lan || null, LN_ST = 'feederApp.ln.st';
 const LN = { live: new Set(), info: new Map(), near: [], st: null, ks: '', key: 0, addr: '', at: 0, up: '', B: null, H: null, le: '', lr: 0, wait: 0, rq: 0, n: 0, dirty: false, anc: new Map(), cs: new Set(), ur: null, on: false, sent: '', tkAt: 0, tryAt: 0, out: 1, ep: '' };
-/* أرقام الموقع تمر من الحاسبة التي تقرأه إلى المربوطة بها على الشبكة المحلية، كل 5 ثوان. النسخ الأقدم تتجاهلها */
-if (LNF && LVF && LVF.site) setInterval(() => { try { if (!lnReady() || !LN.live.size) return; const d = LVF.site.share(); if (d) lnAll({ t: 'w', d }); } catch (e) { console.error('site share', e); } }, 5000);
 const lnReady = () => !!LNF && isRoot && !dvSt() && !!CU && cnGet().on && syOn() && !!idLoad() && !S.fresh && LN.on;
 const lnTo = (d, o) => LNF.send(d, JSON.stringify(o)), lnAll = o => { const t = JSON.stringify(o); LN.live.forEach(d => LNF.send(d, t)); };
 const lnUp = () => { const me = cnDev(); return [...LN.live].filter(d => d < me && (LN.info.get(d) || {}).e === syMeta().e).sort()[0] || ''; };
@@ -14387,7 +14385,6 @@ function lnPick() { const u = lnReady() ? lnUp() : ''; if (u === LN.up) return; 
 function lnMsg(d, text) {
   if (!lnReady()) return; lnEp(); const o = JSON.parse(text);
   if (o.t === 'hi') { const was = LN.info.get(d) || {}; LN.info.set(d, o); if (o.ur != null && o.ur > US.rev && US.rev >= 0) SY.ur = Math.max(SY.ur || 0, o.ur); if (o.net && o.tk && o.main) { SY.tick = o.tk; LN.tkAt = Date.now(); } lnPick(); if (was.e !== o.e || !was.t || o.w) lnHi(d); if (was.up !== o.up || was.net !== o.net || was.n !== o.n) lnPaint(); return; }
-  if (o.t === 'w') { if (LVF && LVF.site) LVF.site.feed(o.d); return; }
   if (o.t === 'q') lnServe(d, o); else if (o.t === 'r' && d === LN.up) lnBack(o); else if (o.t === 'n' && d === LN.up) { LN.far = Math.max(LN.far || 0, o.lr); lnGo(); } else if (o.t === 'c') syChgIn(o.c.map(x => JSON.parse(x)));
 }
 function lnErr(e) { if (!e.sy) console.error('lan', e); LN.rq = 0; LN.B = null; LN.le = ''; LN.wait = Date.now() + 10000; if (e.sy === 'full') SY.st = 'full'; lnPaint(); }

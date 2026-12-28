@@ -79,13 +79,6 @@ const none = () => ({ at: 0, seen: 0, data: null, e: '', pg: {}, o: [], oat: 0, 
 let srv = null, srvErr = '', ch = none();
 /* got: وصلت أرقام الموقع إلى هذه الحاسبة نفسها مرة على الأقل. التنبيه عند الانقطاع لها وحدها */
 const mark = () => { if (!saved().got) keep(s => { s.got = 1; }); };
-/* أرقام الموقع من حاسبة أخرى مربوطة على الشبكة المحلية. العمر بدل الوقت لأن ساعتي الحاسبتين قد تختلفان */
-let far = { at: 0, data: null };
-function feed(m) {
-  const g = {}, num = v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e5, s = v => typeof v === 'string' && v.length > 0 && v.length < 60 && !/[|<>"]/.test(v); if (!m || !m.g || !Array.isArray(m.o) || m.o.length > 40 || !num(m.age) || m.age < 0 || m.age > AGE) return false;
-  G.forEach(([k]) => { if (num(m.g[k])) g[k] = m.g[k]; }); const o = m.o.filter(x => x && s(x.st) && s(x.n) && num(x.v)).map(x => ({ st: x.st, n: x.n, v: x.v, old: !!x.old })); far = { at: Date.now() - m.age, data: { g, o } }; return true;
-}
-const share = () => { const p = pick(); return p.via === 'win' || p.via === 'chrome' ? { g: p.data.g, o: p.data.o.map(x => ({ st: x.st, n: x.n, v: x.v, old: !!x.old })), age: Math.max(0, Date.now() - p.at) } : null; };
 /* قد تكون للموقع أكثر من صفحة مفتوحة في كروم: واحدة على «Dashboard» وأخرى على «Real RTU» وثالثة على الدخول. تُجمع أرقامها، ولا تمسح إحداها أرقام الأخرى */
 function took(m) {
   const n = Date.now(); ch.seen = n; const idle = n - ch.at > AGE / 5; if (m.login) { if (idle) ch.e = 'login'; return; }
@@ -158,7 +151,7 @@ function chrome(h) {
   return { ok: true, made, found: !!c, dir: extDir(), u: TEST ? base() + HOME : '' };
 }
 /* الأساس نافذة البرنامج. إن انقطعت دقيقة ونصفاً أخذ من كروم */
-function pick() { const n = Date.now(), a = data && !err && n - at < T(90000, 2500), b = ch.data && n - ch.at < AGE; return a ? { via: 'win', data, at } : b && (!data || ch.data.o.length || n - at > AGE) ? { via: 'chrome', data: ch.data, at: ch.at } : far.data && n - far.at < AGE ? { via: 'lan', data: far.data, at: far.at } : far.data && far.at > at ? { via: '', data: far.data, at: far.at } : { via: '', data, at }; }
+function pick() { const n = Date.now(), a = data && !err && n - at < T(90000, 2500), b = ch.data && n - ch.at < AGE; return a ? { via: 'win', data, at } : b && (!data || ch.data.o.length || n - at > AGE) ? { via: 'chrome', data: ch.data, at: ch.at } : { via: '', data, at }; }
 /* نص الصفحة كما قُرئ، مرة في الساعة، على هذه الحاسبة وحدها: يُراجع منه ما لم يُفهم */
 function note(t) { const k = new Date().toISOString().slice(0, 13) + (data ? 1 : 0); if (k === noted) return; noted = k; try { const d = path.join(app.getPath('userData'), 'live-log'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'website.txt'), String(t).slice(0, 30000)); } catch (e) { } }
 function open(h, parent) {
@@ -179,7 +172,7 @@ function register(isMain, getWin, sealed) {
   disk = sealed('site.dat', () => ({ host: '', on: false, in: false }));
   const reg = (ch, bad, fn) => ipcMain.on('site:' + ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('open', { ok: false }, h => open(h, getWin())); reg('auto', false, () => auto(getWin())); reg('state', null, state);
-  reg('ext', { ok: false }, extMake); reg('chrome', { ok: false }, chrome); if (TEST) reg('launched', 0, () => launched); reg('feed', false, feed); reg('share', null, share); reg('extOff', false, () => { unserve(); keep(s => { delete s.tok; }); return true; });
+  reg('ext', { ok: false }, extMake); reg('chrome', { ok: false }, chrome); if (TEST) reg('launched', 0, () => launched); reg('extOff', false, () => { unserve(); keep(s => { delete s.tok; }); return true; });
   reg('stop', false, () => { keep(s => { s.on = false; }); return stop(); });
   reg('forget', false, () => { stop(); unserve(); disk.set({ host: '', on: false, in: false }); ready(); ready.s.clearStorageData().catch(() => { }); ready.s.clearCache().catch(() => { }); return true; });
 }
