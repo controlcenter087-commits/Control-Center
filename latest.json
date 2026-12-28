@@ -1,9 +1,9 @@
 {
- "v": "1.7.58",
+ "v": "1.7.59",
  "el": "45",
- "size": 2827137,
- "sha": "e8628b69e57e87f4dfb0fea340e9e98cd002bfa47a47ea967656c71c4b45a4ab",
- "file": "app-1.7.58.asar",
- "n": "تعلّم أحمال المغذيات والمجاميع",
- "sig": "P8TjJ7EY89gbuZy8jvixRFJo0mzNyMGcoSUIs0N9TaPCy5qtKBeO23Ja0Pu6+C/mXdCzYVn6tauvW6w0ko42AQ=="
+ "size": 2837617,
+ "sha": "9dc76066bdf44c643f102c411728c436de3049c0ae5c7955e43f8cfa8605afa6",
+ "file": "app-1.7.59.asar",
+ "n": "حساب المدير: اختيار مصدر القراءات الحية، مباشر من الجهاز أو من حاسبات السيطرة وأنت بعيد عنها",
+ "sig": "QgL6mUkjIknAddDpChH3qKe6djmk6NHL521wYigbtrEKLKU7sJr1gn2u1iHOS7876IbGm2JkwEC/CbztP/NiCQ=="
 }
