@@ -1,9 +1,9 @@
 {
- "v": "1.7.50",
+ "v": "1.7.52",
  "el": "45",
- "size": 2764806,
- "sha": "34ba0898471f0ce7964904735f4ee45238eb57d90288f4dfcbd1e00f9b9d779a",
- "file": "app-1.7.50.asar",
- "n": "إضافة كروم تعمل على أي حاسبة، وتظهر أرقام الموقع لحسابات السيطرة",
- "sig": "FRBG2MAh/OShmsjyE3NGXvKSBlRgNGvUIN/WcCGPAxRe1tjtOolw4x/yq2rNKQp+wqxg7K4M1NVauJVHk1rbBA=="
+ "size": 2759791,
+ "sha": "5d0afde9fb6d014a899fd8000c26775e7388fec0e7aa3d819c0c3df97723e10a",
+ "file": "app-1.7.52.asar",
+ "n": "شريط سجل التشغيل الجديد: RTU والحصة والمجهز والانحراف، والحصة والرطبة من الموقع",
+ "sig": "lpFu6Maq8ttZWTjMmL8D5A+G3YvuZFApDpm3d7Cv2X+OG0acbV5BMsdTeXQuayerljg56Ekt6Fu/+gUkvVRBAQ=="
 }
