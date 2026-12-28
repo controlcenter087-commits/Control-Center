@@ -1,9 +1,9 @@
 {
- "v": "1.7.55",
+ "v": "1.7.56",
  "el": "45",
- "size": 2768784,
- "sha": "3271944c37549c701d773169674b0d29100197d2122bcdbd8ec7effc06d07932",
- "file": "app-1.7.55.asar",
- "n": "المجاميع والمجموع الكلي في الموقع الإلكتروني",
- "sig": "3/xyRTe1UUTSOrASBUZoMoxsS2nJOD7nPZNPju8LxLLAGujCkZWe6YWMCH5VovBtt8fyRa80V0AlU5Pk/gA8DA=="
+ "size": 2771974,
+ "sha": "1502bf5033ac0fb15e7cf8ca49393aac36f9919d3c4c1794a789e79f5e7022c2",
+ "file": "app-1.7.56.asar",
+ "n": "شجرة التغذية واللوحة الحية والخريطة في بطاقة واحدة، وتُفصل كل منها إلى نافذة، وإصلاح تعليق نافذة الشجرة",
+ "sig": "vHudKt6Wxpb6hHR5i8AyqEpdhxNiTsmduD8oAQtQXb6KIaqEskZPGrlMt/cLPFH0XU3nje/0BIFbA+2wPQ3sDA=="
 }
