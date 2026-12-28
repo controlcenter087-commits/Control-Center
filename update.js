@@ -107,26 +107,38 @@ function check() {
     return St;
   })().finally(() => { busy = null; });
 }
-/* الشبكة المحلية: كل حاسبة تعلن الإصدار الذي تعمل به، ومن كان أقدم يطلب ملفه منها.
-   لا يُعطى إلا إصدار فُتح هنا بنجاح. وhold في state.json يوقف نقل إصدار وُضع للتجربة على حاسبة واحدة، إلى أن يُنشر على الإنترنت */
-let lan = null, want = null;
+/* الشبكة المحلية: كل حاسبة تعلن أحدث إصدار سليم عندها، ومن كان أقدم يطلب ملفه منها.
+   الإصدار الذي وُضع هنا يُعلن فوراً، قبل أن يُفتح وقبل أن يُنشر على الإنترنت. إن لم يعمل على حاسبة رجعت وحدها إلى ما قبله.
+   وhold في state.json يوقف نقل إصدار يُراد تجربته على حاسبة واحدة، إلى أن يُنشر على الإنترنت */
+let lan = null, want = null, site = null;
+const held = (s, v) => s.hold === v && !(St.last && cmp(St.last, v) >= 0);
 function mine() {
   if (!RUNS) return null; const s = read(), m = [s.cur, s.prev].find(x => x && x.v === OWN);
-  if (!m || !signed(m) || !s.run || s.run.v !== OWN || s.run.n || (s.bad || []).includes(OWN) || s.hold === OWN && !(St.last && cmp(St.last, OWN) >= 0)) return null; return m;
+  if (!m || !signed(m) || !s.run || s.run.v !== OWN || s.run.n || (s.bad || []).includes(OWN) || held(s, OWN)) return null; return m;
 }
-const offer = d => { const m = mine(); if (m) lan.post(d, { t: 'v', m }); };
+const newest = () => { const s = read(); return ahead(OWN, s) && !held(s, s.cur.v) ? s.cur : mine(); };
+const offer = d => { const m = newest(), h = site && site.host(); if (m) lan.post(d, { t: 'v', m }); if (h) lan.post(d, { t: 's', h }); };
+/* وُضع إصدار في المجلد والبرنامج مفتوح: يظهر شريطه هنا ويُعلن للحاسبات المربوطة */
+let seen = 0;
+function watch() {
+  let t = 0; try { t = fs.statSync(STATE).mtimeMs; } catch (e) { } if (!t || t === seen || busy) return; seen = t;
+  const s = read(); if (!ahead(OWN, s)) return; if (St.ready !== s.cur.v) ready(s.cur); if (lan) lan.each().forEach(offer);
+}
 async function hear(d, o) {
   if (o.t === 'v') {
     const m = o.m, s = read(); if (!signed(m) || !fits(m) || cmp(m.v, OWN) <= 0 || (s.bad || []).includes(m.v) || !may(m.v) || s.cur && s.cur.v === m.v && whole(s.cur) || ahead(m.v, s)) return;
     if (want && want.d !== d && Date.now() - want.at < 60000) return; want = { d, m, at: Date.now() }; lan.post(d, { t: 'get', v: m.v });
-  } else if (o.t === 'get') { const m = mine(); if (m && m.v === o.v && whole(m)) lan.post(d, { t: 'file', v: m.v, b: zlib.gzipSync(fs.readFileSync(path.join(DIR, m.file))).toString('base64') }); }
+  } else if (o.t === 'get') { const m = [newest(), mine()].find(x => x && x.v === o.v); if (m && whole(m)) lan.post(d, { t: 'file', v: m.v, b: zlib.gzipSync(fs.readFileSync(path.join(DIR, m.file))).toString('base64') }); }
+  else if (o.t === 's') { if (site) site.learn(o.h); }   // عنوان الموقع وحده، لا أرقامه
   else if (o.t === 'file' && want && want.d === d && want.m.v === o.v) {
     const m = want.m; want = null; while (busy) await busy; if (!may(m.v) || ahead(m.v, read())) return;
     busy = take(m, async () => Buffer.from(String(o.b), 'base64'), true).catch(() => { St.err = 'file'; }).finally(() => { busy = null; }); await busy;
   }
 }
-function register(send, link) {
-  if (link) { lan = link; link.up = offer; link.hear = (d, o) => { hear(d, o).catch(e => console.error('lan upd', e)); }; setInterval(() => link.each().forEach(offer), 120000); }
+function register(send, link, st) {
+  site = st || null;
+  if (link) { lan = link; link.up = offer; link.hear = (d, o) => { hear(d, o).catch(e => console.error('lan upd', e)); }; setInterval(() => link.each().forEach(offer), 60000); }
+  setInterval(watch, 5000);
   tell = () => send('upd:ready', { ...St });
   ipcMain.on('upd:up', healthy); ipcMain.on('upd:get', e => { e.returnValue = { ...St }; }); ipcMain.handle('upd:check', async () => ({ ...await check() }));
   ipcMain.handle('upd:gate', async (e, g) => { gateSet(g); if (busy) await busy; return { ...await check() }; });

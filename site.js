@@ -130,9 +130,14 @@ chrome.alarms.create('r',{periodInMinutes:.5});chrome.alarms.onAlarm.addListener
 /* تحديث البرنامج يحدّث ملفات الإضافة، ويقرؤها كروم عند فتحه من جديد */
 const extHas = () => { try { return JSON.parse(fs.readFileSync(path.join(extDir(), 'manifest.json'), 'utf8')).version || ''; } catch (e) { return ''; } }, extFresh = () => { const v = extHas(); if (v && v !== EXTV) try { extWrite(); } catch (e) { } };
 function extMake() {
-  const h = host(); if (!h) return { ok: false, e: 'addr' }; keep(s => { s.host = h; delete s.tok; delete s.noext; });
+  const h = host(); if (!h) return { ok: false, e: 'addr' }; keep(s => { s.host = h; delete s.tok; delete s.noext; delete s.auto; });
   try { extWrite(); } catch (e) { return { ok: false, e: 'disk' }; }
   serve(); if (!TEST) shell.openPath(extDir()); return { ok: true, dir: extDir() };
+}
+/* عنوان الموقع من حاسبة مربوطة على الشبكة المحلية، لحاسبة لا تعرفه: يُكتب به مجلد الإضافة هنا بدل نسخه باليد. الأرقام لا تنتقل، وكل حاسبة تقرأ من كرومها */
+function learn(h) {
+  if (!disk || saved().noext || typeof h !== 'string' || !okHost(h)) return; if (!host()) keep(s => { s.host = h; });
+  if (!extHas()) try { extWrite(); keep(s => { s.auto = 1; }); } catch (e) { }   // auto: المجلد هنا، ولم تُثبَّت الإضافة في كروم بعد
 }
 let launched = 0;
 function launch() {
@@ -145,7 +150,7 @@ function wake() { if (once || saved().noext || !saved().got || saved().on || !ho
 /* فتح الموقع في كروم المستخدم نفسه: يبقى أمامه للعرض، والإضافة تقرأ منه. إن لم تكن نافذة البرنامج تقرأ تُغلق، فيصير كروم المصدر وحده */
 function chrome(h) {
   h = String(h || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '') || host(); if (!okHost(h)) return { ok: false, e: 'addr' }; if (h !== saved().host) keep(s => { s.host = h; });
-  let made = false; if (saved().noext || !extHas() && !ch.seen) { const r = extMake(); if (!r.ok) return r; made = true; } serve();
+  let made = false; if (saved().noext || (!extHas() || saved().auto) && !ch.seen) { const r = extMake(); if (!r.ok) return r; made = true; } serve();
   if (!data || err || Date.now() - at > T(90000, 2500)) { stop(); keep(s => { delete s.on; }); }
   const c = launch();
   return { ok: true, made, found: !!c, dir: extDir(), u: TEST ? base() + HOME : '' };
@@ -176,4 +181,4 @@ function register(isMain, getWin, sealed) {
   reg('stop', false, () => { keep(s => { s.on = false; }); return stop(); });
   reg('forget', false, () => { stop(); unserve(); disk.set({ host: '', on: false, in: false }); ready(); ready.s.clearStorageData().catch(() => { }); ready.s.clearCache().catch(() => { }); return true; });
 }
-module.exports = { register, owns, rows, stop, end: () => { quit = true; stop(); unserve(); }, _parse: parse, _outside: outside };
+module.exports = { register, host: () => disk ? host() : '', learn, owns, rows, stop, end: () => { quit = true; stop(); unserve(); }, _parse: parse, _outside: outside };
