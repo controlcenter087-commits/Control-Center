@@ -75,11 +75,20 @@ const keptOn = () => !!saved().in;
 const PORT = TEST ? +process.env.FEEDER_SITE_PORT || 47113 : 47113, AGE = T(150000, 3000);
 const EKEY = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoDep1i3D0BMM9qSI6Ymhxw2HWYS8AJjqe96dqBuFnbIkZl7Z/GNEd78aicpnlovjYu4CrqwSpnMOMwtUf95hYnhSTazPtw+dL1kENZtgzUkIi1k6Z8EllfXu1f2OmMrkpyjMSxj4VyVEwhFDJfbEi8imD4Bo3OqnteBnG1LYq5jGfkXiUIJnsp5ZOPLbzhNW/tSY1pPorqP+EfE8wBJCnLsD7pJSTXoXCQnn+e0febyVqbYmGOn5xzOZIVUFbLCVdekfSbitmF/rU8kxRXK+Nq91X/7LiHcRxA9N1925NNNXejn9uCH29IyOpCseDs7NxnVEJFxmjXjangAKgCSYSQIDAQAB', EID = 'mhjjodmonjdpoopnpdeghfghicbdfopm';
 let srv = null, srvErr = '', ch = { at: 0, seen: 0, sig: '', moved: 0, data: null, e: '' };
+/* got: وصلت أرقام الموقع إلى هذه الحاسبة نفسها مرة على الأقل. التنبيه عند الانقطاع لها وحدها */
+const mark = () => { if (!saved().got) keep(s => { s.got = 1; }); };
+/* أرقام الموقع من حاسبة أخرى مربوطة على الشبكة المحلية. العمر بدل الوقت لأن ساعتي الحاسبتين قد تختلفان */
+let far = { at: 0, data: null };
+function feed(m) {
+  const g = {}, num = v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 1e5, s = v => typeof v === 'string' && v.length > 0 && v.length < 60 && !/[|<>"]/.test(v); if (!m || !m.g || !Array.isArray(m.o) || m.o.length > 40 || !num(m.age) || m.age < 0 || m.age > AGE) return false;
+  G.forEach(([k]) => { if (num(m.g[k])) g[k] = m.g[k]; }); const o = m.o.filter(x => x && s(x.st) && s(x.n) && num(x.v)).map(x => ({ st: x.st, n: x.n, v: x.v, old: !!x.old })); far = { at: Date.now() - m.age, data: { g, o } }; return true;
+}
+const share = () => { const p = pick(); return p.via === 'win' || p.via === 'chrome' ? { g: p.data.g, o: p.data.o.map(x => ({ st: x.st, n: x.n, v: x.v, old: !!x.old })), age: Math.max(0, Date.now() - p.at) } : null; };
 function took(m) {
   const n = Date.now(); ch.seen = n; if (m.login) { ch.e = 'login'; return; }
-  const p = parse(m.t), o = outside(p); if (!o.length && p.g.q == null) { ch.e = 'tab'; return; }
+  const p = parse(m.t), o = outside(p); if (!o.length && p.g.q == null) { ch.e = 'tab'; note(m.t); return; }
   const k = JSON.stringify([p.cards, p.g]); if (k !== ch.sig) { ch.sig = k; ch.moved = n; } if (n - ch.moved > STALE) { ch.e = 'old'; return; }
-  ch.at = n; ch.e = o.length ? '' : 'tab'; ch.data = { g: p.g, o };
+  ch.at = n; ch.e = o.length ? '' : 'tab'; ch.data = { g: p.g, o }; if (o.length) mark();
 }
 function serve() {
   if (srv || !saved().tok) return; const tok = Buffer.from(saved().tok); srvErr = '';
@@ -114,7 +123,7 @@ function chrome(h) {
   return { ok: true, made, found: !!c, dir: extDir(), u: TEST ? u : '' };
 }
 /* الأساس نافذة البرنامج. إن انقطعت دقيقة ونصفاً أخذ من كروم */
-function pick() { const n = Date.now(), a = data && !err && n - at < T(90000, 2500), b = ch.data && n - ch.at < AGE; return a ? { via: 'win', data, at } : b && (!data || ch.data.o.length || n - at > AGE) ? { via: 'chrome', data: ch.data, at: ch.at } : { via: '', data, at }; }
+function pick() { const n = Date.now(), a = data && !err && n - at < T(90000, 2500), b = ch.data && n - ch.at < AGE; return a ? { via: 'win', data, at } : b && (!data || ch.data.o.length || n - at > AGE) ? { via: 'chrome', data: ch.data, at: ch.at } : far.data && n - far.at < AGE ? { via: 'lan', data: far.data, at: far.at } : far.data && far.at > at ? { via: '', data: far.data, at: far.at } : { via: '', data, at }; }
 /* نص الصفحة كما قُرئ، مرة في الساعة، على هذه الحاسبة وحدها: يُراجع منه ما لم يُفهم */
 function note(t) { const k = new Date().toISOString().slice(0, 13) + (data ? 1 : 0); if (k === noted) return; noted = k; try { const d = path.join(app.getPath('userData'), 'live-log'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'website.txt'), String(t).slice(0, 30000)); } catch (e) { } }
 function open(h, parent) {
@@ -130,12 +139,12 @@ function stop() { halt(''); const w = win; win = null; data = null; at = 0; sig 
 function rows() {
   const seen = new Set(), { data, at } = pick(); if (!data) return []; return data.o.map(x => ({ k: [x.st, 33, x.n, 'WEB'].join('|'), st: x.st, kv: 33, bay: x.n, n: 'WEB', at, i: null, mw: x.old ? null : x.v, pf: null, raw: x.old ? null : x.v, iv: x.old, odd: false, ph: false })).filter(r => !seen.has(r.k) && seen.add(r.k));
 }
-const state = () => { const p = pick(); return { on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !!saved().tok, extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, dir: saved().tok ? extDir() : '' }; };
+const state = () => { const p = pick(); return { on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, got: !!saved().got, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !!saved().tok, extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, dir: saved().tok ? extDir() : '' }; };
 function register(isMain, getWin, sealed) {
   disk = sealed('site.dat', () => ({ host: '', on: false, in: false }));
   const reg = (ch, bad, fn) => ipcMain.on('site:' + ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('open', { ok: false }, h => open(h, getWin())); reg('auto', false, () => auto(getWin())); reg('state', null, state);
-  reg('ext', { ok: false }, extMake); reg('chrome', { ok: false }, chrome); reg('extOff', false, () => { unserve(); keep(s => { delete s.tok; }); return true; });
+  reg('ext', { ok: false }, extMake); reg('chrome', { ok: false }, chrome); reg('feed', false, feed); reg('share', null, share); reg('extOff', false, () => { unserve(); keep(s => { delete s.tok; }); return true; });
   reg('stop', false, () => { keep(s => { s.on = false; }); return stop(); });
   reg('forget', false, () => { stop(); unserve(); disk.set({ host: '', on: false, in: false }); ready(); ready.s.clearStorageData().catch(() => { }); ready.s.clearCache().catch(() => { }); return true; });
 }
