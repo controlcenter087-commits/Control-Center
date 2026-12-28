@@ -1,9 +1,9 @@
 {
- "v": "1.7.52",
+ "v": "1.7.53",
  "el": "45",
- "size": 2759791,
- "sha": "5d0afde9fb6d014a899fd8000c26775e7388fec0e7aa3d819c0c3df97723e10a",
- "file": "app-1.7.52.asar",
- "n": "شريط سجل التشغيل الجديد: RTU والحصة والمجهز والانحراف، والحصة والرطبة من الموقع",
- "sig": "lpFu6Maq8ttZWTjMmL8D5A+G3YvuZFApDpm3d7Cv2X+OG0acbV5BMsdTeXQuayerljg56Ekt6Fu/+gUkvVRBAQ=="
+ "size": 2765740,
+ "sha": "076067b233d34ccf56ae3e86c9376cb5ec73eb88b6afbd7868146f36264a2b43",
+ "file": "app-1.7.53.asar",
+ "n": "تنبيه صعود الحمل وانخفاضه، والمجاميع المطلوبة أوضح، وحذف أزرار زائدة",
+ "sig": "kqnCS3j918cJIwwGBbSQEAhZ2frQSiqNN8ATKwF6xQL7fjQo8dFybm4pGeNGH7VqRUc/ZyjsHaHJ8d0iohQvDQ=="
 }
