@@ -355,6 +355,10 @@ function register(isMain, getWin, sealed) {
   const lf = () => path.join(app.getPath('userData'), 'live-learn.json'); let lt = null, ld = false; const lw = () => { if (!ld || !lt) return; try { fs.writeFileSync(lf() + '.tmp', lt); fs.renameSync(lf() + '.tmp', lf()); ld = false; } catch (x) { } };
   ipcMain.on('live:learn', e => { let v = ''; if (own(e)) { if (lt == null) try { lt = fs.readFileSync(lf(), 'utf8'); } catch (x) { lt = ''; } v = lt; } e.returnValue = v; });
   reg('live:learnPut', false, (t, w) => { if (t.length > 6e6 || JSON.parse(t).v !== 1) return false; lt = t; ld = true; if (w) lw(); return true; }); app.on('before-quit', lw);
+  /* نسب أحمال كل شهر: ملف لكل شهر على هذه الحاسبة. '' تعيد أسماء الأشهر المحفوظة */
+  const mf = m => path.join(app.getPath('userData'), 'live-month', m + '.json'), mok = m => /^\d{4}-\d\d$/.test(m), mc = new Map();
+  ipcMain.on('live:mon', (e, m) => { let v = ''; try { if (own(e)) { if (m === '') v = JSON.stringify(fs.readdirSync(path.dirname(mf('x'))).map(f => f.replace(/\.json$/, '')).filter(mok)); else if (mok(m)) { if (!mc.has(m)) mc.set(m, fs.readFileSync(mf(m), 'utf8')); v = mc.get(m); } } } catch (x) { } e.returnValue = v; });
+  reg('live:monPut', false, (m, t) => { if (!mok(m) || t.length > 6e6 || JSON.parse(t).v !== 1) return false; fs.mkdirSync(path.dirname(mf(m)), { recursive: true }); fs.writeFileSync(mf(m) + '.tmp', t); fs.renameSync(mf(m) + '.tmp', mf(m)); mc.set(m, t); return true; });
   /* درجات حرارة الرمادي بالساعة، من خدمة طقس مفتوحة (open-meteo). الطلب نفسه من كل حاسبة: موقع المدينة وحده، ولا يُرسل أي شيء من البرنامج */
   const WURL = TEST && process.env.FEEDER_TEMP_URL || 'https://api.open-meteo.com/v1/forecast?latitude=33.42&longitude=43.30&hourly=temperature_2m&past_days=2&forecast_days=2&timezone=Asia%2FBaghdad'; let wt = { at: 0, h: {} }, wn = 0;
   const wf = () => path.join(app.getPath('userData'), 'live-temp.json'); try { const x = JSON.parse(fs.readFileSync(wf(), 'utf8')); if (x && x.h && typeof x.h === 'object') wt = { at: +x.at || 0, h: x.h }; } catch (x) { }
