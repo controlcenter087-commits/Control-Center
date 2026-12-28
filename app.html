@@ -1766,7 +1766,7 @@ body.solo #p-tree .tai{height:calc(100vh - 70px)}
 #p-tree #tai-svg{touch-action:none;user-select:none;cursor:grab}
 #p-tree .tai-tip{position:absolute;display:none;z-index:20;pointer-events:none;max-width:280px;background:rgba(6,16,34,.95);border:1px solid rgba(120,200,255,.5);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.65;color:#e6f3ff;box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 18px rgba(34,211,238,.25)}
 #p-tree .tai-tip b{color:#fff}#p-tree .tai-tip .tip-k{color:#7fd8ff;font-size:11px;margin-top:3px}
-body.treewin #bar,body.treewin #pbtn{display:none!important}body.treewin #p-tree .tai{height:100vh;border-radius:0}body.treewin .page{padding:0!important;margin:0!important}body.treewin #toast{z-index:9999}
+body.treewin #bar,body.treewin #pbtn{display:none!important}body.treewin #p-tree .tai{height:100%;border-radius:0}#trgbar{flex:none;display:flex;align-items:center;gap:8px;padding:6px 12px;background:#06182e;border-bottom:1px solid #1c3a63;color:#eef6ff;direction:rtl;font-weight:700}#trgbar nav{display:flex;gap:4px;min-width:0;flex-wrap:wrap}#trgbar button{font:inherit;color:#b6cbe5;background:none;border:1px solid transparent;border-radius:10px;padding:6px 16px;cursor:pointer;white-space:nowrap}#trgbar button:hover{background:#12305a}#trgbar button:focus-visible{outline:2px solid #7dd3fc}#trgbar button[aria-pressed=true]{background:#38bdf8;color:#04121f}#trgbar .dt{margin-inline-start:auto;border-color:#35557f;color:#eef6ff}#trgbar .cl{background:#b42318;color:#fff}#trgbar .cl:hover{background:#d92d20}@media print{#trgbar{display:none!important}}body.treewin .page{padding:0!important;margin:0!important}body.treewin #toast{z-index:9999}
 #p-tree .tflow{stroke-dasharray:6 10;animation:taifl 1.2s linear infinite}@keyframes taifl{to{stroke-dashoffset:-32}}
 @media (max-width:1100px){#p-tree .tai-main{grid-template-columns:1fr}#p-tree #tai-svg{grid-row:auto;min-height:520px}#p-tree .tai-ai,#p-tree .tai-det{grid-column:1}}
 html body[data-skin="ai-neon"], html body[data-skin="ai-neon"] #p-home, html body[data-skin="ai-neon"] .page { background:radial-gradient(1200px 700px at 80% -10%,#0e3a5f,#06121f 60%,#030a14) !important; background-attachment:fixed !important; color:#e0f2fe !important;  }
@@ -2452,7 +2452,7 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #lt .lvu{display:block;direction:ltr;font-size:1.02em;white-space:nowrap}
 
 
-#p-geo{padding:0!important;overflow:hidden!important}body.solo:has(#p-geo #geo) #pbtn{display:none!important}body.treewin #geo{height:100vh}
+#p-geo{padding:0!important;overflow:hidden!important}body.solo:has(#p-geo #geo) #pbtn{display:none!important}body.treewin #geo{height:100%}
 #geo{--bg:#eef2f7;--cd:#fffffff5;--ink:#14233a;--mu:#5b6b82;--ln:#d5deea;--ac:#0b63ce;--on:#fff;--hv:#e8f0fb;position:relative;height:100%;min-height:420px;overflow:hidden;background:var(--bg);color:var(--ink);direction:rtl;text-align:right;font-size:14px;font-weight:500;line-height:1.45}
 #geo[data-k="1"]{--bg:#0c1524;--cd:#142036f5;--ink:#edf3fb;--mu:#9fb1c9;--ln:#25364f;--ac:#5cb3ff;--on:#06182c;--hv:#1d2e4a}
 #geo button,#geo input,#geo select{font:inherit;color:inherit}#geo button{cursor:pointer}#geo :is(button,input,select,canvas):focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
@@ -4263,20 +4263,22 @@ const RENDER = { ntf: renderNtf, cht: renderCht, mnt: renderMnt, stg: renderStg,
 let curPage = 'log', skipRender = false;
 function renderActive() { if (curPage === 'log' || curPage === 'set' || curPage === 'usr' || curPage === 'cht' || curPage === 'dev' || curPage === 'liv' || curPage === 'lvb' || curPage === 'geo' || skipRender) return; if (curPage === 'grp') updateGrpCards(); else RENDER[curPage](); }
 const LGS = ['lod', 'grp', 'stg'];
+const TRG = ['tree', 'lvb', 'geo'], TRGN = { tree: ['🌳', 'شجرة التغذية'], lvb: ['🖥️', 'اللوحة الحية'], geo: ['🗺️', 'الخريطة الإدارية'] };
+const TRGI = inFrame && WIN.mode === 'pg' && WIN.t === 'tree', TRGW = !inFrame && WIN.mode === 'pg' && TRG.includes(WIN.t);   // القسم داخل البرنامج، والنافذة المنفصلة
 function lgsBar(p) { const b = document.getElementById('lgsbar'); if (!b) return; const on = WIN.mode === 'pg' && WIN.t === 'lgs'; b.style.display = on ? '' : 'none'; if (!on) return; b.innerHTML = '<div class="row" style="justify-content:center;margin:6px 0">' + LGS.filter(k => can(k)).map(k => `<button class="btn${k === p ? ' act' : ''}" data-go="${k}">${esc((SECS.find(x => x[0] === k) || [])[1] || k)}</button>`).join(' ') + '</div>'; }
 function showPage(p) {
   if (denyOut()) return;
+  if (p === 'tree' && !TRGW) p = trgP(p);
   if (p === 'sta') { toast('بطاقة المحطات محذوفة من البرنامج'); return; }
   if (p === 'm33') { if (!can('m33')) { toast('لا تملك صلاحية الدخول لهذا القسم'); return; } openWin('m33'); return; }
   if (!pageOk(p)) { toast('لا تملك صلاحية الدخول لهذا القسم'); return; }
-  if (p === 'tree' && !(WIN.mode === 'pg' && WIN.t === 'tree')) { treeOpenWin(); return; }
   if (p === 'emg') { netSec = 'emg'; p = 'net'; }
   if (p === 'sum') { toast('الملخص صار ضمن تقرير سجل التشغيل (التقارير ← سجل التشغيل — يوم)'); return; }
-  if (WIN.mode === 'pg' && p !== WIN.t && !(WIN.t === 'lgs' && LGS.includes(p))) { if (p === 'home') { try { parent.postMessage({ tabGo: 'home' }, '*'); } catch (e) { } } else openWin(p === 'log' || p === 'ntf' || p === 'mnt' ? p : 'pg', p); return; }
+  if (WIN.mode === 'pg' && p !== WIN.t && !(WIN.t === 'lgs' && LGS.includes(p)) && !(TRGI && TRG.includes(p))) { if (p === 'home' && !TRGW) { try { parent.postMessage({ tabGo: 'home' }, '*'); } catch (e) { } } else openWin(p === 'log' || p === 'ntf' || p === 'mnt' ? p : 'pg', p); return; }
   if (!WIN.mode && p !== 'home') { if (p === 'log' || p === 'ntf' || p === 'mnt') openWin(p); else openWin('pg', p); return; }
   if (p === 'lgs') p = LGS.find(k => can(k)) || 'lod';
   curPage = p;
-  lgsBar(p);
+  lgsBar(p); trgBar();
   document.body.classList.toggle('home', p === 'home');
   if (typeof SECS !== 'undefined') { const sc = SECS.find(x => x[0] === p); $('#bar h1').textContent = (WIN.t === 'lgs' && sc) ? '📈 الأحمال والمجاميع' : sc ? sc[2] + ' ' + sc[1] : p === 'tree' ? '🌳 شجرة التغذية' : p === 'obs' ? '👁️ مراقب المحطة' : p === 'rem' ? '⚡ إطفائات وحوادث 132KV' : p === 'brf' ? '📝 الموقف والتسليم' : p === 'sma' ? '💡 الاقتراحات والتحليل' : p === 'set' ? '⚙️ الإعدادات' : p === 'usr' ? '👥 الحسابات' : p === 'cht' ? '💬 المحادثات' : p === 'dev' ? '🛠️ إعدادات المطور' : p === 'liv' ? '📡 القراءات الحية' : p === 'lvb' ? '🖥️ اللوحة الحية' : p === 'geo' ? '🗺️ الخريطة الإدارية' : brv('app'); }
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('act', t.dataset.p === p));
@@ -7142,13 +7144,6 @@ const LASTCSS = `#lastdlg{background:#fff;border-radius:16px;box-shadow:0 20px 6
 body.lastwin #bar,body.lastwin #pbtn{display:none!important}body.lastwin .page{padding:0!important;margin:0!important}
 body.dark #lastdlg{background:#0f2236;color:#e6f2fb}body.dark #lastdlg .lst{border-color:#284b68}body.dark #lastdlg .lst h5{background:#16324d}body.dark #lastdlg .ldf{background:#0b1a2b}body.dark #lastdlg .ldt{background:#10283e;color:#cfe6fb;border-color:#284b68}`; document.head.appendChild(st); }
 
-function treeOpenWin() {
-  try { localStorage.setItem('feederApp.treeTok', CU ? CU.u : ''); } catch (e) { }
-  let nf = null; try { nf = window.nativeFS || (window.parent && window.parent !== window && window.parent.nativeFS) || null; } catch (e) { }
-  if (nf && nf.openTree) { nf.openTree(); toast('فُتحت شجرة التغذية في نافذة مستقلة'); return; }
-  const w = window.open(location.href.split('#')[0] + '#win=pg&t=tree', 'feederTree', 'popup,width=1500,height=900');
-  if (!w) toast('المتصفح منع النافذة الجديدة — اسمح بالنوافذ المنبثقة'); else try { w.focus(); } catch (e) { }
-}
 const taiCut = (t, n) => { t = String(t || ''); n = Math.max(3, Math.floor(n)); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 function renderTreeAI() {
   const host = $('#p-tree'); if (!host) return;
@@ -7159,7 +7154,7 @@ function renderTreeAI() {
   host.innerHTML = `<div class="tai"><div class="tai-top"><span class="tai-logo">⚡ شجرة التغذية الذكية</span><span class="tai-pill tai-live">مباشر</span><span class="tai-pill">الفترة <b>${taiEsc((S.periods[S.period] || [''])[0])}</b></span>${lvPill(D)}
    <select id="tai-d" title="التصميم">${taiOpts()}</select>
    <input id="tai-q" class="tai-search" placeholder="🔍 ابحث: محطة أو مغذي ثم Enter" value="${taiEsc(TAI.q)}">
-   <span class="tai-tools">${geoSee() ? '<button class="tai-btn" data-geo="open" title="محطات ومسارات المغذيات، في نافذة مستقلة">🗺️ الخريطة</button>' : ''}<button class="tai-btn" data-ta="zin" title="تكبير (+)">＋</button><button class="tai-btn" data-ta="zout" title="تصغير (−)">－</button><button class="tai-btn" data-ta="fit" title="ملاءمة الشاشة (0)">⤢</button><button class="tai-btn" data-ta="np" title="إظهار/إخفاء اللوحات">${TAI.np ? '◧ اللوحات' : '▣ ملء الرسم'}</button><button class="tai-btn${TAI.tn ? ' p' : ''}" data-ta="tn" aria-pressed="${!!TAI.tn}" title="عند الضغط على مصدر أو خط أو محطة أو مغذٍ يضيء ما يتغذى منه وطريقه إلى المصدر">🔦 تتبع</button>${TAI.tr ? '<button class="tai-btn" data-ta="clr" title="إنهاء التتبع (Esc)">✕ إنهاء التتبع</button>' : ''}${TAI.prev ? '<button class="tai-btn p" data-ta="back" title="رجوع للتصميم السابق">↩ رجوع</button>' : ''}${(WIN.mode === 'pg' && WIN.t === 'tree') ? '<button class="tai-btn" data-ta="fs" title="ملء الشاشة (F11)">⛶</button>' : '<button class="tai-btn" data-ta="pop" title="فتح في نافذة مستقلة">🖥</button>'}</span>
+   <span class="tai-tools"><button class="tai-btn" data-ta="zin" title="تكبير (+)">＋</button><button class="tai-btn" data-ta="zout" title="تصغير (−)">－</button><button class="tai-btn" data-ta="fit" title="ملاءمة الشاشة (0)">⤢</button><button class="tai-btn" data-ta="np" title="إظهار/إخفاء اللوحات">${TAI.np ? '◧ اللوحات' : '▣ ملء الرسم'}</button><button class="tai-btn${TAI.tn ? ' p' : ''}" data-ta="tn" aria-pressed="${!!TAI.tn}" title="عند الضغط على مصدر أو خط أو محطة أو مغذٍ يضيء ما يتغذى منه وطريقه إلى المصدر">🔦 تتبع</button>${TAI.tr ? '<button class="tai-btn" data-ta="clr" title="إنهاء التتبع (Esc)">✕ إنهاء التتبع</button>' : ''}${TAI.prev ? '<button class="tai-btn p" data-ta="back" title="رجوع للتصميم السابق">↩ رجوع</button>' : ''}</span>
    <div class="tai-k">${kp.map(([v, t]) => `<div class="tai-kpi"><b>${v}</b><span>${t}</span></div>`).join('')}</div></div>
    <div class="tai-main${TAI.np ? ' np' : ''}"><svg id="tai-svg"></svg><div id="tai-tip" class="tai-tip"></div><div class="tai-ai"><h4>🤖 المساعد الذكي — قراءة الشبكة الآن</h4>${taiInsights(D).map(([c, i, t]) => `<div class="it"><i class="${c}">${i}</i><span>${t}</span></div>`).join('')}</div><div class="tai-det" id="tai-det"></div></div></div>`;
   const svg = $('#tai-svg'), r = svg.getBoundingClientRect(), W = Math.max(900, r.width), H = Math.max(520, r.height);
@@ -7360,7 +7355,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-ta]');
   if (b) { const a = b.dataset.ta; if (a === 'fsave') taiApplyFeeder(); else if (a === 'ssave') taiApplyStation(); else if (a === 'clr') { TAI.fu = null; TAI.tr = null; renderTreeAI(); } else if (a === 'tn') { TAI.tn = TAI.tn ? 0 : 1; TAI.tr = null; taiSave(); renderTreeAI(); } else if (a === 'ngo') gsGo(['', 'net', b.dataset.s, +b.dataset.i]); else if (a === 'net') showPage('net');
     else if (a === 'zin') taiZoom(0.8); else if (a === 'zout') taiZoom(1.25); else if (a === 'fit') taiFit(); else if (a === 'np') { TAI.np = TAI.np ? 0 : 1; taiSave(); TAI.vw = null; renderTreeAI(); }
-    else if (a === 'back') { if (TAI.prev) { TAI.d = TAI.prev; TAI.prev = null; taiSave(); renderTreeAI(); } } else if (a === 'pop') treeOpenWin(); else if (a === 'fs') taiFull();
+    else if (a === 'back') { if (TAI.prev) { TAI.d = TAI.prev; TAI.prev = null; taiSave(); renderTreeAI(); } }
     return; }
   if (TAI.dragged) { TAI.dragged = false; return; }
   { const q = e.target.closest('#tai-svg [data-l3],#tai-svg [data-l1],#tai-svg [data-src]'); if (q) { taiPick(q.dataset.l3 != null ? '3' : q.dataset.l1 != null ? '1' : '0', q.dataset.l3 != null ? q.dataset.l3 : q.dataset.l1 != null ? q.dataset.l1 : q.dataset.src); return; } }
@@ -7412,7 +7407,7 @@ document.addEventListener('keydown', e => {
   const i = TAI_DESIGNS.findIndex(x => x[0] === TAI.d);
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const n = (i + (e.key === 'ArrowLeft' ? 1 : -1) + TAI_DESIGNS.length) % TAI_DESIGNS.length; TAI.d = TAI_DESIGNS[n][0]; TAI.prev = null; taiSave(); renderTreeAI(); e.preventDefault(); }
   else if (e.key === '+' || e.key === '=') taiZoom(0.8); else if (e.key === '-' || e.key === '_') taiZoom(1.25); else if (e.key === '0') taiFit();
-  else if (e.key === 'Escape') { TAI.fu = null; TAI.tr = null; renderTreeAI(); } else if (e.key === 'F11' && !(window.nativeFS && window.nativeFS.openTree)) { e.preventDefault(); taiFull(); }
+  else if (e.key === 'Escape') { TAI.fu = null; TAI.tr = null; renderTreeAI(); } else if (e.key === 'F11' && !trgFS()) { e.preventDefault(); taiFull(); }
 });
 window.addEventListener('resize', () => { if (typeof curPage !== 'undefined' && curPage === 'tree') { clearTimeout(window.__taiR); window.__taiR = setTimeout(renderTreeAI, 150); } });
 
@@ -7944,7 +7939,7 @@ function pageOk(p) {
   if (p === 'home' || p === 'set') return true; if (p === 'usr') return !!CU.admin; if (p === 'dev') return dvOk(); if (p === 'liv') return lvOk(); if (p === 'geo') return geoSee(); if (p === 'lvb') return lvSee(); if (dvMine()[p] === 'none') return false; if (p === 'cht') return can('ntf'); if (p === 'sta') return false;
   return p === 'lgs' ? LGS.some(k => can(k)) : p === 'sma' ? smTabs().length > 0 : p === 'last' || p === 'brf' ? can('log') : can(p);
 }
-const winOk = (kind, t) => kind === 'pg' ? pageOk(t) : kind === 'arc' ? can('log', 'edit') && !dvBtn('days') : kind === 'log' || kind === 'cards' ? can('log') : kind === 'm132' ? can('rem') : can(kind);
+const winOk = (kind, t) => kind === 'pg' ? pageOk(t) || t === 'tree' && trgL().length > 0 : kind === 'arc' ? can('log', 'edit') && !dvBtn('days') : kind === 'log' || kind === 'cards' ? can('log') : kind === 'm132' ? can('rem') : can(kind);
 
 /* ---------- UI settings ---------- */
 const THEMES = {
@@ -8176,7 +8171,7 @@ function enter(user, pw) {
   dvMark(); if (WIN.mode) initWin(); else { showPage('home'); setTimeout(preloadLog, 1500); if (!S.fresh) keepFileFlags(); setTimeout(() => { if (S.fileOrd1 && !S.fileOrd2 && S.feeders.length && S.feeders.every(f => f.ord == null)) { try { sys(() => netApplyFileOrder(true)); } catch (er) { console.error(er); } S.fileOrd2 = 1; save(); } if (!S.fileOrd1 && S.feeders.length) { try { sys(() => netApplyFileOrder(true)); S.fileOrd1 = 1; S.fileOrd2 = 1; S.ovFile3 = 0; save(); } catch (er) { console.error(er); } } if (!S.ovFile3 && S.feeders.length) { try { sys(() => netApplyFileOverlaps(true)); S.ovFile3 = 1; save(); toast('طُبّقت ألوان المغذيات وتداخلاتها من ملف التداخلات'); } catch (er) { console.error(er); } } if (!S.fileLoad1 && S.feeders.length) { try { const r = sys(() => netApplyFileLoads(true)); S.fileLoad1 = 1; save(); if (r) toast('اعتُمدت الأحمال الجديدة من ملف التداخلات: حُدّث ' + r.up + ' مغذياً'); } catch (er) { console.error(er); } } }, 2500); if (CU && CU.admin) { const had = !S.staDel2, fr = !!S.fresh; if (had) { if (fr) sys(() => staCardRemove()); else S.staDel2 = 'kept'; } if (!S.emgMntDel) { if (fr) sys(() => emgMaintWipe(had)); else S.emgMntDel = 'kept'; } if (fr) delete S.fresh; else keepFileFlags(); if (S.netSeed8 && !S.s33ord1) { if (sys(() => s33Reorder(S33_ORDER))) { aggregate(); } S.s33ord1 = 1; save(); } if (!S.netSeed8) { const empty = !S.stations.length && !S.feeders.length && !S.st400.length && !(S.hidF || []).length; if (empty) { try { sys(() => netSeed(true)); S.netSeed8 = 1; save(); toast('حُمّلت بيانات الشبكة المعتمدة'); } catch (er) { console.error(er); } } else { S.netSeed8 = 'manual'; save(); } } } }
 }
 function initWin() {
-  if (WIN.mode === 'pg') { document.body.classList.add('solo', 'pgview'); document.title = WIN.t; showPage(WIN.t); return; }
+  if (WIN.mode === 'pg') { document.body.classList.add('solo', 'pgview'); document.title = TRGW ? TRGN[WIN.t][1] : WIN.t; if (TRGW) trgBar(); showPage(TRGI ? trgP((/[&]s=(\w+)/.exec(location.hash) || [])[1] || 'tree') : WIN.t); return; }
   const kd = WIN.mode === 'mnt' && WIN.k === '33' ? 'm33' : WIN.mode;
   if (WIN.mode === 'ntf' && can('ntf')) { document.body.classList.add('solo'); ntfInit(); ntfBadge(); return; }
   if (!winOk(kd)) { toast('لا تملك صلاحية هذا القسم'); setTimeout(() => { if (inFrame) parent.postMessage({ tabClose: 1 }, '*'); else window.close(); }, 1200); return; }
@@ -8279,7 +8274,9 @@ function tabClose(id) {
 function openWin(kind, tkey) {
   if (denyOut()) return;
   if (!winOk(kind, tkey)) { toast('لا تملك صلاحية الدخول لهذا القسم'); return; }
+  if (TRGW) { trgMain({ w: [kind, tkey] }); return; }
   if (inFrame) { try { parent.postMessage({ openWin: [kind, tkey] }, '*'); } catch (e) { } return; }
+  if (kind === 'pg' && TRG.includes(tkey)) { trgOpen(trgP(tkey)); return; }
   const base = location.href.split('#')[0];
   if (kind === 'ntf') tabOpen('ntf', '🔔', 'التبليغات', f => { f.src = base + '#win=ntf'; });
   else if (kind === 'pg') { const sc = (typeof SECS !== 'undefined' && SECS.find(z => z[0] === tkey)); const ti = tkey === 'lgs' ? 'الأحمال والمجاميع' : sc ? sc[1] : tkey === 'set' ? 'الإعدادات' : tkey === 'obs' ? 'مراقب المحطة' : tkey === 'rem' ? 'إطفائات وحوادث 132KV' : tkey === 'brf' ? 'الموقف والتسليم' : tkey === 'sma' ? 'اقتراحات وتحليل' : tkey === 'usr' ? 'الحسابات' : tkey === 'dev' ? 'إعدادات المطور' : tkey === 'liv' ? 'القراءات الحية' : tkey === 'lvb' ? 'اللوحة الحية' : tkey === 'geo' ? 'الخريطة الإدارية' : tkey === 'cht' ? 'المحادثات' : tkey; const ic = tkey === 'lgs' ? '📈' : sc ? sc[2] : tkey === 'set' ? '⚙️' : tkey === 'obs' ? '👁️' : tkey === 'rem' ? '⚡' : tkey === 'brf' ? '📝' : tkey === 'sma' ? '💡' : tkey === 'cht' ? '💬' : tkey === 'dev' ? '🛠️' : tkey === 'liv' ? '📡' : tkey === 'lvb' ? '🖥️' : tkey === 'geo' ? '🗺️' : '👥'; tabOpen('pg_' + tkey, ic, ti, f => { f.src = base + '#win=pg&t=' + encodeURIComponent(tkey); }); }
@@ -8447,7 +8444,7 @@ function logout(told) {
   const go = () => {
     try { window.flushSave(); } catch (e) { }
     TABS.splice(0).forEach(x => { try { x.f.contentWindow.flushSave && x.f.contentWindow.flushSave(); } catch (e) { } x.f.remove(); });
-    CU = null; if (US.kick) US.kick(); try { ['feederApp.sess'].forEach(k => sessionStorage.removeItem(k)); [DETTOK, 'feederApp.treeTok'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    CU = null; if (US.kick) US.kick(); try { ['feederApp.sess'].forEach(k => sessionStorage.removeItem(k)); [DETTOK, 'feederApp.treeTok', ...TRG.map(k => 'feederApp.treeTok.' + k)].forEach(k => localStorage.removeItem(k)); } catch (e) { }
     wipeUI(); lockUI(true);
     if (WIN.mode) { renderLogin(); window.close(); return; }
     if (accFS && accFS.closeOthers) { try { accFS.closeOthers(); } catch (e) { } }
@@ -9167,7 +9164,7 @@ function laPaint() {
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-la]'); if (!b || !lvSee()) return; const k = b.dataset.la; if (k === 'min') { laMin = !laMin; laPaint(); return; }
   if (k === 'ok') { localStorage.setItem(LAX, b.dataset.k + '|' + Date.now()); localStorage.setItem(LAK, JSON.stringify(laGet().filter(a => a.k !== b.dataset.k))); laPaint(); return; }
-  localStorage.setItem('feederApp.lvt', (+b.dataset.u ? b.dataset.u : 's' + b.dataset.s) + '|' + Date.now()); if (curPage === 'tree') lvTreeTo(); else openWin('pg', 'tree');
+  trgTree(+b.dataset.u ? b.dataset.u : 's' + b.dataset.s);
 });
 
 /* ---------- القراءات الحية في الموقع الإلكتروني ----------
@@ -9278,14 +9275,14 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-lvb]'); if (!b || !lvSee()) return; const k = b.dataset.lvb, to = v => { if (v === lvbV) return; lvbV = v; lvSet(d => { if (v) d.vw = v; else delete d.vw; }); lvbBody(); };
   if (k === 'site') { const z = lwS(); if (!z || !z.host || !lwChrome('')) { if (lvOk()) openWin('pg', 'liv'); } return; }
   if (k === 'liv') { openWin('pg', 'liv'); return; }
-  if (k === 'f' || k === 's') { localStorage.setItem('feederApp.lvt', (k === 's' ? 's' + b.dataset.s : b.dataset.u) + '|' + Date.now()); openWin('pg', 'tree'); return; }
+  if (k === 'f' || k === 's') { trgTree(k === 's' ? 's' + b.dataset.s : b.dataset.u); return; }
   if (k[0] === 'v') { to(+k[1]); lvbPaint(); return; }
   lvbPick = true; lvbG = k === 'bad' ? 0 : +k; to(1); const l = $('#lvb-l'); if (l) l.scrollTop = 0; lvbPaint();
 });
 window.addEventListener('resize', () => { if (curPage === 'lvb' && lvbV === 0) lvbPaint(); });
 /* المغذي المضغوط في اللوحة يُفتح في شجرة التغذية */
 function lvTreeTo() {
-  const v = (localStorage.getItem('feederApp.lvt') || '').split('|'); if (v.length < 2) return; localStorage.removeItem('feederApp.lvt'); if (Date.now() - v[1] > 20000) return;
+  const v = (localStorage.getItem(TRGV) || '').split('|'); if (v.length < 2) return; localStorage.removeItem(TRGV); if (Date.now() - v[1] > 20000) return;
   if (v[0][0] === 's') { const k = +v[0].slice(1); if (!S.stations[k]) return; TAI.fu = null; TAI.tr = null; TAI.st = k; if (TAI.d !== 'path') { TAI.prev = TAI.d; TAI.d = 'path'; TAI.vw = null; } const D = taiData(); if (D.own[k] != null) TAI.l = D.own[k]; taiSave(); renderTreeAI(); return; }
   const f = netAllF().find(x => x.uid === +v[0]); if (!f) return; TAI.fu = f.uid; TAI.st = f.s; const D = taiData(); if (D.own[f.s] != null) TAI.l = D.own[f.s]; taiSave(); renderTreeAI();
 }
@@ -9533,7 +9530,7 @@ function geoTick(t) {
 const geoB = (t, i, c, n, s, r) => `<button class="i" data-geo="${t}" data-i="${i}"><u style="background:${c}"></u><span>${esc(n)}${s ? ` <small>${esc(s)}</small>` : ''}</span>${r}</button>`, geoMw = f => f.bad ? `<b class="w">⚠ ${f.mw.toFixed(2)}</b>` : !f.on ? '<em>مطفأ</em>' : f.t === 'n' && GEO.live ? '<em>بلا قراءة</em>' : `<b>${f.t === 't' ? '≈ ' : f.t === 'm' ? '● ' : ''}${f.mw.toFixed(2)}</b>`;
 const geoFi = (f, st) => geoB('f', f.u, geoFc(f), f.n, st ? geoN(f.s) : GEO.x.f.has(f.u) ? '' : 'بلا مسار', geoMw(f)), geoSi = s => geoB('s', s.k, s.on ? geoSc(s.k) : geoP().off, s.nm, GEO.x.s[s.k] ? '' : 'بلا موقع', s.on ? `<b>${s.mw.toFixed(1)}</b>` : '<em>مطفأة</em>');
 function geoUi() {
-  const o = GEO.o, L = geoP(); $('#geo').dataset.k = o.k; $('#geo-k').innerHTML = GEO_L.map((l, i) => `<button data-geo="k" data-i="${i}" aria-pressed="${i === o.k}">${l.n}</button>`).join('') + (WIN.t === 'geo' && window.parent === window ? '' : '<button data-geo="pop" title="فتح في نافذة مستقلة للشاشة الثانية">🖥 نافذة مستقلة</button>');
+  const o = GEO.o, L = geoP(); $('#geo').dataset.k = o.k; $('#geo-k').innerHTML = GEO_L.map((l, i) => `<button data-geo="k" data-i="${i}" aria-pressed="${i === o.k}">${l.n}</button>`).join('');
   const no = S.feeders.filter(f => !GEO.x.f.has(f.uid)).length; $('#geo-o').innerHTML = `<label><input type="checkbox" data-gq="by" ${o.by ? 'checked' : ''}>تلوين حسب الحمل</label>${o.by ? `<div class="lg">${GEO_C.map(c => `<span><i style="background:${c[0]}"></i>${c[1]}</span>`).join('')}</div>` : ''}${[['zn', 'مناطق المحطات'], ['l3', 'خطوط 33'], ['all', 'كل تفرعات المغذيات'], ['off', 'المغذيات المطفأة'], ['tr', 'محولات التوزيع']].map(([k, n]) => `<label><input type="checkbox" data-gq="${k}" ${o[k] ? 'checked' : ''}>${n}</label>`).join('')}${lvOk() ? `<label><input type="checkbox" data-gq="un" ${GEO.un ? 'checked' : ''}>مسارات غير مربوطة (${GEO.x.un.length})</label><button class="ln" data-geo="no">مغذيات بلا مسار (${no})</button><button class="ln" data-geo="file">تبديل ملف الخريطة</button>` : ''}`;
   $('#geo-a').innerHTML = geoAreas().map((a, i) => `<button data-geo="a" data-i="${i}">${esc(a[0])}</button>`).join(''); geoPan();
 }
@@ -9576,12 +9573,10 @@ async function geoFile() {
     if (!M) { const t = 'لم نجد مسارات مغذيات 11 في هذا الملف. اختر ملف KML الذي فيه طبقات المحطات والمغذيات.'; if (m) m.textContent = t; else toast(t); return; } if (!LVF.mapPut(JSON.stringify(M))) { toast('لم يُحفظ ملف الخريطة على هذه الحاسبة'); return; } gsPut({ ...gsGet(), w: 1 }); GEO.m = null; GEO.x = null; GEO.sel = null; GEO.set = 0; renderGeo(); toast('حُفظت الخريطة على هذه الحاسبة');
   }; i.click();
 }
-/* نافذة مستقلة للشاشة الثانية، كنافذة شجرة التغذية */
-function geoPop() { try { localStorage.setItem('feederApp.treeTok', CU ? CU.u : ''); } catch (e) { } let n = null; try { n = window.nativeFS || window.parent !== window && window.parent.nativeFS; } catch (e) { } if (n && n.openMap) { n.openMap(); toast('فُتحت الخريطة في نافذة مستقلة'); } }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-geo]'); if (!b || !geoSee()) return; const k = b.dataset.geo, i = b.dataset.i; if ((k === 'file' || k === 'pin' || k === 'no') && !lvOk()) return; if (k === 'file') { geoFile(); return; } if (k === 'open') { geoPop(); return; } if (curPage !== 'geo' || !GEO.x) return;
-  if (k === 'k') { geoSet(o => { o.k = +i; }); geoUi(); } else if (k === 'a') { GEO.sel = null; geoPan(); geoFly(geoAreas()[+i][1]); } else if (k === 'fit') { GEO.sel = null; geoPan(); geoFly(geoAreas().pop()[1]); } else if (k[0] === 'z') geoZoom(k === 'z+' ? 1.5 : 1 / 1.5, GEO.W / 2, GEO.H / 2); else if (k === 'pop') geoPop();
-  else if (k === 'pin') { GEO.pin = GEO.pin === +i ? null : +i; geoPan(); } else if (k === 'tree') { localStorage.setItem('feederApp.lvt', i + '|' + Date.now()); treeOpenWin(); } else geoPick(k, i);
+  const b = e.target.closest && e.target.closest('[data-geo]'); if (!b || !geoSee()) return; const k = b.dataset.geo, i = b.dataset.i; if ((k === 'file' || k === 'pin' || k === 'no') && !lvOk()) return; if (k === 'file') { geoFile(); return; } if (curPage !== 'geo' || !GEO.x) return;
+  if (k === 'k') { geoSet(o => { o.k = +i; }); geoUi(); } else if (k === 'a') { GEO.sel = null; geoPan(); geoFly(geoAreas()[+i][1]); } else if (k === 'fit') { GEO.sel = null; geoPan(); geoFly(geoAreas().pop()[1]); } else if (k[0] === 'z') geoZoom(k === 'z+' ? 1.5 : 1 / 1.5, GEO.W / 2, GEO.H / 2);
+  else if (k === 'pin') { GEO.pin = GEO.pin === +i ? null : +i; geoPan(); } else if (k === 'tree') trgTree(i); else geoPick(k, i);
 });
 document.addEventListener('change', e => {
   const t = e.target; if (curPage !== 'geo' || !geoSee() || !t.closest('#geo')) return; const k = t.dataset.gq; if (!lvOk() && (!k || k === 'un')) return; if (k === 'un') { GEO.un = t.checked; GEO.dirty = true; return; } if (k) { geoSet(o => { o[k] = t.checked ? 1 : 0; }); geoUi(); return; }
@@ -9633,17 +9628,15 @@ function renderHome() {
   if (CU && CU.admin) { const pe = acOn() ? acUs().filter(u => u.role === 'pending').length : 0; all.usr = ['usr', 'الحسابات', '👥', 'حسابات السيطرة والأونلاين والمحطات وصلاحياتها', pe ? pe === 1 ? 'طلب ينتظر موافقتك' : pe + ' طلبات تنتظر موافقتك' : '']; }
   if (LGS.some(k => can(k))) all.lgs = ['lgs', 'الأحمال والمجاميع', '📈', 'المجموعات وأحمال المحطات ومجاميع المحطة', ''];
   if (lvOk()) all.liv = ['liv', 'القراءات الحية', '📡', 'أحمال المغذيات الحية من جهاز RTU، للقراءة فقط', ''];
-  if (lvSee()) all.lvb = ['lvb', 'اللوحة الحية', '🖥️', 'حمل المجاميع والمغذيات الآن، وما يخالف السجل', ''];
-  if (geoSee()) all.geo = ['geo', 'الخريطة الإدارية', '🗺️', 'مواقع المحطات ومسارات المغذيات بأحمالها', ''];
   if (dvOk()) all.dev = ['dev', 'إعدادات المطور', '🛠️', 'الحاسبات والتحديثات وما يراه كل حساب والهوية', ''];
   all.set = ['set', 'الإعدادات', '⚙️', 'الألوان والخطوط والخلفيات والحساب', ''];
   if (can('rem')) { try { remBackfill(); } catch (e) { } const ro = (S.remote || []).filter(x => !x.t2).length; all.rem = ['rem', 'إطفائات وحوادث 132KV', '⚡', 'إطفاءات خطوط 132 كف (الحمل المفصول، أوقات وتواريخ الإطفاء والإعادة) وصيانات وحوادث محطات 132KV', ro ? ro + ' مطفأ' : '']; }
   if (can('obs')) all.obs = ['obs', 'مراقب المحطة', '👁️', 'أسماء المشغلين في كل محطة — تظهر في سجل التشغيل وتقريره اليومي', ''];
-  if (can('tree')) all.tree = ['tree', 'شجرة التغذية', '🌳', 'الشبكة الحية بعشرة تصاميم ذكية، مرتبطة ببطاقة الشبكة', ''];
+  if (trgL().length) all.tree = ['tree', 'شجرة التغذية', '🌳', 'الشجرة واللوحة الحية والخريطة الإدارية، وتُفصل كل منها إلى نافذة', '']; else delete all.tree;
   if (can('m33')) all.m33 = ['m33', 'صيانات وحوادث 33KV', '🏭', 'دخول وخروج محطات 33KV من الصيانة والحوادث وتقريرها، بقائمة أنواع عوارض مستقلة', MNT33 ? MNT33 + ' في الصيانة' : ''];
   if (can('log')) all.brf = ['brf', 'الموقف والتسليم', '📝', 'الموقف اليومي وتسليم المناوبة', ''];
   if (smTabs().length) all.sma = ['sma', 'الاقتراحات والتحليل', '💡', 'المجموعة التالية وجدول اليوم والأعطال المتكررة ومقارنة الأحمال', ''];
-  const cards = ['log', 'rem', 'net', 'tree', 'obs', 'mnt', 'm33', 'ntf', 'cht', 'hrs', 'lgs', 'rep', 'brf', 'sma', 'per', 'liv', 'lvb', 'geo', 'usr', 'set', 'dev'].filter(k => all[k] && !(dvMine()[k] === 'none')).map(k => all[k]);
+  const cards = ['log', 'rem', 'net', 'tree', 'obs', 'mnt', 'm33', 'ntf', 'cht', 'hrs', 'lgs', 'rep', 'brf', 'sma', 'per', 'liv', 'usr', 'set', 'dev'].filter(k => all[k] && (k === 'tree' || !(dvMine()[k] === 'none'))).map(k => all[k]);
   cards.forEach(c => { if (c[0] === 'lgs') c[2] = ICON('lod', c[2]); else c[2] = ICON(c[0], c[2]); });
   homeHello();
   const hDate = S.date || new Date().toLocaleDateString('sv-SE');
@@ -11653,8 +11646,8 @@ function treeGo(g) {
   TAI.vw = null; taiSave(); renderTreeAI();
 }
 const TREEGO = 'feederApp.treeGo';
-function treeGoRead() { try { const g = JSON.parse(localStorage.getItem(TREEGO)); if (!g) return; localStorage.removeItem(TREEGO); if (Date.now() - g.at < 30000 && can('tree')) treeGo(g); } catch (e) { } }
-if (WIN.mode === 'pg' && WIN.t === 'tree') { window.addEventListener('storage', e => { if (e.key === TREEGO && e.newValue && CU && !LOCKED) treeGoRead(); }); let n = 0; const w = setInterval(() => { if (CU && curPage === 'tree' && $('#tai-svg')) { clearInterval(w); treeGoRead(); } else if (++n > 80) clearInterval(w); }, 250); }
+function treeGoRead() { try { const g = JSON.parse(localStorage.getItem(TREEGO)); if (!g) return; localStorage.removeItem(TREEGO); if (Date.now() - g.at < 30000 && can('tree')) { if (curPage !== 'tree') showPage('tree'); if (curPage === 'tree') treeGo(g); } } catch (e) { } }
+if (TRGI) { window.addEventListener('storage', e => { if (e.key === TREEGO && e.newValue && CU && !LOCKED) treeGoRead(); }); let n = 0; const w = setInterval(() => { if (CU && curPage === 'tree' && $('#tai-svg')) { clearInterval(w); treeGoRead(); } else if (++n > 80) clearInterval(w); }, 250); }
 
 /* ---------- منحنى الحمل مقابل الحصة ---------- */
 /* الحمل في كل دقيقة: مجموع أحمال ما كان يعمل فيها حسب أوقات السجل، بحمل الفترة التي تقع فيها. حساب من السجل، وليس قراءة عدادات */
@@ -11842,6 +11835,50 @@ function rmPaint() {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#rmbox [data-rk]'); if (!b || denyOut()) return; const a = b.dataset.ra; rmSeen(b.dataset.rk, a === 'ok' ? 43200 : 15); rmPaint(); if (a === 'go') { const [g, k] = b.dataset.g.split('|'); if (g === 'mk') openMk(k); else openWin(g, k); } });
 if (isRoot) setInterval(() => { try { rmPaint(); } catch (e) { console.error('rm', e); } }, 5000);
 
+/* ---------- بطاقة شجرة التغذية: الشجرة واللوحة الحية والخريطة ----------
+   داخل البرنامج تبويب واحد فيه ثلاثة أقسام. كل قسم يُفصل إلى نافذته ويبقى داخل البرنامج أيضاً، والمستخدم وحده ينقل النوافذ ويكبّرها ويغلقها */
+const trgL = () => TRG.filter(k => pageOk(k)), trgP = p => pageOk(p) ? p : trgL()[0] || p;
+const trgFS = () => { try { return window.nativeFS || (inFrame && window.parent.nativeFS) || null; } catch (e) { return null; } };
+let trgSig = '';
+function trgBar() {
+  if (!TRGI && !TRGW) return; let b = $('#trgbar');
+  if (!b) { b = document.createElement('div'); b.id = 'trgbar'; b.className = 'noprt'; document.body.insertBefore(b, $('#p-set')); document.body.classList.add('trg', 'treewin'); }
+  const full = window.innerHeight >= screen.height && window.innerWidth >= screen.width, L = TRGI ? trgL() : [WIN.t], s = [L, curPage, full].join(); if (s === trgSig) return; trgSig = s;
+  b.innerHTML = TRGI ? `<nav>${L.map(k => `<button data-trg="${k}" aria-pressed="${k === curPage}">${TRGN[k][0]} ${TRGN[k][1]}</button>`).join('')}</nav><button class="dt" data-trg="det" title="تُفتح في نافذة تنقلها إلى أي شاشة، وتبقى هنا أيضاً">⧉ فصل «${(TRGN[curPage] || TRGN.tree)[1]}» إلى نافذة</button>`
+    : `<b>${TRGN[WIN.t][0]} ${TRGN[WIN.t][1]}</b><button class="dt" data-trg="full" title="F11">${full ? '🗗 إنهاء ملء الشاشة' : '⛶ ملء الشاشة'}</button><button class="cl" data-trg="close">✕ إغلاق النافذة</button>`;
+}
+/* يطلبه البرنامج من تبويب مفتوح. يعيد false إن لم تكتمل الصفحة بعد */
+function trgGo(p) { if (!CU || LOCKED || !TRG.includes(curPage)) return false; if (pageOk(p) && curPage !== p) showPage(p); return true; }
+function trgOpen(p) {
+  const had = TABS.some(y => y.id === 'pg_tree'); tabOpen('pg_tree', '🌳', TRGN.tree[1], f => { f.src = location.href.split('#')[0] + '#win=pg&t=tree&s=' + p; }); if (!had) return;
+  let n = 0; const go = () => { const x = TABS.find(y => y.id === 'pg_tree'); let ok = !x; try { ok = ok || (x.f.contentWindow.trgGo && x.f.contentWindow.trgGo(p)); } catch (e) { console.error('trg', e); } if (!ok && ++n < 60) setTimeout(go, 150); }; go();
+}
+function trgDet(k) {
+  if (denyOut()) return; if (!TRG.includes(k) || !pageOk(k)) { toast('لا تملك صلاحية الدخول لهذا القسم'); return; }
+  const f = trgFS(); try { localStorage.setItem('feederApp.treeTok.' + k, CU.u); } catch (e) { }
+  if (f && f.det) { f.det(k); return; }
+  const w = window.open(location.href.split('#')[0] + '#win=pg&t=' + k, 'feeder_' + k, 'popup,width=1200,height=760'); if (!w) toast('المتصفح منع النافذة الجديدة — اسمح بالنوافذ المنبثقة'); else try { w.focus(); } catch (e) { }
+}
+/* مغذٍ أو محطة تُفتح في الشجرة: في النافذة نفسها، أو نافذة الشجرة المنفصلة إن ضُغطت من نافذة منفصلة، وإلا داخل البرنامج */
+const TRGV = 'feederApp.lvt' + (TRGW ? '.w' : ''), TRGX = 'feederApp.trg.go';
+function trgTree(v) {
+  v += '|' + Date.now(); const f = trgFS();
+  if (curPage === 'tree') { localStorage.setItem(TRGV, v); lvTreeTo(); } else if (TRGW && f && f.detHas && f.detHas('tree')) { localStorage.setItem(TRGV, v); f.det('tree'); } else { localStorage.setItem('feederApp.lvt', v); openWin('pg', 'tree'); }
+}
+/* النافذة المنفصلة لا تفتح قسماً آخر داخلها حتى لا يحجبها: يُفتح في البرنامج الرئيسي */
+function trgMain(o) { if (denyOut()) return; try { localStorage.setItem(TRGX, JSON.stringify({ ...o, u: CU.u, at: Date.now() })); } catch (e) { } const f = trgFS(); if (f && f.detMain) f.detMain(); }
+if (isRoot) window.addEventListener('storage', e => {
+  if (e.key !== TRGX || !e.newValue) return; localStorage.removeItem(TRGX); let o; try { o = JSON.parse(e.newValue); } catch (x) { return; }
+  if (!CU || LOCKED || o.u !== CU.u || Date.now() - o.at > 20000) return; if (o.g) gsGo(o.g); else if (o.w) openWin(o.w[0], o.w[1]);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#trgbar [data-trg]'); if (!b) return; const k = b.dataset.trg, f = trgFS();
+  if (k === 'close') { try { window.flushSave && window.flushSave(); } catch (x) { } if (f && f.me) f.me('close'); else window.close(); }
+  else if (k === 'full') { if (f && f.me) f.me('full'); else taiFull(); } else if (k === 'det') trgDet(curPage); else showPage(k);
+});
+if (TRGW) window.addEventListener('resize', trgBar);
+if (TRGI) setInterval(() => { if (!CU || LOCKED || !TRG.includes(curPage)) return; if (!pageOk(curPage) && trgL().length) showPage(trgL()[0]); else trgBar(); }, 2000);
+
 /* ---------- البحث الشامل ---------- */
 /* خانة واحدة تصل إلى أي مغذٍ أو محطة أو خط أو مصدر أو قسم. لا يظهر فيها إلا ما يحق للمستخدم فتحه */
 function gsIndex() {
@@ -11874,8 +11911,9 @@ function gsOpen() {
   o.addEventListener('mousedown', e => { if (e.target === o) o.remove(); }); draw();
 }
 function gsGo(a) {
+  if (TRGW) { trgMain({ g: a }); return; }
   const [, d, k, i] = a; if (d === 'fh') { fhOpen(i); return; } if (d === 'win') { openWin(k === 'log' || k === 'ntf' || k === 'mnt' || k === 'm33' ? k : 'pg', k); return; }
-  if (d === 'tree') { if (k) try { localStorage.setItem(TREEGO, JSON.stringify({ k, i, at: Date.now() })); } catch (e) { } treeOpenWin(); return; }
+  if (d === 'tree') { if (k) try { localStorage.setItem(TREEGO, JSON.stringify({ k, i, at: Date.now() })); } catch (e) { } openWin('pg', 'tree'); return; }
   if (d === 'log') openWin('log'); else openWin('pg', d); const id = d === 'log' ? 'log' : 'pg_' + d; let n = 0; const w = setInterval(() => { const x = TABS.find(y => y.id === id); let ok = !x; try { ok = ok || (x.f.contentWindow.gsShow && x.f.contentWindow.gsShow(k, i)); } catch (e) { console.error('gs', e); } if (ok || ++n > 60) clearInterval(w); }, 150);
 }
 /* داخل التبويب المفتوح: يصل إلى السطر ويضيئه. يعيد false إن لم تكتمل الصفحة بعد */
@@ -14392,7 +14430,7 @@ const acEye = (k, a, n) => acSee() ? `<button class="btn" data-ac="${a}" data-id
   /* تصدير وطباعة وفتح نوافذ: تحتاج صلاحية مشاهدة القسم */
   guardAll({
     log: ['viewArchive', 'lastPrint', 'detToggle', 'qlogOpen'], 'log hrs mnt': ['fhOpen'], adm: ['chgXlsx', 'njXlsx'], 'log rep': ['dlArchive'], rep: ['makeReport'], per: ['perLoadsExport'], rem: ['remExport'], hrs: ['openHrsPrint', 'printHrs'],
-    net: ['netExport', 'xpXlsx'], tree: ['treeOpenWin'], lod: ['lodXlsx', 'lodXExport'], 'mnt m33 rem': ['mntReport'], 'log hrs lod mnt m33 rem': ['smXlsx']
+    net: ['netExport', 'xpXlsx'], lod: ['lodXlsx', 'lodXExport'], 'mnt m33 rem': ['mntReport'], 'log hrs lod mnt m33 rem': ['smXlsx']
   }, 'view');
   guardAll({
     log: ['cutFeeders', 'cutStation', 'cutLine', 'cutL33', 'cutSel', 'setCells', 'fillSelected', 'grpOp', 'swapCells', 'arcSave', 'arcPut', 'arcSaveAsk', 'arcDupOk', 'cutAsk', 'cutAskSel', 'xpAsk', 'cutAskSt', 'cutKeep', 'cutHide', 'cutRestAsk', 'qlogAdd', 'qlogTime', 'dayFix', 'newDay', 'hdSave', 'altAsk', 'altPut', 'altEnd', 'sgAsk', 'sgRun', 'sdSave', 'sdDrop', 'cnTake'],
@@ -14750,7 +14788,7 @@ if (!WIN.mode && !inFrame) {
   setInterval(async () => { if (Date.now() < nx || !CU) return; plan(Date.now() + EV); await cloudReload(); if (CL.auto && (cloudName || GD.connected)) cloudBackupNow(true, true); }, 5000);
 }
 if (WIN.mode === 'pg' && WIN.t === 'last') { try { lastPgK = localStorage.getItem('feederApp.lastK') || 'on'; } catch (e) { } }
-if (WIN.mode === 'pg' && (WIN.t === 'tree' || WIN.t === 'last' || WIN.t === 'geo')) { try { const tk = localStorage.getItem('feederApp.treeTok'); if (tk) { sessionStorage.setItem('feederApp.sess', tk); localStorage.removeItem('feederApp.treeTok'); } } catch (e) { } }
+if (WIN.t === 'last' || TRGW) { try { const kk = 'feederApp.treeTok' + (TRGW ? '.' + WIN.t : ''), tk = localStorage.getItem(kk); if (tk) { sessionStorage.setItem('feederApp.sess', tk); localStorage.removeItem(kk); } } catch (e) { } }
 if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = USERS.find(x => x.u === su); if (uu) { passOk = uu; enter(uu); } } catch (e) { } }
 </script>
 

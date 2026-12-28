@@ -163,67 +163,37 @@ ipcMain.handle('cards:open', () => {
   return true;
 });
 
-/* نافذة شجرة التغذية: تفتح على الشاشة الثانية، تتذكر موقعها، و F11 لملء الشاشة */
-let treeWin = null;
-const tbFile = () => path.join(app.getPath('userData'), 'tree-bounds.json');
-function treeTarget() {
-  const ds = screen.getAllDisplays();
-  try {
-    const b = JSON.parse(fs.readFileSync(tbFile(), 'utf8'));
-    if (b && b.bounds && ds.some(d => { const a = d.bounds; return b.bounds.x >= a.x - 20 && b.bounds.x < a.x + a.width && b.bounds.y >= a.y - 20 && b.bounds.y < a.y + a.height; })) return b;
-  } catch (e) { }
-  const cur = win ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
-  const other = ds.find(d => d.id !== cur.id);
-  if (other) return { bounds: other.workArea, max: true };
-  return { bounds: { x: cur.workArea.x + 40, y: cur.workArea.y + 40, width: Math.min(1500, cur.workArea.width - 80), height: Math.min(900, cur.workArea.height - 80) }, max: false };
+/* النوافذ المنفصلة: شجرة التغذية واللوحة الحية والخريطة. تفتح بإطارها وزر إغلاقها، ولا تفتح بملء الشاشة أبداً،
+   وتعود إلى حيث تركها المستخدم. F11 لملء الشاشة، وEsc أو F11 لإنهائه */
+const DET = { tree: ['tree-bounds.json', 'شجرة التغذية', '#040912'], lvb: ['board-bounds.json', 'اللوحة الحية', '#050b18'], geo: ['map-bounds.json', 'الخريطة الإدارية', '#eef2f7'] }, detW = {};
+const detLive = k => detW[k] && !detW[k].isDestroyed() ? detW[k] : null;
+function detTarget(k) {
+  let b = null; try { b = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), DET[k][0]), 'utf8')); } catch (e) { }
+  const r = b && b.bounds, ok = r && ['x', 'y', 'width', 'height'].every(q => Number.isFinite(r[q])) && r.width > 0 && r.height > 0;
+  const d = ok ? screen.getDisplayMatching(r) : win ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay(), a = d.workArea, n = 40 * (Object.keys(DET).indexOf(k) + 1);
+  // المقاس والمكان داخل الشاشة دائماً، حتى يبقى شريط العنوان وزر الإغلاق ظاهرين
+  const w = Math.round(Math.min(a.width, Math.max(600, ok ? r.width : Math.min(1300, a.width - 160)))), h = Math.round(Math.min(a.height, Math.max(400, ok ? r.height : Math.min(800, a.height - 160))));
+  const at = (v, lo, hi) => Math.round(Math.max(lo, Math.min(v, hi)));
+  return { bounds: { x: at(ok ? r.x : a.x + n, a.x, a.x + a.width - w), y: at(ok ? r.y : a.y + n, a.y, a.y + a.height - h), width: w, height: h }, max: !!(ok && b.max) };
 }
-ipcMain.handle('tree:open', () => {
-  if (locked) return false;
-  if (treeWin && !treeWin.isDestroyed()) { if (treeWin.isMinimized()) treeWin.restore(); treeWin.show(); treeWin.focus(); return true; }
-  const tg = treeTarget();
-  treeWin = new BrowserWindow({ ...tg.bounds, show: false, autoHideMenuBar: true, backgroundColor: '#040912', title: 'شجرة التغذية', webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') } });
-  treeWin.setMenuBarVisibility(false);
-  if (tg.max) treeWin.maximize();
-  if (tg.full) treeWin.setFullScreen(true);
-  treeWin.loadFile(path.join(__dirname, 'app.html'), { hash: 'win=pg&t=tree' });
-  treeWin.once('ready-to-show', () => treeWin.show());
-  treeWin.webContents.on('before-input-event', (ev, inp) => { if (inp.type === 'keyDown' && inp.key === 'F11') { ev.preventDefault(); treeWin.setFullScreen(!treeWin.isFullScreen()); } });
-  const saveB = () => { try { fs.writeFileSync(tbFile(), JSON.stringify({ bounds: treeWin.getNormalBounds(), max: treeWin.isMaximized(), full: treeWin.isFullScreen() })); } catch (e) { } };
-  treeWin.on('close', saveB); treeWin.on('moved', saveB); treeWin.on('resized', saveB); treeWin.on('enter-full-screen', saveB); treeWin.on('leave-full-screen', saveB);
-  treeWin.on('closed', () => { treeWin = null; });
+function detOpen(k) {
+  if (locked || !Object.hasOwn(DET, k)) return false;
+  let w = detLive(k); if (w) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); return true; }
+  const tg = detTarget(k), [file, title, backgroundColor] = DET[k];
+  w = detW[k] = new BrowserWindow({ ...tg.bounds, show: false, autoHideMenuBar: true, backgroundColor, title, icon: path.join(__dirname, 'icon.png'), webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') } });
+  w.setMenuBarVisibility(false);
+  w.once('ready-to-show', () => { if (w.isDestroyed() || locked) { if (!w.isDestroyed()) hidden.push(w); return; } if (tg.max) w.maximize(); w.show(); });
+  w.loadFile(path.join(__dirname, 'app.html'), { hash: 'win=pg&t=' + k });
+  w.webContents.on('before-input-event', (ev, inp) => { if (inp.type !== 'keyDown') return; if (inp.key === 'F11') { ev.preventDefault(); w.setFullScreen(!w.isFullScreen()); } else if (inp.key === 'Escape' && w.isFullScreen()) { ev.preventDefault(); w.setFullScreen(false); } });
+  const save = () => { try { if (w.isDestroyed() || w.isMinimized() || w.isFullScreen()) return; fs.writeFileSync(path.join(app.getPath('userData'), file), JSON.stringify({ bounds: w.getNormalBounds(), max: w.isMaximized() })); } catch (e) { } };
+  ['close', 'moved', 'resized', 'maximize', 'unmaximize'].forEach(n => w.on(n, save));
+  w.on('closed', () => { if (detW[k] === w) detW[k] = null; });
   return true;
-});
-
-/* نافذة الخريطة الإدارية: تفتح على الشاشة الثانية، تتذكر موقعها، و F11 لملء الشاشة */
-let geoWin = null;
-const gbFile = () => path.join(app.getPath('userData'), 'map-bounds.json');
-function geoTarget() {
-  const ds = screen.getAllDisplays();
-  try {
-    const b = JSON.parse(fs.readFileSync(gbFile(), 'utf8'));
-    if (b && b.bounds && ds.some(d => { const a = d.bounds; return b.bounds.x >= a.x - 20 && b.bounds.x < a.x + a.width && b.bounds.y >= a.y - 20 && b.bounds.y < a.y + a.height; })) return b;
-  } catch (e) { }
-  const cur = win ? screen.getDisplayMatching(win.getBounds()) : screen.getPrimaryDisplay();
-  const other = ds.find(d => d.id !== cur.id);
-  if (other) return { bounds: other.workArea, max: true };
-  return { bounds: { x: cur.workArea.x + 40, y: cur.workArea.y + 40, width: Math.min(1500, cur.workArea.width - 80), height: Math.min(900, cur.workArea.height - 80) }, max: false };
 }
-ipcMain.handle('map:open', () => {
-  if (locked) return false;
-  if (geoWin && !geoWin.isDestroyed()) { if (geoWin.isMinimized()) geoWin.restore(); geoWin.show(); geoWin.focus(); return true; }
-  const tg = geoTarget();
-  geoWin = new BrowserWindow({ ...tg.bounds, show: false, autoHideMenuBar: true, backgroundColor: '#eef2f7', title: 'الخريطة الإدارية', webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.js') } });
-  geoWin.setMenuBarVisibility(false);
-  if (tg.max) geoWin.maximize();
-  if (tg.full) geoWin.setFullScreen(true);
-  geoWin.loadFile(path.join(__dirname, 'app.html'), { hash: 'win=pg&t=geo' });
-  geoWin.once('ready-to-show', () => geoWin.show());
-  geoWin.webContents.on('before-input-event', (ev, inp) => { if (inp.type === 'keyDown' && inp.key === 'F11') { ev.preventDefault(); geoWin.setFullScreen(!geoWin.isFullScreen()); } });
-  const saveB = () => { try { fs.writeFileSync(gbFile(), JSON.stringify({ bounds: geoWin.getNormalBounds(), max: geoWin.isMaximized(), full: geoWin.isFullScreen() })); } catch (e) { } };
-  geoWin.on('close', saveB); geoWin.on('moved', saveB); geoWin.on('resized', saveB); geoWin.on('enter-full-screen', saveB); geoWin.on('leave-full-screen', saveB);
-  geoWin.on('closed', () => { geoWin = null; });
-  return true;
-});
+ipcMain.handle('det:open', (e, k) => detOpen(String(k)));
+ipcMain.on('det:has', (e, k) => { e.returnValue = !!(Object.hasOwn(DET, k) && detLive(k)); });
+ipcMain.on('det:main', () => { if (win && !win.isDestroyed() && !locked) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+ipcMain.on('win:me', (e, a) => { const w = Object.values(detW).find(x => x && !x.isDestroyed() && x.webContents === e.sender); if (!w) return; if (a === 'close') w.close(); else if (a === 'full') w.setFullScreen(!w.isFullScreen()); });
 
 /* نافذة إدخال تقوم مقام prompt() */
 let ask = null;
