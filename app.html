@@ -263,7 +263,7 @@ body.solo .tab{display:none!important}
 #p-rep .rlist{display:flex;flex-direction:column;gap:8px}#p-rep .rrow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #D6E4F3;border-radius:12px;padding:8px 12px;flex-wrap:wrap}#p-rep .rt{font-weight:800;min-width:15em;color:#0C447C}#p-rep .rf{display:flex;gap:10px;flex-wrap:wrap;flex:1}#p-rep .rf label{display:flex;flex-direction:column;font-size:.8em;gap:2px}body.dark #p-rep .rrow{background:#16304f;border-color:#1d3354}body.dark #p-rep .rt{color:#9ec9f5}
 .trr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:4px 6px;margin:2px 0;border:1px solid #D6E4F3;border-radius:8px;background:#F4F8FC}.trr>b{min-width:2em;color:#0C447C}.trr select,.trr label select{width:auto!important;min-width:7em;max-width:15em;flex:none}.trr label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.trr label.chk{width:max-content!important;display:inline-flex!important;justify-content:flex-start!important;flex:none;padding:2px 8px}.trr input[type=checkbox]{width:auto!important;flex:none}.trr .kvauto{white-space:nowrap;font-size:.9em;padding:2px 8px}body.dark .trr{background:#12243d;border-color:#1d3354}#sta-body td.wrap{min-width:34em}
 #pbtn{display:none;position:fixed;left:10px;bottom:10px;z-index:50;background:#0C447C;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #0005;opacity:.92}
-body.solo #pbtn{display:block}
+body.solo:not(.logview) #pbtn{display:block}
 @media print{
  @page{size:A4 landscape;margin:8mm}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -777,29 +777,12 @@ body.dark #lt td.on input{color:#032711!important}body.dark #lt td.off input{col
 #p-home .hgrid .hcard{min-height:118px;border:1px solid var(--skin-line,#D6E4F3);border-top:4px solid var(--pri);border-radius:15px;box-shadow:0 4px 14px rgba(15,48,75,.08);background:var(--skin-surface,#fff)}
 #p-home .hgrid .hcard .tt{color:var(--pri)}
 #p-home .credit{margin-top:16px}
-.tabstrip-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0 2px 12px;margin-bottom:4px;border-bottom:1px solid rgba(140,209,239,.2);color:#eff9ff}
-.tabstrip-head .nav-brand{font-size:.94em;font-weight:900;white-space:nowrap}
-.tabstrip-head .nav-toggle{width:34px;height:34px;flex:none;border:1px solid rgba(170,220,244,.28);border-radius:10px;background:rgba(255,255,255,.10);color:#fff;font-size:1.2em;font-weight:900;cursor:pointer}
-.tabstrip-head .nav-toggle:hover{background:rgba(30,166,218,.3)}
 body.intab #tabstrip:before{display:none!important;content:none!important}
 body.intab #tabstrip .bt{gap:9px}
 body.intab #tabstrip .bt-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:24px;font-size:1.05em}
 body.intab #tabstrip .bt-label{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.intab.nav-collapsed #tabstrip{width:72px;padding:13px 8px;align-items:center}
-body.intab.nav-collapsed #tabstrip .tabstrip-head{justify-content:center;padding-bottom:10px}
-body.intab.nav-collapsed #tabstrip .nav-brand{display:none}
-body.intab.nav-collapsed #tabstrip .nav-toggle{width:42px;height:38px}
-body.intab.nav-collapsed #tabstrip .bt{justify-content:center;padding:8px 4px;min-height:44px}
-body.intab.nav-collapsed #tabstrip .bt-label,body.intab.nav-collapsed #tabstrip .bt .x{display:none!important}
-body.intab.nav-collapsed #frames{left:72px;width:calc(100% - 72px)}
-body.intab.nav-collapsed #tabstrip .bt-icon{font-size:1.3em}
 @media(max-width:920px){
  body.intab #tabstrip{max-height:160px;gap:6px}
- body.intab #tabstrip .tabstrip-head{width:100%;flex:0 0 100%;justify-content:flex-start;padding:0 2px 6px;margin:0}
- body.intab.nav-collapsed #tabstrip{width:100%;height:54px;min-height:54px;max-height:54px;padding:6px 8px;flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:center}
- body.intab.nav-collapsed #tabstrip .tabstrip-head{width:auto;flex:0 0 auto;border:0;margin:0;padding:0}
- body.intab.nav-collapsed #tabstrip .bt{flex:0 0 40px;width:40px;min-height:38px}
- body.intab.nav-collapsed #frames{left:auto;width:100%;height:calc(100vh - 54px)}
 }
 #gtabs .gt:not([data-gt="all"]){background:var(--gc)!important;border-color:var(--gc)!important;border-bottom-color:var(--gc)!important;color:var(--gct,#102033)!important;font-weight:900;transition:filter .15s,transform .15s,box-shadow .15s}
 #gtabs .gt:not([data-gt="all"]):hover{filter:brightness(1.06);transform:translateY(-1px)}
@@ -893,7 +876,6 @@ body.dark #lt td.off input{color:#fff!important}
  body.intab #tabstrip{left:auto!important;right:0!important;border-right:0!important;border-left:1px solid rgba(64,190,235,.35)!important;box-shadow:-8px 0 28px rgba(2,22,42,.22)!important}
  body.intab #tabstrip .bt.act{box-shadow:inset -3px 0 0 #ffd06a!important}
  body.intab #frames{left:0!important;right:230px!important;width:calc(100% - 230px)!important}
- body.intab.nav-collapsed #frames{left:0!important;right:72px!important;width:calc(100% - 72px)!important}
 }
 body.solo.logview{height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 body.solo.logview #bar{flex:0 0 auto;min-width:0}
@@ -2168,8 +2150,7 @@ html body #p-log>#phead#phead.panelhead>.tg,html body #p-log>#phead#phead.panelh
 html body #p-log>#phead#phead.panelhead>.ddw{display:none!important}
 html body #p-log>#phead#phead.panelhead #b-view{min-width:0!important}
 html body #p-log>#phead#phead.panelhead #vw-panel{white-space:nowrap}
-html body.intab #tabstrip#tabstrip,html body.intab.nav-collapsed #tabstrip#tabstrip{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;width:100%!important;height:42px!important;min-height:42px!important;max-height:42px!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-end!important;justify-content:flex-start!important;gap:3px!important;padding:6px 10px 0!important;background:#061b31!important;border:0!important;box-shadow:none!important;overflow-x:auto!important;overflow-y:hidden!important;direction:rtl;z-index:130;scrollbar-width:none}
-html body.intab #tabstrip#tabstrip .tabstrip-head{display:none!important}
+html body.intab #tabstrip#tabstrip{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;width:100%!important;height:42px!important;min-height:42px!important;max-height:42px!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-end!important;justify-content:flex-start!important;gap:3px!important;padding:6px 10px 0!important;background:#061b31!important;border:0!important;box-shadow:none!important;overflow-x:auto!important;overflow-y:hidden!important;direction:rtl;z-index:130;scrollbar-width:none}
 html body.intab #tabstrip#tabstrip .bt{flex:0 1 190px!important;width:auto!important;min-width:90px!important;max-width:210px!important;height:36px!important;min-height:36px!important;padding:0 12px!important;gap:8px!important;border:0!important;border-radius:10px 10px 0 0!important;background:rgba(255,255,255,.08)!important;color:#b9d3e6!important;box-shadow:none!important;transform:none!important;align-items:center!important;justify-content:flex-start!important;font-size:.92em}
 html body.intab #tabstrip#tabstrip .bt:hover{background:rgba(255,255,255,.16)!important}
 html body.intab #tabstrip#tabstrip .bt.act{background:#0b3a63!important;color:#fff!important}
@@ -2177,7 +2158,7 @@ html body.intab #tabstrip#tabstrip .bt .x{margin-inline-start:auto!important;bac
 html body.intab #tabstrip#tabstrip .bt .x:hover{background:rgba(255,255,255,.2)!important}
 html body.intab #tabstrip#tabstrip .bt-label{display:inline-flex!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body.intab #tabstrip#tabstrip .bt .x{display:inline-flex!important}
-html body.intab #frames#frames,html body.intab.nav-collapsed #frames#frames{position:fixed!important;left:0!important;right:0!important;top:42px!important;bottom:0!important;width:100%!important;height:calc(100vh - 42px)!important}
+html body.intab #frames#frames{position:fixed!important;left:0!important;right:0!important;top:42px!important;bottom:0!important;width:100%!important;height:calc(100vh - 42px)!important}
 html body.solo.logview #bar#bar{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;grid-template-columns:none!important;grid-template-areas:none!important;gap:6px!important;padding:6px 10px!important;direction:rtl!important;overflow:visible!important;min-height:0!important;height:auto!important}
 html body.solo.logview #bar#bar #bar-center-tools,html body.solo.logview #bar#bar #bar-right-cards{display:contents!important}
 html body.solo.logview #bar#bar #bar-right-cards h1{display:none!important}
@@ -2428,6 +2409,13 @@ body.dark #p-dev .dvok{color:#6fd39b}body.dark #p-dev .dvbad,body.dark #p-dev .d
 html body.dvpri:not(.x1):not(.x2):not(.x3):not(.x4) #bar,body.dvpri #tabstrip,body.dvpri.home .hgrid .hcard[data-go=log]{background:var(--pri)!important}
 .obk{position:sticky;top:6px;z-index:5;display:flex;justify-content:flex-start;margin:0 0 6px;pointer-events:none}.obk .btn{pointer-events:auto;font-weight:700;box-shadow:0 2px 8px #0003}@media print{.obk{display:none!important}}
 #p-lvb{padding:0!important;overflow:hidden!important;background:#050b18!important}body.solo:has(#p-lvb #lvb) #pbtn{display:none!important}
+#lal{position:fixed;left:14px;bottom:14px;z-index:900;width:min(390px,92vw);direction:rtl;color:#eef6ff;background:#0a1930;border:1px solid #35557f;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden;font-weight:700}
+#lal button{font:inherit;color:inherit;background:none;border:0;text-align:right;cursor:pointer}#lal button:focus-visible{outline:2px solid #7dd3fc;outline-offset:-2px}
+#lal .hd{width:100%;display:flex;justify-content:space-between;padding:9px 14px;background:#132c50}#lal .ls{max-height:min(46vh,380px);overflow:auto}
+#lal .it{border-top:1px solid #1c3a63;border-inline-start:5px solid;padding:8px 12px}#lal .up{border-inline-start-color:#ef4444}#lal .dn{border-inline-start-color:#f59e0b}
+#lal .it>button:first-child{display:block;width:100%;padding:0}#lal .it b{display:block}#lal .up b{color:#fca5a5}#lal .dn b{color:#fcd34d}#lal .v{display:flex;align-items:center;gap:7px;font-size:1.12em}#lal .v bdi{direction:ltr}#lal .v i{font-style:normal;font-size:.76em;color:#9db5d2;margin-inline-start:auto}#lal small{display:block;color:#b6cbe5;font-weight:600}
+#lal .ok{margin-top:6px;border:1px solid #35557f!important;border-radius:9px;padding:3px 11px!important;font-size:.86em!important}#lal .ok:hover{background:#12305a}
+@keyframes lalx{50%{filter:drop-shadow(0 0 9px #ef4444) brightness(1.5)}}.lalx{animation:lalx 1.2s infinite}@media(prefers-reduced-motion:reduce){.lalx{animation:none;filter:drop-shadow(0 0 7px #ef4444)}}@media print{#lal{display:none!important}}
 #lvb{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:12px 16px;color:#eef6ff;font-weight:700;direction:rtl;text-align:right;background:radial-gradient(1100px 620px at 60% 10%,#0c2447 0%,#050b18 70%)}
 #lvb button{font:inherit;color:inherit;text-align:inherit;cursor:pointer}#lvb button:focus-visible{outline:2px solid #7dd3fc}#lvb bdi{direction:ltr}
 #lvb small{color:#9db5d2;font-size:.8em;font-weight:600;display:block}#lvb .w{color:#fb923c;font-style:normal}
@@ -2494,12 +2482,11 @@ html body.solo.logview #bar#bar{padding:6px 12px!important;gap:10px!important;ba
 html body.solo.logview #bar#bar #log-controls-toggle#log-controls-toggle{height:52px!important;border-radius:16px!important;padding:0 16px!important;font-size:14px!important;font-weight:800!important;color:#fff!important;background:linear-gradient(160deg,#1d9be0,#0b6cae)!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(10,120,190,.35)!important}
 html body.solo.logview #bar#bar #lgbar#lgbar{order:3!important;display:flex!important;gap:10px;flex:1 1 0!important;direction:rtl;height:52px;min-width:0!important}
 #lgbar .f{display:flex;align-items:stretch;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px rgba(160,215,255,.2),inset 0 1px 0 rgba(255,255,255,.16);padding:5px;gap:2px;min-width:0}
-#lgbar .p{flex:1 1 auto}#lgbar .g{flex:0 0 340px}
+#lgbar .p{flex:1 1 auto}#lgbar .g{flex:0 0 420px}
 #lgbar .c{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 9px;min-width:0;position:relative}
 #lgbar .c+.c:not(.dv):not(.ed)::before{content:"";position:absolute;inset-inline-start:-1px;top:9px;bottom:9px;width:1px;background:rgba(170,215,245,.2)}
 #lgbar i{font-style:normal;font-size:11.5px;line-height:1.1;color:#a9cbe3;font-weight:600;white-space:nowrap}
 #lgbar b{font-size:20px;line-height:1.05;color:#fff;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
-#lgbar b s{text-decoration:none;font-size:13px;font-weight:700;color:#8fb4cd}#lgbar b s::before{content:" / "}
 #lgbar .t b{font-size:24px}#lgbar .rtu b{color:#7fe0ff}#lgbar .warn i{color:#fcd34d}
 #lgbar .dv{border-radius:12px;flex:1.15 1 0;background:rgba(255,255,255,.07)}#lgbar .dv i{color:rgba(255,255,255,.92)}#lgbar .dv b{font-size:22px}
 #lgbar .up{background:linear-gradient(160deg,#dc2626,#a91717);box-shadow:0 0 18px rgba(239,68,68,.5),inset 0 1px 0 rgba(255,255,255,.3)}
@@ -2507,6 +2494,7 @@ html body.solo.logview #bar#bar #lgbar#lgbar{order:3!important;display:flex!impo
 #lgbar .old b{opacity:.6}
 #lgbar .ed{border-radius:12px;background:linear-gradient(160deg,#fff3cf,#ffe29a)}#lgbar .ed i{color:#6b4200}#lgbar .ed b,#lgbar .c:not(.ed) input{display:none!important}
 #lgbar .ed input{width:74px!important;height:25px!important;min-height:0!important;border:1.5px solid #c98500!important;border-radius:8px!important;text-align:center;font-family:inherit;font-weight:800!important;font-size:16px!important;background:#fff!important;color:#111!important;padding:0!important;margin:0!important}
+#lgbar .rq{flex:1.5 1 0;border-radius:12px;background:linear-gradient(160deg,#ffd45e,#f5b21e);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}#lgbar .rq i{color:#4a2f00;font-weight:800}#lgbar .rq b{color:#241600;font-size:25px;font-weight:900}#lgbar .rq+.c::before{display:none}
 #lgbar .on b{color:#5ff09a}#lgbar .off b{color:#ffa3a3}
 #lgbar .m{width:84px;max-width:86%;height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}#lgbar .m u{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(270deg,#38bdf8,#7fe0ff)}
 #lgbar.nolv .lv{display:none}#lgbar.nolv .p{flex:0 0 130px}
@@ -2516,9 +2504,9 @@ html body.solo.logview #bar#bar #bar-center-tools #b-new#b-new{height:42px!impor
 #top #b-days{display:block;width:100%;height:46px;border:0!important;border-radius:14px!important;margin:0 0 10px!important;font-weight:800;font-size:15px;color:#3b2500!important;background:linear-gradient(160deg,#ffd166,#f0a92b)!important;box-shadow:0 5px 14px rgba(200,130,10,.28)}
 .lwk{font-size:11px;color:#0f6b3a;background:#dff5e7;border-radius:20px;padding:1px 7px;margin-inline-start:6px;white-space:nowrap;font-weight:700}.lwk.w{color:#7a4b00;background:#ffe9b3}
 html body #top input.lwro{background:#e8eef3!important;color:#123!important;cursor:default}
-@media(max-width:1500px){#lgbar .c{padding:0 5px}#lgbar .g{flex-basis:272px}#lgbar .g .c:first-child{flex-grow:1.7}}
+@media(max-width:1500px){#lgbar .c{padding:0 5px}#lgbar .g{flex-basis:334px}}
 @media(max-width:1500px){html body.solo.logview.has-upd #bar#bar .rfw{display:none}}
-@media(max-width:1250px){html body.solo.logview #bar#bar{gap:6px!important;padding:5px 6px!important}#lgbar{gap:6px!important}#lgbar b{font-size:16px}#lgbar .t b,#lgbar .dv b{font-size:18px}#lgbar .g{flex-basis:212px}#lgbar .c{padding:0 3px}html body.solo.logview #bar#bar #log-controls-toggle#log-controls-toggle{padding:0 9px!important;font-size:12px!important}html body.solo.logview #bar#bar #bar-center-tools #b-undo#b-undo,html body.solo.logview #bar#bar #bar-center-tools #b-redo#b-redo{display:none!important}}
+@media(max-width:1250px){html body.solo.logview #bar#bar{gap:6px!important;padding:5px 6px!important}#lgbar{gap:6px!important}#lgbar b{font-size:16px}#lgbar .t b,#lgbar .dv b{font-size:18px}#lgbar .g{flex-basis:270px}#lgbar .rq b{font-size:19px}#lgbar i{font-size:10.5px}#lgbar .c{padding:0 3px}html body.solo.logview #bar#bar #log-controls-toggle#log-controls-toggle{padding:0 9px!important;font-size:12px!important}html body.solo.logview #bar#bar #bar-center-tools #b-undo#b-undo,html body.solo.logview #bar#bar #bar-center-tools #b-redo#b-redo{display:none!important}}
 @media(max-width:900px){#lgbar .g{display:none!important}}
 </style>
 
@@ -8255,24 +8243,19 @@ function cardsInit() {
 }
 window.addEventListener('storage', e => { if (e.key === DETK) detApply(); });
 let TABS = [], curTab = 'home';
-let navCollapsed = false;
-try { navCollapsed = localStorage.getItem('feederApp.navCollapsed.v1') === '1'; } catch (e) { }
 function tabsRender() {
   const s = document.getElementById('tabstrip'); if (!s || inFrame) return;
   s.style.display = TABS.some(x => !x.pre) ? 'flex' : 'none';
-  document.body.classList.toggle('nav-collapsed', navCollapsed);
   const btn = (id, ic, ti, cl) => {
     const badges = (id === 'ntf' && NTFN ? '<i class="ndot"></i>' : '') +
       (id === 'mnt' && MNTN ? '<i class="mbadge">' + MNTN + '</i>' : '') + (id === 'm33' && MNT33 ? '<i class="mbadge">' + MNT33 + '</i>' : '') +
       (id === 'mnt' && MNTA ? '<i class="mbadge" style="background:#d92d20;color:#fff" title="إشعارات المحطات">🔔' + MNTA + '</i>' : '') + (id === 'm33' && MNTA33 ? '<i class="mbadge" style="background:#d92d20;color:#fff" title="إشعارات المحطات">🔔' + MNTA33 + '</i>' : '') + (id === 'pg_rem' && MNTA132 ? '<i class="mbadge" style="background:#d92d20;color:#fff" title="إشعارات المحطات">🔔' + MNTA132 + '</i>' : '') + (id === 'pg_cht' && CHN ? '<i class="mbadge" style="background:#d92d20;color:#fff" title="رسائل جديدة">' + CHN + '</i>' : '');
     return `<div class="bt${curTab === id ? ' act' : ''}" data-tab="${esc(id)}" title="${esc(ti)}"><span class="bt-icon">${ic}</span><span class="bt-label">${esc(ti)}${badges}</span>${cl ? `<b class="x" data-tx="${esc(id)}" title="إغلاق">✕</b>` : ''}</div>`;
   };
-  s.innerHTML = `<div class="tabstrip-head"><strong class="nav-brand">لوحة التحكم</strong><button class="nav-toggle" type="button" data-nav-toggle title="${navCollapsed ? 'إظهار القائمة الجانبية' : 'طي القائمة الجانبية'}" aria-label="${navCollapsed ? 'إظهار القائمة الجانبية' : 'طي القائمة الجانبية'}">${navCollapsed ? '☰' : '‹'}</button></div>` +
-    `<div class="bt" data-gs title="بحث شامل (Ctrl+K)"><span class="bt-icon">🔍</span><span class="bt-label">بحث</span></div>` + btn('home', '🏠', 'الرئيسية', false) + TABS.filter(x => !x.pre).map(x => btn(x.id, x.ic, x.title, true)).join('');
+  s.innerHTML = `<div class="bt" data-gs title="بحث شامل (Ctrl+K)"><span class="bt-icon">🔍</span><span class="bt-label">بحث</span></div>` + btn('home', '🏠', 'الرئيسية', false) + TABS.filter(x => !x.pre).map(x => btn(x.id, x.ic, x.title, true)).join('');
 }
 function tabGo(id) {
   curTab = id; document.body.classList.toggle('intab', id !== 'home');
-  document.body.classList.toggle('nav-collapsed', navCollapsed);
   TABS.forEach(x => { x.f.style.display = (x.id === id || x.pre) ? 'block' : 'none'; x.f.classList.toggle('pre', !!x.pre && x.id !== id); });
   document.body.classList.toggle('preloading', TABS.some(x => x.pre));
   tabsRender();
@@ -8382,8 +8365,6 @@ window.addEventListener('beforeprint', () => { _wasDark = document.body.classLis
 window.addEventListener('afterprint', () => { if (_wasDark) document.body.classList.add('dark'); });
 window.flushSave = () => { if (rafT) { clearTimeout(rafT); rafT = null; dirtyRows.clear(); allDirty = true; aggregate(); save(); } if (saveT) { clearTimeout(saveT); saveT = null; doSave(); } };
 document.addEventListener('click', e => {
-  const nt = e.target.closest && e.target.closest('#tabstrip [data-nav-toggle]');
-  if (nt) { e.preventDefault(); e.stopPropagation(); navCollapsed = !navCollapsed; try { localStorage.setItem('feederApp.navCollapsed.v1', navCollapsed ? '1' : '0'); } catch (x) { } tabsRender(); return; }
   const x = e.target.closest && e.target.closest('[data-tx]'); if (x) { e.stopPropagation(); tabClose(x.dataset.tx); return; }
   const b = e.target.closest && e.target.closest('#tabstrip [data-tab]'); if (b) tabGo(b.dataset.tab);
 });
@@ -8992,7 +8973,8 @@ let lvTk = 0;
 setInterval(() => {
   if (curPage === 'liv' && onScreen()) lvPaint();
   if (curPage === 'tree' && onScreen()) lvTree();
-  if (lvTk % 5 === 0) try { lwAlert(); } catch (e) { console.error('site alert', e); }
+  if (lvTk % 5 === 0) try { lwAlert(); if (!inFrame && !WIN.mode && CU) laRun(); } catch (e) { console.error('live alert', e); }
+  if (!WIN.mode || CU) try { laPaint(); } catch (e) { console.error('load alert', e); }
   if (!inFrame && !WIN.mode && (++lvTk % 15 === 0 || lvGet().back)) try { lvHour(); lwQuota(); } catch (e) { console.error('live hour', e); }
   if (!inFrame && !WIN.mode) { if (!lvOk() && !(CU && store.get(LVM) === '1')) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); LVF.auto(); if (lvSee() && LVF.site) LVF.site.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
 }, 1000);
@@ -9140,6 +9122,53 @@ function lvNow() {
 function lvLook(w, N, L) { const s = new Set(L.map(f => (N.R.get(f.uid) || {}).k).filter(Boolean)); LVF.look(w, Object.entries(N.k).filter(x => s.has(x[1])).map(x => x[0])); }
 const lvCol = p => p >= 95 ? '#dc2626' : p >= 80 ? '#f59e0b' : '#16a34a', lvPk = g => g.pk ? Math.round(g.mw / g.pk * 100) : 0, lvSN = s => String((s || {}).name || '').replace(/^محطة\s+/, '').replace(/\s*33\/11.*$/, '');
 
+/* ---------- تنبيه صعود الحمل وانخفاضه في شجرة التغذية واللوحة الحية ----------
+   كل مغذٍ له مقياس، وكل محولة أو خط 33 لمحطة بلا مقاييس 11، يُقارن بحمله المعتاد في الدقائق السابقة وبالسجل:
+   صعد وفيه مغذٍ OFF ولم يُكتب تشغيل، أو انخفض وفيه مغذٍ ON ولم يُكتب إطفاء. يُنتظر دقيقة وقراءة ثانية قبل التنبيه، فالكتابة في السجل تتأخر قليلاً.
+   يزول وحده حين يُكتب التغيير في السجل أو يرجع الحمل. النافذة الرئيسية وحدها تحسب، والصفحتان تعرضان */
+const LAK = 'feederApp.live.al', LAX = 'feederApp.live.alx', LA = new Map(), LA_W = 60000, LA_H = 180000;
+function laGroups(L, on) {
+  const F = new Map(S.feeders.map((f, i) => [f.uid, i])), T = lvTrs(), G = [];
+  S.feeders.forEach((f, i) => { const v = L.o.get(f.uid); if (v) G.push({ k: 'F:' + f.uid, mw: v.mw, at: v.at, fd: [i], s: f.s, u: f.uid, nm: f.n + ' · ' + lvSN(S.stations[f.s]) }); });
+  lvPool(L.o, L.k, on).forEach(p => {
+    if (p.k[0] === 'S') return; const fd = p.fd.filter(u => !L.o.get(u) && F.has(u)).map(u => F.get(u)); if (!fd.length) return; const t = T.get(p.k) || {}, st = [...new Set(fd.map(i => S.feeders[i].s))];
+    G.push({ k: p.k, mw: Math.max(0, p.left), at: L.o.get(p.k).at, fd, s: st[0], nm: p.k[0] === 'T' ? 'محولة ' + lvSN(S.stations[st[0]]) + ' ' + p.nm : 'محطة ' + st.map(k => lvSN(S.stations[k])).join(' و') + ' · من خط ' + t.nm, w: p.w, E: p.E });
+  });
+  return G;
+}
+function laStep(n) {
+  const L = lvLive(); if (!L) return null; const on = S.feeders.map((f, i) => rowStats(i).working), pk = i => +S.feeders[i].load || 0, x = (localStorage.getItem(LAX) || '').split('|');
+  if (x[0]) { localStorage.removeItem(LAX); const a = LA.get(x[0]); if (a) { a.al = null; a.ref = null; } }   // «تمت المراجعة»: الحمل الحالي يصير هو المعتاد
+  laGroups(L, on).forEach(g => {
+    const sig = g.fd.filter(i => on[i]).map(i => S.feeders[i].uid).join(), a = LA.get(g.k); if (!a || n - a.n > 6e5) { LA.set(g.k, { ref: g.mw, sig, n, hold: 0, p: null, al: null }); return; }
+    const dt = n - a.n; a.n = n; if (a.sig !== sig) { a.sig = sig; a.hold = n + LA_H; a.p = a.al = null; } if (a.hold) { if (n < a.hold) return; a.hold = 0; a.ref = null; } if (a.ref == null) { a.ref = g.mw; return; }
+    if (a.al) { if ((g.mw - a.al.a) / (a.al.b - a.al.a) < .4) { a.al = null; a.ref = g.mw; } else a.al.now = g.mw; return; }
+    const d = g.mw - a.ref, up = d > 0, C = g.fd.filter(i => on[i] !== up && pk(i) > 0), w = g.fd.reduce((s, i) => s + (on[i] ? pk(i) : 0), 0), m = C.length ? Math.min(...C.map(pk)) : 0;
+    /* الحد: قرابة نصف حمل أصغر مغذٍ يمكن أن يفسّر التغير، وعُشر الحمل على الأقل، فلا ينبّه تذبذب الاستهلاك */
+    const lim = up ? Math.max(.5, a.ref * .1, m * .45) : Math.min(Math.max(.4, a.ref * .1, m * Math.min(1, a.ref / (w || 1)) * .5), Math.max(.4, a.ref * .7));
+    if (!C.length || Math.abs(d) < lim) { a.p = null; a.ref += d * Math.min(1, dt / 24e4); return; }
+    if (!a.p || a.p.up !== up) { a.p = { up, t: n, at: g.at }; return; } if (n - a.p.t < LA_W || g.at <= a.p.at) return;
+    const D = Math.abs(d), q = up ? .85 : Math.min(1, a.ref / (w || 1)); a.al = { k: g.k, up, a: a.ref, b: g.mw, now: g.mw, t: a.p.t, nm: g.nm, s: g.s, u: g.u || 0, fd: C.sort((i, j) => Math.abs(pk(i) * q - D) - Math.abs(pk(j) * q - D)).map(i => S.feeders[i].n) }; a.p = null;
+  });
+  return [...LA.values()].filter(a => a.al && n - a.n < 6e5).map(a => a.al).sort((a, b) => b.t - a.t);
+}
+function laRun() { if (!lvSee()) { LA.clear(); localStorage.removeItem(LAK); return; } const A = laStep(Date.now()); if (!A) return; const j = JSON.stringify(A); if ((localStorage.getItem(LAK) || '[]') !== j) localStorage.setItem(LAK, j); }
+const laSeen = new Set(); let laMin = false;
+const laGet = () => { try { return JSON.parse(localStorage.getItem(LAK)) || []; } catch (e) { return []; } };
+function laPaint() {
+  const pg = curPage === 'tree' || curPage === 'lvb', A = pg && lvSee() && onScreen() ? laGet() : []; let e = $('#lal'); if (!pg) return;
+  document.querySelectorAll('.lalx').forEach(x => x.classList.remove('lalx')); A.forEach(a => document.querySelectorAll(`#tai-svg [data-st="${a.s}"],#lvb .cd[data-s="${a.s}"]` + (a.u ? `,#tai-svg [data-fu="${a.u}"],#lvb [data-u="${a.u}"]` : '')).forEach(x => x.classList.add('lalx')));
+  if (!A.length) { if (e) e.remove(); laSeen.clear(); return; } const nw = A.filter(a => !laSeen.has(a.k + a.t)); nw.forEach(a => laSeen.add(a.k + a.t)); if (nw.length) { cnBeep(); setTimeout(cnBeep, 500); laMin = false; }
+  if (!e) { e = document.createElement('div'); e.id = 'lal'; e.className = 'noprt'; e.setAttribute('role', 'alert'); document.body.appendChild(e); }
+  const h = `<button class="hd" data-la="min" aria-expanded="${!laMin}">🔔 تنبيهات الحمل: ${A.length}<span>${laMin ? '▴' : '▾'}</span></button>` + (laMin ? '' : '<div class="ls">' + A.map(a => `<div class="it ${a.up ? 'up' : 'dn'}"><button data-la="go" data-s="${a.s}" data-u="${a.u}" title="فتح في شجرة التغذية"><b>${a.up ? '▲ صعد حمل' : '▼ انخفض حمل'} ${esc(a.nm)}</b><span class="v"><bdi>${a.a.toFixed(1)}</bdi> ← <bdi>${a.now.toFixed(1)} MW</bdi><i>${lvbHm(new Date(a.t).getHours() * 60 + new Date(a.t).getMinutes())}</i></span><small>${a.up ? (a.u ? 'المغذي OFF في السجل' : 'لم يُكتب تشغيل. OFF في السجل: ') : a.u ? 'المغذي ON في السجل' : 'لم يُكتب إطفاء. ON في السجل: '}${a.u ? '' : esc(a.fd.slice(0, 3).join('، ')) + (a.fd.length > 3 ? ` و${a.fd.length - 3} غيرها` : '')}</small></button><button class="ok" data-la="ok" data-k="${esc(a.k)}">✓ تمت المراجعة</button></div>`).join('') + '</div>');
+  if (e._h !== h) { e._h = h; e.innerHTML = h; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-la]'); if (!b || !lvSee()) return; const k = b.dataset.la; if (k === 'min') { laMin = !laMin; laPaint(); return; }
+  if (k === 'ok') { localStorage.setItem(LAX, b.dataset.k + '|' + Date.now()); localStorage.setItem(LAK, JSON.stringify(laGet().filter(a => a.k !== b.dataset.k))); laPaint(); return; }
+  localStorage.setItem('feederApp.lvt', (+b.dataset.u ? b.dataset.u : 's' + b.dataset.s) + '|' + Date.now()); if (curPage === 'tree') lvTreeTo(); else openWin('pg', 'tree');
+});
+
 /* ---------- صفحة «اللوحة الحية»: ثلاثة أشكال بأزرار تبديل، والاختيار محفوظ على هذه الحاسبة ----------
    0 غرفة المراقبة، 1 دائرة المجاميع، 2 جدار المحطات */
 const LVV = ['غرفة المراقبة', 'دائرة المجاميع', 'جدار المحطات'];
@@ -9182,7 +9211,8 @@ function lvbRoom(N, tot) {
   lvbSet('#lvb-tp', A.filter(x => x[1].on && x[1].t !== 'n').sort((a, b) => b[1].mw - a[1].mw).slice(0, 15).map(x => lvbRow(x[0], x[1], 1)).join('') || '<p>لا يوجد مغذٍ شغّال له قراءة.</p>');
   lvbSet('#lvb-g', N.G.slice(1).map((x, i) => { const p = lvPk(x); return `<button data-lvb="${i + 1}" title="مغذيات المجموعة ${i + 1}">${lvbRing(x.on || x.bad ? lxN(40, 45, x.mw.toFixed(0), 21, 'm') : lxN(40, 45, '·', 21, 'm', LX.mut), p, x.on, 36, 8, 0, 74)}<span>مج ${i + 1}</span><small>${x.on ? `${x.on} من ${x.n}` : 'مطفأة'}${x.bad ? ' <i class="w">⚠</i>' : ''}</small></button>`; }).join(''));
   const T = lvbSt().X.filter(Boolean).flatMap(s => s.T.filter(t => t.p >= 80 && t.on).map(t => [t.p, s, t])).sort((a, b) => b[0] - a[0]), no = A.filter(x => x[1].on && x[1].t === 'n').length, ph = A.filter(x => x[1].on && x[1].ph).length, al = (c, a, b, d) => `<${d ? `button ${d}` : 'div'} class="al"><u style="background:${c}"></u><span>${a}</span><small>${b}</small></${d ? 'button' : 'div'}>`;
-  lvbSet('#lvb-al', (A.filter(x => x[1].bad).map(([f, r]) => al(LX.bad, '⚠ ' + esc(f.n) + ' · ' + esc(lvSN(S.stations[f.s])), r.on ? 'السجل ON، والجهاز بلا حمل' : `السجل OFF، وفي الجهاز ${r.mw.toFixed(2)} MW`, `data-lvb="f" data-u="${f.uid}"`)).join('') + T.map(([p, s, t]) => al(lxC(p, 1), `محولة ${esc(s.nm)} م${t.j + 1}`, `${t.lv ? '' : '≈ '}حملها ${p}% من السعة`, `data-lvb="s" data-s="${s.k}"`)).join('') + (ph ? al(LX.mut, `${ph} مغذيات بمقياس ناقص`, 'القراءة أقل من الحقيقية') : '') + (no ? al(LX.mut, `مغذيات عاملة بلا قراءة: ${no}`, 'لا تدخل في المجموع') : '')) || '<p>لا توجد تنبيهات الآن.</p>');
+  const LG = lvLive(), W = LG ? laGroups(LG, S.feeders.map((f, i) => rowStats(i).working)).filter(g => !g.u && !g.fd.some(lvFresh) && (g.w ? g.mw < .05 : g.mw > g.E * 1.3 + .5)) : [];
+  lvbSet('#lvb-al', (W.map(g => al(LX.bad, '⚠ ' + esc(g.nm), g.w ? 'مغذياتها ON في السجل، وهي بلا حمل' : `كل مغذياتها OFF في السجل، وعليها ${g.mw.toFixed(1)} MW`, `data-lvb="s" data-s="${g.s}"`)).join('') + A.filter(x => x[1].bad).map(([f, r]) => al(LX.bad, '⚠ ' + esc(f.n) + ' · ' + esc(lvSN(S.stations[f.s])), r.on ? 'السجل ON، والجهاز بلا حمل' : `السجل OFF، وفي الجهاز ${r.mw.toFixed(2)} MW`, `data-lvb="f" data-u="${f.uid}"`)).join('') + T.map(([p, s, t]) => al(lxC(p, 1), `محولة ${esc(s.nm)} م${t.j + 1}`, `${t.lv ? '' : '≈ '}حملها ${p}% من السعة`, `data-lvb="s" data-s="${s.k}"`)).join('') + (ph ? al(LX.mut, `${ph} مغذيات بمقياس ناقص`, 'القراءة أقل من الحقيقية') : '') + (no ? al(LX.mut, `مغذيات عاملة بلا قراءة: ${no}`, 'لا تدخل في المجموع') : '')) || '<p>لا توجد تنبيهات الآن.</p>');
 }
 /* دائرة المجاميع، وبجانبها مغذيات المجموعة المختارة. ترجع المغذيات المعروضة */
 function lvbCirc(N, tot) {
@@ -14716,7 +14746,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
       strip.id = 'lgbar';
       strip.setAttribute('aria-label', 'مؤشرات سجل التشغيل');
       strip.innerHTML = '<div class="f p">' + cell('الحمل الكلي', b(), 't lv', 'lg-t') + cell('RTU', b(), 'rtu lv', 'lg-r') + cell('الحصة', b() + '<input inputmode="decimal" aria-label="الحصة (MW)">', '', 'lg-q') + cell('المجهز', b(), 'lv', 'lg-s') + cell('الانحراف', b(), 'dv lv', 'lg-d') +
-        '</div><div class="f g">' + cell('المجاميع', '<b><span id="log-kpi-wg">—</span><s id="log-kpi-req">—</s></b><div class="m"><u></u></div>', '', 'lg-g') + cell('ON', b('log-kpi-on'), 'on') + cell('OFF', b('log-kpi-off'), 'off') + '</div>';
+        '</div><div class="f g">' + cell('المجاميع المطلوبة', b('log-kpi-req'), 'rq') + cell('العاملة', b('log-kpi-wg') + '<div class="m"><u></u></div>', '', 'lg-g') + cell('ON', b('log-kpi-on'), 'on') + cell('OFF', b('log-kpi-off'), 'off') + '</div>';
       bar.appendChild(strip);
     }
     const pairs = [
@@ -14733,7 +14763,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
       });
       const v = i => parseFloat(document.getElementById(i).textContent), w = v('log-kpi-wg'), r = v('log-kpi-req');
       document.querySelector('#lg-g u').style.width = r > 0 && w > 0 ? Math.min(100, w / r * 100) + '%' : 0;
-      document.getElementById('lg-g').title = 'المجاميع العاملة فعلياً / المطلوب تشغيلها';
+      document.getElementById('lg-g').title = 'المجاميع العاملة فعلياً من المطلوبة';
     }
     const originalUpdateHeader = window.updateHeader;
     if (typeof originalUpdateHeader === 'function' && !originalUpdateHeader.__logKpiWrapped) {
