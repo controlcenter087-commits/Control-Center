@@ -2472,6 +2472,7 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #geo-t{position:absolute;pointer-events:none;display:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}#geo.em{display:grid;place-items:center}#geo.em .gc{padding:26px 30px;max-width:440px}#geo .pr{border:0;border-radius:10px;padding:10px 20px;background:var(--ac);color:var(--on);font-weight:700}
 @media(max-width:900px){#geo-p{width:250px;max-height:55%}#geo-o{display:none!important}#geo-a{left:60px;right:14px;transform:none;max-width:none}}
 .ln-h{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}#p-lrn .ln-h h3{margin:0 0 4px;border:0;text-align:start;padding:0}.ln-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}.ln-k>div{background:#fff;color:#0f2f4f;border:1px solid #d5e0ec;border-radius:14px;padding:12px 16px;line-height:1.7}.ln-k>div>b{display:block;font-size:1.75em;line-height:1.35}.ln-k small{display:block;color:#55657a;font-size:.86em}.ln-k b small{display:inline;font-size:.5em}.ln-k input:not([type=checkbox]){width:auto;max-width:130px;padding:3px 8px}.ln-d{display:inline-block;background:#e8f0f9;border-radius:20px;padding:1px 10px;margin:3px 0 0 5px;direction:ltr}.ln-d button{border:0;background:none;color:#b42318;font-weight:700;cursor:pointer}.ld{display:inline-block;min-width:2.2em;text-align:center;border-radius:20px;padding:0 10px;font-weight:700}.ld.g{background:#dff3e5;color:#11602f}.ld.y{background:#fff0cc;color:#7a4b00}.ld.r{background:#fde2df;color:#9b1c13}.ln-n{display:flex;gap:8px;align-items:center;margin:6px 0 10px;flex-wrap:wrap}.ln-n .btn.on{background:#0f6db3;color:#fff}.ln-n input{max-width:280px}.lvt.ln td{padding:6px 8px}@media(max-width:1100px){.ln-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lrs{display:inline-flex;gap:4px;border:1px solid #8886;border-radius:12px;padding:3px}.lrs button{border:0;background:none;border-radius:9px;padding:6px 14px;font:inherit;color:inherit;cursor:pointer}.lrs button:hover{background:#8883}.lrs button[aria-pressed=true]{background:#0369a1;color:#fff}.lrs button:focus-visible{outline:2px solid #38bdf8;outline-offset:1px}#lvb .lrs{background:#0a1930;border-color:#1c3a63;color:#b6cbe5}#lvb .lrs button[aria-pressed=true]{background:#38bdf8;color:#04121f}#p-liv.far .lrd{display:none!important}
 .lvc{border:1px solid #8884;border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.9}.lvk label{display:block;padding:6px 0}.lvs{margin:4px 22px;line-height:1.8}.lvg{color:#1b7a3d}.lvx{color:#c0392b}.lvw{overflow:auto;margin-top:8px}.lvt{border-collapse:collapse;width:100%}.lvt :is(th,td){border:1px solid #8884;padding:4px 8px;text-align:center}.lvt select{width:100%;min-width:300px}.lvf{font-size:.88em;opacity:.8;margin-top:3px}#lv-h{max-width:220px}#p-liv .srow{justify-content:flex-start;gap:12px}.lvt .m{font-weight:700}.lvt tr.old td{opacity:.55}.lvt tr.bad .z{color:#c0392b;font-weight:700}
 .cpo{display:inline-block;margin:0 5px;padding:0 7px;border-radius:7px;background:#0001;white-space:nowrap}#gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
@@ -8974,16 +8975,17 @@ function renderLiv() {
   const h = $('#p-liv'); if (!h) return; if (!lvOk()) { h.innerHTML = ''; return; }
   const d = lvGet(), s = LVF.state() || { rows: [], pages: [] }; lvSig = '';
   h.innerHTML = `<h3>القراءات الحية</h3><div class="box"><div class="sbody"><div class="note">للقراءة فقط: لا يرسل البرنامج أي أمر إلى الجهاز، ولا يغيّر الذروة ولا السجل.</div>
-  <div class="srow"><span>عنوان الجهاز</span><input id="lv-h" class="keep" dir="ltr" value="${esc(s.host || d.host)}" placeholder="192.168.1.10"> <button class="btn keep" data-lv="open">فتح صفحة الجهاز</button></div>
-  <ol class="lvs"><li>ادخل مرة واحدة بحساب المشاهدة (Viewer). بعدها يجد البرنامج صفحات القياسات ويقرؤها وحده، ويبدأ تلقائياً كلما دخلت بهذا الحساب إلى البرنامج.</li><li>اختر لكل خلية المغذي المقابل. وإذا كان العداد على محولة أو خط 33 أو على محولة 132 فاختره من آخر القائمة. زر «طبّق المطابقة المقترحة» يملأ الخلايا غير المطابقة، ويسألك قبل تغيير ما اخترته، ثم راجعها.</li></ol>
-  <div class="srow"><button class="btn keep" data-lv="start">▶ تشغيل القراءة</button> <button class="btn keep" data-lv="stop">■ إيقاف وقطع الاتصال</button> <button class="btn keep" data-lv="forget">نسيان الحساب المحفوظ</button> <button class="btn keep" data-lv="logs">فتح مجلد القراءات</button> <button class="btn keep" data-lv="sug">طبّق المطابقة المقترحة</button> <b id="lv-s" role="status"></b></div><div class="srow" id="lv-f" hidden><span>محطة الجهاز</span><select id="lv-q" class="keep"></select></div></div></div><div id="lv-w"></div><div id="lv-2"></div><div id="lv-k"></div><div id="lv-fx"></div><div id="lv-ck"></div><div id="lv-b"></div><div id="lv-h1"></div><div id="lv-c"></div>`;
+  <div class="srow"><span>مصدر القراءات على هذه الحاسبة</span><span id="lr-s"></span> <b id="lr-t" role="status"></b></div><div class="srow lrd"><span>عنوان الجهاز</span><input id="lv-h" class="keep" dir="ltr" value="${esc(s.host || d.host)}" placeholder="192.168.1.10"> <button class="btn keep" data-lv="open">فتح صفحة الجهاز</button></div>
+  <ol class="lvs lrd"><li>ادخل مرة واحدة بحساب المشاهدة (Viewer). بعدها يجد البرنامج صفحات القياسات ويقرؤها وحده، ويبدأ تلقائياً كلما دخلت بهذا الحساب إلى البرنامج.</li><li>اختر لكل خلية المغذي المقابل. وإذا كان العداد على محولة أو خط 33 أو على محولة 132 فاختره من آخر القائمة. زر «طبّق المطابقة المقترحة» يملأ الخلايا غير المطابقة، ويسألك قبل تغيير ما اخترته، ثم راجعها.</li></ol>
+  <div class="srow"><button class="btn keep lrd" data-lv="start">▶ تشغيل القراءة</button> <button class="btn keep lrd" data-lv="stop">■ إيقاف وقطع الاتصال</button> <button class="btn keep lrd" data-lv="forget">نسيان الحساب المحفوظ</button> <button class="btn keep" data-lv="logs">فتح مجلد القراءات</button> <button class="btn keep" data-lv="sug">طبّق المطابقة المقترحة</button> <b id="lv-s" role="status"></b></div><div class="srow" id="lv-f" hidden><span>محطة الجهاز</span><select id="lv-q" class="keep"></select></div></div></div><div id="lv-w"></div><div id="lv-2" class="lrd"></div><div id="lv-k"></div><div id="lv-fx"></div><div id="lv-ck"></div><div id="lv-b"></div><div id="lv-h1"></div><div id="lv-c"></div>`;
   lvPaint();
 }
 function lvPaint() {
   const box = $('#lv-b'); if (!box || !lvOk()) return; const s = LVF.state(); if (!s) return;
-  lwDraw(); lv2Draw(s); lvKDraw(s); lvFxDraw(); lvChkDraw(s); const n = Date.now(), st = $('#lv-s'), pg = s.pages.length;
+  const far = lvFar(); $('#p-liv').classList.toggle('far', far); lvbSet('#lr-s', lrSeg()); lvbSet('#lr-t', far ? `<span class="${s.far && !s.far.why && s.far.at ? 'lvg' : 'lvx'}">${esc(lrTxt(s))}</span>` : '');
+  lwDraw(); if (!far) lv2Draw(s); lvKDraw(s); lvFxDraw(); lvChkDraw(s); const n = Date.now(), st = $('#lv-s'), pg = s.pages.length;
   st.textContent = (s.on ? 'القراءة مستمرة. ' : pg ? 'القراءة متوقفة. ' : '') + (pg ? `صفحات القياسات: ${pg}. ` + (s.left ? `بقي فحص ${s.left} صفحة. ` : '') + (s.on && s.fast ? `المعروض هنا يُقرأ كل ${Math.max(1, Math.round(s.fast / 1000))} ث${s.slow ? `، وبقية المطابق كل ${Math.round(s.slow / 1000)} ث` : ''}. ` : '') + `آخر قراءة ${lvT(s.at)}. ` + (s.keptErr === 'busy' ? 'ملف القراءات مفتوح في برنامج آخر، وستُكتب بعد إغلاقه. ' : s.keptErr ? 'تعذّر حفظ القراءات في الملف. ' : s.kept ? `آخر حفظ ${lvT(s.kept)}. ` : '') : s.on ? 'يدخل إلى الجهاز ويبحث عن صفحات القياسات… ' : '') + (LV_E[s.err] || ''); st.className = s.err ? 'lvx' : s.on ? 'lvg' : '';
-  document.querySelector('[data-lv=forget]').hidden = !s.saved;
+  if (far) { st.textContent = ''; st.className = ''; } document.querySelector('[data-lv=forget]').hidden = !s.saved;
   const Z = [...new Set(s.rows.map(r => r.st))].sort(), q = $('#lv-q'), zs = JSON.stringify(Z); $('#lv-f').hidden = Z.length < 2; if (!Z.includes(lvSt)) { const m = lvGet().map, a = s.rows.find(r => m[r.k]); lvSt = a ? a.st : Z[0] || ''; }   // تبدأ القائمة بمحطة فيها مطابقة
   if (q._z !== zs) { q._z = zs; q.innerHTML = Z.map(z => `<option>${esc(z)}</option>`).join(''); q.value = lvSt; }
   const V = s.rows.filter(r => r.st === lvSt); lvHot(); LVF.look('page', V.map(r => r.k));
@@ -9034,11 +9036,12 @@ let lvTk = 0;
 setInterval(() => {
   if (curPage === 'liv' && onScreen()) lvPaint();
   if (curPage === 'tree' && onScreen()) lvTree();
+  if (!inFrame && !WIN.mode && LVF && LVF.far) try { lrRun(); if (CU) lrPush().catch(e => console.error('live relay', e)); } catch (e) { console.error('live source', e); }
   if (!inFrame && !WIN.mode && CU) slPush().catch(e => console.error('site live', e));
   if (lvTk % 5 === 0) try { lwAlert(); if (!inFrame && !WIN.mode && CU) laRun(); } catch (e) { console.error('live alert', e); }
   if (!WIN.mode || CU) try { laPaint(); } catch (e) { console.error('load alert', e); }
   if (!inFrame && !WIN.mode && (++lvTk % 15 === 0 || lvGet().back)) try { lvHour(); lwQuota(); } catch (e) { console.error('live hour', e); }
-  if (!inFrame && !WIN.mode) { if (!lvOk() && !(CU && store.get(LVM) === '1')) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); LVF.auto(); if (lvSee() && LVF.site) LVF.site.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
+  if (!inFrame && !WIN.mode) { if (!lvOk() && !(CU && store.get(LVM) === '1')) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); if (!lvFar()) LVF.auto(); if (lvSee() && LVF.site) LVF.site.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
 }, 1000);
 
 /* ---------- تعلّم أحمال المغذيات والمجاميع ----------
@@ -9266,6 +9269,49 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { if (e.target.id === 'ln-q') { lqQ = e.target.value; lqPaint(); } });
 let lqTk = 0; setInterval(() => { try { if (curPage === 'lrn' && onScreen() && lqTk % 10 === 0) lqPaint(); if (!inFrame && !WIN.mode && CU && LVF && LVF.learn && lvSee() && !lqBusy && (lqTk % 10 === 0 || lqZ.q && lqZ.q.length)) { lqBusy = true; try { lqRun(Date.now()); } finally { lqBusy = false; } } } catch (e) { console.error('learn', e); } lqTk++; }, 1000);
 
+/* ---------- مصدر القراءات على حاسبة المدير: من الجهاز مباشرة، أو من حاسبات السيطرة وهو بعيد عنها ----------
+   حاسبة سيطرة تقرأ من الجهاز ترسل آخر قراءتها إلى الخدمة كل 10 ثوانٍ، وفقط ما دامت حاسبة المدير تطلبها. أرقام موقع الحصة لا تُرسل: كل حاسبة تأخذها من كروم فيها.
+   لا اتصال بالجهاز من هذه الحاسبة ما دام المصدر حاسبات السيطرة. d: {v, r: [المفتاح، عمر القراءة بالثواني، A، MW، عامل القدرة، الخام، علامات]، o: قياسات أخرى} */
+const LVW = 'feederApp.live.far', lvFar = () => lvOk() && store.get(LVW) === '1', LR = { cur: false, at: 0, busy: false, see: false, by: 0, sent: 0, last: null, n: 0 }, LR_EV = 10000;
+const lrB = async (s, C) => new Response(new Blob([s]).stream().pipeThrough(C)).arrayBuffer();
+async function lrZip(o) { const b = new Uint8Array(await lrB(JSON.stringify(o), new CompressionStream('gzip'))); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s); }
+async function lrUnzip(t) { return JSON.parse(new TextDecoder().decode(await lrB(Uint8Array.from(atob(t), c => c.charCodeAt(0)), new DecompressionStream('gzip')))); }
+function lrData() {
+  const x = LVF.rows(), n = Date.now(), f = (v, d) => v == null || !isFinite(v) ? null : +(+v).toFixed(d), age = t => Math.max(0, Math.round((n - t) / 1000)); if (!x || !x.on || x.far) return null;
+  const r = x.rows.filter(r => r.n !== 'WEB' && n - r.at < LV_OLD2).map(r => [r.k, age(r.at), f(r.i, 1), f(r.mw, 3), f(r.pf, 3), f(r.raw, 3), (r.iv ? 1 : 0) + (r.fl ? 2 : 0) + (r.odd ? 4 : 0) + (r.ph ? 8 : 0)]); if (!r.length) return null;
+  return { v: 1, r, o: (x.oth || []).filter(o => n - o.at < LV_OLD2).map(o => [o.k, age(o.at), f(o.v, 3), o.bad ? 1 : 0]) };
+}
+const lrNet = () => CNT.ver >= 12 && !!CNT.dv && cnGet().on && !dvSt() && !!CNT.tok && Date.now() < CNT.exp;
+/* على الحاسبة التي تقرأ من الجهاز */
+async function lrPush() {
+  const n = Date.now(); if (LR.busy || lvFar() || !lrNet() || !lvSee() || !['admin', 'operator'].includes(CNT.role)) return;
+  if (CNT.dv.rl && CNT.pgAt > LR.sent) LR.see = true; if (!LR.see || n - LR.sent < (LR.by ? 20000 : LR_EV - 500)) return; const D = lrData(); if (!D) return; LR.busy = true; LR.sent = n;
+  try { const r = await syApi('live_relay_put', { p_dev: cnDev(), p_n: D.r.length, p_d: await lrZip(D) }); LR.see = !!(r && r.see); LR.by = r && r.by ? 1 : 0; } catch (e) { LR.sent = Date.now() + 10000; } finally { LR.busy = false; }
+}
+/* على حاسبة المدير. why: srv الخدمة لم تُحدَّث، net لا اتصال بالأونلاين، no لا حاسبة سيطرة متصلة، old متصلة بإصدار أقدم، off متصلة ولا ترسل */
+async function lrPull() {
+  const n = Date.now(); if (LR.busy || n - LR.at < LR_EV - 500) return; LR.at = n; const say = why => LVF.farPut({ why });
+  if (!lrNet()) { say(CNT.ver && CNT.ver < 12 && CNT.dv ? 'srv' : 'net'); return; } LR.busy = true;
+  try {
+    const r = await syApi('live_relay_get', { p_dev: cnDev(), p_at: LR.last }); if (!lvFar()) return; if (!r || !r.ok) { say('net'); return; }
+    const old = !r.at || Date.parse(r.now) - Date.parse(r.at) > 60000; if (!r.d) { say(old ? !r.pcs ? 'no' : !r.new ? 'old' : 'off' : ''); return; } LR.last = r.at;
+    const D = await lrUnzip(r.d), t = Date.now() - Math.max(0, Date.parse(r.now) - Date.parse(r.at)); if (D.v !== 1) { say('off'); return; }
+    LVF.farPut({ why: old ? !r.pcs ? 'no' : !r.new ? 'old' : 'off' : '', lab: String(r.lab || ''), at: t, r: D.r, o: D.o });
+  } catch (e) { say('net'); } finally { LR.busy = false; }
+}
+/* النافذة الرئيسية وحدها تبدّل المصدر، والأزرار في أي صفحة تكتب الاختيار فقط */
+function lrRun() {
+  const w = lvFar(); if (!CU || !lvOk()) { if (LR.cur) { LR.cur = false; LVF.far(false); } return; }
+  if (w !== LR.cur) { LR.cur = w; LR.last = null; LR.at = 0; LVF.far(w); lvHotSig = null; if (w) lvAuto = true; else { lvAuto = true; lvHot(); if (!LVF.auto()) LVF.start(); } }
+  if (w) { lvHot(); lrPull(); }
+}
+const LR_W = { srv: 'الخدمة تنتظر تحديثاً. القراءات من حاسبات السيطرة تبدأ بعده.', net: 'لا اتصال بالأونلاين الآن، والقراءات من حاسبات السيطرة تصل عن طريقه. يعيد البرنامج المحاولة وحده.', no: 'لا توجد حاسبة سيطرة متصلة الآن. يجب أن يكون البرنامج مفتوحاً عليها ومسجلاً بحساب.', old: 'حاسبة السيطرة متصلة، لكن إصدارها أقدم من 1.7.59. حدّث البرنامج عليها.', off: 'تنتظر قراءة من حاسبات السيطرة. تصل خلال نصف دقيقة إن كانت إحداها تقرأ من الجهاز.' };
+const lrSeg = () => { const w = lvFar(); return `<span class="lrs" role="group" aria-label="مصدر القراءات"><button class="keep" data-lr="0" aria-pressed="${!w}" title="تتصل هذه الحاسبة بالجهاز نفسه. اخترها وأنت في السيطرة">مباشر من الجهاز</button><button class="keep" data-lr="1" aria-pressed="${w}" title="تصل القراءات عن طريق الأونلاين من حاسبة سيطرة تقرأ من الجهاز. اخترها وأنت بعيد">من حاسبات السيطرة</button></span>`; };
+const lrTxt = s => { const f = s && s.far; if (!f) return ''; return f.why ? LR_W[f.why] + (f.at ? ` آخر قراءة وصلت ${lvT(f.at)}.` : '') : f.at ? `تصل من «${f.lab || 'حاسبة سيطرة'}». ${f.n} خلية، وآخر قراءة ${lvT(f.at)}.` : LR_W.off; };
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-lr]'); if (!b || !lvOk()) return; const w = b.dataset.lr === '1'; if (w === lvFar()) return; store.set(LVW, w ? '1' : '');
+  toast(w ? 'المصدر الآن حاسبات السيطرة. تصل أول قراءة خلال نصف دقيقة.' : 'المصدر الآن الجهاز مباشرة.'); if (curPage === 'liv') lvPaint(); else if (curPage === 'lvb') lvbPaint();
+});
 /* ---------- تصاميم شجرة التغذية الحديثة: الجناحان، خريطة المترو، مسار المحطة ----------
    الأرقام من القراءة الحية حيث وُجدت، وتقدير المغذي من محولته حيث لا مقياس له، وإلا حمل الفترة كما في بقية التصاميم */
 const LX = { ink: '#eef6ff', mut: '#9db5d2', line: '#264469', cy: '#38bdf8', ok: '#34d399', wa: '#fbbf24', hi: '#fb7185', off: '#4a5f7e', bad: '#fb923c', em: '#a78bfa', mnt: '#e0242c' };
@@ -9488,7 +9534,7 @@ const LVB_B = [
   '<div id="lvb-w"></div>'];
 function renderLvb() {
   const p = $('#p-lvb'); if (!lvSee()) { p.innerHTML = ''; return; } if (lvbV == null) lvbV = lvGet().vw || 0;
-  p.innerHTML = '<div id="lvb"><div class="hd"><b class="ti">القراءات الحية</b><span class="pl" id="lvb-at"></span><div class="vs" id="lvb-v"></div></div><div class="tp" id="lvb-t"></div><div id="lvb-q"></div><div class="mn" id="lvb-b"></div></div>'; lvbBody(); lvbPaint();
+  p.innerHTML = '<div id="lvb"><div class="hd"><b class="ti">القراءات الحية</b><span class="pl" id="lvb-at"></span><span id="lvb-r"></span><div class="vs" id="lvb-v"></div></div><div class="tp" id="lvb-t"></div><div id="lvb-q"></div><div class="mn" id="lvb-b"></div></div>'; lvbBody(); lvbPaint();
 }
 function lvbBody() { const b = $('#lvb-b'); if (!b) return; b.className = 'mn v' + lvbV; b.innerHTML = LVB_B[lvbV]; $('#lvb-v').innerHTML = LVV.map((n, i) => `<button data-lvb="v${i}" aria-pressed="${i === lvbV}">${n}</button>`).join(''); }
 const lvbSet = (id, h) => { const b = $(id); if (b && b._h !== h) { b._h = h; b.innerHTML = h; } };
@@ -9496,8 +9542,8 @@ const lvbVal = (r, d) => r.bad ? '⚠ ' + r.mw.toFixed(2) : r.t === 'n' ? r.on ?
 const lvbRow = (f, r, g) => `<button class="r${r.bad ? ' x' : ''}${r.on ? '' : ' o'}" data-lvb="f" data-u="${f.uid}" title="فتح في شجرة التغذية"><u class="${r.on ? 'on' : ''}"></u><span>${esc(f.n)}<small>${esc(lvSN(S.stations[f.s]))}${g ? ' · مج ' + (f.g || '—') : ''}</small></span><i class="br"><i style="width:${Math.min(100, r.p || 0)}%;background:${r.bad ? LX.bad : lxC(r.p, r.on)}"></i></i><em class="${r.t}">${lvbVal(r)}</em>${r.bad ? `<small class="w">${r.on ? 'السجل ON، والجهاز بلا حمل' : 'السجل OFF، وفي الجهاز حمل'}</small>` : r.z ? '<small class="w">مصدره بلا حمل الآن</small>' : r.hi ? '<small class="w">فوق الذروة، راجع السجل</small>' : r.ph ? '<small class="w">مقياس ناقص</small>' : ''}</button>`;
 const lvbRing = (v, p, on, r, w, t, s) => `<svg viewBox="0 0 ${r * 2 + w} ${r * 2 + w}" style="width:${s || r * 2 + w}px" aria-hidden="true">${lxR(r + w / 2, r + w / 2, r, p, lxC(p, on), w)}${v}</svg>`;
 function lvbPaint() {
-  if (!$('#lvb') || !lvSee()) return; lvbSite(); const N = lvNow(); lvbSet('#lvb-at', N ? `<i></i>قراءة حية · <bdi>${lvT(N.at)}</bdi>` : 'لا قراءة الآن'); $('#lvb').classList.toggle('nr', !N);
-  if (!N) { lvbSet('#lvb-t', '<div class="no">لا توجد قراءة حية الآن. ' + (lvOk() ? 'افتح صفحة «القراءات الحية» وشغّل القراءة. <button class="btn" data-lvb="liv">فتح القراءات الحية</button>' : 'تعود وحدها حين تصل الحاسبة إلى الجهاز.') + '</div>'); return; }
+  if (!$('#lvb') || !lvSee()) return; lvbSite(); const N = lvNow(); const lrS = lvFar() ? LVF.rows() : null; lvbSet('#lvb-r', lvOk() ? lrSeg() : ''); lvbSet('#lvb-at', N ? `<i></i>قراءة حية · <bdi>${lvT(N.at)}</bdi>${lrS && lrS.far && lrS.far.lab ? ' · من ' + esc(lrS.far.lab) : ''}` : 'لا قراءة الآن'); $('#lvb').classList.toggle('nr', !N);
+  if (!N) { lvbSet('#lvb-t', '<div class="no">لا توجد قراءة حية الآن. ' + (lvFar() ? esc(lrTxt(lrS)) : lvOk() ? 'افتح صفحة «القراءات الحية» وشغّل القراءة. <button class="btn" data-lvb="liv">فتح القراءات الحية</button>' : 'تعود وحدها حين تصل الحاسبة إلى الجهاز.') + '</div>'); return; }
   const g = N.G, on = g.slice(1).filter(x => x.on), sum = (k, L) => L.reduce((a, x) => a + x[k], 0), bad = sum('bad', g), tot = N.tot;
   if (!lvbPick) { let b = 0; for (let i = 1; i <= NG; i++) if (g[i].on > (b ? g[b].on : 0)) b = i; lvbG = b || 1; }
   const st = (t, v, c, x, at) => `<${at ? 'button data-lvb="bad"' : 'div'} class="k${at && !lvbG && lvbV === 1 ? ' s' : ''}">${t}<b${c ? ` style="color:${c}"` : ''}><bdi>${v}</bdi></b><small>${x}</small></${at ? 'button' : 'div'}>`;
@@ -14951,7 +14997,7 @@ const DV_V = {
    كلمة المرور تُكتب هنا مرة وتُحفظ مشفّرة في الخدمة، ولا تعود إلى هذه الشاشة. تصل إلى الحاسبات المسموح لها وحدها، وتُحفظ فيها مشفّرة بحماية ويندوز، وتُمسح حين يُلغى السماح */
 let lvTkB = false, lvNo = 0, lvRep = '', lvRepAt = 0, lvUp = 0;
 function lvDrop() { store.set(LVM, ''); if (LVF && LVF.cfg) LVF.cfg(null); lvRep = ''; if (curPage === 'home' && CU) renderHome(); }
-const lvStOf = s => ['pass', 'pass1'].includes(s.err) ? 'pass' : ['login', 'canc', 'win', 'none'].includes(s.err) ? 'login' : ['tree', 'seal', 'net'].includes(s.err) ? s.err : s.on && s.at ? 'on' : '';
+const lvStOf = s => s.far ? '' : ['pass', 'pass1'].includes(s.err) ? 'pass' : ['login', 'canc', 'win', 'none'].includes(s.err) ? 'login' : ['tree', 'seal', 'net'].includes(s.err) ? s.err : s.on && s.at ? 'on' : '';
 async function lvTake(d) {
   if (!LVF || !LVF.cfg || lvTkB) return; const v = d.st === 'ok' ? +d.lv || 0 : 0, s = LVF.state(); if (!s) return;
   if (!v) { lvNo = 0; if (s.rev || store.get(LVM)) lvDrop(); return; }
@@ -14968,7 +15014,7 @@ async function lvTake(d) {
 /* لا أحد يضغط «تشغيل» على حاسبة السيطرة: إذا توقفت القراءة لغير رفض الحساب تُعاد كل 10 دقائق. وإذا فُصلت الحاسبة عن الأونلاين يُمسح حسابها */
 setInterval(() => {
   if (!isRoot || inFrame || WIN.mode || store.get(LVM) !== '1') return; if (!cnGet().on) { lvDrop(); return; }
-  if (!CU || LOCKED || Date.now() - lvUp < 6e5) return; const s = LVF && LVF.state(); if (!s || s.on || !s.rev || !['login', 'tree', 'win'].includes(s.err)) return; lvUp = Date.now(); LVF.start();
+  if (!CU || LOCKED || Date.now() - lvUp < 6e5) return; const s = LVF && LVF.state(); if (!s || s.on || s.far || !s.rev || !['login', 'tree', 'win'].includes(s.err)) return; lvUp = Date.now(); LVF.start();
 }, 5000);
 Object.assign(DV_E, { lpw: 'اكتب كلمة المرور. المحفوظة لا تُستعمل مع عنوان أو اسم مستخدم آخر' });
 const LV_DS = { on: ['dvok', 'تقرأ الآن'], net: ['dvbad', 'لا تصل إلى الجهاز'], pass: ['dvbad', 'رفض الجهاز الحساب'], login: ['dvbad', 'انتهت جلسة الدخول، وتعيد المحاولة'], tree: ['dvbad', 'لم تجد صفحات القياسات'], seal: ['dvbad', 'لا تستطيع حفظ الحساب مشفّراً'], off: ['dvmut', 'متوقفة'] };

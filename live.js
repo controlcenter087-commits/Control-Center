@@ -59,7 +59,20 @@ function meters() {
   return L.map(({ k, st, kv, bay, r, is, i }) => { const v = r.mw.v / (unit.get(st) || 100), hi = is.length ? Math.max(...is) : 0; return { k, st, kv, bay, n: 'DIRIS', at: r.mw.at, i, mw: r.mw.bad ? null : v, pf: r.pf && !r.pf.bad ? r.pf.v : null, raw: v, iv: r.mw.bad, odd: !r.mw.bad && is.length > 0 && Math.abs(v) > Math.sqrt(3) * kv * hi / 1000 * 1.25 + .05, ph: hi > 20 && is.length > 1 && Math.min(...is) < hi * .05 }; });
 }
 /* خلايا هذا الجهاز ومعها عدادات الجهاز الثاني. ما وصل من الاثنين يؤخذ من جهازه نفسه ما دامت قراءته حديثة */
-function cells() { const a = rows().concat(meters(), ID ? [] : site.rows()); if (!peer) return a; const m = new Map(a.map(r => [r.k, r])), n = Date.now(); peer.meters().forEach(r => { const c = m.get(r.k); if (!c || r.at > c.at || n - r.at < 60000) m.set(r.k, r); }); return [...m.values()]; }
+/* المصدر حاسبات السيطرة: لا اتصال بالجهاز، والخلايا ما وصل من حاسبة تقرأ منه. far: { why, lab, at, rows, oth } */
+let far = null, farT = null; const farS = () => far && { why: far.why, lab: far.lab, at: far.at, n: far.rows.length }, farOn = () => !!far && far.rows.length > 0 && Date.now() - far.at < 120000;
+function setFar(v) {
+  if (!!far === v) return true; if (v) { stop(true); if (peer) peer.stop(); slot = 0; began = Date.now(); far = { why: '', lab: '', at: 0, rows: [], oth: [] }; farT = setInterval(() => { if (farOn()) { log(); count(); } }, 1000); return true; }
+  clearInterval(farT); if (wait.length) flush(); store(); far = farT = null; err = ''; return true;
+}
+function putFar(o) {
+  if (!far || !o || typeof o !== 'object') return false; far.why = ['srv', 'net', 'no', 'old', 'off'].includes(o.why) ? o.why : ''; if (!Array.isArray(o.r)) return true;
+  const n = Date.now(), t = Math.min(n, +o.at || 0), num = v => typeof v === 'number' && isFinite(v) ? v : null, old = v => t - Math.max(0, num(v) || 0) * 1000, R = [];
+  o.r.slice(0, 5000).forEach(a => { if (!Array.isArray(a) || typeof a[0] !== 'string' || a[0].length > 200) return; const k = a[0].split('|'), g = a[6] | 0; if (k.length !== 4 || k[3] === 'WEB') return; R.push({ k: a[0], st: k[0], kv: +k[1] || 0, bay: k[2], n: k[3], at: old(a[1]), i: num(a[2]), mw: num(a[3]), pf: num(a[4]), raw: num(a[5]), iv: !!(g & 1), fl: !!(g & 2), odd: !!(g & 4), ph: !!(g & 8) }); });
+  far.oth = (Array.isArray(o.o) ? o.o : []).slice(0, 600).filter(a => Array.isArray(a) && typeof a[0] === 'string' && num(a[2]) != null).map(a => { const k = a[0].split('|'); return { k: a[0], st: k[0], n: k.slice(3).join('|'), v: a[2], bad: !!a[3], at: old(a[1]) }; });
+  far.rows = R; far.at = t; far.lab = String(o.lab || '').slice(0, 60); return true;
+}
+function cells() { if (far) return far.rows.concat(site.rows()); const a = rows().concat(meters(), ID ? [] : site.rows()); if (!peer) return a; const m = new Map(a.map(r => [r.k, r])), n = Date.now(); peer.meters().forEach(r => { const c = m.get(r.k); if (!c || r.at > c.at || n - r.at < 60000) m.set(r.k, r); }); return [...m.values()]; }
 /* خلية واحدة من نقاطها. القدرة تصل بالواط رغم أن اسم النقطة MW، فتُحوَّل ثم تُقارن بما يسمح به التيار والفولتية */
 function rows() {
   const o = new Map();
@@ -143,7 +156,7 @@ function log() {
   const n = Date.now(), k = Math.floor(n / EACH); if (k === slot || (!slot && n - began < T(120000, 1000))) return; slot = k;   // أول دقيقتين لإكمال قراءة الصفحات
   const d = new Date(n), day = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), hm = two(d.getHours()) + ':' + two(d.getMinutes());
   const R = cells().filter(r => n - r.at < FRESH); if (!R.length) return;
-  wait.push([day, R.map(r => [day, hm, r.st, r.kv, r.bay, r.n, r.mw == null ? '' : r.mw.toFixed(3), r.i == null ? '' : r.i.toFixed(1), r.iv ? 'غير صالحة' : r.fl ? FLT : r.mw == null ? 'بلا حمل' : r.odd ? 'لا تتفق مع التيار' : 'سليمة'].map(cell).join(',') + '\r\n').join('') + others().concat(peer ? peer.others() : []).filter(x => n - x.at < FRESH).map(x => [day, hm, ...x.k.split('|'), x.v, '', 'سليمة'].map(cell).join(',') + '\r\n').join('')]); if (wait.length > 288) wait.shift();
+  wait.push([day, R.map(r => [day, hm, r.st, r.kv, r.bay, r.n, r.mw == null ? '' : r.mw.toFixed(3), r.i == null ? '' : r.i.toFixed(1), r.iv ? 'غير صالحة' : r.fl ? FLT : r.mw == null ? 'بلا حمل' : r.odd ? 'لا تتفق مع التيار' : 'سليمة'].map(cell).join(',') + '\r\n').join('') + (far ? far.oth : others().concat(peer ? peer.others() : [])).filter(x => n - x.at < FRESH).map(x => [day, hm, ...x.k.split('|'), x.v, '', 'سليمة'].map(cell).join(',') + '\r\n').join('')]); if (wait.length > 288) wait.shift();
   flush();
 }
 function flush() {
@@ -223,7 +236,7 @@ async function enter(ms) {
 }
 /* المستخدم يفتح صفحة الجهاز. بعد الدخول تبدأ القراءة وحدها، وتختفي النافذة إذا وُجدت الصفحات */
 function open(h, parent) {
-  h = String(h || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); if (!priv(h)) return { ok: false, e: 'addr' };
+  if (far) return { ok: false, e: '' }; h = String(h || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); if (!priv(h)) return { ok: false, e: 'addr' };
   if (h !== host) { stop(true); host = h; }
   if (on && win && !win.isDestroyed()) { if (!mine(win.webContents.getURL())) win.loadURL('http://' + host + '/').catch(() => { }); win.show(); win.focus(); return { ok: true }; }   // القراءة مستمرة والنافذة مفتوحة
   if (box) { box.w.focus(); return { ok: true }; }
@@ -285,9 +298,9 @@ function tell() { if (saved().host !== host || !saved().p) return; const P = [..
 let began = 0;
 function run(need) { on = true; slot = 0; began = Date.now(); fails = rel = 0; if (err !== 'seal') err = ''; loop(++gen, need); }
 /* الدخول والقراءة بالحساب المحفوظ، بلا نافذة */
-function boot(parent) { const s = saved(); if (!s.p || !priv(s.host || '')) return false; if (host !== s.host) { stop(true); host = s.host; } if (!win || win.isDestroyed()) make(parent, false); run(true); return true; }
+function boot(parent) { const s = saved(); if (far || !s.p || !priv(s.host || '')) return false; if (host !== s.host) { stop(true); host = s.host; } if (!win || win.isDestroyed()) make(parent, false); run(true); return true; }
 function start(parent) {
-  if (on) return { ok: true }; let ok = false;
+  if (far) return { ok: false, e: '' }; if (on) return { ok: true }; let ok = false;
   if (saved().p) { keep(x => { x.auto = true; }); ok = boot(parent); } else if (pages.size && win && !win.isDestroyed()) { rest(); run(false); ok = true; }
   if (!ok) err = 'none'; return ok ? { ok: true } : { ok: false, e: 'none' };
 }
@@ -305,7 +318,7 @@ function halt(e) { if (!ID) { if (wait.length) flush(); store(); } on = false; g
 /* الإيقاف الكامل: تُغلق نافذة الجهاز وتُمسح الجلسة. الحساب المحفوظ يبقى */
 function stop(all) { halt(''); if (all) { tell(); if (box && !box.w.isDestroyed()) box.w.destroy(); const w = win; win = null; clearInterval(eye); eye = null; pages.clear(); at = 0; pend = null; tries = 0; used.clear(); if (w && !w.isDestroyed()) w.destroy(); if (ready.s) { ready.s.clearStorageData().catch(() => { }); ready.s.clearAuthCache().catch(() => { }); } } return true; }
 const avg = f => { const a = [...pages.values()].filter(p => !p.skip && p.iv && f(p)); return a.length ? Math.round(a.reduce((x, p) => x + p.iv, 0) / a.length) : 0; };
-const state = () => { const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, rev: s.rev || 0, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), oth: others(true).slice(0, 1500), noT: err === 'tree', pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: cells() }; };
+const state = () => { if (far) return { on: farOn(), err: '', at: far.at, host: saved().host || '', saved: !!saved().p, rev: saved().rev || 0, user: '', win: false, vis: false, all: 0, left: 0, kept, keptErr, scan: 0, fast: 0, slow: 0, oth: far.oth, noT: false, pages: [], rows: cells(), far: farS() }; const P = [...pages.values()], s = saved(), v = P.filter(p => !p.skip); return { on, err, at, host: host || s.host || '', saved: !!s.p, rev: s.rev || 0, user: s.p ? s.u : '', win: !!win && !win.isDestroyed(), vis: !!win && !win.isDestroyed() && win.isVisible(), all: P.length, left: v.filter(p => !p.at).length, kept, keptErr, scan: scanAt, fast: avg(isFront), slow: avg(p => !isFront(p) && isHot(p)), oth: others(true).slice(0, 1500), noT: err === 'tree', pages: v.filter(p => p.at).map(p => ({ st: p.st, n: p.pts.length, at: p.at })), rows: cells() }; };
 
 /* أوامر الجهاز الثاني، وجهاز المركز يحمل بقية القنوات */
 function second(isMain, getWin, sealed) {
@@ -323,7 +336,7 @@ function register(isMain, getWin, sealed) {
   ipcMain.on('lvl:done', (e, v) => { const { box } = boxOf(e); if (!box) return; if (Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string' && v[0]) box.val = [v[0], v[1], v[2] === true]; box.w.close(); });
   const reg = (ch, bad, fn) => ipcMain.on(ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('live:open', { ok: false }, h => open(h, getWin())); reg('live:start', { ok: false }, () => start(getWin()));
-  reg('live:auto', false, () => { if (peer) peer.auto(getWin()); return !on && !win && (saved().auto === true || !!saved().rev) && boot(getWin()); });
+  reg('live:auto', false, () => { if (far) return false; if (peer) peer.auto(getWin()); return !on && !win && (saved().auto === true || !!saved().rev) && boot(getWin()); });
   reg('live:hot', false, a => { a = Array.isArray(a) ? a.map(String) : []; setHot(a); if (peer) peer.setHot(a); return true; });
   reg('live:stop', false, () => { keep(x => { x.auto = false; }); return stop(true); });
   reg('live:forget', false, () => { stop(true); return disk.set(BLANK()); });
@@ -331,6 +344,7 @@ function register(isMain, getWin, sealed) {
   reg('live:logs', false, () => { fs.mkdirSync(dir(), { recursive: true }); shell.openPath(dir()); return true; });
   reg('live:scan', false, () => { if (!on) return false; scan = true; return true; }); reg('live:state', null, state); reg('live:hours', null, hours);
   /* شجرة التغذية تفتح في نافذة مستقلة: تقرأ القيم وتخبر بما تعرضه، ولا تتحكم بالقراءة */
+  reg('live:far', false, v => setFar(v === true)); reg('live:farPut', false, putFar);
   const own = e => { try { return /^file:\/\/[^?#]*\/app\.html([?#]|$)/.test(e.sender.getURL()); } catch (x) { return false; } };
   /* الخريطة: ملف واحد على هذه الحاسبة، لا يُرفع ولا يدخل في المزامنة */
   const geo = () => path.join(app.getPath('userData'), 'geo-map.json');
@@ -349,10 +363,10 @@ function register(isMain, getWin, sealed) {
     try { const r = await net.fetch(WURL, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000) }); if (!r.ok) return; const j = JSON.parse((await r.text()).slice(0, 2e5)), a = j.hourly.time, b = j.hourly.temperature_2m, h = {}; a.forEach((t, i) => { const m = /^(\d{4}-\d\d-\d\d)T(\d\d):00$/.exec(t), v = b[i]; if (m && typeof v === 'number' && v > -30 && v < 65) h[m[1] + ' ' + m[2]] = v; }); if (!Object.keys(h).length) return; wt = { at: n, h }; fs.writeFileSync(wf(), JSON.stringify(wt)); } catch (x) { }
   }
   ipcMain.on('live:temp', e => { let v = null; if (own(e)) { v = wt; if (isMain(e)) warm(); } e.returnValue = v; });
-  ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: cells(), oth: others().concat(peer ? peer.others() : []) } : null; });
+  ipcMain.on('live:rows', e => { e.returnValue = own(e) ? far ? { on: farOn(), rows: cells(), oth: far.oth, far: farS() } : { on, rows: cells(), oth: others().concat(peer ? peer.others() : []) } : null; });
   ipcMain.on('live:look', (e, w, a) => { if (own(e) && Array.isArray(a)) { const k = e.sender.id + ':' + String(w).slice(0, 9), x = { t: Date.now() + 15000, a: a.slice(0, 600).map(String) }; setLook(k, x); if (peer) peer.setLook(k, x); } e.returnValue = true; });
 }
-return { register, second, owns, others, meters, auto, setHot, setLook, stop: () => stop(true), end: () => { quit = true; stop(true); }, _parse: parse, _plain: plain, _priv: priv };
+return { register, second, owns, others, meters, auto, setHot, setLook, stop: () => { if (!ID) setFar(false); return stop(true); }, end: () => { if (!ID) setFar(false); quit = true; stop(true); }, _parse: parse, _plain: plain, _priv: priv };
 }
 const two = reader('2', null), one = reader('', two);
 module.exports = { register: (...a) => { two.second(...a); one.register(...a); }, owns: (c, u) => one.owns(c, u) || two.owns(c, u), stop: () => { two.stop(); return one.stop(); }, end: () => { two.end(); one.end(); }, _parse: one._parse, _plain: one._plain, _priv: one._priv };
