@@ -1,9 +1,9 @@
 {
- "v": "1.7.49",
+ "v": "1.7.50",
  "el": "45",
- "size": 2764673,
- "sha": "9e96c19e81bb1befdc535f95f8b3e3e1038edf5fefd26758f77a3e1f224d94ef",
- "file": "app-1.7.49.asar",
- "n": "كل حاسبة تقرأ الموقع من كروم عندها، والإضافة تعمل وحدها",
- "sig": "V9wPMcDLcRM33NyYmMfEMTMuiZpl+EcwxjD/3AgdOmdRlieiQXTfmZxhSpW3rzq//8p2eUPdmNYS4j6AZYDsCw=="
+ "size": 2764806,
+ "sha": "34ba0898471f0ce7964904735f4ee45238eb57d90288f4dfcbd1e00f9b9d779a",
+ "file": "app-1.7.50.asar",
+ "n": "إضافة كروم تعمل على أي حاسبة، وتظهر أرقام الموقع لحسابات السيطرة",
+ "sig": "FRBG2MAh/OShmsjyE3NGXvKSBlRgNGvUIN/WcCGPAxRe1tjtOolw4x/yq2rNKQp+wqxg7K4M1NVauJVHk1rbBA=="
 }
