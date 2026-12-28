@@ -9181,7 +9181,7 @@ function slData() {
   const want = new Set(Object.values(L.k).map(String)), src = {}, st = k => lvSN(S.stations[k]);
   lvTrs().forEach((t, k) => { const v = L.o.get(k); if (!v && !want.has(k)) return; const c = k[0], id = k.slice(2), l = c === 'L' ? S.l33.find(y => String(y.id) === id) : null, m = /^(.*) (م\d+)$/.exec(t.nm); tr.push([c === 'S' ? 0 : c === 'L' ? 1 : 2, c === 'S' ? m ? m[1] : t.nm : c === 'L' ? (l && l.from) || '' : st(t.s), c === 'L' ? t.nm : m ? m[2] : t.nm, v ? r1(v.mw) : null, v && v.i != null ? Math.round(v.i) : null]); });
   const x = LVF.rows(); ((x && x.rows) || []).forEach(r => { if (r.n !== 'WEB') return; const v = r.raw ?? r.mw; tr.push([3, '', lwN(r) || r.bay, v == null || n - r.at > 6e5 ? null : r1(Math.abs(v)), null]); });
-  return { v: 1, date: S.date, tot: X || N.tot > 0 ? r1(N.tot) : null, est: X ? 0 : 1, rtu: X ? r1(N.tot - X.web) : null, no: X ? X.no.length : 0, q: web && z.g.q != null ? r1(z.g.q) : num0(S.quota), sup: ok ? r1(SL.sup[0]) : null, f, tr };
+  return { v: 1, date: S.date, tot: X || N.tot > 0 ? r1(N.tot) : null, est: X ? 0 : 1, rtu: X ? r1(N.tot - X.web) : null, no: X ? X.no.length : 0, q: web && z.g.q != null ? r1(z.g.q) : num0(S.quota), sup: ok ? r1(SL.sup[0]) : null, rg: r1(A.req), wg: r1(A.wg), f, tr };
 }
 async function slPush() {
   const d = CNT.dv, n = Date.now(); if (SL.busy || !(CNT.ver >= 11) || !d || !CU || !cnGet().on || dvSt() || !['admin', 'operator'].includes(CNT.role) || !CNT.tok || n > CNT.exp || !lvSee()) return;
