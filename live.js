@@ -2,7 +2,7 @@
    بعد الدخول يقرأ البرنامج شجرة الجهاز مرة واحدة، ويأخذ منها روابط صفحات القياسات (hwTree_pdInfoMon) وحدها، ثم يعيد طلبها: GET فقط، طلب واحد في كل مرة، ولا يتبع أي رابط آخر.
    المعروض على الشاشة يُقرأ كل 5 ثوانٍ، ثم بقية الخلايا المطابقة بقدر ما يسمح به الجهاز، والبقية كل دقيقة. الجهاز نفسه يجدد حمل كل مغذٍ كل 34 ثانية تقريباً.
    الحساب يُحفظ مشفراً بحماية ويندوز (DPAPI) إذا طلب المستخدم، ولا يُسلَّم إلا لعنوان الجهاز. إذا رفضه الجهاز مرة واحدة تُمسح كلمة المرور ولا تُعاد، حتى لا يُقفل الحساب. */
-const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, session, shell, net } = require('electron');
 const path = require('path'), fs = require('fs'), site = require('./site.js');
 /* قارئ لكل جهاز، ولكل واحد جلسته وحسابه وعنوانه. ID: '' جهاز المركز، و'2' جهاز ثانٍ لمحطة لها RTU مستقل: تُقرأ عداداته وحدها، ويحفظ الأول قراءاته مع ملفه */
 const boxes = [];
@@ -337,6 +337,18 @@ function register(isMain, getWin, sealed) {
   ipcMain.on('live:map', e => { let v = ''; if (own(e)) for (const f of [geo(), path.join(app.getPath('userData'), 'updates', 'geo-map.json')]) try { v = fs.readFileSync(f, 'utf8'); break; } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:mapPut', (e, t) => { let v = false; try { if (own(e) && typeof t === 'string' && t.length < 4e7 && JSON.parse(t).v === 1) { fs.writeFileSync(geo() + '.tmp', t); fs.renameSync(geo() + '.tmp', geo()); v = true; } } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:day', (e, a) => { let v = null; try { if (own(e) && Array.isArray(a)) v = day(a.slice(0, 600).map(String)); } catch (x) { } e.returnValue = v; });
+  /* ما تعلمه البرنامج من أحمال المغذيات: ملف واحد على هذه الحاسبة. النافذة الرئيسية تكتبه، وصفحته تقرؤه */
+  const lf = () => path.join(app.getPath('userData'), 'live-learn.json'); let lt = null, ld = false; const lw = () => { if (!ld || !lt) return; try { fs.writeFileSync(lf() + '.tmp', lt); fs.renameSync(lf() + '.tmp', lf()); ld = false; } catch (x) { } };
+  ipcMain.on('live:learn', e => { let v = ''; if (own(e)) { if (lt == null) try { lt = fs.readFileSync(lf(), 'utf8'); } catch (x) { lt = ''; } v = lt; } e.returnValue = v; });
+  reg('live:learnPut', false, (t, w) => { if (t.length > 6e6 || JSON.parse(t).v !== 1) return false; lt = t; ld = true; if (w) lw(); return true; }); app.on('before-quit', lw);
+  /* درجات حرارة الرمادي بالساعة، من خدمة طقس مفتوحة (open-meteo). الطلب نفسه من كل حاسبة: موقع المدينة وحده، ولا يُرسل أي شيء من البرنامج */
+  const WURL = TEST && process.env.FEEDER_TEMP_URL || 'https://api.open-meteo.com/v1/forecast?latitude=33.42&longitude=43.30&hourly=temperature_2m&past_days=2&forecast_days=2&timezone=Asia%2FBaghdad'; let wt = { at: 0, h: {} }, wn = 0;
+  const wf = () => path.join(app.getPath('userData'), 'live-temp.json'); try { const x = JSON.parse(fs.readFileSync(wf(), 'utf8')); if (x && x.h && typeof x.h === 'object') wt = { at: +x.at || 0, h: x.h }; } catch (x) { }
+  async function warm() {
+    const n = Date.now(); if (n < wn || n - wt.at < 36e5) return; wn = n + 6e5;
+    try { const r = await net.fetch(WURL, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000) }); if (!r.ok) return; const j = JSON.parse((await r.text()).slice(0, 2e5)), a = j.hourly.time, b = j.hourly.temperature_2m, h = {}; a.forEach((t, i) => { const m = /^(\d{4}-\d\d-\d\d)T(\d\d):00$/.exec(t), v = b[i]; if (m && typeof v === 'number' && v > -30 && v < 65) h[m[1] + ' ' + m[2]] = v; }); if (!Object.keys(h).length) return; wt = { at: n, h }; fs.writeFileSync(wf(), JSON.stringify(wt)); } catch (x) { }
+  }
+  ipcMain.on('live:temp', e => { let v = null; if (own(e)) { v = wt; if (isMain(e)) warm(); } e.returnValue = v; });
   ipcMain.on('live:rows', e => { e.returnValue = own(e) ? { on, rows: cells(), oth: others().concat(peer ? peer.others() : []) } : null; });
   ipcMain.on('live:look', (e, w, a) => { if (own(e) && Array.isArray(a)) { const k = e.sender.id + ':' + String(w).slice(0, 9), x = { t: Date.now() + 15000, a: a.slice(0, 600).map(String) }; setLook(k, x); if (peer) peer.setLook(k, x); } e.returnValue = true; });
 }
