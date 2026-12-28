@@ -101,7 +101,8 @@ dialog.dl{border:0;border-radius:24px;padding:20px 18px;width:min(420px,calc(100
 .pwv{display:block;font:700 24px/1.4 ui-monospace,Consolas,monospace;text-align:center;background:var(--fl);color:var(--ink);border-radius:16px;padding:12px;user-select:all;overflow-wrap:anywhere}
 .u-card button[aria-expanded=true]{background:var(--co);color:#fff}.prm{flex-basis:100%;border-top:1px solid var(--ln);padding-top:10px}.prm .pr{display:grid;grid-template-columns:1fr 148px;gap:8px;align-items:center;padding:5px 0;font-size:15px;font-weight:600}.prm select{width:100%;flex:none}.prm .ps,.prm .pe{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}.prm .ps button,.prm .pe button{flex:1 1 auto}.prm .pe{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--cd);padding:8px 0;margin:0}
 .lvg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.lvg div{background:#ffffff1f;border-radius:16px;padding:7px 4px 8px;text-align:center;font-size:12.5px;font-weight:600;color:var(--sub);min-width:0}.lvg b{display:block;color:#fff;font-size:20px;font-weight:800;line-height:1.3}.lvg .up{background:#d83a2e;color:#fff}.lvg .dn{background:#157a40;color:#fff}
-.sg{display:grid;grid-template-columns:1fr 1fr;background:var(--cd);border-radius:22px;padding:4px;margin-bottom:12px;box-shadow:var(--sh)}.sg button{background:none;color:var(--mut);border-radius:18px;min-height:40px;font-size:15px}.sg .on{background:var(--dk);color:var(--dkt)}.lvon .chips{gap:6px}.lvon .chips button{padding:4px 11px;font-size:14px}
+.lvg.two{grid-template-columns:1fr 1fr;margin-top:8px}.lvg .rq{background:#ffd45e;color:#4a2f00}.lvg .rq b{color:#241600;font-size:23px}.gc{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--cd);color:var(--ink);border-radius:22px;box-shadow:var(--sh);padding:12px 16px;margin-bottom:10px;min-height:0}.gc .no{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:20px;font-weight:800;background:var(--rdb);color:var(--rdt)}.gc .no.on{background:var(--grb);color:var(--grt)}.gc .no.pt{background:var(--amb);color:var(--amt)}.gc .tx{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--mut);line-height:1.6}.gc .tx b{display:block;font-size:16.5px;color:var(--ink)}
+.sg{display:grid;grid-auto-flow:column;grid-auto-columns:auto;background:var(--cd);border-radius:22px;padding:4px;margin-bottom:12px;box-shadow:var(--sh)}.sg button{background:none;color:var(--mut);border-radius:18px;min-height:40px;font-size:14.5px;padding:4px 6px}.sg .on{background:var(--dk);color:var(--dkt)}.lvon .chips{gap:6px}.lvon .chips button{padding:4px 11px;font-size:14px}
 .lv{flex:none;width:98px;text-align:center;font-size:12px;line-height:1.4;color:var(--mut);font-weight:600}.lv b{display:block;font-size:25px;font-weight:800;line-height:1.15;color:var(--ink)}.lv b.e{color:var(--mut)}.lv .m{display:block;height:5px;border-radius:3px;background:var(--fl);overflow:hidden;margin:4px 0 3px}.lv .m i{display:block;height:100%;border-radius:3px}.lv.x{background:var(--rdb);border-radius:14px;padding:5px 2px;color:var(--rdt)}.lv.x b{color:var(--rdt);font-size:22px}.lvon .fc .hd2{align-items:center}.stale .lv,.stale .stn .t b{opacity:.55}
 .stn{background:var(--cd);border-radius:22px;box-shadow:var(--sh);padding:12px 16px;margin-bottom:10px}.stn h3{display:flex;justify-content:space-between;gap:10px;margin:0 0 6px;font-size:17px}.stn h3 span{color:var(--lk);flex:none}.stn .t{display:grid;grid-template-columns:1fr 70px 62px;gap:8px;align-items:center;border-top:1px solid var(--ln);padding:8px 0;font-size:15px;font-weight:600}.stn .t b{text-align:center;font-size:18px}.stn .t small{text-align:center;color:var(--mut);font-size:13px}.stn .t.z,.stn .t.z b{color:var(--mut)}.slv{display:inline-block;font-weight:700;font-size:14px;background:var(--fl);border-radius:12px;padding:1px 10px;margin-inline-start:4px}
 @media(max-width:350px){.lvg{gap:5px}.lvg b{font-size:17px}.lv{width:84px}.lv b{font-size:22px}}
@@ -378,7 +379,7 @@ function setTab(t){
 }
 $('#t-chat').onclick=()=>setTab('chat');$('#t-msg').onclick=()=>setTab('msg');$('#t-inc').onclick=()=>setTab('inc');$('#t-fd').onclick=()=>setTab('fd');$('#t-me').onclick=()=>setTab('me');fillCats();
 /* ===== القراءات الحية: كما يعرضها سجل التشغيل. تطلبها الصفحة كل 10 ثوانٍ وهي مفتوحة فقط، والطلب نفسه يجعل حاسبة السيطرة ترسلها ===== */
-let sl=null,slNo=false,slH=null,slAsk=0,slQ=0,fv='fd',slBusy=false;
+let fg='',sl=null,slNo=false,slH=null,slAsk=0,slQ=0,fv='fd',slBusy=false;
 const slAge=()=>sl?Date.now()-sl.at:1/0,slOk=()=>slAge()<6e5,slFx=(v,n)=>v==null?'—':(+v).toFixed(n),bd=s=>`<bdi dir="ltr">${s}</bdi>`;
 async function slLoad(){
   if(slNo||slBusy||!me||!prof)return;const who=me.id;slBusy=true;let r;try{r=await sb.rpc('site_live_see',{p_at:sl?sl.k:null})}catch(e){r={error:e}}slBusy=false;
@@ -398,6 +399,13 @@ function slCard(v){
   return `<div class="lv"><b${t==='m'?'':' class="e"'}>${num}</b><span class="m"><i style="width:${Math.min(100,p||0)}%;background:${t==='m'?slCol(p):'#94a3b8'}"></i></span>${k==='p'?'مقياس ناقص':k==='h'?'فوق الذروة':t==='m'?bd('MW'+(a==null?'':' · '+a+' A')):esc(slSrc(v))}</div>`
 }
 const slSec=a=>{const s=Math.max(0,Math.round(a/1000));return s<4?'الآن':s<60?'قبل '+s+' ثانية':'قبل '+Math.round(s/60)+' دقيقة'};
+/* هل تصل قراءات الجهاز، أم أرقام الموقع وحدها */
+const slRt=()=>slOk()&&(sl.d.rtu!=null||Object.keys(sl.d.f||{}).length>40);
+function slGrs(F,LV){
+  const G=new Map();F.forEach(f=>{const g=+f.g||0;if(!G.has(g))G.set(g,[]);G.get(g).push(f)});
+  return [...G.keys()].sort((a,b)=>(a||999)-(b||999)).map(g=>{const L=G.get(g),on=L.filter(f=>f.w&&!f.mn),mn=L.filter(f=>f.mn).length,al=L.filter(f=>slBad(f.lv)).length,no=LV?on.filter(f=>!f.lv).length:0,mw=L.reduce((a,f)=>a+(LV?f.lv&&f.lv[4]!=='o'?f.lv[1]:0:f.w&&!f.mn?f.ld:0),0),s=!on.length?'':on.length+mn>=L.length?'on':'pt';
+    return `<button class="gc" data-fg="${g}"><span class="no ${s}">${g||'—'}</span><span class="tx"><b>${g?'مجموعة '+g:'بلا مجموعة'}</b>يعمل ${on.length} من ${L.length}${mn?'، صيانة '+mn:''}${al?'، تنبيه '+al:''}${no?'<br>'+no+' بلا قراءة':''}</span><span class="lv"><b>${mw.toFixed(1)}</b>${LV?'MW الآن':'MW ذروة العاملة'}</span></button>`}).join('')
+}
 function slTrs(q){
   const K=[['محطات المصدر',0,'محولات '],['خطوط 33',1,'خطوط '],['محولات المحطات',2,''],['أحمال خارج RTU',3,'']],R=(sl.d.tr||[]).filter(r=>!q||(r[1]+' '+r[2]).toLowerCase().includes(q));let h='';
   for(const [t,k,pf] of K){const G=new Map();R.filter(r=>r[0]===k).forEach(r=>{const g=r[1]||(k===3?t:'غير محدد');if(!G.has(g))G.set(g,[]);G.get(g).push(r)});if(!G.size)continue;if(k!==3)h+=`<div class="sec">${t}</div>`;
@@ -414,10 +422,10 @@ function ago(d){const m=Math.max(0,Math.round((Date.now()-d)/60000));return m<1?
 function fRender(){
   if(!snap)return;const keep=$('#fq')&&document.activeElement===$('#fq');
   const m=Math.round((Date.now()-snapAt)/60000),uc=m<=3?'g':m<=15?'a':'r';
-  const F=snap.F.map((r,i)=>({i,n:r[0],s:r[1],g:r[2],ld:r[3],w:r[4],last:r[5],rows:r[6],min:r[7],mon:r[8],mn:r[9],days:r[10],lv:slF(r[11])}));const LV=slOk();if(LV)F.forEach(f=>{if(f.lv)f.w=f.lv[4]==='o'||f.lv[4]==='x'?0:1});if(!LV){fv='fd';if(ff==='al')ff='all'}
+  const F=snap.F.map((r,i)=>({i,n:r[0],s:r[1],g:r[2],ld:r[3],w:r[4],last:r[5],rows:r[6],min:r[7],mon:r[8],mn:r[9],days:r[10],lv:slF(r[11])}));const LV=slOk();if(LV)F.forEach(f=>{if(f.lv)f.w=f.lv[4]==='o'||f.lv[4]==='x'?0:1});if(!LV){if(fv==='tr')fv='fd';if(ff==='al')ff='all'}
   const st=f=>f.mn?'mn':f.w?'on':'off',wk=F.filter(f=>f.w&&!f.mn),mw=wk.reduce((a,f)=>a+f.ld,0);
   const q=fq.trim().toLowerCase();
-  let L=F.filter(f=>(ff==='all'||(ff==='al'?slBad(f.lv):st(f)===ff))&&(!q||(f.n+' '+f.s).toLowerCase().includes(q)));
+  let L=F.filter(f=>(fg===''||String(+f.g||0)===fg)&&(ff==='all'||(ff==='al'?slBad(f.lv):st(f)===ff))&&(!q||(f.n+' '+f.s).toLowerCase().includes(q)));
   const cnt=k=>F.filter(f=>st(f)===k).length;
   const col=['','#','#'];
   const card=f=>{const c=st(f),o=fOpen.has(f.i),cells=f.rows.split(','),pairs=[];
@@ -432,18 +440,19 @@ function fRender(){
   const D=LV?sl.d:null,ag=slAge(),dv=D&&D.q!=null&&D.sup!=null?Math.round((D.sup-D.q)*10)/10:null,wt=!slNo&&!LV&&Date.now()-slAsk<40000;
   $('#fdv').className=(LV?'lvon':'')+(LV&&ag>60000?' stale':'');
   $('#fdv').innerHTML=`<div class="hx">${LV?`<div class="upd ${ag<60000?'g':ag<180000?'a':'r'}"><b>${ag<60000?'مباشر، ':'آخر قراءة حية '}${slSec(ag)}</b><span>${esc(snap.date||'—')} ${esc(snap.day||'')}</span></div>`:`<div class="upd ${uc}"><b>آخر تحديث ${esc(ago(snapAt))}</b><span>${esc(snap.date||'—')} ${esc(snap.day||'')}</span>${snap.q?`<span>الحصة: ${esc(snap.q)}</span>`:''}</div>${slNo?'':`<div class="clk ${wt?'a':'r'}">${wt?'تُطلب القراءات الحية من حاسبة السيطرة…':'لا تصل قراءات حية الآن'}</div>`}`}${m>15?'<div class="clk r">البرنامج غير متصل أو متوقف</div>':''}
-   ${D?`<div class="big"><b>${D.tot==null?'—':(D.est?'≈ ':'')+slFx(D.tot,1)}</b><span>ميغاواط<small>الحمل الكلي الحي</small></span></div>
-   <div class="lvg"><div><b>${slFx(D.rtu,1)}</b>RTU${D.no?' ⚠'+D.no:''}</div><div><b>${slFx(D.q,1)}</b>الحصة</div><div><b>${slFx(D.sup,1)}</b>المجهز</div><div class="${dv>0?'up':dv<0?'dn':''}"><b dir="ltr">${dv==null?'—':(dv>0?'+':dv<0?'−':'')+Math.abs(dv).toFixed(1)}</b>الانحراف</div></div>`:`<div class="big"><b>${Math.round(mw*10)/10}</b><span>ميغاواط<small>الحمل العامل الآن</small></span></div>`}
+   ${D?`<div class="big"><b>${D.tot==null||!slRt()?Math.round(mw*10)/10:(D.est?'≈ ':'')+slFx(D.tot,1)}</b><span>ميغاواط<small>${D.tot==null||!slRt()?'ذروة العاملة حسب السجل':'الحمل الكلي الحي'}</small></span></div>
+   <div class="lvg"><div><b>${slFx(D.rtu,1)}</b>RTU${D.no?' ⚠'+D.no:''}</div><div><b>${slFx(D.q,1)}</b>الحصة</div><div><b>${slFx(D.sup,1)}</b>المجهز</div><div class="${dv>0?'up':dv<0?'dn':''}"><b dir="ltr">${dv==null?'—':(dv>0?'+':dv<0?'−':'')+Math.abs(dv).toFixed(1)}</b>الانحراف</div></div>${D.rg!=null||D.wg!=null?`<div class="lvg two"><div class="rq"><b>${slFx(D.rg,2)}</b>المجاميع المطلوبة</div><div><b>${slFx(D.wg,2)}</b>المجاميع العاملة</div></div>`:''}${!slRt()?'<div class="clk r">قراءات RTU لا تصل الآن إلى حاسبات السيطرة</div>':''}`:`<div class="big"><b>${Math.round(mw*10)/10}</b><span>ميغاواط<small>الحمل العامل الآن</small></span></div>`}
    <div class="prog"><i style="flex:${wk.length};background:#5fe096"></i><i style="flex:${cnt('off')};background:#ff8478"></i><i style="flex:${cnt('mn')};background:#c6ccee"></i></div><div class="lg"><span style="--k:#5fe096">يعمل ${wk.length}</span><span style="--k:#ff8478">مطفأ ${cnt('off')}</span><span style="--k:#c6ccee">صيانة ${cnt('mn')}</span></div>
    <div class="srch">${ic('search')}<input id="fq" placeholder="ابحث باسم المغذي أو المحطة" value="${esc(fq)}"></div></div>
-   ${LV?`<div class="sg"><button data-fv="fd" class="${fv==='fd'?'on':''}">المغذيات</button><button data-fv="tr" class="${fv==='tr'?'on':''}">المحولات والخطوط</button></div>`:''}${LV&&fv==='tr'?slTrs(q):`
-   <div class="chips">${[['all','الكل '+F.length],['on','يعمل'],['off','مطفأ'],['mn','صيانة'],...(LV&&(F.some(f=>slBad(f.lv))||ff==='al')?[['al','تنبيه '+F.filter(f=>slBad(f.lv)).length]]:[])].map(([k,t])=>`<button data-ff="${k}" class="${ff===k?'on':''}">${t}</button>`).join('')}</div>
+   <div class="sg">${[['fd','المغذيات'],['gr','المجاميع'],...(LV?[['tr','المحولات والخطوط']]:[])].map(([k,t])=>`<button data-fv="${k}" class="${fv===k?'on':''}">${t}</button>`).join('')}</div>${fv==='tr'?slTrs(q):fv==='gr'?slGrs(F,slRt()):`
+   ${fg!==''?`<div class="chips"><button class="on" data-fg="">${fg==='0'?'بلا مجموعة':'مجموعة '+fg} ✕</button></div>`:''}<div class="chips">${[['all','الكل '+(fg===''?F.length:F.filter(f=>String(+f.g||0)===fg).length)],['on','يعمل'],['off','مطفأ'],['mn','صيانة'],...(LV&&(F.some(f=>slBad(f.lv))||ff==='al')?[['al','تنبيه '+F.filter(f=>slBad(f.lv)).length]]:[])].map(([k,t])=>`<button data-ff="${k}" class="${ff===k?'on':''}">${t}</button>`).join('')}</div>
    ${L.length?L.slice(0,fMax).map(card).join('')+(L.length>fMax?`<button id="fmore">عرض المزيد (${L.length-fMax})</button>`:''):'<div class="empty">لا توجد نتائج</div>'}`}`;
   if(keep){const i=$('#fq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
 $('#fdv').addEventListener('input',e=>{if(e.target.id==='fq'){slQ=Date.now();fq=e.target.value;fMax=60;fRender()}});
 $('#fdv').addEventListener('click',e=>{
   const g=e.target.closest('[data-fv]');if(g){fv=g.dataset.fv;fRender();return}
+  const gr=e.target.closest('[data-fg]');if(gr){fg=gr.dataset.fg;fv='fd';ff='all';fMax=60;fRender();return}
   const b=e.target.closest('[data-ff]');if(b){ff=b.dataset.ff;fMax=60;fRender();return}
   if(e.target.id==='fmore'){fMax+=60;fRender();return}
   const c=e.target.closest('[data-f]');if(c&&!e.target.closest('.det')){const i=+c.dataset.f;fOpen.has(i)?fOpen.delete(i):fOpen.add(i);fRender()}
