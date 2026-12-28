@@ -74,7 +74,8 @@ const keptOn = () => !!saved().in;
    المنفذ على 127.0.0.1 وحده، فلا تصل إليه حاسبة أخرى. ولا يقبل إلا رسالة من الإضافة نفسها ومعها رمز خاص بهذه الحاسبة، ولا يرد بأي بيانات. لا يُفتح إلا بعد أن يجهّز المستخدم الإضافة */
 const PORT = TEST ? +process.env.FEEDER_SITE_PORT || 47113 : 47113, AGE = T(150000, 3000);
 const EKEY = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoDep1i3D0BMM9qSI6Ymhxw2HWYS8AJjqe96dqBuFnbIkZl7Z/GNEd78aicpnlovjYu4CrqwSpnMOMwtUf95hYnhSTazPtw+dL1kENZtgzUkIi1k6Z8EllfXu1f2OmMrkpyjMSxj4VyVEwhFDJfbEi8imD4Bo3OqnteBnG1LYq5jGfkXiUIJnsp5ZOPLbzhNW/tSY1pPorqP+EfE8wBJCnLsD7pJSTXoXCQnn+e0febyVqbYmGOn5xzOZIVUFbLCVdekfSbitmF/rU8kxRXK+Nq91X/7LiHcRxA9N1925NNNXejn9uCH29IyOpCseDs7NxnVEJFxmjXjangAKgCSYSQIDAQAB', EID = 'mhjjodmonjdpoopnpdeghfghicbdfopm';
-let srv = null, srvErr = '', ch = { at: 0, seen: 0, sig: '', moved: 0, data: null, e: '' };
+const none = () => ({ at: 0, seen: 0, data: null, e: '', pg: {}, o: [], oat: 0, g: {}, gat: {} });
+let srv = null, srvErr = '', ch = none();
 /* got: وصلت أرقام الموقع إلى هذه الحاسبة نفسها مرة على الأقل. التنبيه عند الانقطاع لها وحدها */
 const mark = () => { if (!saved().got) keep(s => { s.got = 1; }); };
 /* أرقام الموقع من حاسبة أخرى مربوطة على الشبكة المحلية. العمر بدل الوقت لأن ساعتي الحاسبتين قد تختلفان */
@@ -84,11 +85,13 @@ function feed(m) {
   G.forEach(([k]) => { if (num(m.g[k])) g[k] = m.g[k]; }); const o = m.o.filter(x => x && s(x.st) && s(x.n) && num(x.v)).map(x => ({ st: x.st, n: x.n, v: x.v, old: !!x.old })); far = { at: Date.now() - m.age, data: { g, o } }; return true;
 }
 const share = () => { const p = pick(); return p.via === 'win' || p.via === 'chrome' ? { g: p.data.g, o: p.data.o.map(x => ({ st: x.st, n: x.n, v: x.v, old: !!x.old })), age: Math.max(0, Date.now() - p.at) } : null; };
+/* قد تكون للموقع أكثر من صفحة مفتوحة في كروم: واحدة على «Dashboard» وأخرى على «Real RTU» وثالثة على الدخول. تُجمع أرقامها، ولا تمسح إحداها أرقام الأخرى */
 function took(m) {
-  const n = Date.now(); ch.seen = n; if (m.login) { ch.e = 'login'; return; }
-  const p = parse(m.t), o = outside(p); if (!o.length && p.g.q == null) { ch.e = 'tab'; note(m.t); return; }
-  const k = JSON.stringify([p.cards, p.g]); if (k !== ch.sig) { ch.sig = k; ch.moved = n; } if (n - ch.moved > STALE) { ch.e = 'old'; return; }
-  ch.at = n; ch.e = o.length ? '' : 'tab'; ch.data = { g: p.g, o }; if (o.length) mark();
+  const n = Date.now(); ch.seen = n; const idle = n - ch.at > AGE / 5; if (m.login) { if (idle) ch.e = 'login'; return; }
+  const p = parse(m.t), o = outside(p), w = o.length ? 1 : 0; if (!w && p.g.q == null) { if (idle) ch.e = 'tab'; note(m.t); return; }
+  const k = JSON.stringify([p.cards, p.g]), z = ch.pg[w] || (ch.pg[w] = { k: '', at: 0 }); if (k !== z.k) { z.k = k; z.at = n; } if (n - z.at > STALE) { if (idle) ch.e = 'old'; return; }
+  if (w) { ch.o = o; ch.oat = n; mark(); } const f = n - ch.oat < AGE; Object.keys(p.g).forEach(x => { ch.g[x] = p.g[x]; ch.gat[x] = n; }); const g = {}; Object.keys(ch.g).forEach(x => { if (n - ch.gat[x] < AGE) g[x] = ch.g[x]; });
+  ch.at = n; ch.e = f ? '' : 'tab'; ch.data = { g, o: f ? ch.o : [], oat: ch.oat };
 }
 function serve() {
   if (srv || !saved().tok) return; const tok = Buffer.from(saved().tok); srvErr = '';
@@ -99,7 +102,7 @@ function serve() {
   });
   srv.on('error', e => { srvErr = e.code === 'EADDRINUSE' ? 'port' : 'srv'; srv = null; }); srv.requestTimeout = 5000; srv.maxConnections = 8; srv.listen(PORT, '127.0.0.1');
 }
-const unserve = () => { if (srv) srv.close(); srv = null; ch = { at: 0, seen: 0, sig: '', moved: 0, data: null, e: '' }; };
+const unserve = () => { if (srv) srv.close(); srv = null; ch = none(); };
 const extDir = () => path.join(app.getPath('documents'), 'EOC-Chrome');
 /* ملفات الإضافة تُكتب على هذه الحاسبة بعنوان الموقع ورمزها، فلا يدخل أي منهما في كود البرنامج */
 function extMake() {
@@ -137,7 +140,7 @@ function auto(parent) { serve(); if (on || win || !saved().on || !host()) return
 function stop() { halt(''); const w = win; win = null; data = null; at = 0; sig = ''; if (w && !w.isDestroyed()) w.destroy(); return true; }
 /* خلايا بصيغة خلايا الجهاز: المحطة، 33، اسم السطر، WEB */
 function rows() {
-  const seen = new Set(), { data, at } = pick(); if (!data) return []; return data.o.map(x => ({ k: [x.st, 33, x.n, 'WEB'].join('|'), st: x.st, kv: 33, bay: x.n, n: 'WEB', at, i: null, mw: x.old ? null : x.v, pf: null, raw: x.old ? null : x.v, iv: x.old, odd: false, ph: false })).filter(r => !seen.has(r.k) && seen.add(r.k));
+  const seen = new Set(), { data, at: at0 } = pick(); if (!data) return []; const at = data.oat || at0; return data.o.map(x => ({ k: [x.st, 33, x.n, 'WEB'].join('|'), st: x.st, kv: 33, bay: x.n, n: 'WEB', at, i: null, mw: x.old ? null : x.v, pf: null, raw: x.old ? null : x.v, iv: x.old, odd: false, ph: false })).filter(r => !seen.has(r.k) && seen.add(r.k));
 }
 const state = () => { const p = pick(); return { on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, got: !!saved().got, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !!saved().tok, extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, dir: saved().tok ? extDir() : '' }; };
 function register(isMain, getWin, sealed) {
