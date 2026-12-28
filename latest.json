@@ -1,9 +1,9 @@
 {
- "v": "1.7.53",
+ "v": "1.7.54",
  "el": "45",
- "size": 2765740,
- "sha": "076067b233d34ccf56ae3e86c9376cb5ec73eb88b6afbd7868146f36264a2b43",
- "file": "app-1.7.53.asar",
- "n": "تنبيه صعود الحمل وانخفاضه، والمجاميع المطلوبة أوضح، وحذف أزرار زائدة",
- "sig": "kqnCS3j918cJIwwGBbSQEAhZ2frQSiqNN8ATKwF6xQL7fjQo8dFybm4pGeNGH7VqRUc/ZyjsHaHJ8d0iohQvDQ=="
+ "size": 2768755,
+ "sha": "25b61a8fc2ad58fefb4ce2e87aec8bf2697d2c679e0703cadf56cd630297035a",
+ "file": "app-1.7.54.asar",
+ "n": "القراءات الحية في صفحة المغذيات على الموقع الإلكتروني",
+ "sig": "wc132g93VNTI3ZQp2Z9pSBIZK6m+fpHHpZnFlsF2VuixTVoT3ZugFW5dRHw9DE6f2f9LpN9A7qpfhYaTbUBIDw=="
 }
