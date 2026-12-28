@@ -929,29 +929,9 @@ body.solo.logview #top .box h4{position:sticky;top:0;z-index:3}
  body.solo.logview #top .hdr{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))!important}
  body.solo.logview #top .panel{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important}
 }
-body.solo.logview #bar #log-kpi-strip{
- order:99;flex:0 0 100%;width:100%;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
- margin:5px 0 0;padding:0;direction:rtl;box-sizing:border-box
-}
-body.solo.logview #log-kpi-strip .log-kpi-card{
- min-width:0;display:flex;align-items:center;gap:10px;padding:7px 11px;border:1px solid rgba(75,174,218,.28);
- border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(27,117,164,.18));
- color:#eef9ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)
-}
-body.solo.logview #log-kpi-strip .log-kpi-icon{
- display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border-radius:10px;
- background:rgba(30,174,225,.17);border:1px solid rgba(93,204,240,.32);font-size:1.2rem
-}
-body.solo.logview #log-kpi-strip .log-kpi-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-body.solo.logview #log-kpi-strip small{font-size:.76rem;line-height:1.3;color:#c5e6f7;white-space:normal}
-body.solo.logview #log-kpi-strip strong{font-size:1.22rem;line-height:1.15;color:#fff;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-body.solo.logview #log-kpi-strip .log-kpi-card:nth-child(1) .log-kpi-icon{color:#ffd36c}
-body.solo.logview #log-kpi-strip .log-kpi-card:nth-child(2) .log-kpi-icon{color:#7bd8ff}
-body.solo.logview #log-kpi-strip .log-kpi-card:nth-child(3) .log-kpi-icon{color:#35e47d}
-body.solo.logview #log-kpi-strip .log-kpi-card:nth-child(4) .log-kpi-icon{color:#c6a4ff}
-body.dark.solo.logview #log-kpi-strip .log-kpi-card{background:linear-gradient(135deg,#102d49,#0c243b);border-color:#245576}
-@media(max-width:700px){body.solo.logview #bar #log-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:390px){body.solo.logview #bar #log-kpi-strip{grid-template-columns:minmax(0,1fr)}}
+
+
+
 body.solo.logview #p-log.act{
   display:flex!important;flex-direction:column!important;direction:rtl!important;gap:7px!important;
   width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
@@ -1006,115 +986,30 @@ body.solo.logview #bar{
 }
 body.solo.logview #bar h1{order:0!important;flex:0 0 auto!important;white-space:nowrap!important}
 body.solo.logview #bar #log-controls-toggle{order:1!important;flex:0 0 auto!important;white-space:nowrap!important}
-body.solo.logview #bar #log-kpi-strip{
-  order:2!important;display:grid!important;grid-template-columns:repeat(4,minmax(96px,1fr))!important;
-  flex:1 1 520px!important;width:auto!important;min-width:420px!important;max-width:760px!important;
-  margin:0 3px!important;padding:0!important;gap:6px!important;box-sizing:border-box!important
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card{
-  min-width:0!important;min-height:46px!important;height:46px!important;display:flex!important;align-items:center!important;
-  gap:7px!important;padding:5px 8px!important;border-radius:11px!important;border:1px solid rgba(112,199,238,.45)!important;
-  background:linear-gradient(145deg,#103d5d,#092c47)!important;color:#f4fbff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 9px rgba(0,0,0,.18)!important
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-icon{
-  flex:0 0 29px!important;width:29px!important;height:29px!important;display:inline-flex!important;align-items:center!important;
-  justify-content:center!important;border-radius:9px!important;font-size:1rem!important;background:rgba(255,255,255,.1)!important
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy{display:flex!important;flex-direction:column!important;gap:1px!important;min-width:0!important}
-body.solo.logview #bar #log-kpi-strip small{font-size:clamp(9px,.68vw,11px)!important;line-height:1.15!important;color:#c9eafa!important;white-space:nowrap!important}
-body.solo.logview #bar #log-kpi-strip strong{font-size:clamp(13px,1vw,17px)!important;line-height:1.1!important;color:#fff!important;font-weight:900!important;white-space:nowrap!important;font-variant-numeric:tabular-nums}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card:nth-child(1){border-color:rgba(255,204,92,.65)!important}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card:nth-child(1) .log-kpi-icon{color:#ffd36c;background:rgba(255,193,64,.14)!important}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card:nth-child(2){border-color:rgba(76,203,244,.65)!important}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card:nth-child(2) .log-kpi-icon{color:#7bd8ff;background:rgba(76,203,244,.14)!important}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card:nth-child(3){border-color:rgba(62,222,128,.65)!important}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card:nth-child(3) .log-kpi-icon{color:#35e47d;background:rgba(62,222,128,.14)!important}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card:nth-child(4){border-color:rgba(185,148,255,.65)!important}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card:nth-child(4) .log-kpi-icon{color:#c6a4ff;background:rgba(185,148,255,.14)!important}
-body.dark.solo.logview #bar #log-kpi-strip .log-kpi-card{background:linear-gradient(145deg,#102d49,#071e32)!important;border-color:#245576!important}
 body.solo.logview #bar #log-controls-toggle{
   background:linear-gradient(140deg,#0e86b4,#07547d)!important;color:#fff!important;border:1px solid #55c8ed!important;
   border-radius:10px!important;font-weight:900!important;padding:7px 11px!important;box-shadow:0 3px 10px rgba(0,0,0,.2)!important
 }
-body.solo.logview #bar>*:not(#log-kpi-strip):not(h1):not(#log-controls-toggle){order:3!important;flex:0 0 auto!important}
-@media(max-width:1050px){
- body.solo.logview #bar #log-kpi-strip{min-width:400px!important;grid-template-columns:repeat(4,minmax(90px,1fr))!important}
- body.solo.logview #bar #log-kpi-strip .log-kpi-card{gap:4px!important;padding:4px 6px!important}
- body.solo.logview #bar #log-kpi-strip .log-kpi-icon{flex-basis:24px!important;width:24px!important;height:24px!important}
-}
+body.solo.logview #bar>*:not(#lgbar):not(h1):not(#log-controls-toggle){order:3!important;flex:0 0 auto!important}
+
 @media(max-width:720px){
  body.solo.logview #p-log.act{overflow:auto!important}
  body.solo.logview #p-log>#tw{min-height:48vh!important}
  body.solo.logview #p-log>#top{width:min(360px,94vw)!important}
  body.solo.logview #bar{overflow-x:auto!important}
- body.solo.logview #bar #log-kpi-strip{min-width:390px!important}
 }
 @media print{
  body.solo.logview #p-log>#top,body.solo.logview .log-drawer-backdrop,body.solo.logview #bar #log-controls-toggle{display:none!important}
- body.solo.logview #bar #log-kpi-strip{display:none!important}
  body.solo.logview #p-log.act{display:block!important;overflow:visible!important}
 }
 body.solo.logview #bar #log-controls-toggle{
   min-width:126px!important;white-space:nowrap!important;letter-spacing:0!important;
 }
-body.solo.logview #bar #log-kpi-strip{
-  display:grid!important;grid-template-columns:repeat(4,minmax(132px,1fr))!important;
-  flex:1 1 620px!important;width:auto!important;min-width:560px!important;max-width:900px!important;
-  gap:8px!important;margin:0 4px!important;padding:0!important;align-items:stretch!important;
-  direction:rtl!important;box-sizing:border-box!important;overflow:visible!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card{
-  display:flex!important;align-items:center!important;justify-content:flex-start!important;
-  min-width:0!important;min-height:58px!important;height:auto!important;max-height:64px!important;
-  gap:8px!important;padding:7px 9px!important;box-sizing:border-box!important;overflow:hidden!important;
-  border:1px solid rgba(115,190,225,.42)!important;border-radius:12px!important;
-  background:linear-gradient(145deg,#123b5a,#09263f)!important;color:#f5fbff!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 10px rgba(0,0,0,.18)!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-icon{
-  flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  border-radius:9px!important;font-size:1rem!important;line-height:1!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy{
-  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;
-  justify-content:center!important;gap:2px!important;min-width:0!important;max-width:100%!important;
-  overflow:hidden!important;text-align:right!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy small{
-  display:block!important;max-width:100%!important;min-width:0!important;
-  font-size:clamp(9px,.7vw,11px)!important;line-height:1.25!important;font-weight:800!important;
-  color:#d4eafa!important;white-space:normal!important;overflow-wrap:anywhere!important;
-  word-break:normal!important;text-overflow:clip!important;overflow:hidden!important;
-  display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy strong{
-  display:block!important;max-width:100%!important;min-width:0!important;
-  font-size:clamp(15px,1.2vw,19px)!important;line-height:1.1!important;font-weight:900!important;
-  color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
-  font-variant-numeric:tabular-nums!important;
-}
-body.solo.logview #bar #log-kpi-strip .kpi-required-groups{border-color:rgba(255,195,75,.62)!important}
-body.solo.logview #bar #log-kpi-strip .kpi-required-groups .log-kpi-icon{color:#ffd36c!important;background:rgba(255,193,64,.15)!important;border:1px solid rgba(255,193,64,.3)!important}
-body.solo.logview #bar #log-kpi-strip .kpi-on{border-color:rgba(54,220,120,.65)!important;background:linear-gradient(145deg,#104c39,#082e29)!important}
-body.solo.logview #bar #log-kpi-strip .kpi-on .log-kpi-icon{color:#3df08b!important;background:rgba(62,222,128,.15)!important;border:1px solid rgba(62,222,128,.35)!important}
-body.solo.logview #bar #log-kpi-strip .kpi-off{border-color:rgba(255,83,83,.68)!important;background:linear-gradient(145deg,#52252d,#321923)!important}
-body.solo.logview #bar #log-kpi-strip .kpi-off .log-kpi-icon{color:#ff6666!important;background:rgba(255,67,67,.15)!important;border:1px solid rgba(255,67,67,.35)!important}
-body.solo.logview #bar #log-kpi-strip .kpi-working-groups{border-color:rgba(91,180,255,.65)!important}
-body.solo.logview #bar #log-kpi-strip .kpi-working-groups .log-kpi-icon{color:#8fd1ff!important;background:rgba(76,173,244,.15)!important;border:1px solid rgba(76,173,244,.35)!important}
-body.dark.solo.logview #bar #log-kpi-strip .log-kpi-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.32)!important}
-@media(max-width:1100px){
-  body.solo.logview #bar #log-kpi-strip{min-width:540px!important;grid-template-columns:repeat(4,minmax(126px,1fr))!important;gap:6px!important}
-  body.solo.logview #bar #log-kpi-strip .log-kpi-card{padding:6px 7px!important;gap:6px!important}
-}
+
 @media(max-width:760px){
   body.solo.logview #bar{overflow-x:auto!important;overflow-y:hidden!important}
-  body.solo.logview #bar #log-kpi-strip{min-width:548px!important;max-width:none!important}
 }
-@media print{
-  body.solo.logview #bar #log-kpi-strip{display:none!important}
-}
+
 html, body { max-width:100%; overflow-x:hidden !important; }
 body { min-width:0 !important; }
 #bar, #tabstrip, .page, #frames, #p-log, #p-home, #p-set, #p-usr, #tw, #gtw, #gtabs { min-width:0 !important; max-width:100% !important; }
@@ -1134,28 +1029,7 @@ body.solo.logview #bar {
 }
 body.solo.logview #bar h1 { order:0 !important; flex:0 1 auto !important; min-width:0 !important; white-space:normal !important; }
 body.solo.logview #bar #log-controls-toggle { order:1 !important; flex:0 0 auto !important; min-width:0 !important; max-width:100% !important; white-space:normal !important; }
-body.solo.logview #bar #log-kpi-strip {
-  order:2 !important; display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important;
-  flex:1 1 480px !important; width:auto !important; min-width:0 !important; max-width:100% !important;
-  margin:0 !important; padding:0 !important; gap:7px !important; overflow:hidden !important;
-  box-sizing:border-box !important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card {
-  min-width:0 !important; max-width:100% !important; width:100% !important; height:auto !important;
-  min-height:50px !important; max-height:none !important; padding:6px 8px !important; gap:6px !important;
-  box-sizing:border-box !important; overflow:hidden !important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-icon { flex:0 0 26px !important; width:26px !important; height:26px !important; }
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy { flex:1 1 auto !important; min-width:0 !important; max-width:100% !important; overflow:hidden !important; }
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy small {
-  display:block !important; max-width:100% !important; white-space:normal !important;
-  overflow-wrap:anywhere !important; line-height:1.2 !important; font-size:clamp(8px,1vw,11px) !important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy strong {
-  display:block !important; max-width:100% !important; white-space:nowrap !important;
-  overflow:hidden !important; text-overflow:ellipsis !important; font-size:clamp(13px,1.35vw,18px) !important;
-}
-body.solo.logview #bar > *:not(#log-kpi-strip):not(h1):not(#log-controls-toggle) { order:3 !important; flex:0 1 auto !important; min-width:0 !important; }
+body.solo.logview #bar > *:not(#lgbar):not(h1):not(#log-controls-toggle) { order:3 !important; flex:0 1 auto !important; min-width:0 !important; }
 body.solo.logview #p-log>#phead { display:flex !important; flex-flow:row wrap !important; width:100% !important; min-width:0 !important; max-width:100% !important; overflow:visible !important; }
 body.solo.logview #p-log>#phead > *, body.solo.logview #p-log>#phead .tg { min-width:0 !important; max-width:100% !important; flex:0 1 auto !important; flex-wrap:wrap !important; white-space:normal !important; }
 body.solo.logview #p-log>#gtw { width:100% !important; max-width:100% !important; min-width:0 !important; overflow:hidden !important; }
@@ -1182,7 +1056,6 @@ body.solo.logview #lt td input { width:100% !important; min-width:0 !important; 
 body.solo.logview #lt .s1, body.solo.logview #lt .s2, body.solo.logview #lt .s3, body.solo.logview #lt .s4 { position:static !important; right:auto !important; box-shadow:none !important; }
 body.solo.logview #lt thead th { position:sticky !important; top:0 !important; z-index:5 !important; height:auto !important; line-height:1.1 !important; font-size:clamp(8px,.7vw,11px) !important; }
 @media (max-width:760px) {
-  body.solo.logview #bar #log-kpi-strip { flex:1 1 100% !important; width:100% !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
   body.solo.logview #bar h1 { flex:1 1 100% !important; margin:0 !important; }
   body.solo.logview #bar #log-controls-toggle { flex:0 1 auto !important; }
   body.solo.logview #p-log.act { overflow-x:hidden !important; overflow-y:auto !important; }
@@ -1237,9 +1110,6 @@ body.solo.logview #lt thead th { position:sticky !important; top:0 !important; z
   body.solo.logview #lt tbody td:nth-child(4 of :not(.lvq)) .gn { font-size:10px !important; }
 }
 @media (max-width:390px) {
-  body.solo.logview #bar #log-kpi-strip { gap:5px !important; }
-  body.solo.logview #bar #log-kpi-strip .log-kpi-card { min-height:45px !important; padding:4px 5px !important; gap:4px !important; }
-  body.solo.logview #bar #log-kpi-strip .log-kpi-icon { flex-basis:22px !important; width:22px !important; height:22px !important; }
   body.solo.logview #p-log>#phead .btn { max-width:100% !important; white-space:normal !important; }
 }
 @media print {
@@ -2192,32 +2062,6 @@ body.solo.logview #bar{
   background:linear-gradient(100deg,#082b4d 0%,#0b4c78 55%,#092f52 100%)!important;
   border-bottom:1px solid rgba(64,190,235,.38)!important;
 }
-body.solo.logview #bar #log-kpi-strip{
-  grid-area:stats!important;
-  direction:rtl!important;
-  display:grid!important;
-  grid-template-columns:repeat(4,minmax(0,1fr))!important;
-  gap:7px!important;
-  width:100%!important;min-width:0!important;max-width:100%!important;
-  margin:0!important;padding:0!important;flex:none!important;
-  overflow:visible!important;box-sizing:border-box!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-card{
-  min-width:0!important;width:100%!important;height:58px!important;min-height:58px!important;max-height:58px!important;
-  padding:6px 8px!important;gap:6px!important;overflow:hidden!important;
-  border-radius:13px!important;box-sizing:border-box!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-icon{
-  flex:0 0 29px!important;width:29px!important;min-width:29px!important;height:29px!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy{min-width:0!important;max-width:100%!important;overflow:hidden!important}
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy small{
-  font-size:clamp(8px,.68vw,11px)!important;line-height:1.2!important;white-space:normal!important;
-  overflow:hidden!important;text-overflow:clip!important;overflow-wrap:anywhere!important;
-}
-body.solo.logview #bar #log-kpi-strip .log-kpi-copy strong{
-  font-size:clamp(14px,1.18vw,19px)!important;line-height:1.05!important;white-space:nowrap!important;
-}
 body.solo.logview #bar #bar-center-tools{
   grid-area:tools!important;direction:ltr!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
@@ -2268,15 +2112,12 @@ body.solo.logview #bar>.tab{display:none!important}
 body.solo.logview #bar #bar-center-tools #b-wclose{display:inline-flex!important}
 @media(max-width:1180px){
   body.solo.logview #bar{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"stats nav" "tools tools"!important}
-  body.solo.logview #bar #log-kpi-strip{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   body.solo.logview #bar #bar-center-tools{justify-content:center!important}
 }
 @media(max-width:760px){
   body.solo.logview #bar{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"nav" "stats" "tools"!important;gap:8px!important;padding:8px!important}
   body.solo.logview #bar #bar-right-cards{justify-content:center!important}
   body.solo.logview #bar #bar-right-cards h1{max-width:none!important}
-  body.solo.logview #bar #log-kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  body.solo.logview #bar #log-kpi-strip .log-kpi-card{height:54px!important;min-height:54px!important;max-height:54px!important}
   body.solo.logview #bar #bar-center-tools{justify-content:center!important}
 }
 @media(max-width:380px){
@@ -2345,12 +2186,6 @@ html body.solo.logview #bar#bar .mwrap{order:1!important;flex:0 0 auto!important
 html body.solo.logview #bar#bar #b-menu{width:auto!important;min-width:0!important;font-size:0!important;padding:5px 12px!important;white-space:nowrap!important}
 html body.solo.logview #bar#bar #b-menu::after{content:"\2630  القائمة";font-size:13px!important;line-height:1}
 html body.solo.logview #bar#bar #log-controls-toggle{order:2!important;min-width:0!important;max-width:none!important;padding:6px 12px!important;border-radius:10px!important;flex:0 0 auto!important}
-html body.solo.logview #bar#bar #log-kpi-strip{order:3!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;gap:6px!important;overflow:visible!important}
-html body.solo.logview #bar#bar #log-kpi-strip .log-kpi-card{flex:0 0 auto!important;width:auto!important;max-width:none!important;overflow:visible!important;height:auto!important;min-height:0!important;max-height:none!important;padding:3px 9px!important;gap:6px!important;border-radius:9px!important;align-items:center!important}
-html body.solo.logview #bar#bar #log-kpi-strip .log-kpi-icon{flex:0 0 22px!important;width:22px!important;height:22px!important;font-size:.95rem!important;border-radius:7px!important}
-html body.solo.logview #bar#bar #log-kpi-strip .log-kpi-copy{flex:0 0 auto!important;overflow:visible!important;max-width:none!important;flex-direction:row!important;align-items:center!important;gap:6px!important}
-html body.solo.logview #bar#bar #log-kpi-strip small{font-size:.74rem!important;white-space:nowrap!important}
-html body.solo.logview #bar#bar #log-kpi-strip strong{font-size:1.02rem!important}
 html body.solo.logview #bar#bar #bar-center-tools #b-bell{order:5!important;margin:0!important;margin-inline-start:auto!important}
 html body.solo.logview #bar#bar #uchip{order:6!important}
 html body.solo.logview #bar#bar #b-mode{order:7!important}
@@ -2359,7 +2194,7 @@ html body.solo.logview #bar#bar #b-redo{order:9!important}
 html body.solo.logview #bar#bar #b-new{order:10!important}
 html body.solo.logview #bar#bar #b-out{order:11!important}
 html body.solo.logview #bar#bar #bar-center-tools .btn{flex:0 0 auto!important;min-height:34px!important;margin:0!important}
-@media (max-width:1100px){html body.solo.logview #bar#bar #log-kpi-strip .log-kpi-icon{display:none!important}html body.solo.logview #bar#bar{gap:4px!important;padding:5px 6px!important}}
+@media (max-width:1100px){html body.solo.logview #bar#bar{gap:4px!important;padding:5px 6px!important}}
 @media (max-width:900px){html body.solo.logview #bar#bar{flex-wrap:wrap!important}}
 html body #bar#bar #b-refresh#b-refresh{background:#e8a72b!important;color:#412402!important;border:1px solid #b58200!important;font-weight:700;white-space:nowrap;flex:0 0 auto}
 html body:not(.solo):not(.intab):not(.cardsview).home #bar #b-refresh{order:7;display:inline-flex}
@@ -2435,7 +2270,6 @@ tr.rsel>td{background-image:linear-gradient(rgba(24,95,165,.16),rgba(24,95,165,.
 tr.rsel{outline:2px solid #185fa5;outline-offset:-2px}
 @media print{tr.rsel>td{background-image:none!important;box-shadow:none!important}tr.rsel{outline:0}}
 #winbar.arc{background:#ffd966!important;border:2px solid #b58200!important;color:#412402!important;font-size:1.1em;padding:10px 14px!important}
-html body.solo.logview #bar#bar #b-days{order:4!important;background:#e8a72b!important;color:#412402!important;border:1px solid #b58200!important;font-weight:800;min-height:38px;padding:0 14px!important;white-space:nowrap;flex:0 0 auto;margin:0 6px!important}
 #days-dd{position:fixed;z-index:600;width:270px;background:#fff;color:#123;border:1px solid #b5d4f4;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.3);padding:8px;direction:rtl;max-height:70vh;overflow:auto}
 body.dark #days-dd{background:#10263d;color:#e8f1fb;border-color:#245576}
 #days-dd .dh{font-weight:800;padding:4px 8px 6px;color:#0c447c}body.dark #days-dd .dh{color:#9cc4ee}
@@ -2627,9 +2461,9 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 @media(prefers-reduced-motion:reduce){.lxf{animation:none}}
 #p-dev .dvw1{background:#fdecea;color:#7a1a12}#p-dev .lvd input,#p-dev .lvd select{width:100%;max-width:24em;box-sizing:border-box}
 #clipm{position:fixed;z-index:9999;min-width:190px;background:#fff;color:#0b1f3a;border:1px solid #9bb0c6;border-radius:12px;padding:6px;box-shadow:0 10px 30px #0005}#clipm button{display:flex;justify-content:space-between;gap:24px;width:100%;font:inherit;font-weight:700;background:none;color:inherit;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}#clipm button:is(:hover,:focus){background:#e3eefb;outline:0}#clipm kbd{font:600 .82em Inter,Consolas,monospace;color:#475569;direction:ltr}#clipm small{display:block;padding:5px 12px 3px;color:#475569}body.dark #clipm{background:#12243d;color:#E6EDF5;border-color:#2c5078}body.dark #clipm button:is(:hover,:focus){background:#1f3d63}body.dark #clipm :is(kbd,small){color:#a9c1de}
-#lt .lvu{display:block;direction:ltr;font-size:1.02em;white-space:nowrap}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live{border-color:#4ade80!important;background:linear-gradient(145deg,#0e3f5c,#0a2a47)!important}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live .log-kpi-icon{color:#fde047!important}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live strong{direction:ltr;unicode-bidi:isolate}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live .d{color:#d3e8f8!important}
-@media(max-width:1700px){html body.solo.logview #bar#bar #log-kpi-strip .kpi-live .log-kpi-copy{display:grid!important;grid-template-columns:auto auto;gap:0 6px!important;line-height:1.15}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live .d{grid-column:1/-1;font-size:.66rem!important}}
-@media(max-width:1700px){html body.solo.logview #bar#bar #log-kpi-strip .log-kpi-icon{display:none!important}html body.solo.logview #bar#bar #log-kpi-strip .log-kpi-card{padding:3px 7px!important}html body.solo.logview #bar#bar #log-kpi-strip .kpi-live{line-height:1.1}}
+#lt .lvu{display:block;direction:ltr;font-size:1.02em;white-space:nowrap}
+
+
 #p-geo{padding:0!important;overflow:hidden!important}body.solo:has(#p-geo #geo) #pbtn{display:none!important}body.treewin #geo{height:100vh}
 #geo{--bg:#eef2f7;--cd:#fffffff5;--ink:#14233a;--mu:#5b6b82;--ln:#d5deea;--ac:#0b63ce;--on:#fff;--hv:#e8f0fb;position:relative;height:100%;min-height:420px;overflow:hidden;background:var(--bg);color:var(--ink);direction:rtl;text-align:right;font-size:14px;font-weight:500;line-height:1.45}
 #geo[data-k="1"]{--bg:#0c1524;--cd:#142036f5;--ink:#edf3fb;--mu:#9fb1c9;--ln:#25364f;--ac:#5cb3ff;--on:#06182c;--hv:#1d2e4a}
@@ -2653,6 +2487,39 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 .cpo{display:inline-block;margin:0 5px;padding:0 7px;border-radius:7px;background:#0001;white-space:nowrap}#gtr{margin:4px 0;line-height:1.9}#gtr .gtg{display:inline-block;min-width:1.7em;text-align:center;border-radius:4px;color:#123;font-weight:700;margin:0 2px}#gtr summary{cursor:pointer}
 .lnb b{font-size:1.15em;letter-spacing:.05em}.lnb .lnk{padding:2px 12px;border-radius:99px;border:1px solid currentColor;font-weight:700;font-size:.95em}
 .acpv{font-family:Consolas,monospace;font-size:1.25em;font-weight:700;letter-spacing:.06em;padding:9px 12px;border:1px solid #9bb0c6;border-radius:8px;background:#f3f7fb;color:#0f2b46;user-select:all;text-align:center}
+
+/* شريط سجل التشغيل */
+html body.solo #bar#bar #uchip#uchip{display:none!important}
+html body.solo.logview #bar#bar{padding:6px 12px!important;gap:10px!important;background:radial-gradient(120% 220% at 78% -60%,#1b5f96 0,#0c3357 42%,#061d35 100%)!important;border-bottom:1px solid rgba(120,200,255,.22)!important;box-shadow:0 10px 26px rgba(3,18,36,.28)!important}
+html body.solo.logview #bar#bar #log-controls-toggle#log-controls-toggle{height:52px!important;border-radius:16px!important;padding:0 16px!important;font-size:14px!important;font-weight:800!important;color:#fff!important;background:linear-gradient(160deg,#1d9be0,#0b6cae)!important;border:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(10,120,190,.35)!important}
+html body.solo.logview #bar#bar #lgbar#lgbar{order:3!important;display:flex!important;gap:10px;flex:1 1 0!important;direction:rtl;height:52px;min-width:0!important}
+#lgbar .f{display:flex;align-items:stretch;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));box-shadow:inset 0 0 0 1px rgba(160,215,255,.2),inset 0 1px 0 rgba(255,255,255,.16);padding:5px;gap:2px;min-width:0}
+#lgbar .p{flex:1 1 auto}#lgbar .g{flex:0 0 340px}
+#lgbar .c{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 9px;min-width:0;position:relative}
+#lgbar .c+.c:not(.dv):not(.ed)::before{content:"";position:absolute;inset-inline-start:-1px;top:9px;bottom:9px;width:1px;background:rgba(170,215,245,.2)}
+#lgbar i{font-style:normal;font-size:11.5px;line-height:1.1;color:#a9cbe3;font-weight:600;white-space:nowrap}
+#lgbar b{font-size:20px;line-height:1.05;color:#fff;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}
+#lgbar b s{text-decoration:none;font-size:13px;font-weight:700;color:#8fb4cd}#lgbar b s::before{content:" / "}
+#lgbar .t b{font-size:24px}#lgbar .rtu b{color:#7fe0ff}#lgbar .warn i{color:#fcd34d}
+#lgbar .dv{border-radius:12px;flex:1.15 1 0;background:rgba(255,255,255,.07)}#lgbar .dv i{color:rgba(255,255,255,.92)}#lgbar .dv b{font-size:22px}
+#lgbar .up{background:linear-gradient(160deg,#dc2626,#a91717);box-shadow:0 0 18px rgba(239,68,68,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+#lgbar .dn{background:linear-gradient(160deg,#15803d,#0b6b32);box-shadow:0 0 18px rgba(34,197,94,.4),inset 0 1px 0 rgba(255,255,255,.3)}
+#lgbar .old b{opacity:.6}
+#lgbar .ed{border-radius:12px;background:linear-gradient(160deg,#fff3cf,#ffe29a)}#lgbar .ed i{color:#6b4200}#lgbar .ed b,#lgbar .c:not(.ed) input{display:none!important}
+#lgbar .ed input{width:74px!important;height:25px!important;min-height:0!important;border:1.5px solid #c98500!important;border-radius:8px!important;text-align:center;font-family:inherit;font-weight:800!important;font-size:16px!important;background:#fff!important;color:#111!important;padding:0!important;margin:0!important}
+#lgbar .on b{color:#5ff09a}#lgbar .off b{color:#ffa3a3}
+#lgbar .m{width:84px;max-width:86%;height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}#lgbar .m u{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(270deg,#38bdf8,#7fe0ff)}
+#lgbar.nolv .lv{display:none}#lgbar.nolv .p{flex:0 0 130px}
+html body.solo.logview #bar#bar #bar-center-tools #b-bell#b-bell,html body.solo.logview #bar#bar #bar-center-tools #b-mode#b-mode,html body.solo.logview #bar#bar #bar-center-tools #b-undo#b-undo,html body.solo.logview #bar#bar #bar-center-tools #b-redo#b-redo{width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border-radius:14px!important;justify-content:center!important;align-items:center!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(160,215,255,.18)!important;box-shadow:none!important;font-size:17px!important;position:relative!important}
+html body.solo.logview #bar#bar #b-bell #bellN{position:absolute!important;top:-6px!important;inset-inline-start:-6px!important;min-width:19px!important;height:19px!important;line-height:19px!important;padding:0 4px!important;font-size:11.5px!important;border-radius:10px!important;border:0!important;margin:0!important}
+html body.solo.logview #bar#bar #bar-center-tools #b-new#b-new{height:42px!important;border-radius:14px!important;padding:0 16px!important;font-weight:800!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(160,215,255,.3)!important}
+#top #b-days{display:block;width:100%;height:46px;border:0!important;border-radius:14px!important;margin:0 0 10px!important;font-weight:800;font-size:15px;color:#3b2500!important;background:linear-gradient(160deg,#ffd166,#f0a92b)!important;box-shadow:0 5px 14px rgba(200,130,10,.28)}
+.lwk{font-size:11px;color:#0f6b3a;background:#dff5e7;border-radius:20px;padding:1px 7px;margin-inline-start:6px;white-space:nowrap;font-weight:700}.lwk.w{color:#7a4b00;background:#ffe9b3}
+html body #top input.lwro{background:#e8eef3!important;color:#123!important;cursor:default}
+@media(max-width:1500px){#lgbar .c{padding:0 5px}#lgbar .g{flex-basis:272px}#lgbar .g .c:first-child{flex-grow:1.7}}
+@media(max-width:1500px){html body.solo.logview.has-upd #bar#bar .rfw{display:none}}
+@media(max-width:1250px){html body.solo.logview #bar#bar{gap:6px!important;padding:5px 6px!important}#lgbar{gap:6px!important}#lgbar b{font-size:16px}#lgbar .t b,#lgbar .dv b{font-size:18px}#lgbar .g{flex-basis:212px}#lgbar .c{padding:0 3px}html body.solo.logview #bar#bar #log-controls-toggle#log-controls-toggle{padding:0 9px!important;font-size:12px!important}html body.solo.logview #bar#bar #bar-center-tools #b-undo#b-undo,html body.solo.logview #bar#bar #bar-center-tools #b-redo#b-redo{display:none!important}}
+@media(max-width:900px){#lgbar .g{display:none!important}}
 </style>
 
 
@@ -8454,13 +8321,13 @@ function preloadLog() {
 function openHtmlTab(id, title, html) { if (denyOut()) return; if (inFrame) { try { parent.postMessage({ openHtml: [id, title, html] }, '*'); } catch (e) { } return; } tabOpen(id, '👁', title, f => { f.srcdoc = html; f.addEventListener('load', () => { try { actWatch(f.contentWindow); } catch (e) { } }); }); }
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#pbtn')) window.print(); });
 
-/* ---- زر «الأيام السابقة» في الشريط العلوي لسجل التشغيل ---- */
+/* ---- زر «الأيام السابقة» في أعلى لوحة التحكم ---- */
 (function () {
   function init() {
     if (WIN.mode !== 'log') return;
-    const bar = document.getElementById('bar'); if (!bar || document.getElementById('b-days')) return;
+    const top = document.getElementById('top'); if (!top || document.getElementById('b-days')) return;
     const b = document.createElement('button'); b.className = 'btn'; b.id = 'b-days'; b.type = 'button'; b.textContent = '📅 الأيام السابقة ▾';
-    bar.appendChild(b);
+    top.insertBefore(b, top.querySelector('.hdr'));
     const close = () => { const d = document.getElementById('days-dd'); if (d) d.remove(); };
     const openDay = i => {
       close(); const arc = getArc(); const a = arc[i]; if (!a) return;
@@ -8471,7 +8338,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
       if (document.getElementById('days-dd')) { close(); return; }
       const arc = getArc().map((a, i) => [a, i]).sort((x, y) => (y[0].t || 0) - (x[0].t || 0));
       const d = document.createElement('div'); d.id = 'days-dd';
-      d.innerHTML = '<div class="dh">اختاري يوماً:</div>' + (arc.length ? arc.slice(0, 8).map(([a, i]) => `<div class="di" data-ai="${i}"><span>${esc(a.day || '')}</span><span>${esc(a.date || '')}</span></div>`).join('') : '<div class="de">لا توجد أيام محفوظة بعد. تُحفظ الأيام عند الضغط على «يوم جديد».</div>') +
+      d.innerHTML = '<div class="dh">اختر يوماً:</div>' + (arc.length ? arc.slice(0, 8).map(([a, i]) => `<div class="di" data-ai="${i}"><span>${esc(a.day || '')}</span><span>${esc(a.date || '')}</span></div>`).join('') : '<div class="de">لا توجد أيام محفوظة بعد. تُحفظ الأيام عند الضغط على «يوم جديد».</div>') +
         (arc.length ? '<div class="dp"><span>📆</span><input type="date" id="days-date"><button class="btn" id="days-go" type="button">فتح</button></div>' : '');
       document.body.appendChild(d);
       const r = b.getBoundingClientRect();
@@ -8480,7 +8347,7 @@ document.addEventListener('click', e => { if (e.target.closest && e.target.close
       d.addEventListener('click', ev => {
         const it = ev.target.closest('[data-ai]'); if (it) { openDay(+it.dataset.ai); return; }
         if (ev.target.id === 'days-go') {
-          const v = (document.getElementById('days-date') || {}).value; if (!v) { toast('اختاري التاريخ'); return; }
+          const v = (document.getElementById('days-date') || {}).value; if (!v) { toast('اختر التاريخ'); return; }
           const hit = getArc().findIndex(a => String(a.date || '').replace(/\//g, '-') === v);
           if (hit < 0) { toast('لا يوجد سجل محفوظ لهذا التاريخ'); return; }
           openDay(hit);
@@ -8652,7 +8519,7 @@ const LVF = accFS && accFS.live || null, LVK = 'feederApp.live.v1', LV_OLD = 900
 const lvOk = () => !!(LVF && CU && CU.admin), LVM = 'feederApp.live.on';
 /* المشاهدة: المدير، وكل حساب على حاسبة سمح لها المطور ما لم يُخفها عنه. الإدارة والمطابقة وكتابة الأحمال للمدير وحده */
 const lvSee = () => !!(LVF && CU && (CU.admin || store.get(LVM) === '1') && dvMine().lvb !== 'none');
-function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0, ign: Array.isArray(d.ign) ? d.ign : [], ...(Number.isInteger(d.col) ? { col: d.col } : {}), noc: d.noc ? 1 : 0, ...(d.sq ? { sq: 1 } : {}), ...([1, 2].includes(d.vw) ? { vw: d.vw } : {}) }; }
+function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0, ign: Array.isArray(d.ign) ? d.ign : [], ...(Number.isInteger(d.col) ? { col: d.col } : {}), noc: d.noc ? 1 : 0, ...([1, 2].includes(d.vw) ? { vw: d.vw } : {}) }; }
 function lvSet(f) { const d = lvGet(); f(d); store.set(LVK, JSON.stringify(d)); }
 const LV_E = { addr: 'العنوان غير صحيح. اكتب عنوان الجهاز في الشبكة الداخلية، مثل 192.168.1.10', none: 'اضغط «فتح صفحة الجهاز» وادخل بحسابك أولاً.', net: 'لا يصل البرنامج إلى الجهاز الآن، ويعيد المحاولة وحده.', login: 'انتهت جلسة الدخول. اضغط «فتح صفحة الجهاز» وادخل من جديد.', win: 'أُغلقت صفحة الجهاز.', pass: 'لم يقبل الجهاز اسم المستخدم أو كلمة المرور مرتين، فتوقف الطلب حتى لا يُقفل الحساب. تأكد منهما في كروم ثم اضغط «إيقاف وقطع الاتصال» وابدأ من جديد.', pass1: 'لم يقبل الجهاز الحساب المحفوظ، فحُذفت كلمة المرور ولم تُعد المحاولة. اضغط «فتح صفحة الجهاز» وادخل من جديد.', canc: 'لم يكتمل الدخول. اضغط «إيقاف وقطع الاتصال» ثم افتح صفحة الجهاز من جديد.', max: 'صفحات الجهاز أكثر من الحد الأعلى (800)، فلن تُقرأ كلها.', tree: 'لم يعثر البرنامج على صفحات القياسات وحده. افتح في صفحة الجهاز Hardware Tree، ثم صفحة قياسات MFI واحدة.', seal: 'تعمل القراءة، لكن تعذّر حفظ الحساب مشفراً، فسيُطلب في المرة القادمة.' };
 const lvBay = b => { const m = /(\d+)\s*$/.exec(String(b || '')); return m ? +m[1] : null; };
@@ -8885,16 +8752,16 @@ const LW_N = [[/^RUT/, 'الرطبة'], [/^SEE?K/, 'السكك (الحبانية
 let lwOpen = false;
 function lwChrome(h) { const r = LVF.site.chrome(h); toast(!r.ok ? LW_E[r.e] || 'تعذّر الفتح' : r.made ? 'فُتح الموقع في كروم، ومعه مجلد الإضافة. اتبع خطوات التثبيت الظاهرة في مربع الموقع.' : !r.found ? 'لم يجد البرنامج كروم على هذه الحاسبة، ففتح الموقع في المتصفح الآخر. القراءة تحتاج كروم.' : 'فُتح الموقع في كروم. إن طلب الدخول فادخل مرة واحدة، والإضافة تكمل وحدها.'); return r.ok; }
 function lwDraw() {
-  const b = $('#lv-w'), z = lwS(); if (!b || !z) return; const g = z.g || {}, R = z.rows, n = Date.now(), d = lvGet(), v = x => x == null ? '—' : String(+(+x).toFixed(2));
+  const b = $('#lv-w'), z = lwS(); if (!b || !z) return; const g = z.g || {}, R = z.rows, n = Date.now(), v = x => x == null ? '—' : String(+(+x).toFixed(2));
   if (!b.firstChild) {
-    b.innerHTML = `<details class="lvd lvc" data-lwd${lwOpen || z.on || z.saved || z.ext ? ' open' : ''}><summary>الموقع: الحصة المجهزة والأحمال خارج RTU</summary><div class="srow"><span>عنوان الموقع</span><input id="lw-h" class="keep" dir="ltr" autocomplete="off" value="${esc(z.host || '')}" placeholder="scada.example.com"> <button class="btn keep" data-lw="chrome">فتح في كروم</button> <button class="btn keep" data-lw="open">نافذة داخل البرنامج</button> <button class="btn keep" data-lw="stop">■ إيقاف</button> <button class="btn keep" data-lw="forget">نسيان الدخول</button></div><div><b id="lw-s" role="status"></b></div><div id="lw-t"></div><div class="srow"><label><input type="checkbox" class="keep" id="lw-q"> اكتب الحصة في السجل وحدها عندما تتغير في الموقع</label></div><h4>القراءة من كروم</h4><div id="lw-x"></div><div class="srow"><button class="btn keep" data-lw="ext">جهّز إضافة كروم</button> <button class="btn keep" data-lw="extOff">إيقاف الإضافة</button></div><div class="mut">«فتح في كروم»: يبقى الموقع مفتوحاً أمامك، ويقرأ البرنامج منه عبر الإضافة. «نافذة داخل البرنامج»: تدخل مرة، ثم تختفي النافذة ويقرأ منها. وإذا عمل الاثنان، يكمّل أحدهما الآخر عند الانقطاع. أحمال الموقع تدخل في الحمل الكلي. لا يكتب البرنامج شيئاً في الموقع، ولا يحفظ كلمة المرور.</div></details>`;
+    b.innerHTML = `<details class="lvd lvc" data-lwd${lwOpen || z.on || z.saved || z.ext ? ' open' : ''}><summary>الموقع: الحصة المجهزة والأحمال خارج RTU</summary><div class="srow"><span>عنوان الموقع</span><input id="lw-h" class="keep" dir="ltr" autocomplete="off" value="${esc(z.host || '')}" placeholder="scada.example.com"> <button class="btn keep" data-lw="chrome">فتح في كروم</button> <button class="btn keep" data-lw="open">نافذة داخل البرنامج</button> <button class="btn keep" data-lw="stop">■ إيقاف</button> <button class="btn keep" data-lw="forget">نسيان الدخول</button></div><div><b id="lw-s" role="status"></b></div><div id="lw-t"></div><div class="mut">الحصة وحمل الرطبة يُكتبان في سجل اليوم من الموقع وحدهما. إن انقطع أكثر من 10 دقائق تُكتب الحصة باليد، وتبقى الرطبة على آخر قراءة.</div><h4>القراءة من كروم</h4><div id="lw-x"></div><div class="srow"><button class="btn keep" data-lw="ext">جهّز إضافة كروم</button> <button class="btn keep" data-lw="extOff">إيقاف الإضافة</button></div><div class="mut">«فتح في كروم»: يبقى الموقع مفتوحاً أمامك، ويقرأ البرنامج منه عبر الإضافة. «نافذة داخل البرنامج»: تدخل مرة، ثم تختفي النافذة ويقرأ منها. وإذا عمل الاثنان، يكمّل أحدهما الآخر عند الانقطاع. أحمال الموقع تدخل في الحمل الكلي. لا يكتب البرنامج شيئاً في الموقع، ولا يحفظ كلمة المرور.</div></details>`;
     b.querySelector('details').addEventListener('toggle', e => { lwOpen = e.target.open; });
   }
   const X = !z.ext ? 'غير مجهزة.' : z.extErr === 'port' || z.extErr === 'srv' ? 'المنفذ المحلي مشغول ببرنامج آخر، فلا تصل قراءة كروم.' : z.extOld && n - z.extSeen < 150000 ? 'الإضافة في كروم قديمة. أغلق كروم كله وافتحه، أو اضغط زر التحديث الدائري على بطاقة الإضافة في chrome://extensions.' : !z.extSeen || n - z.extSeen > 150000 ? 'لا يصل شيء من كروم الآن. ثبّت الإضافة، وافتح صفحة الموقع في كروم.' : z.extErr === 'login' ? 'كروم مفتوح على صفحة الدخول. ادخل إلى الموقع فيه.' : z.extErr === 'old' ? 'صفحة كروم متوقفة عن التجديد. حدّثها.' : z.extErr === 'tab' ? 'كروم متصل، والإضافة تنتقل إلى «Real RTU» وحدها…' : 'كروم متصل وجاهز. آخر وصول ' + lvT(z.extAt) + '.', x = $('#lw-x');
   const xh = `<b class="${z.ext && !z.extErr && z.extSeen && n - z.extSeen < 150000 ? 'lvg' : ''}">${X}</b>` + (z.ext && !z.extSeen ? `<ol class="lvs"><li>افتح في كروم العنوان <bdi dir="ltr">chrome://extensions</bdi> وشغّل «Developer mode» من الأعلى.</li><li>اضغط «Load unpacked» واختر المجلد <bdi dir="ltr">${esc(z.dir)}</bdi></li><li>إن طلب الموقع الدخول فادخل مرة واحدة. تفتح الإضافة صفحة القراءة وتنتقل إلى «Real RTU» وحدها.</li></ol>` : ''); if (x._h !== xh) { x._h = xh; x.innerHTML = xh; } b.querySelector('[data-lw=extOff]').hidden = !z.ext;
   const t = (z.via === 'chrome' ? 'القراءة الآن من كروم. ' : '') + (z.err ? LW_E[z.err] || '' : z.on && z.at ? 'القراءة مستمرة. ' : z.on ? 'يفتح الموقع…' : '') + (z.at ? ` آخر قراءة ${lvT(z.at)}.` : ''), s = $('#lw-s'); if (s.textContent !== t) s.textContent = t; s.className = z.err && z.err !== 'tab' ? 'lvx' : z.via ? 'lvg' : '';
   const h = z.g ? `<div class="lvw"><table class="lvt"><thead><tr><th>الحصة</th><th>المجهز</th><th>المطلوب</th><th>القطع</th></tr></thead><tbody><tr><td><b>${v(g.q)}</b></td><td>${v(g.sup)}</td><td>${v(g.dem)}</td><td>${v(g.shed)}</td></tr></tbody></table></div>${R.length ? `<div class="lvw"><table class="lvt"><thead><tr><th>الحمل خارج RTU</th><th>MW</th><th>الحالة</th></tr></thead><tbody>${R.map(r => `<tr><td>${lwN(r) ? '<b>' + esc(lwN(r)) + '</b> ' : ''}<bdi dir="ltr">${esc(r.st)} · ${esc(r.bay)}</bdi></td><td>${r.mw == null ? '—' : r.mw.toFixed(2)}</td><td>${r.iv ? 'قديمة في الموقع نفسه، ولا تُحسب' : 'في الحمل الكلي'}</td></tr>`).join('')}</tbody></table></div>` : ''}` : '';
-  const q = $('#lw-t'); if (q._h !== h) { q._h = h; q.innerHTML = h; } const c = $('#lw-q'); if (c.checked !== !!d.sq) c.checked = !!d.sq; b.querySelector('[data-lw=stop]').hidden = !z.on; b.querySelector('[data-lw=forget]').hidden = !z.saved;
+  const q = $('#lw-t'); if (q._h !== h) { q._h = h; q.innerHTML = h; } b.querySelector('[data-lw=stop]').hidden = !z.on; b.querySelector('[data-lw=forget]').hidden = !z.saved;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-lw]'); if (!b || !lvOk() || !LVF.site) return; const w = b.dataset.lw;
@@ -8904,7 +8771,6 @@ document.addEventListener('click', e => {
   else if (w === 'forget' && confirm('يُنسى الدخول إلى الموقع على هذه الحاسبة، وتتوقف قراءته. هل تتابع؟')) { LVF.site.forget(); $('#lv-w').innerHTML = ''; }
   lwDraw();
 });
-document.addEventListener('change', e => { if (e.target.id !== 'lw-q' || !lvOk()) return; const on = e.target.checked; lvSet(d => { d.sq = on ? 1 : 0; }); if (on) store.set(LWK, ''); });
 /* تنبيه الانقطاع في النافذة الرئيسية: لا نافذة ولا كروم منذ 3 دقائق، أو كروم وحده يعمل */
 let lwOk = 0, lwWinOk = 0, lwHush = 0, lwBad = '';
 function lwAlert() {
@@ -8915,14 +8781,20 @@ function lwAlert() {
   e.style.background = k === 'x' ? '#b91c1c' : '#92400e'; const h = `<span>${k === 'x' ? (z.via === 'chrome' ? '⚠ الأحمال خارج RTU لا تصل من كروم. حدّث صفحة الموقع فيه.' : `⚠ انقطعت قراءة الموقع منذ ${Math.round((n - lwOk) / 60000)} دقائق. الحصة والأحمال خارج RTU لا تتجدد.`) : 'انتهى الدخول في نافذة الموقع. القراءة مستمرة من كروم.'}</span><button class="btn sm keep" data-lwa="open">فتح في كروم</button><button class="btn sm keep" data-lwa="hush">ذكّرني بعد ساعة</button>`; if (e._h !== h) { e._h = h; e.innerHTML = h; }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lwa]'); if (!b || !lvSee()) return; if (b.dataset.lwa === 'open') { if (lwChrome('')) lwHush = Date.now() + 120000; } else lwHush = Date.now() + 3600000; lwAlert(); });
-/* الحصة تُكتب في سجل اليوم وحده، بوقتها، حين تتغير في الموقع. وما يكتبه المستخدم بيده بعدها يبقى حتى تتغير في الموقع مرة أخرى */
-let lwQ = null;
+/* الحصة وحمل الرطبة من الموقع دائماً، في سجل اليوم وحده. حاسبة لم يصلها الموقع قط تبقى كتابتهما فيها باليد.
+   site: الموقع يعمل أو انقطع منذ أقل من 10 دقائق. cut: أطول من ذلك، فتُفتح الحصة، وتبقى الرطبة على آخر قراءة */
+const lwUse = z => !!(z && (z.saved || z.got && z.ext)), lwRut = r => /^RUT/.test(r.st);
+const lwLock = z => !lwUse(z) || WIN.mode === 'arc' || S.date !== todayS() ? '' : Date.now() - z.qat > z.lim ? 'cut' : 'site';
+let lwQ = null, lwDif = 0, lwRt = 0;
 function lwQuota() {
-  if (inFrame || WIN.mode || LOCKED || IDARC || NTX || !lvOk() || !can('log', 'edit') || !lvGet().sq || S.date !== todayS()) return; const z = lwS(); if (!z || !z.via || !z.g || Date.now() - z.at > 120000) return;
-  const q = +z.g.q; if (!(q > 0 && q < 5000)) return; const v = String(+q.toFixed(2)), was = lwQ; lwQ = v; if (was !== v) return;   // قراءتان متطابقتان قبل الكتابة
-  const k = S.date + ' ' + v; if (store.get(LWK) === k) return;
-  if (String(S.quota == null ? '' : S.quota).trim() !== v) lvQuiet(() => { const o = S.quota; S.quota = v; const n = qlogOf(S).length; qlogAdd(o); const L = qlogOf(S); if (L.length > n) L[L.length - 1].by = 'الموقع'; });
-  store.set(LWK, k);
+  if (inFrame || WIN.mode || LOCKED || IDARC || NTX || !lvSee() || !can('log', 'edit') || S.date !== todayS()) return; const z = lwS(), n = Date.now(); if (!z || !z.via || !z.g || n - z.at > 120000) { lwQ = null; lwDif = 0; return; }
+  const tx = x => String(x == null ? '' : x).trim(), q = +z.g.q, v = q > 0 && q < 5000 ? String(+q.toFixed(2)) : '', k = S.date + ' ' + v, was = lwQ; lwQ = v; if (!v || tx(S.quota) === v) lwDif = 0; else if (!lwDif) lwDif = n;
+  /* قراءتان متطابقتان قبل الكتابة. وإن غيّرتها حاسبة أخرى قرأت الموقع قبلنا ننتظر دقيقة ونصفاً، فلا تتبادل الحاسبتان الكتابة */
+  const nq = !!lwDif && was === v && (store.get(LWK) !== k || n - lwDif > 90000), R = z.rows.filter(lwRut), r = R.length && R.every(x => x.mw != null) ? +R.reduce((a, x) => a + Math.abs(x.mw), 0).toFixed(1) : null;
+  /* الرطبة تتحرك كل ثوانٍ: تُكتب إن تغيرت 0.3 فأكثر، مرة كل 5 دقائق، فلا يكثر الحفظ والمزامنة */
+  const nr = r != null && (tx(S.rutba) === '' || Math.abs(num(S.rutba) - r) >= .3 && n - lwRt > 3e5);
+  if (nq || nr) lvQuiet(() => { if (nr) { S.rutba = String(r); lwRt = n; } if (!nq) return; const o = S.quota, e = qlogOf(S).at(-1); S.quota = v; if (e && e.by === 'الموقع' && n - e.at < 120000) { e.v = v; return; } const c = qlogOf(S).length; qlogAdd(o); const L = qlogOf(S); if (L.length > c) L[L.length - 1].by = 'الموقع'; });
+  if (v && tx(S.quota) === v) store.set(LWK, k);
 }
 /* أسماء مغذيات العدادات: الاسم المقترح ظاهر فوراً، ويُعتمد بضغطة أو يُغيَّر من القائمة. أول اختيار يعتمد المعروض كله */
 const lvKRow = s => s.rows.filter(r => r.n === 'DIRIS' && r.st === 'KUBESIA').sort((a, b) => a.st.localeCompare(b.st) || b.kv - a.kv || lvBay(a.bay) - lvBay(b.bay));
@@ -9241,10 +9113,11 @@ function lvPool(o, K, on) {
    no: محولة لم يرسل لها الجهاز رقماً، ولا تُحسب التي قراءتها مشتركة مع أخرى. old: أقدم قراءة في الجمع بالثواني */
 const lvSrcK = (k, m) => { const a = k.split('|'); return a[3] === 'WEB' ? true : a[3] === 'DIRIS' ? /^T:/.test(String(m[k] || '')) : /^INC/.test(a[2]) && (!!LV_P[a[0] + '|' + a[1]] || /^[ST]:/.test(String(m[k] || ''))); };
 function lvSrc() {
-  const x = LVF.rows(), m = lvGet().map, n = Date.now(), J = new Set(Object.values(LV_JOIN)), no = []; let mw = 0, c = 0, old = 0, web = 0; if (!x || !x.on) return null; const dm = x.rows.some(r => r.n === 'DIRIS' && lvSrcK(r.k, m));
-  x.rows.forEach(r => { if (!lvSrcK(r.k, m)) return; const v = r.raw ?? r.mw; if (v != null) { mw += Math.abs(v); if (r.n === 'WEB') { if (n - r.at > 6e5) { mw -= Math.abs(v); return; } web += Math.abs(v); return; } c++; old = Math.max(old, Math.round((n - r.at) / 1000)); } else if (!J.has(r.k) && r.n !== 'WEB') no.push(r.k.split('|').filter((q, i) => i !== 2).join(' ')); });
+  const x = LVF.rows(), m = lvGet().map, n = Date.now(), J = new Set(Object.values(LV_JOIN)), no = []; let mw = 0, c = 0, old = 0, web = 0, rf = 0, rut = 0; if (!x || !x.on) return null; const dm = x.rows.some(r => r.n === 'DIRIS' && lvSrcK(r.k, m));
+  x.rows.forEach(r => { if (!lvSrcK(r.k, m)) return; const v = r.raw ?? r.mw; if (v != null) { mw += Math.abs(v); if (r.n === 'WEB') { if (n - r.at > 6e5) { mw -= Math.abs(v); return; } web += Math.abs(v); if (lwRut(r)) rf = 1; return; } c++; old = Math.max(old, Math.round((n - r.at) / 1000)); } else if (!J.has(r.k) && r.n !== 'WEB') no.push(r.k.split('|').filter((q, i) => i !== 2).join(' ')); });
   Object.keys(m).forEach(k => { const d = lvX(m[k]); if (!d || dm && / DIRIS /.test(k)) return; const o = (x.oth || []).find(q => q.k === k); if (!o) { no.push(k.split('|').filter((q, i) => i === 0 || i === 3).join(' ')); return; } mw += Math.abs(o.v) / d; c++; old = Math.max(old, Math.round((n - o.at) / 1000)); });
-  return c ? { mw, n: c, no, old, web } : null;
+  if (!rf && lwUse(lwS())) { rut = Math.abs(num(S.rutba)) || 0; mw += rut; web += rut; }   // انقطع الموقع: الرطبة على آخر قراءة مكتوبة في السجل
+  return c ? { mw, n: c, no, old, web, rut } : null;
 }
 /* المحولات تُقرأ أولاً، بالمعدل نفسه الذي اختاره المستخدم، كي لا يجتمع في الرقم قديم وجديد */
 const lvSrcLook = () => { const x = LVF.rows(), m = lvGet().map; if (x && x.on) LVF.look('sum', x.rows.map(r => r.k).filter(k => lvSrcK(k, m)).concat(Object.keys(m).filter(k => lvX(m[k])))); };
@@ -9375,14 +9248,26 @@ const lvcOn = () => WIN.mode === 'log' && lvSee() && !!LVF.rows && !lvcGet().off
 const lvcOk = i => i < 0 || i > COLKEYS.length ? false : i === COLKEYS.length || !(i > 4 && i < 4 + NP * 2 && (i - 4) % 2) && !hiddenCols.includes(COLKEYS[i]);
 function lvcStep(d) { let i = lvcGet().at + d; while (i >= 0 && i <= COLKEYS.length && !lvcOk(i)) i += d; return i >= 0 && i <= COLKEYS.length ? i : null; }
 let lvcLive = null;
-/* الحمل الكلي في شريط السجل: المقاس مباشرة، وما قُدّر من محولة أو خط. يظهر ولو كان العمود مخفياً */
+/* شريط السجل: الحمل الكلي، وRTU وحده، والحصة والمجهز والانحراف من الموقع. عند الانقطاع يبهت آخر رقم، وبعد 10 دقائق يختفي وتُفتح الحصة للكتابة */
+const lgL = { q: null, s: null };
 function lvcSum(N) {
-  const s = $('#log-kpi-strip'); if (!s) return; let k = $('#log-kpi-live'); if (!lvSee() || !LVF.rows) { if (k) k.remove(); return; }
-  if (!k) { k = document.createElement('div'); k.id = 'log-kpi-live'; k.className = 'log-kpi-card kpi-live'; k.innerHTML = '<span class="log-kpi-icon" aria-hidden="true">⚡</span><span class="log-kpi-copy"><small>الحمل الكلي الآن</small><strong></strong><small class="d"></small></span>'; s.appendChild(k); }
-  if (N) lvSrcLook(); let m = 0, e = 0, no = 0; if (N) N.R.forEach(r => { if (r.t === 'm') m += r.mw; else if (r.t === 't') e += r.mw; else if (r.on) no++; });
-  const put = (q, x) => { const b = k.querySelector(q); if (b.textContent !== x) b.textContent = x; }; put('strong', N ? N.tot.toFixed(1) + ' MW' : '—'); put('.d', !N ? 'لا قراءة الآن' : N.src ? `${N.src.no.length ? '⚠ بلا قراءة: ' + N.src.no.length + ' · ' : ''}مباشر من RTU · ${N.src.n} محولة${N.src.web ? ' · منه ' + N.src.web.toFixed(1) + ' من الموقع' : ''}` : `مباشر ${m.toFixed(1)} + تقدير ${e.toFixed(1)}`);
-  k.title = N ? (N.src ? `الحمل الكلي: جمع مباشر لعمود MW في ${N.src.n} محولة كما أرسله RTU، كما في صفحة LOAD TRANSFORMERS. أقدم قراءة فيه قبل ${N.src.old} ثانية.${N.src.no.length ? ' بلا قراءة الآن: ' + N.src.no.join('، ') + '.' : ''}${N.src.web ? ` ومعه ${N.src.web.toFixed(1)} MW من الموقع لأحمال لا تصل من RTU.` : ''}\nعلى المغذيات ${N.fmw.toFixed(1)}: ما وُزع على المغذيات المسجلة ON، منه مباشر ${m.toFixed(1)} وتقدير ${e.toFixed(1)}. الفرق حمل مغذيات غير مسجلة ON أو بلا قراءة، والطوارئ، وخطوط لا مغذيات لها في البرنامج.\n` : '') + `مباشر: من مقاييس المغذيات نفسها. تقدير: من مقياس المحولة أو خط 33 موزعاً على المغذيات العاملة، بعد طرح الطوارئ.${no ? ` لا يدخل فيه ${no} من المغذيات العاملة لأنها بلا قراءة.` : ''}` : 'القراءات الحية متوقفة';
+  const s = $('#lgbar'); if (!s) return; const see = lvSee() && !!LVF.rows, z = see ? lwS() : null, n = Date.now(), lim = z && z.lim || 6e5, ok = a => !!a && n - a[1] <= lim, lk = lwLock(z);
+  s.classList.toggle('nolv', !see); if (N) lvSrcLook();
+  if (z && z.via && z.g && n - z.at < 150000) { if (z.g.q != null) lgL.q = [+z.g.q, n]; if (z.g.sup != null) lgL.s = [+z.g.sup, n]; }
+  const put = (id, v, k, t) => { const e = $(id), b = e.querySelector('b'); if (b.textContent !== v) b.textContent = v; Object.keys(k).forEach(c => e.classList.toggle(c, !!k[c])); if (e.title !== t) e.title = t; }, f1 = v => v.toFixed(1), old = a => ok(a) && n - a[1] > 30000;
+  const X = N && N.src, no = X ? X.no : [], raw = String(S.quota == null ? '' : S.quota).trim(), q = ok(lgL.q) ? lgL.q[0] : raw === '' ? null : num(raw), sp = ok(lgL.s) ? lgL.s[0] : null, d = q != null && sp != null ? +f1(sp) - +f1(q) : null, off = 'لا تصل أرقام الموقع الآن';
+  put('#lg-t', N && (X || N.tot > 0) ? (X ? '' : '≈ ') + f1(N.tot) : '—', {}, !N ? 'لا قراءة من RTU الآن' : X ? 'RTU مع أحمال الموقع' + (X.web ? ` (${f1(X.web)} MW${X.rut ? '، منها الرطبة على آخر قراءة' : ''})` : '') + `. المغذيات المسجلة ON عليها ${f1(N.fmw)}.` : 'تقدير من مقاييس المغذيات، لأن قراءة المحولات لا تصل');
+  put('#lg-r', X ? f1(N.tot - X.web) : '—', { warn: no.length }, X ? `جمع مباشر من RTU في ${X.n} محولة. أقدم قراءة قبل ${X.old} ثانية.${no.length ? ' بلا قراءة: ' + no.join('، ') + '.' : ''}` : 'لا قراءة من RTU الآن'); { const l = $('#lg-r i'), t = no.length ? 'RTU ⚠' + no.length : 'RTU'; if (l.textContent !== t) l.textContent = t; }
+  const ed = lk === 'cut' && can('log', 'edit'), i = $('#lg-q input'); put('#lg-q', q == null ? '—' : f1(q), { ed, old: old(lgL.q) }, ed ? 'انقطع الموقع أكثر من 10 دقائق. اكتب الحصة، وتعود من الموقع وحدها عند رجوعه' : ok(lgL.q) ? 'من الموقع' : 'من السجل'); if (i !== document.activeElement && i.value !== raw) i.value = raw;
+  put('#lg-s', sp == null ? '—' : f1(sp), { old: old(lgL.s) }, sp == null ? off : 'الحمل المجهز من الموقع'); put('#lg-d', d == null ? '—' : (d > 0 ? '+' : d < 0 ? '−' : '') + f1(Math.abs(d)), { up: d > 0, dn: d < 0, old: old(lgL.s) }, d == null ? off : 'المجهز ناقص الحصة');
+  lwField('#i-quota', S.quota, lk === 'site', lk === 'site' ? 'من الموقع' : lk ? 'يدوي' : '', lk === 'cut'); { const has = String(S.rutba == null ? '' : S.rutba).trim() !== ''; lwField('#i-rut', S.rutba, !!lk && has, lk && has ? lk === 'site' && z.rows.some(lwRut) ? 'من الموقع' : 'آخر قراءة' : '', !(lk === 'site' && z.rows.some(lwRut))); }
 }
+/* الحقل المقفل يعرض ما كتبه الموقع في السجل */
+function lwField(id, v, ro, t, w) {
+  const e = $(id); if (!e) return; const c = ro + t + w; v = String(v == null ? '' : v); if (e !== document.activeElement && e.value !== v) e.value = v; if (e._lk === c) return; e._lk = c; e.readOnly = ro; e.classList.toggle('lwro', ro);
+  const l = e.parentNode.firstElementChild; let k = l.querySelector('.lwk'); if (!t) { if (k) k.remove(); return; } if (!k) { k = document.createElement('span'); l.appendChild(k); } k.className = 'lwk' + (w ? ' w' : ''); k.textContent = t;
+}
+document.addEventListener('change', e => { if (!e.target.closest || !e.target.closest('#lg-q')) return; const q = $('#i-quota'); q.value = e.target.value; q.dispatchEvent(new Event('change', { bubbles: true })); e.target.blur(); lvcSum(lvSee() ? lvNow() : null); });
 function lvcDraw() {
   if (!ltOn) return; const T = $('#lt'), hd = T.tHead.rows[0]; T.querySelectorAll('.lvq').forEach(c => c.remove()); document.body.classList.toggle('lvqon', lvcOn()); if (!lvcOn() || !hd) { gtabsFit(); return; }
   const i = lvcGet().at, put = (tr, c) => { c.className = 'lvq'; tr.insertBefore(c, tr.cells[i] || null); }, h = document.createElement('th');
@@ -9420,7 +9305,7 @@ document.addEventListener('pointerdown', e => {
 });
 let lvbTk = 0;
 setInterval(() => {
-  if (!lvSee() || !onScreen()) return;
+  if (!onScreen()) return; if (!lvSee()) { if (WIN.mode === 'log' && ltOn && ++lvbTk % 3 === 0) lvcSum(null); return; }
   if (curPage === 'lvb') { if (!$('#lvb')) renderLvb(); else if (++lvbTk % 3 === 0) lvbPaint(); }
   else if (WIN.mode === 'log' && ltOn) { if (++lvbTk % 3 === 0) { if (lvcOn()) lvcPaint(); else lvcSum(lvNow()); } }
   else if (curPage === 'tree') lvTreeTo();
@@ -14826,16 +14711,12 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     document.body.classList.add('logview');
     const bar = document.getElementById('bar');
     if (!bar) return;
-    let strip = document.getElementById('log-kpi-strip');
-    if (!strip) {
-      strip = document.createElement('section');
-      strip.id = 'log-kpi-strip';
+    if (!document.getElementById('lgbar')) {
+      const strip = document.createElement('section'), cell = (t, v, k, i) => `<div class="c ${k}"${i ? ` id="${i}"` : ''}><i>${t}</i>${v}</div>`, b = i => `<b${i ? ` id="${i}"` : ''}>—</b>`;
+      strip.id = 'lgbar';
       strip.setAttribute('aria-label', 'مؤشرات سجل التشغيل');
-      strip.innerHTML =
-        '<div class="log-kpi-card kpi-required-groups"><span class="log-kpi-icon" aria-hidden="true">▦</span><span class="log-kpi-copy"><small>المجاميع المطلوب تشغيلها</small><strong id="log-kpi-req">—</strong></span></div>' +
-        '<div class="log-kpi-card kpi-on"><span class="log-kpi-icon" aria-hidden="true">▶</span><span class="log-kpi-copy"><small>مغذيات ON</small><strong id="log-kpi-on">—</strong></span></div>' +
-        '<div class="log-kpi-card kpi-off"><span class="log-kpi-icon" aria-hidden="true">■</span><span class="log-kpi-copy"><small>مغذيات OFF</small><strong id="log-kpi-off">—</strong></span></div>' +
-        '<div class="log-kpi-card kpi-working-groups"><span class="log-kpi-icon" aria-hidden="true">▥</span><span class="log-kpi-copy"><small>المجاميع العاملة فعلياً</small><strong id="log-kpi-wg">—</strong></span></div>';
+      strip.innerHTML = '<div class="f p">' + cell('الحمل الكلي', b(), 't lv', 'lg-t') + cell('RTU', b(), 'rtu lv', 'lg-r') + cell('الحصة', b() + '<input inputmode="decimal" aria-label="الحصة (MW)">', '', 'lg-q') + cell('المجهز', b(), 'lv', 'lg-s') + cell('الانحراف', b(), 'dv lv', 'lg-d') +
+        '</div><div class="f g">' + cell('المجاميع', '<b><span id="log-kpi-wg">—</span><s id="log-kpi-req">—</s></b><div class="m"><u></u></div>', '', 'lg-g') + cell('ON', b('log-kpi-on'), 'on') + cell('OFF', b('log-kpi-off'), 'off') + '</div>';
       bar.appendChild(strip);
     }
     const pairs = [
@@ -14848,8 +14729,11 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
       pairs.forEach(([sourceId, targetId]) => {
         const source = document.getElementById(sourceId);
         const target = document.getElementById(targetId);
-        if (source && target) target.textContent = (source.textContent || '').trim() || '—';
+        if (source && target) target.textContent = (source.textContent || '').trim().replace(/\.00$/, '') || '—';
       });
+      const v = i => parseFloat(document.getElementById(i).textContent), w = v('log-kpi-wg'), r = v('log-kpi-req');
+      document.querySelector('#lg-g u').style.width = r > 0 && w > 0 ? Math.min(100, w / r * 100) + '%' : 0;
+      document.getElementById('lg-g').title = 'المجاميع العاملة فعلياً / المطلوب تشغيلها';
     }
     const originalUpdateHeader = window.updateHeader;
     if (typeof originalUpdateHeader === 'function' && !originalUpdateHeader.__logKpiWrapped) {
@@ -14980,7 +14864,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     if (typeof WIN === 'undefined' || WIN.mode !== 'log') return;
     const bar = document.getElementById('bar');
     if (!bar || bar.dataset.approvedHeaderLayout === 'v2') return;
-    const kpis = document.getElementById('log-kpi-strip');
+    const kpis = document.getElementById('lgbar');
     const title = bar.querySelector('h1');
     const drawer = document.getElementById('log-controls-toggle');
     if (!kpis || !title || !drawer) return;

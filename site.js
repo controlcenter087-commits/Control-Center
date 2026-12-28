@@ -172,7 +172,9 @@ function stop() { halt(''); const w = win; win = null; data = null; at = 0; sig 
 function rows() {
   const seen = new Set(), { data, at: at0 } = pick(); if (!data) return []; const at = data.oat || at0; return data.o.map(x => ({ k: [x.st, 33, x.n, 'WEB'].join('|'), st: x.st, kv: 33, bay: x.n, n: 'WEB', at, i: null, mw: x.old ? null : x.v, pf: null, raw: x.old ? null : x.v, iv: x.old, odd: false, ph: false })).filter(r => !seen.has(r.k) && seen.add(r.k));
 }
-const state = () => { const p = pick(); return { on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, got: !!saved().got, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !saved().noext && (!!ch.seen || !!saved().got || !!extHas()), extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, extOld: !!ch.seen && ch.v !== EXTV, dir: extDir() }; };
+/* qat: آخر وصول للحصة، أو وقت فتح البرنامج. بعد lim من الانقطاع تُفتح كتابتها باليد */
+const born = Date.now(), CUT = T(600000, 6000);
+const state = () => { const p = pick(); return { qat: Math.max(born, data && data.g.q != null ? at : 0, ch.gat.q || 0), lim: CUT, on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, got: !!saved().got, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !saved().noext && (!!ch.seen || !!saved().got || !!extHas()), extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, extOld: !!ch.seen && ch.v !== EXTV, dir: extDir() }; };
 function register(isMain, getWin, sealed) {
   disk = sealed('site.dat', () => ({ host: '', on: false, in: false }));
   const reg = (ch, bad, fn) => ipcMain.on('site:' + ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
