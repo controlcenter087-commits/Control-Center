@@ -1,9 +1,9 @@
 {
- "v": "1.7.45",
+ "v": "1.7.49",
  "el": "45",
- "size": 2759504,
- "sha": "a049916ab17ccc0fbadb9410064f429edb4bba62d9d338038bd95a85a0785779",
- "file": "app-1.7.45.asar",
- "n": "قراءة الموقع من كروم، وأرقامه في اللوحة الحية",
- "sig": "TTyjYprnuWvkNn2jixpLUh9vywYd+9TEmzX7FKHptIlnrlMIBhZoi6i9fZ7P23sIRB81SlWroJXh/U2fMfy5AQ=="
+ "size": 2764673,
+ "sha": "9e96c19e81bb1befdc535f95f8b3e3e1038edf5fefd26758f77a3e1f224d94ef",
+ "file": "app-1.7.49.asar",
+ "n": "كل حاسبة تقرأ الموقع من كروم عندها، والإضافة تعمل وحدها",
+ "sig": "V9wPMcDLcRM33NyYmMfEMTMuiZpl+EcwxjD/3AgdOmdRlieiQXTfmZxhSpW3rzq//8p2eUPdmNYS4j6AZYDsCw=="
 }
