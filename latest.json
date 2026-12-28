@@ -1,9 +1,9 @@
 {
- "v": "1.7.54",
+ "v": "1.7.55",
  "el": "45",
- "size": 2768755,
- "sha": "25b61a8fc2ad58fefb4ce2e87aec8bf2697d2c679e0703cadf56cd630297035a",
- "file": "app-1.7.54.asar",
- "n": "القراءات الحية في صفحة المغذيات على الموقع الإلكتروني",
- "sig": "wc132g93VNTI3ZQp2Z9pSBIZK6m+fpHHpZnFlsF2VuixTVoT3ZugFW5dRHw9DE6f2f9LpN9A7qpfhYaTbUBIDw=="
+ "size": 2768784,
+ "sha": "3271944c37549c701d773169674b0d29100197d2122bcdbd8ec7effc06d07932",
+ "file": "app-1.7.55.asar",
+ "n": "المجاميع والمجموع الكلي في الموقع الإلكتروني",
+ "sig": "3/xyRTe1UUTSOrASBUZoMoxsS2nJOD7nPZNPju8LxLLAGujCkZWe6YWMCH5VovBtt8fyRa80V0AlU5Pk/gA8DA=="
 }
