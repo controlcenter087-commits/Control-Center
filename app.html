@@ -9298,9 +9298,9 @@ function lvbPaint() {
 }
 /* شريط الموقع: الحصة والمجهز والمطلوب والقطع والأحمال خارج RTU. إن انقطع الموقع تبهت الأرقام ويظهر وقت آخر قراءة */
 function lvbSite() {
-  const z = lvSee() ? lwS() : null; if (!z || !lvOk() && !z.g && !z.ext) { lvbSet('#lvb-q', ''); return; } const g = z.g, ok = !!z.via && Date.now() - z.at < 150000, v = x => x == null ? '—' : (+x).toFixed(1), c = (t, x, k) => `<span class="q${k || ''}">${t}<b><bdi>${x}</bdi></b></span>`;
-  const st = ok && !z.rows.length ? `<span class="ql">${z.extOld ? 'حدّث الإضافة في كروم حتى تصل الأحمال خارج RTU' : 'الإضافة تنتقل إلى «Real RTU»…'}</span>` : ok ? `<span class="ql ok">الموقع · <bdi>${lvT(z.at)}</bdi>${z.via === 'chrome' ? ' · من كروم' : ''}</span>` : `<span class="ql">${z.at ? `الموقع منقطع، آخر قراءة <bdi>${lvT(z.at)}</bdi>` : 'الموقع غير مفتوح'}</span>`;
-  lvbSet('#lvb-q', `<div class="qs${ok ? '' : ' old'}">` + (g ? c('الحصة', v(g.q), ' m') + c('المجهز', v(g.sup)) + c('المطلوب', v(g.dem)) + c('القطع', v(g.shed)) + z.rows.map(r => c(esc(lwN(r) || r.st) + (z.rows.filter(x => lwN(x) === lwN(r)).length > 1 ? ' ' + esc(r.bay.split(' ')[0]) : ''), r.mw == null ? '—' : r.mw.toFixed(2), ' ex')).join('') : '<span class="q">الحصة والمجهز والمطلوب والأحمال خارج RTU تظهر هنا بعد الدخول إلى الموقع.</span>') + st + (lvOk() || z.ext ? '<button data-lvb="site">فتح في كروم</button>' : '') + '</div>');
+  const n0 = Date.now(), z = lvSee() ? lwS() : null; if (!z) { lvbSet('#lvb-q', ''); return; } const g = z.g, ok = !!z.via && Date.now() - z.at < 150000, v = x => x == null ? '—' : (+x).toFixed(1), c = (t, x, k) => `<span class="q${k || ''}">${t}<b><bdi>${x}</bdi></b></span>`;
+  const st = ok && !z.rows.length ? `<span class="ql">${z.extOld ? 'حدّث الإضافة في كروم حتى تصل الأحمال خارج RTU' : 'الإضافة تنتقل إلى «Real RTU»…'}</span>` : ok ? `<span class="ql ok">الموقع · <bdi>${lvT(z.at)}</bdi>${z.via === 'chrome' ? ' · من كروم' : ''}</span>` : `<span class="ql">${z.at ? `الموقع منقطع، آخر قراءة <bdi>${lvT(z.at)}</bdi>` : n0 - z.extSeen > 150000 ? 'لا يصل شيء من إضافة كروم على هذه الحاسبة' : z.extErr === 'login' ? 'ادخل إلى الموقع في كروم' : 'بانتظار أرقام الموقع من كروم'}</span>`;
+  lvbSet('#lvb-q', `<div class="qs${ok ? '' : ' old'}">` + (g ? c('الحصة', v(g.q), ' m') + c('المجهز', v(g.sup)) + c('المطلوب', v(g.dem)) + c('القطع', v(g.shed)) + z.rows.map(r => c(esc(lwN(r) || r.st) + (z.rows.filter(x => lwN(x) === lwN(r)).length > 1 ? ' ' + esc(r.bay.split(' ')[0]) : ''), r.mw == null ? '—' : r.mw.toFixed(2), ' ex')).join('') : '<span class="q">الحصة والمجهز والمطلوب والأحمال خارج RTU تظهر هنا بعد الدخول إلى الموقع.</span>') + st + (lvOk() || z.host ? '<button data-lvb="site">فتح في كروم</button>' : '') + '</div>');
 }
 const lvbSt = () => lxData(taiState(taiData()));
 function lvbRoom(N, tot) {
@@ -9352,7 +9352,7 @@ document.addEventListener('pointermove', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-lvb]'); if (!b || !lvSee()) return; const k = b.dataset.lvb, to = v => { if (v === lvbV) return; lvbV = v; lvSet(d => { if (v) d.vw = v; else delete d.vw; }); lvbBody(); };
-  if (k === 'site') { const z = lwS(); if (!z || !z.host || !z.ext || !lwChrome('')) { if (lvOk()) openWin('pg', 'liv'); } return; }
+  if (k === 'site') { const z = lwS(); if (!z || !z.host || !lwChrome('')) { if (lvOk()) openWin('pg', 'liv'); } return; }
   if (k === 'liv') { openWin('pg', 'liv'); return; }
   if (k === 'f' || k === 's') { localStorage.setItem('feederApp.lvt', (k === 's' ? 's' + b.dataset.s : b.dataset.u) + '|' + Date.now()); openWin('pg', 'tree'); return; }
   if (k[0] === 'v') { to(+k[1]); lvbPaint(); return; }

@@ -2,7 +2,7 @@
    المستخدم يدخل بنفسه في نافذة الموقع (فيها رمز صورة). بعدها تبقى النافذة مخفية على صفحة العرض، ويُقرأ نصها كما يظهر، بلا طلبات إضافية: الصفحة تجدد نفسها.
    لا يُحفظ اسم ولا كلمة مرور. ويُمنع من هذه النافذة كل ما يعدّل بيانات الموقع. */
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
-const path = require('path'), fs = require('fs'), http = require('http'), crypto = require('crypto'), { spawn } = require('child_process');
+const path = require('path'), fs = require('fs'), http = require('http'), { spawn } = require('child_process');
 const PART = 'persist:site-read', TEST = process.env.FEEDER_LIVE_TEST === '1', T = (a, b) => TEST ? b : a;
 const EVERY = T(5000, 300), STALE = T(300000, 4000), RETRY = T(60000, 1500), LATE = 900000, HOME = '/DashboardAnbarCenter/Index', TAB = 'Real RTU';
 let ask = false, win = null, disk = null, on = false, err = '', at = 0, data = null, sig = '', moved = 0, went = 0, timer = null, busy = false, quit = false, noted = '';
@@ -72,7 +72,7 @@ async function look() {
 const keptOn = () => !!saved().in;
 /* ---------- إضافة كروم: قراءة احتياطية ----------
    إضافة صغيرة يثبتها المستخدم في كروم. تقرأ النص الظاهر من صفحة الموقع المفتوحة، ولا تضغط ولا تكتب ولا تقرأ الحساب، وترسله إلى هذا البرنامج داخل الحاسبة نفسها.
-   المنفذ على 127.0.0.1 وحده، فلا تصل إليه حاسبة أخرى. ولا يقبل إلا رسالة من الإضافة نفسها ومعها رمز خاص بهذه الحاسبة، ولا يرد بأي بيانات. لا يُفتح إلا بعد أن يجهّز المستخدم الإضافة */
+   المنفذ على 127.0.0.1 وحده، فلا تصل إليه حاسبة أخرى. ولا يقبل إلا رسالة من الإضافة نفسها، يعرفها من رقمها الثابت الذي يكتبه كروم ولا تستطيع صفحة ويب تزويره. الإضافة نفسها تعمل على أي حاسبة، ولا يرد بأي بيانات. */
 const PORT = TEST ? +process.env.FEEDER_SITE_PORT || 47113 : 47113, AGE = T(150000, 3000);
 const EKEY = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoDep1i3D0BMM9qSI6Ymhxw2HWYS8AJjqe96dqBuFnbIkZl7Z/GNEd78aicpnlovjYu4CrqwSpnMOMwtUf95hYnhSTazPtw+dL1kENZtgzUkIi1k6Z8EllfXu1f2OmMrkpyjMSxj4VyVEwhFDJfbEi8imD4Bo3OqnteBnG1LYq5jGfkXiUIJnsp5ZOPLbzhNW/tSY1pPorqP+EfE8wBJCnLsD7pJSTXoXCQnn+e0febyVqbYmGOn5xzOZIVUFbLCVdekfSbitmF/rU8kxRXK+Nq91X/7LiHcRxA9N1925NNNXejn9uCH29IyOpCseDs7NxnVEJFxmjXjangAKgCSYSQIDAQAB', EID = 'mhjjodmonjdpoopnpdeghfghicbdfopm';
 const none = () => ({ at: 0, seen: 0, data: null, e: '', pg: {}, o: [], oat: 0, g: {}, gat: {}, v: '', vat: 0 });
@@ -81,39 +81,39 @@ let srv = null, srvErr = '', ch = none();
 const mark = () => { if (!saved().got) keep(s => { s.got = 1; }); };
 /* قد تكون للموقع أكثر من صفحة مفتوحة في كروم: واحدة على «Dashboard» وأخرى على «Real RTU» وثالثة على الدخول. تُجمع أرقامها، ولا تمسح إحداها أرقام الأخرى */
 function took(m) {
-  const n = Date.now(); ch.seen = n; const idle = n - ch.at > AGE / 5; if (m.login) { if (idle) ch.e = 'login'; return; }
+  const n = Date.now(); ch.seen = n; if (!host() && typeof m.h === 'string' && okHost(m.h)) { keep(s => { s.host = m.h; }); } const idle = n - ch.at > AGE / 5; if (m.login) { if (idle) ch.e = 'login'; return; }
   const p = parse(m.t), o = outside(p), w = o.length ? 1 : 0; if (!w && p.g.q == null) { if (idle) ch.e = 'tab'; note(m.t); return; }
   const k = JSON.stringify([p.cards, p.g]), z = ch.pg[w] || (ch.pg[w] = { k: '', at: 0 }); if (k !== z.k) { z.k = k; z.at = n; } if (n - z.at > STALE) { if (idle) ch.e = 'old'; z.at = n; return 'again'; }
   if (w) { ch.o = o; ch.oat = n; mark(); } const f = n - ch.oat < AGE; Object.keys(p.g).forEach(x => { ch.g[x] = p.g[x]; ch.gat[x] = n; }); const g = {}; Object.keys(ch.g).forEach(x => { if (n - ch.gat[x] < AGE) g[x] = ch.g[x]; });
   ch.at = n; ch.e = f ? '' : 'tab'; ch.data = { g, o: f ? ch.o : [], oat: ch.oat };
 }
 function serve() {
-  if (srv || !saved().tok) return; extFresh(); const tok = Buffer.from(saved().tok); srvErr = '';
+  if (srv || saved().noext) return; extFresh(); srvErr = '';
   srv = http.createServer((q, r) => {
-    const end = c => { r.writeHead(c, { connection: 'close' }); r.end(); }, t = Buffer.from(String(q.headers['x-token'] || ''));
-    if (q.method !== 'POST' || q.url !== '/site' || q.headers.host !== '127.0.0.1:' + PORT || q.headers.origin && q.headers.origin !== 'chrome-extension://' + EID || t.length !== tok.length || !crypto.timingSafeEqual(t, tok)) { q.resume(); end(403); return; }
+    const end = c => { r.writeHead(c, { connection: 'close' }); r.end(); };
+    if (q.method !== 'POST' || q.url !== '/site' || q.headers.host !== '127.0.0.1:' + PORT || q.headers.origin !== 'chrome-extension://' + EID) { q.resume(); end(403); return; }
     const b = []; let z = 0; q.on('data', d => { z += d.length; if (z > 1e6) q.destroy(); else b.push(d); }); q.on('end', () => { try { const m = JSON.parse(Buffer.concat(b).toString('utf8')), v = String(q.headers['x-ver'] || '').slice(0, 12); ch.v = v || (Date.now() - ch.vat > 60000 ? '' : ch.v); if (v) ch.vat = Date.now(); const again = m && (m.login === true || typeof m.t === 'string') ? took(m) === 'again' : false; r.writeHead(200, { connection: 'close', 'content-type': 'application/json' }); r.end(JSON.stringify({ again })); } catch (e) { end(400); } });
   });
   srv.on('error', e => { srvErr = e.code === 'EADDRINUSE' ? 'port' : 'srv'; srv = null; }); srv.requestTimeout = 5000; srv.maxConnections = 8; srv.listen(PORT, '127.0.0.1');
 }
 const unserve = () => { if (srv) srv.close(); srv = null; ch = none(); };
 const extDir = () => path.join(app.getPath('documents'), 'EOC-Chrome');
-/* ملفات الإضافة تُكتب على هذه الحاسبة بعنوان الموقع ورمزها، فلا يدخل أي منهما في كود البرنامج */
-const EXTV = '1.1';
+/* ملفات الإضافة تُكتب على هذه الحاسبة بعنوان الموقع، فلا يدخل في كود البرنامج */
+const EXTV = '1.2';
 function extWrite() {
-  const h = host(), tok = saved().tok; if (!h || !tok) return false; const d = extDir(), at = (TEST ? 'http://' + h.split(':')[0] : 'https://' + h) + '/*', put = (n, t) => fs.writeFileSync(path.join(d, n), t);
+  const h = host(); if (!h) return false; const d = extDir(), at = (TEST ? 'http://' + h.split(':')[0] : 'https://' + h) + '/*', put = (n, t) => fs.writeFileSync(path.join(d, n), t);
   fs.mkdirSync(d, { recursive: true });
   put('read.js', `/* يقرأ النص الظاهر. وفي صفحة القراءة المثبتة وحدها يفتح تبويب العرض «${TAB}»، ولا يضغط غيره */
 const read=()=>{if(/^\\/Account\\//i.test(location.pathname))return{login:true};${WALK}return{t:o.join('\\n')}};
 let last=0;
 const view=()=>{if(Date.now()-last<${T(20000, 1000)})return;const e=[...document.querySelectorAll('a,button,li,[role=tab]')].filter(x=>x.textContent.replace(/\\s+/g,' ').trim().toLowerCase()===${JSON.stringify(TAB.toLowerCase())}).pop();if(e){last=Date.now();e.click()}};
-const send=()=>{const m=read();try{chrome.runtime.sendMessage(m).then(a=>{if(a&&a.reader&&m.t&&!/KV SIDE|GATE ?WAY/i.test(m.t))view()}).catch(()=>{})}catch(e){}};
+const send=()=>{const m=read();m.h=location.host;try{chrome.runtime.sendMessage(m).then(a=>{if(a&&a.reader&&m.t&&!/KV SIDE|GATE ?WAY/i.test(m.t))view()}).catch(()=>{})}catch(e){}};
 setInterval(send,${EVERY});send();
 chrome.runtime.onMessage.addListener(m=>{if(m==='read')send()});
 `);
   put('bg.js', `const AT='${at}',HOME='${base() + HOME}',V=chrome.runtime.getManifest().version,ACC=/^https?:\\/\\/[^/]+\\/Account\\//i;
 /* الإرسال إلى البرنامج على هذه الحاسبة وحدها. */
-const go=async m=>{try{const r=await fetch('http://127.0.0.1:${PORT}/site',{method:'POST',headers:{'x-token':'${tok}','x-ver':V,'content-type':'application/json'},body:JSON.stringify(m)});if(!r.ok)return null;return await r.json()}catch(e){return null}};
+const go=async m=>{try{const r=await fetch('http://127.0.0.1:${PORT}/site',{method:'POST',headers:{'x-ver':V,'content-type':'application/json'},body:JSON.stringify(m)});if(!r.ok)return null;return await r.json()}catch(e){return null}};
 /* صفحة القراءة: تبويب مثبت صغير تفتحه الإضافة وحدها ما دام البرنامج يعمل، ولا تلمس صفحات المستخدم الأخرى */
 let busy=null,at=0;
 const ensure=()=>busy||(busy=run().catch(()=>{}).finally(()=>{busy=null}));
@@ -128,9 +128,9 @@ chrome.alarms.create('r',{periodInMinutes:.5});chrome.alarms.onAlarm.addListener
   return true;
 }
 /* تحديث البرنامج يحدّث ملفات الإضافة، ويقرؤها كروم عند فتحه من جديد */
-const extFresh = () => { if (!saved().tok) return; try { if (JSON.parse(fs.readFileSync(path.join(extDir(), 'manifest.json'), 'utf8')).version === EXTV) return; } catch (e) { } try { extWrite(); } catch (e) { } };
+const extHas = () => { try { return JSON.parse(fs.readFileSync(path.join(extDir(), 'manifest.json'), 'utf8')).version || ''; } catch (e) { return ''; } }, extFresh = () => { const v = extHas(); if (v && v !== EXTV) try { extWrite(); } catch (e) { } };
 function extMake() {
-  const h = host(); if (!h) return { ok: false, e: 'addr' }; if (!saved().tok) keep(s => { s.host = h; s.tok = crypto.randomBytes(24).toString('hex'); });
+  const h = host(); if (!h) return { ok: false, e: 'addr' }; keep(s => { s.host = h; delete s.tok; delete s.noext; });
   try { extWrite(); } catch (e) { return { ok: false, e: 'disk' }; }
   serve(); if (!TEST) shell.openPath(extDir()); return { ok: true, dir: extDir() };
 }
@@ -141,11 +141,11 @@ function launch() {
 }
 /* الحاسبة التي قرأت الموقع من كروم من قبل: إن لم يصل شيء بعد فتح البرنامج بقليل يُفتح كروم وحده، مرة واحدة في كل تشغيل */
 let once = false;
-function wake() { if (once || !saved().tok || !saved().got || saved().on || !host()) return; once = true; const t = setTimeout(() => { if (!quit && saved().tok && !ch.seen && pick().via === '') launch(); }, T(45000, 2500)); if (t.unref) t.unref(); }
+function wake() { if (once || saved().noext || !saved().got || saved().on || !host()) return; once = true; const t = setTimeout(() => { if (!quit && !saved().noext && !ch.seen && pick().via === '') launch(); }, T(45000, 2500)); if (t.unref) t.unref(); }
 /* فتح الموقع في كروم المستخدم نفسه: يبقى أمامه للعرض، والإضافة تقرأ منه. إن لم تكن نافذة البرنامج تقرأ تُغلق، فيصير كروم المصدر وحده */
 function chrome(h) {
   h = String(h || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '') || host(); if (!okHost(h)) return { ok: false, e: 'addr' }; if (h !== saved().host) keep(s => { s.host = h; });
-  let made = false; if (!saved().tok) { const r = extMake(); if (!r.ok) return r; made = true; } serve();
+  let made = false; if (saved().noext || !extHas() && !ch.seen) { const r = extMake(); if (!r.ok) return r; made = true; } serve();
   if (!data || err || Date.now() - at > T(90000, 2500)) { stop(); keep(s => { delete s.on; }); }
   const c = launch();
   return { ok: true, made, found: !!c, dir: extDir(), u: TEST ? base() + HOME : '' };
@@ -167,12 +167,12 @@ function stop() { halt(''); const w = win; win = null; data = null; at = 0; sig 
 function rows() {
   const seen = new Set(), { data, at: at0 } = pick(); if (!data) return []; const at = data.oat || at0; return data.o.map(x => ({ k: [x.st, 33, x.n, 'WEB'].join('|'), st: x.st, kv: 33, bay: x.n, n: 'WEB', at, i: null, mw: x.old ? null : x.v, pf: null, raw: x.old ? null : x.v, iv: x.old, odd: false, ph: false })).filter(r => !seen.has(r.k) && seen.add(r.k));
 }
-const state = () => { const p = pick(); return { on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, got: !!saved().got, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !!saved().tok, extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, extOld: !!ch.seen && ch.v !== EXTV, dir: saved().tok ? extDir() : '' }; };
+const state = () => { const p = pick(); return { on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, got: !!saved().got, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !saved().noext && (!!ch.seen || !!saved().got || !!extHas()), extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, extOld: !!ch.seen && ch.v !== EXTV, dir: extDir() }; };
 function register(isMain, getWin, sealed) {
   disk = sealed('site.dat', () => ({ host: '', on: false, in: false }));
   const reg = (ch, bad, fn) => ipcMain.on('site:' + ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
   reg('open', { ok: false }, h => open(h, getWin())); reg('auto', false, () => auto(getWin())); reg('state', null, state);
-  reg('ext', { ok: false }, extMake); reg('chrome', { ok: false }, chrome); if (TEST) reg('launched', 0, () => launched); reg('extOff', false, () => { unserve(); keep(s => { delete s.tok; }); return true; });
+  reg('ext', { ok: false }, extMake); reg('chrome', { ok: false }, chrome); if (TEST) reg('launched', 0, () => launched); reg('extOff', false, () => { unserve(); keep(s => { s.noext = 1; delete s.tok; }); return true; });
   reg('stop', false, () => { keep(s => { s.on = false; }); return stop(); });
   reg('forget', false, () => { stop(); unserve(); disk.set({ host: '', on: false, in: false }); ready(); ready.s.clearStorageData().catch(() => { }); ready.s.clearCache().catch(() => { }); return true; });
 }
