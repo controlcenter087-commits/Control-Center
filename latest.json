@@ -1,9 +1,9 @@
 {
- "v": "1.7.56",
+ "v": "1.7.57",
  "el": "45",
- "size": 2771974,
- "sha": "1502bf5033ac0fb15e7cf8ca49393aac36f9919d3c4c1794a789e79f5e7022c2",
- "file": "app-1.7.56.asar",
- "n": "شجرة التغذية واللوحة الحية والخريطة في بطاقة واحدة، وتُفصل كل منها إلى نافذة، وإصلاح تعليق نافذة الشجرة",
- "sig": "vHudKt6Wxpb6hHR5i8AyqEpdhxNiTsmduD8oAQtQXb6KIaqEskZPGrlMt/cLPFH0XU3nje/0BIFbA+2wPQ3sDA=="
+ "size": 2780613,
+ "sha": "7436c9c2c9c0b5e170c0c19c4034bf87b7771d8ca44e43a6f2b4d64b9767be31",
+ "file": "app-1.7.57.asar",
+ "n": "قراءات هيت: تصحيح المقياس الخاطئ تلقائياً، وحساب الخط المعطل من المحولة، وتوزيع الحمل على مغذيات المحطة كلها",
+ "sig": "V1dqcAsYmTNkh5kietGzyLwAzQt5JCG4Xkr5SKJr1kiHNOuxEpk2jmyD2X3nVmgrHQXJBJg3sFsHaJwSYJOWBQ=="
 }
