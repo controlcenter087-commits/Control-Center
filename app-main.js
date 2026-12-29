@@ -95,9 +95,9 @@ ipcMain.handle('fs:write', (e, rel, bytes) => {
 });
 
 /* نسخة كاملة قبل تجهيز المعرفات الثابتة: تُكتب ثم تُقرأ للتحقق، ولا يبدأ التجهيز بدونها */
-const safeCopy = (e, text, sub, name) => {
+const safeCopy = (e, text, sub, name, base) => {
   try {
-    const dir = path.join(app.getPath('userData'), sub), file = path.join(dir, name + '.json'), tmp = file + '.tmp';
+    const dir = path.join(base || app.getPath('userData'), sub), file = path.join(dir, name + '.json'), tmp = file + '.tmp';
     fs.mkdirSync(dir, { recursive: true });
     const fd = fs.openSync(tmp, 'w'); try { fs.writeFileSync(fd, String(text), 'utf8'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
     if (fs.readFileSync(tmp, 'utf8') !== String(text)) throw new Error('verify');
@@ -107,6 +107,12 @@ const safeCopy = (e, text, sub, name) => {
 ipcMain.on('ids:premig', (e, text) => safeCopy(e, text, 'ids-backup', 'before-ids_' + new Date().toLocaleDateString('sv-SE')));
 // نسخة كاملة قبل أن تأخذ هذه الحاسبة البيانات المشتركة
 ipcMain.on('sync:bak', (e, text) => safeCopy(e, text, 'sync-backup', 'before-share_' + new Date().toLocaleString('sv-SE').replace(/[ :]/g, '-')));
+// نسخة كاملة قبل تصفير السجلات: في مجلد البرنامج، وعلى حاسبة من صفّر في التنزيلات أيضاً. كلتاهما تُقرأ للتحقق
+ipcMain.on('reset:bak', (e, text, own) => {
+  const n = 'before-reset_' + new Date().toLocaleString('sv-SE').replace(/[ :]/g, '-'), a = {}; safeCopy(a, text, 'reset-backup', n);
+  if (own && a.returnValue.ok) { const b = {}; safeCopy(b, text, '', 'نسخة_قبل_التصفير_' + n.slice(13), app.getPath('downloads')); if (b.returnValue.ok) a.returnValue.file = b.returnValue.file; }
+  e.returnValue = a.returnValue;
+});
 // نسخة كاملة قبل الرجوع إلى الإصدار السابق
 ipcMain.on('back:bak', (e, text) => safeCopy(e, text, 'rollback-backup', 'before-back_' + new Date().toLocaleString('sv-SE').replace(/[ :]/g, '-')));
 

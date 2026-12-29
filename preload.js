@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('nativeFS', {
   writeFile: (rel, bytes) => ipcRenderer.invoke('fs:write', rel, bytes),
   preMig: text => ipcRenderer.sendSync('ids:premig', String(text)),
   syncBak: text => ipcRenderer.sendSync('sync:bak', String(text)),
+  rzBak: (text, own) => ipcRenderer.sendSync('reset:bak', String(text), !!own),
   backBak: text => ipcRenderer.sendSync('back:bak', String(text)),
   openFolder: () => ipcRenderer.invoke('fs:open'),
   flushStore: () => ipcRenderer.invoke('store:flush'),
