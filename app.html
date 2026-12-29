@@ -3444,7 +3444,7 @@ function renderPer() {
    ${pt === 'hr' ? `<span class="pchip pnow" title="الفترة الحالية تتغير تلقائياً كل ساعة">الآن: <b>${esc((S.periods[S.period] || [''])[0])}</b></span>` : ''}
    <span class="pfill"></span>
    <button class="btn" data-pf="exp" title="تصدير أعلى حمل لكل مغذٍّ إلى Excel بترتيب المحطات">⬇ تصدير أحمال المغذيات (Excel)</button>${ed ? `<button class="btn" data-pf="imp" title="تحديث أعلى حمل المغذيات من ملف Excel">⬆ استيراد أحمال المغذيات (Excel)</button><input type="file" id="per-imp" accept=".xlsx" style="display:none">` : ''}</div>
-  <div class="note pernote" title="حمل المغذي في كل فترة = الذروة × النسبة، إلا إذا كتبت حملاً خاصاً للمغذي في شيت المجموعات">عدّل أسماء الفترات ونسبها: حمل المغذي في كل فترة = الذروة × النسبة (إلا إن كتبت حملاً خاصاً له).</div>
+  ${pr3Bar(ed)}<div class="note pernote" title="حمل المغذي في كل فترة = الذروة × النسبة، إلا إذا كتبت حملاً خاصاً للمغذي في شيت المجموعات">عدّل أسماء الفترات ونسبها: حمل المغذي في كل فترة = الذروة × النسبة (إلا إن كتبت حملاً خاصاً له).</div>
   <div class="perwrap"><table class="gen pertbl${pt === 'hr' ? ' phr' : ''}"><thead><tr><th class="pc1">الفترة</th>${S.periods.map((p, i) => `<th${pt === 'hr' && i === S.period ? ' style="background:#0e7490;color:#fff"' : ''}><input data-pn="${i}" value="${esc(p[0])}"></th>`).join('')}</tr></thead><tbody>
   <tr><td class="pc1">النسبة من الذروة %</td>${S.periods.map((p, i) => `<td><input data-pp="${i}" value="${Math.round(p[1] * 10000) / 100}" inputmode="decimal"></td>`).join('')}</tr></tbody></table></div>
   <div class="perwrap"><table class="gen pertbl pgtbl${pt === 'hr' ? ' phr' : ''}"><thead><tr><th class="pc1">المجموعة</th>${S.periods.map(p => `<th>${esc(p[0])}</th>`).join('')}<th>الذروة</th></tr></thead><tbody>`;
@@ -9238,6 +9238,7 @@ function lqHourEnd(h0, t) {
 }
 /* خطوة واحدة عند وقت t */
 function lqTick(o, K, t) {
+  if (LQ) lqRb(t);
   if (lqZ.d !== lqDay(t)) { lqZ.d = lqDay(t); const z = t / 6e4 - 3 * 1440; Object.keys(LQ.done).forEach(k => { if (LQ.done[k] < z) delete LQ.done[k]; }); }
   const Q = lqFeed(o, K, t), hk = lvHk(t); if (lqZ.hk !== hk) { if (lqZ.hk) lqHourEnd(lqZ.h, (lqZ.h1 + lqZ.ht) / 2); lqZ.hk = hk; lqZ.h = new Map(); lqZ.h1 = t; }
   if (!lqZ.m1 || t - lqZ.m1 >= 55000) { lqZ.m1 = t; lqZ.ht = t; S.feeders.forEach(f => { const v = o.get(f.uid), x = LQ.own[f.uid]; if (!v || !x || !x.on || x.t || t - (x.st || 0) < 36e5 && x.off) return; if (!lqZ.h.has(f.uid)) lqZ.h.set(f.uid, []); lqZ.h.get(f.uid).push(v.mw); }); }
@@ -9601,7 +9602,33 @@ async function mgAsk(n) {
   if (!lvOk() || lvFar() || !MG || !lrNet() || LR.busy) { if (lvFar()) LR.ask = 0; return; } if (!LR.ask) { if (n - mgZ.ask < 36e5) return; mgZ.ask = n; LR.ask = n; mgZ.at = null; } if (n - LR.ask > 24e4) { LR.ask = 0; return; } if (n - (mgZ.a1 || 0) < 9500) return; mgZ.a1 = n; LR.busy = true;
   try { const r = await syApi('live_relay_get', { p_dev: cnDev(), p_at: mgZ.at || null }); if (!r || !r.ok || !r.pcs || !r.new) { LR.ask = 0; return; } if (!r.d) return; mgZ.at = r.at; const D = await lrUnzip(r.d); if (D.q && mgMerge(D.q, r.lab)) LR.ask = 0; } catch (e) { LR.ask = 0; } finally { LR.busy = false; }
 }
-let mgTk1 = 0; setInterval(() => { try { mgCell(); fnTick(); if (inFrame || WIN.mode || !CU || !LVF || !LVF.mon || !lvSee()) return; const n = Date.now(); mgDoOk(); if (mgTk1++ % 10 === 5) { if (lvOk()) { hlOld(); if (!MG) mgLoadM(mgYm(n)); mgTab(n); } mgPub(n); mgAsk(n); } if (MG && n - mgZ.sv > 3e5) { mgZ.sv = n; mgSave(); } } catch (e) { console.error('mg', e); } }, 1000);
+/* ---------- نسب البداية ----------
+   معدل حمل المجموعة لكل ساعة في ثلاثة أيام (الأربعاء والخميس والجمعة) من جداول المدير. الجمعة 19:00 ناقصة، فالساعة معدل اليومين الآخرين.
+   تُكتب مرة واحدة في نسب الفترات الساعية، والقديمة محفوظة في S.per0 وترجع بزر. الذروة وما كُتب لمغذٍ بعينه لا يتغيران. القراءة الحية تصحح بعدها */
+const PR3 = [82.53, 73.77, 62.26, 55.99, 49.89, 47.41, 49.06, 49.92, 57.78, 67.23, 65.30, 74.29, 75.38, 84.29, 82.17, 80.26, 82.08, 83.29, 84.90, 88.81, 82.17, 82.95, 77.27, 82.62];
+/* النسبة التي تجعل معدل حمل المجموعة في الساعة يساوي المطلوب، بعد ما كُتب لمغذيات بعينها */
+function pr3New() { return PR3.map((v, H) => { let own = 0, w = 0; S.feeders.forEach(f => { const x = f.pl && f.pl[H]; if (x !== '' && x != null) own += num(x); else w += +f.load || 0; }); return w > 0 ? lqCl(Math.round((v * NG - own) / w * 1e4) / 1e4, .1, 1.5) : null; }); }
+const pr3Ok = () => S.perType === 'hr' && S.periods.length === 24;
+function pr3Set(on) {
+  const z = syObj(S.per0) ? S.per0 : null; if (!pr3Ok()) return false; const n = on ? z && Array.isArray(z.n) ? z.n : pr3New() : z && z.o; if (!Array.isArray(n) || n.length !== 24 || n.some(v => !(v > 0))) return false;
+  const old = S.periods.map(p => +p[1]); S.per0 = { v: 1, on: on ? 1 : 0, at: lqDay(Date.now()), by: String(CU.name || CU.u || ''), o: on ? old : z.o, n: on ? n : old }; S.periods.forEach((p, i) => { p[1] = n[i]; }); return true;
+}
+function pr3Auto() { if (S.per0 || !lvOk() || LOCKED || IDARC || NTX || !can('per', 'edit') || !pr3Ok() || S.feeders.length < 20) return; let ok = false; lvQuiet(() => { ok = pr3Set(true); }); if (ok) toast('نسب الفترات الآن من معدل الأيام الثلاثة. القديمة محفوظة وترجع من صفحة الفترات.'); }
+const pr3Bar = ed => { const z = S.per0; if (!syObj(z) || !Array.isArray(z.o) || !lvOk()) return ''; return `<div class="perbar"><span>${z.on ? `نسب الساعات من <b>معدل الأربعاء والخميس والجمعة</b>، منذ <bdi>${esc(z.at)}</bdi>.` : 'رجعت النسب القديمة.'}</span><button class="btn keep" data-pr3="cmp">قارن القديم والجديد</button>${ed && pr3Ok() ? `<button class="btn keep" data-pr3="${z.on ? 'off' : 'on'}">${z.on ? 'إرجاع النسب القديمة' : 'اعتماد معدل الأيام الثلاثة'}</button>` : ''}</div>`; };
+function pr3Dlg() {
+  const z = S.per0, pk = S.feeders.reduce((a, f) => a + (+f.load || 0), 0) / NG, p = v => (v * 100).toFixed(1) + '%', mw = (a, H) => S.feeders.reduce((s, f) => { const x = f.pl && f.pl[H]; return s + (x !== '' && x != null ? num(x) : (+f.load || 0) * a[H]); }, 0) / NG, A1 = z.on ? z.o : z.n, B1 = z.on ? z.n : z.o;
+  askBox(`<h3>نسب الفترات</h3><div class="lvw" style="max-height:60vh"><table class="lvt ln"><thead><tr><th>الفترة</th><th>النسبة السابقة</th><th>النسبة الحالية</th><th>حمل المجموعة السابق MW</th><th>حمل المجموعة الحالي MW</th></tr></thead><tbody>${S.periods.map((x, H) => `<tr><td><bdi>${esc(x[0])}</bdi></td><td>${p(A1[H])}</td><td class="m">${p(B1[H])}</td><td>${mw(A1, H).toFixed(1)}</td><td class="m">${mw(B1, H).toFixed(1)}</td></tr>`).join('')}</tbody></table></div><p class="mut">معدل ذروة المجموعة المكتوبة ${pk.toFixed(1)} MW، ولم تتغير.</p><div class="row"><button class="btn" data-ab="no">إغلاق</button></div>`, '[data-ab=no]', b => { if (b.dataset.ab === 'no') return; });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-pr3]'); if (!b || !syObj(S.per0)) return; const k = b.dataset.pr3; if (k === 'cmp') { pr3Dlg(); return; } if (!can('per', 'edit')) { toast('لا تملك صلاحية تعديل الفترات'); return; }
+  if (!confirm(k === 'off' ? 'ترجع نسب الساعات كما كانت قبل معدل الأيام الثلاثة، وتصل إلى كل الحسابات. هل تتابع؟' : 'تُكتب نسب معدل الأيام الثلاثة في الفترات، وتصل إلى كل الحسابات. هل تتابع؟')) return; if (pr3Set(k === 'on')) { refresh(); save(); renderPer(); toast(k === 'on' ? 'النسب من معدل الأيام الثلاثة' : 'رجعت النسب القديمة'); }
+});
+/* تصحيح الساعات المتعلَّم محسوب على النسب المكتوبة: إن تغيرت يُعدَّل معها، فلا يُصحَّح الحمل مرتين */
+function lqRb(t) {
+  if (!pr3Ok()) return; const now = S.periods.map(p => +p[1]), z = S.per0, o = Array.isArray(LQ.pv) && LQ.pv.length === 24 ? LQ.pv : syObj(z) && z.on && Array.isArray(z.o) ? z.o : now; LQ.pv = now; if (o.every((v, i) => v === now[i])) return;
+  const P = S.periods, B = a => { S.periods = a.map((v, i) => [P[i][0], v]); try { return [0, 1].map(h => Array.from({ length: 24 }, (_, H) => lqBase(new Date(t).setHours(H, 30, 0, 0), h))); } finally { S.periods = P; } }, a = B(o), b = B(now); [0, 1].forEach(h => LQ.c[h].forEach((c, H) => { if (LQ.cn[h][H] && a[h][H] > 0 && b[h][H] > 0) LQ.c[h][H] = lqCl(c * a[h][H] / b[h][H], .4, 1.8); }));
+}
+let mgTk1 = 0; setInterval(() => { try { mgCell(); fnTick(); if (inFrame || WIN.mode || !CU || !LVF || !LVF.mon || !lvSee()) return; const n = Date.now(); mgDoOk(); if (mgTk1++ % 10 === 5) { if (lvOk()) { hlOld(); if (mgTk1 > 15) pr3Auto(); if (!MG) mgLoadM(mgYm(n)); mgTab(n); } mgPub(n); mgAsk(n); } if (MG && n - mgZ.sv > 3e5) { mgZ.sv = n; mgSave(); } } catch (e) { console.error('mg', e); } }, 1000);
 /* ---------- تصاميم شجرة التغذية الحديثة: الجناحان، خريطة المترو، مسار المحطة ----------
    الأرقام من القراءة الحية حيث وُجدت، وتقدير المغذي من محولته حيث لا مقياس له، وإلا حمل الفترة كما في بقية التصاميم */
 const LX = { ink: '#eef6ff', mut: '#9db5d2', line: '#264469', cy: '#38bdf8', ok: '#34d399', wa: '#fbbf24', hi: '#fb7185', off: '#4a5f7e', bad: '#fb923c', em: '#a78bfa', mnt: '#e0242c' };
