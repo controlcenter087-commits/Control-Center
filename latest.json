@@ -1,9 +1,9 @@
 {
- "v": "1.7.59",
+ "v": "1.7.64",
  "el": "45",
- "size": 2837617,
- "sha": "9dc76066bdf44c643f102c411728c436de3049c0ae5c7955e43f8cfa8605afa6",
- "file": "app-1.7.59.asar",
- "n": "حساب المدير: اختيار مصدر القراءات الحية، مباشر من الجهاز أو من حاسبات السيطرة وأنت بعيد عنها",
- "sig": "QgL6mUkjIknAddDpChH3qKe6djmk6NHL521wYigbtrEKLKU7sJr1gn2u1iHOS7876IbGm2JkwEC/CbztP/NiCQ=="
+ "size": 2908536,
+ "sha": "2b89f60ec4c1cf763b5325bbfa9d81db53c96c10603be12ed0d89d51ee2110ce",
+ "file": "app-1.7.64.asar",
+ "n": "الأحمال من جدول الشهر لآخر يوم دوام، حمل الرجوع بعد الإطفاء، العطل، ونسب الفترات من معدل ثلاثة أيام",
+ "sig": "qtBOUBdTawgzOspBiXEA9FhAtwsmSATKF+wry0LPnkt4EVEsikA+WCGRlSD/pKr6GwlilAO74s1BKK4vXDJfDg=="
 }
