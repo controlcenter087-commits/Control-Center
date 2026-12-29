@@ -6713,14 +6713,17 @@ function renderNet() {
 function netFitCells() {
   const tb = document.querySelector('#net-body table'); if (!tb) return;
   tb.style.setProperty('table-layout', 'auto', 'important'); tb.style.setProperty('width', 'max-content', 'important'); tb.style.setProperty('min-width', '100%', 'important');
-  tb.querySelectorAll('input:not([type=checkbox])').forEach(netFitInp);
-  tb.querySelectorAll('select').forEach(sl => { const c = getComputedStyle(sl); netCv.font = c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily; const t = sl.options[sl.selectedIndex] ? sl.options[sl.selectedIndex].text : ''; sl.style.setProperty('max-width', 'none', 'important'); sl.style.minWidth = '0'; sl.style.setProperty('width', Math.ceil(netCv.measureText(t).width + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight) + 34) + 'px', 'important'); });
+  /* تُقرأ القياسات كلها أولاً ثم تُكتب دفعة واحدة: الكتابة بين قراءتين تعيد حساب الجدول كله لكل خانة */
+  const wr = [...tb.querySelectorAll('input:not([type=checkbox])')].map(netFitW);
+  tb.querySelectorAll('select').forEach(sl => { const c = getComputedStyle(sl); netCv.font = c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily; const t = sl.options[sl.selectedIndex] ? sl.options[sl.selectedIndex].text : '', w = Math.ceil(netCv.measureText(t).width + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight) + 34); wr.push(() => { sl.style.setProperty('max-width', 'none', 'important'); sl.style.minWidth = '0'; sl.style.setProperty('width', w + 'px', 'important'); }); });
+  wr.forEach(f => f());
 }
 const netCv = document.createElement('canvas').getContext('2d');
-function netFitInp(i) {
+function netFitInp(i) { netFitW(i)(); }
+function netFitW(i) {
   const c = getComputedStyle(i); netCv.font = c.fontStyle + ' ' + c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily;
   const w = netCv.measureText(i.value || '').width + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight) + 14, mn = ['no', 'cap', 'trc', 'trw', 'mva', 'ld'].includes(i.dataset.nf) ? 56 : 90;
-  i.style.maxWidth = 'none'; i.style.minWidth = '0'; i.style.width = Math.ceil(Math.max(mn, w)) + 'px';
+  return () => { i.style.maxWidth = 'none'; i.style.minWidth = '0'; i.style.width = Math.ceil(Math.max(mn, w)) + 'px'; };
 }
 document.addEventListener('input', e => { const i = e.target; if (i && i.tagName === 'INPUT' && i.type !== 'checkbox' && i.closest && i.closest('#net-body table') && (netSec === 'l132' || netSec === 's132' || netSec === 'l33' || netSec === 's33')) netFitInp(i); });
 
