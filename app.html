@@ -471,6 +471,8 @@ body.dark .hstat .hsi{background:#12243d;border-color:#1d3354;color:#E6EDF5}body
 :is(#p-brf,#p-sma) .brc{width:100%}:is(#p-brf,#p-sma) .brc summary{cursor:pointer}:is(#p-brf,#p-sma) .brc details .gen{margin:6px 0;width:100%}
 body.dark :is(#p-brf,#p-sma){color:#E6EDF5}body.dark :is(#p-brf,#p-sma) .mut,body.dark :is(#p-brf,#p-sma) .brh span,body.dark :is(#p-brf,#p-sma) .brn em,body.dark :is(#p-brf,#p-sma) .hdw small{color:#9bb1c7}body.dark :is(#p-brf,#p-sma) .brn small{color:#b9cbdc}body.dark :is(#p-brf,#p-sma) .brp,body.dark :is(#p-brf,#p-sma) .hdf{background:#12243d;border-color:#1d3354}body.dark :is(#p-brf,#p-sma) .brn>div{background:#16304f}body.dark :is(#p-brf,#p-sma) .brl,body.dark :is(#p-brf,#p-sma) .hdw>div{border-color:#27426a}body.dark :is(#p-brf,#p-sma) .brh b,body.dark :is(#p-brf,#p-sma) .brn b,body.dark :is(#p-brf,#p-sma) .brl h4,body.dark #askb h4{color:#9CC4EE}body.dark :is(#p-brf,#p-sma) .brn .good b{color:#5ad19a}body.dark :is(#p-brf,#p-sma) .brn .bad b{color:#ff8d8d}body.dark :is(#p-brf,#p-sma) .hdf input,body.dark :is(#p-brf,#p-sma) .hdf textarea{background:#16304f;color:#E6EDF5;border-color:#27426a}body.dark :is(#p-brf,#p-sma) .hdf .go{color:#231a00}body.dark .fhb i{background:#5AAEFF}body.dark .fhb>div{color:#9bb1c7}
 @page brf{size:A4 portrait;margin:9mm}
+#p-brf .shg{display:grid;grid-template-columns:repeat(auto-fit,minmax(31em,1fr));gap:12px;margin:10px 0;align-items:start}#p-brf .shc{border:1px solid #D6E4F3;border-radius:12px;background:#fff;padding:10px 12px}#p-brf .shc.cur{border:2px solid #2e9e5b}#p-brf .shc h4{margin:0 0 8px;color:var(--pri);display:flex;justify-content:space-between;align-items:center}#p-brf .shc h4 span{background:#2e9e5b;color:#fff;border-radius:20px;padding:1px 10px;font-size:.85em}#p-brf .shr{display:flex;gap:6px;align-items:center;margin-bottom:6px}#p-brf .shr input[type=text]{flex:1;min-width:8em;padding:6px 9px;border:1px solid #c6d7e5;border-radius:8px;font:inherit;background:#fff;color:#17334d}#p-brf .shr select,#p-brf .hdf select{padding:6px 8px;border:1px solid #c6d7e5;border-radius:8px;font:inherit;background:#fff;color:#17334d}#p-brf .shr .st{border:0;background:none;font-size:1.35em;line-height:1;color:#8aa0b3;cursor:pointer;padding:2px 4px}#p-brf .shr .st.on{color:#d99a00}#p-brf .brp .br2.shw{margin-bottom:10px}#p-brf .lvc{margin:0!important;display:flex;gap:4px;align-items:center;border:1px solid #c6d7e5;border-radius:8px;padding:5px 8px;cursor:pointer;white-space:nowrap}#p-brf .lvc.on{background:#fde9d9;border-color:#d9822b;color:#7a3f00;font-weight:700}#p-brf .shr.add{border-top:1px dashed #D6E4F3;padding-top:8px;margin:8px 0 0}#p-brf .shb{display:flex;gap:8px}#p-brf .hdf>div{display:flex;flex-direction:column;gap:8px;align-self:start}#p-brf .shp{display:flex;flex-wrap:wrap;gap:5px}#p-brf .shp .on{background:var(--pri);color:#fff}#p-brf .shp .lv{padding:4px 9px;border:1px dashed #d9822b;border-radius:8px;color:#a35a10}
+body.dark #p-brf .shc{background:#12243d;border-color:#1d3354}body.dark #p-brf .shc.cur{border-color:#2e9e5b}body.dark #p-brf .shr input[type=text],body.dark #p-brf .shr select,body.dark #p-brf .hdf select{background:#16304f;border-color:#27426a;color:#E6EDF5}body.dark #p-brf .shc h4{color:#cfe3f7}body.dark #p-brf .lvc{border-color:#27426a}body.dark #p-brf .lvc.on{background:#4a2d10;color:#ffd9ad}body.dark #p-brf .shp .lv{color:#ffbf80}
 @media print{.hstat{display:none!important}#p-brf{page:brf}#p-brf .brp{max-width:none;border:0;padding:0;font-size:12px;line-height:1.4}#p-brf .brn{gap:5px}#p-brf .brn>div{padding:3px 5px}#p-brf .br3{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}#p-brf .br3.hd{grid-template-columns:1fr 1fr}#p-brf .br2{gap:6px}#p-brf .br2 td{padding:0 4px}#p-brf .brl{padding:3px 7px}}
 /* الاقتراحات والتحليل */
 #p-sma .brp{max-width:1080px}#p-sma .brp.wide{max-width:1240px}#p-sma .brp h3{margin:14px 0 6px;color:var(--pri)}#p-sma .sgn,#askb .sgn{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}#p-sma .sgn>div:first-child{grid-column:auto}
@@ -11858,8 +11860,8 @@ function homeStat() {
 }
 
 /* ---------- صفحة الموقف والتسليم ---------- */
-const BRT = [['pic', '📊 الموقف اليومي'], ['cur', '📈 منحنى الحمل'], ['hand', '🤝 تسليم المناوبة'], ['chg', '🗒 سجل التغييرات']];
-const brF = { tab: 'pic', day: '', rec: '', from: null, to: '', note: '', cd: '', cc: '', cu: '', q: '', n: 200 };
+const BRT = [['pic', '📊 الموقف اليومي'], ['cur', '📈 منحنى الحمل'], ['hand', '🤝 تسليم المناوبة'], ['shf', '👥 النوبات'], ['chg', '🗒 سجل التغييرات']];
+const brF = { fs: 0, ts: 0, tt: 0, tab: 'pic', day: '', rec: '', from: null, to: '', note: '', cd: '', cc: '', cu: '', q: '', n: 200 };
 let brA = { raw: null, l: [] };
 /* الأرشيف يُقرأ مرة واحدة ما دام لم يتغير */
 function brArc() { const raw = store.get(AKEY); if (raw !== brA.raw) brA = { raw, l: getArc() }; return brA.l; }
@@ -11892,6 +11894,62 @@ function cpTx(tx) {
   if (ok) toast('نُسخ النص، والصقه في الرسالة'); else if (navigator.clipboard) navigator.clipboard.writeText(tx).then(() => toast('نُسخ النص، والصقه في الرسالة'), () => toast('تعذر النسخ')); else toast('تعذر النسخ'); return ok;
 }
 
+/* ---------- نوبات المناوبين ---------- */
+/* S.crew: [{id, n الاسم, sh رقم النوبة, lv: 1 مجاز}]، وS.shf: {n عدد النوبات, cur النوبة العاملة, to آخر مستلم, ld: {رقم النوبة: معرف مسؤولها}}.
+   لا شيء يتبدل بالساعة: حفظ التسليم وحده ينقل النوبة العاملة وينزل أسماء المستلمين في سجل التشغيل */
+const crAll = () => Array.isArray(S.crew) ? S.crew : [], shO = () => S.shf && typeof S.shf === 'object' ? S.shf : {}, crOf = k => crAll().filter(x => +x.sh === +k);
+const shN = () => Math.max(+shO().n || 4, ...crAll().map(x => +x.sh || 1)), shNext = k => k >= shN() ? 1 : k + 1, shNm = k => 'النوبة ' + k, crTx = x => x.n + (x.lv ? ' (مجاز)' : '');
+const shLd = k => { const i = (shO().ld || {})[k]; return crOf(k).find(x => x.id === i) || null; };
+/* المسلّم المقترح من استلم آخر مرة، ثم مسؤول النوبة. المستلم المقترح مسؤول النوبة المستلمة، إلا إن كان مجازاً فيُختار غيره */
+function shPick() {
+  const n = shN(), c = +shO().cur, fs = brF.fs && brF.fs <= n ? brF.fs : c >= 1 && c <= n ? c : 1, ts = brF.ts && brF.ts <= n ? brF.ts : shNext(fs), l = shLd(fs), r = shLd(ts), to = shO().to;
+  return { fs, ts, from: brF.from != null ? brF.from : fs === c && to ? to : l && !l.lv ? l.n : CU.name, to: brF.to || (brF.tt ? '' : r && !r.lv ? r.n : '') };
+}
+const crSig = () => crAll().length ? JSON.stringify([S.crew, S.shf]) : '';
+function shForm() {
+  const p = shPick(), n = shN(), op = v => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === v ? ' selected' : ''}>${shNm(i + 1)}</option>`).join('');
+  const nm = (k, id, v) => `<div class="shp">${crOf(k).map(x => x.lv ? `<span class="lv">${esc(crTx(x))}</span>` : `<button type="button" class="btn${x.n === v ? ' on' : ''}" data-br="pick" data-f="${id}" data-v="${esc(x.n)}">${(shLd(k) || {}).id === x.id ? '★ ' : ''}${esc(x.n)}</button>`).join('') || '<span class="mut">لا توجد أسماء في هذه النوبة. يضيفها المدير من صفحة «النوبات».</span>'}</div>`;
+  const r = shLd(p.ts);
+  return `<div><label>النوبة المسلّمة<select id="hd-fs">${op(p.fs)}</select></label><label>المسلّم<input id="hd-from" type="text" value="${esc(p.from)}"></label>${nm(p.fs, 'from', p.from)}</div>
+   <div><label>النوبة المستلمة<select id="hd-ts">${op(p.ts)}</select></label><label>المستلم<input id="hd-to" type="text" value="${esc(p.to)}" placeholder="${r && r.lv ? 'مسؤول النوبة مجاز، اختر المستلم' : 'اختر الاسم أو اكتبه'}"></label>${nm(p.ts, 'to', p.to)}</div>`;
+}
+/* أسماء النوبة المستلمة كما تنزل في السجل. مستلم من خارج النوبة ينزل اسمه أولاً */
+function shOps(k, to) { const l = crOf(k).map(crTx); if (!crOf(k).some(x => x.n === to)) l.unshift(to); while (l.length < 7) l.push(''); return l; }
+function shTake(h, p) {
+  const l = (S.ops || []).map(x => String(x || '').trim()).filter(Boolean);
+  h.fs = p.fs; h.ts = p.ts; h.fo = l.length ? l : crOf(p.fs).map(crTx); h.po = (S.ops || []).slice(); h.pt = shO().to || ''; h.pc = +shO().cur || 0; S.ops = shOps(p.ts, h.to); h.to2 = S.ops.filter(Boolean); S.shf = Object.assign({}, shO(), { cur: p.ts, to: h.to });
+}
+/* حذف آخر تسليم حُفظ خطأً يعيد النوبة والأسماء كما كانت قبله، ما لم تُعدَّل الأسماء بعده */
+const shBack = h => !!h.ts && handOf(S)[handOf(S).length - 1] === h && +shO().cur === h.ts && JSON.stringify((S.ops || []).filter(Boolean)) === JSON.stringify(h.to2);
+function shUndo(h) { S.ops = h.po.slice(); const o = Object.assign({}, shO(), { cur: h.pc, to: h.pt }); if (!h.pc) delete o.cur; if (!h.pt) delete o.to; S.shf = o; }
+const shWho = (h, k) => h.ts ? ' — ' + shNm(k) : '', shRec = h => !h.ts ? '' : `<div class="br2 shw">${[[h.fs, h.fo], [h.ts, h.to2]].map(([k, l], i) => brList((i ? 'المستلمون، ' : 'المسلّمون، ') + shNm(k), l || [], 60)).join('')}</div>`;
+
+/* صفحة النوبات، للمدير وحده */
+function shHtml() {
+  const n = shN(), c = +shO().cur, op = k => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === k ? ' selected' : ''}>${i + 1 === k ? shNm(k) : 'نقل إلى ' + shNm(i + 1)}</option>`).join('');
+  return `<div class="note">★ مسؤول النوبة، وهو المستلم المقترح عند التسليم. المجاز ينزل اسمه في سجل التشغيل ومكتوب بجانبه «مجاز». التعديل هنا يظهر في السجل عند حفظ التسليم التالي.</div>
+  <div class="shg">${Array.from({ length: n }, (_, i) => i + 1).map(k => { const l = crOf(k), ld = shLd(k); return `<div class="shc${k === c ? ' cur' : ''}"><h4>${shNm(k)} (${l.length})${k === c ? '<span>العاملة الآن</span>' : ''}</h4>
+   ${l.map(x => `<div class="shr"><button type="button" class="st${ld === x ? ' on' : ''}" data-br="cld" data-v="${esc(x.id)}" title="مسؤول النوبة" aria-pressed="${ld === x}">${ld === x ? '★' : '☆'}</button><input type="text" id="cn-${esc(x.id)}" data-crn="${esc(x.id)}" value="${esc(x.n)}" aria-label="الاسم"><label class="lvc${x.lv ? ' on' : ''}"><input type="checkbox" data-crl="${esc(x.id)}"${x.lv ? ' checked' : ''}>مجاز</label><select data-crm="${esc(x.id)}" aria-label="نقل إلى نوبة">${op(k)}</select><button type="button" class="btn" data-br="cdel" data-v="${esc(x.id)}" title="حذف الاسم">✕</button></div>`).join('') || '<div class="mut">لا توجد أسماء بعد.</div>'}
+   <div class="shr add"><input type="text" id="ca-${k}" data-cra="${k}" placeholder="اسم الموظف"><button type="button" class="btn go" data-br="cadd" data-v="${k}">إضافة</button></div></div>`; }).join('')}</div>
+  <div class="shb"><button type="button" class="btn" data-br="shp">+ إضافة نوبة</button>${n > 2 && !crOf(n).length && n !== c ? `<button type="button" class="btn" data-br="shm">حذف ${shNm(n)}</button>` : ''}</div>`;
+}
+const crOk = () => !!CU && CU.admin && WIN.mode !== 'arc', crSave = t => { CHL = t; save(); renderBrf(); };
+const crName = v => String(v || '').replace(/\s+/g, ' ').trim(), crDup = (n, id) => { const x = crAll().find(x => x.n === n && x.id !== id); if (x) toast('الاسم موجود في ' + shNm(x.sh)); return !!x; };
+function crAdd(k) {
+  const e = document.getElementById('ca-' + k), n = crName(e && e.value); if (!crOk()) return; if (!n) { toast('اكتب اسم الموظف'); if (e) e.focus(); return; } if (crDup(n)) return;
+  e.value = ''; e.__ty = 0; S.crew = crAll().concat({ id: 'E' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n, sh: +k }); crSave('إضافة موظف إلى ' + shNm(k)); const a = document.getElementById('ca-' + k); if (a) a.focus();
+}
+function crSet(id, o) { if (!crOk()) return; const x = crAll().find(x => x.id === id); if (!x) return; if (o.sh && +o.sh !== +x.sh && (shO().ld || {})[x.sh] === id) { const ld = Object.assign({}, S.shf.ld); delete ld[x.sh]; S.shf = Object.assign({}, S.shf, { ld }); } Object.assign(x, o); if (!x.lv) delete x.lv; crSave('تعديل النوبات'); }
+function crDel(id) { const x = crAll().find(x => x.id === id); if (!crOk() || !x || !confirm('حذف «' + x.n + '» من ' + shNm(x.sh) + '؟')) return; S.crew = S.crew.filter(y => y.id !== id); if (!S.crew.length) delete S.crew; crSave('حذف موظف من النوبات'); }
+function crLead(id) { const x = crAll().find(x => x.id === id); if (!crOk() || !x) return; const ld = Object.assign({}, shO().ld); if (ld[x.sh] === id) delete ld[x.sh]; else ld[x.sh] = id; S.shf = Object.assign({}, shO(), { ld }); crSave('مسؤول ' + shNm(x.sh)); }
+function shCount(d) { const n = shN() + d; if (!crOk() || n < 2 || n > 20) return; S.shf = Object.assign({}, shO(), { n }); crSave('عدد النوبات'); }
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset || {}; if (d.crl) crSet(d.crl, { lv: t.checked ? 1 : 0 }); else if (d.crm) { crSet(d.crm, { sh: +t.value }); toast('نُقل إلى ' + shNm(t.value)); }
+  else if (d.crn) { const x = crAll().find(x => x.id === d.crn), n = crName(t.value); if (!x || n === x.n) return; if (!n || crDup(n, x.id)) { t.value = x.n; return; } crSet(d.crn, { n }); }
+  else if (t.id === 'hd-fs') { brF.fs = +t.value; brF.ts = 0; brF.from = null; brF.to = ''; brF.tt = 0; renderBrf(); } else if (t.id === 'hd-ts') { brF.ts = +t.value; brF.to = ''; brF.tt = 0; renderBrf(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.cra) { e.preventDefault(); crAdd(e.target.dataset.cra); } });
+
 /* تسليم المناوبة: S.hand مع اليوم نفسه، وينتقل معه إلى الأرشيف. النص المحفوظ هو حالة لحظة التسليم ولا يتغير بعدها */
 const handOf = X => Array.isArray(X.hand) ? X.hand : [];
 const HD_ST = [['cuts', 'الخطوط المقطوعة'], ['left', 'مغذيات ما زالت مطفأة بعد القطع'], ['alt', 'تغذية بديلة قائمة'], ['plan', 'إطفاء مبرمج قادم'], ['mnt', 'الصيانات والحوادث المفتوحة'], ['ntf', 'التبليغات المفتوحة']];
@@ -11902,47 +11960,51 @@ function handSnap() {
 }
 const hdOpen = n => `<div class="br3 hd">${HD_ST.map(([k, t]) => { const l = (n[k] || []).filter(x => can(x[0])).map(x => x[1]); return ['left', 'alt', 'plan'].includes(k) && !l.length ? '' : k === 'ntf' && !can('ntf') || k === 'mnt' && !MNT_SECS.some(s => can(s)) ? '' : brList(t, l, 25); }).join('')}</div>`;
 function hdRec(h, X) {
-  return `<div class="brp">${brHead('محضر تسليم المناوبة', { day: X.day || '', date: h.d }, 'وقت التسليم ' + esc(h.t))}<div class="hdw"><div><small>المسلّم</small><b>${esc(h.from)}</b></div><div><small>المستلم</small><b>${esc(h.to)}</b></div></div>
-   ${brNums(h.snap)}${hdOpen(h.snap)}<div class="brl"><h4>ملاحظات المسلّم</h4><div class="hdn">${esc(h.note) || '<span class="mut">لا توجد</span>'}</div></div></div>`;
+  return `<div class="brp">${brHead('محضر تسليم المناوبة', { day: X.day || '', date: h.d }, 'وقت التسليم ' + esc(h.t))}<div class="hdw"><div><small>المسلّم${shWho(h, h.fs)}</small><b>${esc(h.from)}</b></div><div><small>المستلم${shWho(h, h.ts)}</small><b>${esc(h.to)}</b></div></div>
+   ${shRec(h)}${brNums(h.snap)}${hdOpen(h.snap)}<div class="brl"><h4>ملاحظات المسلّم</h4><div class="hdn">${esc(h.note) || '<span class="mut">لا توجد</span>'}</div></div></div>`;
 }
-const hdText = (h, X) => { const n = h.snap, d = n.net - n.load; return ['محضر تسليم المناوبة', [X.day, h.d].filter(Boolean).join(' ') + '، الساعة ' + h.t, 'المسلّم: ' + h.from, 'المستلم: ' + h.to, '', n.hasQ ? `الحصة الصافية: ${n1(n.net)} MW` : 'الحصة: لم تُكتب', `الحمل العامل: ${n1(n.load)} MW`, n.hasQ ? `${d < 0 ? 'تجاوز الحصة' : 'المتبقي من الحصة'}: ${n1(Math.abs(d))} MW` : null, `المغذيات: ${n.on} عاملة، ${n.off} مطفأة، من ${n.tot}`, '',
+const hdText = (h, X) => { const n = h.snap, d = n.net - n.load; return ['محضر تسليم المناوبة', [X.day, h.d].filter(Boolean).join(' ') + '، الساعة ' + h.t, 'المسلّم: ' + h.from + shWho(h, h.fs), 'المستلم: ' + h.to + shWho(h, h.ts), ...(h.ts ? ['أسماء ' + shNm(h.fs) + ': ' + (h.fo || []).join('، '), 'أسماء ' + shNm(h.ts) + ': ' + (h.to2 || []).join('، ')] : []), '', n.hasQ ? `الحصة الصافية: ${n1(n.net)} MW` : 'الحصة: لم تُكتب', `الحمل العامل: ${n1(n.load)} MW`, n.hasQ ? `${d < 0 ? 'تجاوز الحصة' : 'المتبقي من الحصة'}: ${n1(Math.abs(d))} MW` : null, `المغذيات: ${n.on} عاملة، ${n.off} مطفأة، من ${n.tot}`, '',
   ...HD_ST.map(([k, t]) => { const l = (n[k] || []).filter(x => can(x[0])); return l.length ? t + ': ' + l.length + '\n' + l.map(x => '- ' + x[1]).join('\n') : null; }), h.note ? 'ملاحظات المسلّم: ' + h.note : null].filter(x => x != null).join('\n'); };
 function hdSave() {
-  const from = String(brF.from == null ? CU.name : brF.from).trim(), to = brF.to.trim(); if (!from || !to) { toast(from ? 'اكتب اسم المستلم' : 'اكتب اسم المسلّم'); const e = $(from ? '#hd-to' : '#hd-from'); if (e) e.focus(); return false; }
+  const sh = crAll().length ? shPick() : null, from = String(sh ? sh.from : brF.from == null ? CU.name : brF.from).trim(), to = (sh ? sh.to : brF.to).trim(); if (!from || !to) { toast(from ? 'اكتب اسم المستلم' : 'اكتب اسم المسلّم'); const e = $(from ? '#hd-to' : '#hd-from'); if (e) e.focus(); return false; }
   if (from === to) { toast('المسلّم والمستلم بالاسم نفسه'); return false; }
-  aggregate(); const h = { id: 'H' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), d: S.date || todayS(), t: nowHM(), at: new Date().toISOString(), from, to, note: brF.note.trim(), by: CU.name || CU.u, snap: handSnap() };
-  S.hand = handOf(S).concat(h); save(); Object.assign(brF, { from: null, to: '', note: '', rec: h.id }); renderBrf(); toast('حُفظ التسليم مع سجل اليوم'); return h.id;
+  if (sh && sh.fs === sh.ts) { toast('النوبة المسلّمة والمستلمة هي نفسها'); return false; }
+  if (sh && crOf(sh.ts).some(x => x.lv && x.n === to)) { toast('المستلم مجاز، اختر غيره'); return false; }
+  aggregate(); const h = { id: 'H' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), d: S.date || todayS(), t: nowHM(), at: new Date().toISOString(), from, to, note: brF.note.trim(), by: CU.name || CU.u, snap: handSnap() }; if (sh) { shTake(h, sh); CHL = 'تسليم ' + shNm(sh.fs) + ' إلى ' + shNm(sh.ts); }
+  S.hand = handOf(S).concat(h); save(); Object.assign(brF, { from: null, to: '', note: '', rec: h.id, fs: 0, ts: 0, tt: 0 }); renderBrf(); toast(sh ? 'حُفظ التسليم الساعة ' + h.t + '، ونزلت أسماء ' + shNm(sh.ts) + ' في سجل التشغيل' : 'حُفظ التسليم مع سجل اليوم'); return h.id;
 }
-function hdDel(id) { const h = handOf(S).find(x => x.id === id); if (!h || !confirm('حذف محضر التسليم من ' + h.from + ' إلى ' + h.to + ' الساعة ' + h.t + '؟')) return; S.hand = S.hand.filter(x => x.id !== id); brF.rec = ''; save(); renderBrf(); toast('حُذف المحضر'); }
+function hdDel(id) { const h = handOf(S).find(x => x.id === id); if (!h || !confirm('حذف محضر التسليم من ' + h.from + ' إلى ' + h.to + ' الساعة ' + h.t + '؟' + (shBack(h) ? '\nتعود ' + (h.pc ? shNm(h.pc) + ' وأسماؤها' : 'الأسماء السابقة') + ' إلى سجل التشغيل.' : ''))) return; if (shBack(h)) shUndo(h); S.hand = S.hand.filter(x => x.id !== id); brF.rec = ''; save(); renderBrf(); toast('حُذف المحضر'); }
 function hdHtml(X, part) {
   const L = handOf(X), ed = X === S && can('log', 'edit'), nm = [...new Set(USERS.map(u => u.name).concat(S.ops || []).map(x => String(x || '').trim()).filter(Boolean))];
   const a = X === S ? `<h3>الحالة الآن</h3>${(p => brNums(p) + hdOpen(p))(handSnap())}` : '';
-  const l = `<h3>تسليمات ${X === S ? 'هذا اليوم' : 'يوم ' + esc(X.date || '')} (${L.length})</h3>${L.length ? `<table class="gen"><thead><tr><th>الوقت</th><th>المسلّم</th><th>المستلم</th><th>الملاحظات</th><th></th></tr></thead><tbody>${L.slice().reverse().map(h => `<tr><td>${esc(h.t)}</td><td>${esc(h.from)}</td><td>${esc(h.to)}</td><td class="wrap">${esc(h.note)}</td><td><button class="btn" data-br="rec" data-v="${esc(h.id)}">عرض وطباعة</button></td></tr>`).join('')}</tbody></table>` : '<div class="note">لا توجد تسليمات محفوظة.</div>'}`;
+  const l = `<h3>تسليمات ${X === S ? 'هذا اليوم' : 'يوم ' + esc(X.date || '')} (${L.length})</h3>${L.length ? `<table class="gen"><thead><tr><th>الوقت</th><th>المسلّم</th><th>المستلم</th><th>الملاحظات</th><th></th></tr></thead><tbody>${L.slice().reverse().map(h => `<tr><td>${esc(h.t)}</td><td>${esc(h.from + shWho(h, h.fs))}</td><td>${esc(h.to + shWho(h, h.ts))}</td><td class="wrap">${esc(h.note)}</td><td><button class="btn" data-br="rec" data-v="${esc(h.id)}">عرض وطباعة</button></td></tr>`).join('')}</tbody></table>` : '<div class="note">لا توجد تسليمات محفوظة.</div>'}`;
   if (part) return { a, l };
-  return `<div id="hd-a">${a}</div>${ed ? `<div class="hdf"><label>المسلّم<input id="hd-from" type="text" list="hd-nm" value="${esc(brF.from == null ? CU.name : brF.from)}"></label><label>المستلم<input id="hd-to" type="text" list="hd-nm" value="${esc(brF.to)}" placeholder="اكتب الاسم أو اختره"></label><datalist id="hd-nm">${nm.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+  return `<div id="hd-a">${a}</div>${ed ? `<div class="hdf">${crAll().length ? shForm() : `<label>المسلّم<input id="hd-from" type="text" list="hd-nm" value="${esc(brF.from == null ? CU.name : brF.from)}"></label><label>المستلم<input id="hd-to" type="text" list="hd-nm" value="${esc(brF.to)}" placeholder="اكتب الاسم أو اختره"></label><datalist id="hd-nm">${nm.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`}
    <label class="w">ملاحظات المسلّم<textarea id="hd-note" rows="3" placeholder="ما يجب أن يعرفه المستلم">${esc(brF.note)}</textarea></label><button class="btn go" data-br="hsave">حفظ التسليم</button><span class="mut">تُحفظ مع التسليم الحالة المعروضة أعلاه كما هي لحظة الضغط.</span></div>` : ''}<div id="hd-l">${l}</div>`;
 }
 /* لا يُعاد بناء خانات الكتابة عند وصول تحديث، فلا يضيع نص لم يُحفظ */
 function renderBrf() {
-  const pg = $('#p-brf'), T = BRT.filter(x => x[0] !== 'chg' || CU.admin); if (!T.some(x => x[0] === brF.tab)) brF.tab = 'pic';
+  const pg = $('#p-brf'), T = BRT.filter(x => !['chg', 'shf'].includes(x[0]) || CU.admin && (x[0] === 'chg' || WIN.mode !== 'arc')); if (!T.some(x => x[0] === brF.tab)) brF.tab = 'pic';
   const A0 = brArc(); if (brF.day && !A0.some(a => a.t === brF.day)) { brF.day = ''; brF.rec = ''; }
   const X = brX(), rec = brF.tab === 'hand' && brF.rec ? handOf(X).find(h => h.id === brF.rec) : null; if (!rec) brF.rec = '';
-  const key = [CU.u, brF.tab, brF.day, brF.rec, A0.length, S.date, can('log', 'edit')].join('|'), same = pg.dataset.k === key && pg.firstChild;
+  const key = [CU.u, brF.tab, brF.day, brF.rec, A0.length, S.date, can('log', 'edit'), brF.tab === 'hand' ? crSig() + brF.fs + '.' + brF.ts : ''].join('|'), same = pg.dataset.k === key && pg.firstChild;
   if (same && brF.tab === 'hand' && !rec) { const h = hdHtml(X, 1); $('#hd-a').innerHTML = h.a; $('#hd-l').innerHTML = h.l; return; }
   if (!same) {
     pg.dataset.k = key;
     pg.innerHTML = `<div class="seg">${T.map(([k, t]) => `<button class="btn${brF.tab === k ? ' on' : ''}" data-br="tab" data-v="${k}">${t}</button>`).join('')}</div>
-     ${brF.tab === 'chg' ? chgBar() : `<div class="brb noprt"><label>اليوم <select id="br-day"><option value="">اليوم المفتوح (${esc(S.date || 'بلا تاريخ')})</option>${A0.map(a => `<option value="${esc(a.t)}"${a.t === brF.day ? ' selected' : ''}>${esc([a.date, a.day].filter(Boolean).join(' '))}</option>`).join('')}</select></label>${rec ? '<button class="btn" data-br="back">↩ رجوع إلى التسليمات</button>' : ''}${brF.tab === 'pic' || rec ? '<button class="btn" data-br="copy">📋 نسخ كنص</button><span class="mut">الطباعة وحفظ PDF من زر «طباعة» أسفل الصفحة.</span>' : brF.tab === 'cur' ? '<span class="mut">مرّر المؤشر فوق المنحنى لقراءة أي وقت. الطباعة من زر «طباعة» أسفل الصفحة.</span>' : ''}${rec && X === S && CU.admin ? `<button class="btn" data-br="hdel" data-v="${esc(rec.id)}">🗑 حذف المحضر</button>` : ''}</div>`}<div id="br-b"></div>`;
+     ${brF.tab === 'shf' ? '' : brF.tab === 'chg' ? chgBar() : `<div class="brb noprt"><label>اليوم <select id="br-day"><option value="">اليوم المفتوح (${esc(S.date || 'بلا تاريخ')})</option>${A0.map(a => `<option value="${esc(a.t)}"${a.t === brF.day ? ' selected' : ''}>${esc([a.date, a.day].filter(Boolean).join(' '))}</option>`).join('')}</select></label>${rec ? '<button class="btn" data-br="back">↩ رجوع إلى التسليمات</button>' : ''}${brF.tab === 'pic' || rec ? '<button class="btn" data-br="copy">📋 نسخ كنص</button><span class="mut">الطباعة وحفظ PDF من زر «طباعة» أسفل الصفحة.</span>' : brF.tab === 'cur' ? '<span class="mut">مرّر المؤشر فوق المنحنى لقراءة أي وقت. الطباعة من زر «طباعة» أسفل الصفحة.</span>' : ''}${rec && X === S && CU.admin ? `<button class="btn" data-br="hdel" data-v="${esc(rec.id)}">🗑 حذف المحضر</button>` : ''}</div>`}<div id="br-b"></div>`;
   }
-  $('#br-b').innerHTML = brF.tab === 'chg' ? chgHtml() : brF.tab === 'cur' ? lcHtml(X) : brF.tab === 'pic' ? brPicHtml(X) : rec ? hdRec(rec, X) : hdHtml(X);
+  $('#br-b').innerHTML = brF.tab === 'shf' ? shHtml() : brF.tab === 'chg' ? chgHtml() : brF.tab === 'cur' ? lcHtml(X) : brF.tab === 'pic' ? brPicHtml(X) : rec ? hdRec(rec, X) : hdHtml(X);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('#p-brf [data-br]'); if (!b) return; const a = b.dataset.br, v = b.dataset.v;
   if (a === 'tab') { brF.tab = v; brF.rec = ''; renderBrf(); } else if (a === 'rec') { brF.rec = v; renderBrf(); } else if (a === 'back') { brF.rec = ''; renderBrf(); }
   else if (a === 'copy') { const X = brX(), h = brF.rec && handOf(X).find(x => x.id === brF.rec); cpTx(h ? hdText(h, X) : brText(X)); }
+  else if (a === 'pick') { brF[b.dataset.f] = v; const q = $('#hd-' + b.dataset.f); if (q) q.value = v; b.parentElement.querySelectorAll('.btn').forEach(x => x.classList.toggle('on', x === b)); }
+  else if (a === 'cadd') crAdd(v); else if (a === 'cdel') crDel(v); else if (a === 'cld') crLead(v); else if (a === 'shp') shCount(1); else if (a === 'shm') shCount(-1);
   else if (a === 'hsave') hdSave(); else if (a === 'hdel') hdDel(v); else if (a === 'more') { brF.n += 300; renderBrf(); } else if (a === 'cxl') chgXlsx();
 });
-document.addEventListener('input', e => { const k = { 'hd-from': 'from', 'hd-to': 'to', 'hd-note': 'note', 'cg-q': 'q' }[e.target.id]; if (!k) return; brF[k] = e.target.value; if (k === 'q') { brF.n = 200; renderBrf(); } });
+document.addEventListener('input', e => { const k = { 'hd-from': 'from', 'hd-to': 'to', 'hd-note': 'note', 'cg-q': 'q' }[e.target.id]; if (!k) return; brF[k] = e.target.value; if (k === 'to') brF.tt = 1; if (k === 'q') { brF.n = 200; renderBrf(); } });
 document.addEventListener('change', e => { const k = { 'br-day': 'day', 'cg-d': 'cd', 'cg-c': 'cc', 'cg-u': 'cu' }[e.target.id]; if (!k) return; brF[k] = e.target.value; if (k === 'day') brF.rec = ''; brF.n = 200; renderBrf(); });
 setInterval(() => { if (CU && curPage === 'brf' && ['pic', 'cur'].includes(brF.tab) && !brF.day && lcM == null && onScreen()) renderBrf(); }, 60000);   // وقت الإعداد ومعدل التجهيز يتقدمان مع الساعة
 
