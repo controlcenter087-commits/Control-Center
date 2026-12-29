@@ -9604,7 +9604,7 @@ async function mgAsk(n) {
 }
 /* ---------- نسب البداية ----------
    معدل حمل المجموعة لكل ساعة في ثلاثة أيام (الأربعاء والخميس والجمعة) من جداول المدير. الجمعة 19:00 ناقصة، فالساعة معدل اليومين الآخرين.
-   تُكتب مرة واحدة في نسب الفترات الساعية، والقديمة محفوظة في S.per0 وترجع بزر. الذروة وما كُتب لمغذٍ بعينه لا يتغيران. القراءة الحية تصحح بعدها */
+   كُتبت مرة واحدة في نسب الفترات الساعية (1.7.63)، ولا تُكتب بعدها إلا بزر. القديمة محفوظة في S.per0 وترجع بزر. الذروة وما كُتب لمغذٍ بعينه لا يتغيران. القراءة الحية تصحح بعدها */
 const PR3 = [82.53, 73.77, 62.26, 55.99, 49.89, 47.41, 49.06, 49.92, 57.78, 67.23, 65.30, 74.29, 75.38, 84.29, 82.17, 80.26, 82.08, 83.29, 84.90, 88.81, 82.17, 82.95, 77.27, 82.62];
 /* النسبة التي تجعل معدل حمل المجموعة في الساعة يساوي المطلوب، بعد ما كُتب لمغذيات بعينها */
 function pr3New() { return PR3.map((v, H) => { let own = 0, w = 0; S.feeders.forEach(f => { const x = f.pl && f.pl[H]; if (x !== '' && x != null) own += num(x); else w += +f.load || 0; }); return w > 0 ? lqCl(Math.round((v * NG - own) / w * 1e4) / 1e4, .1, 1.5) : null; }); }
@@ -9613,7 +9613,6 @@ function pr3Set(on) {
   const z = syObj(S.per0) ? S.per0 : null; if (!pr3Ok()) return false; const n = on ? z && Array.isArray(z.n) ? z.n : pr3New() : z && z.o; if (!Array.isArray(n) || n.length !== 24 || n.some(v => !(v > 0))) return false;
   const old = S.periods.map(p => +p[1]); S.per0 = { v: 1, on: on ? 1 : 0, at: lqDay(Date.now()), by: String(CU.name || CU.u || ''), o: on ? old : z.o, n: on ? n : old }; S.periods.forEach((p, i) => { p[1] = n[i]; }); return true;
 }
-function pr3Auto() { if (S.per0 || !lvOk() || LOCKED || IDARC || NTX || !can('per', 'edit') || !pr3Ok() || S.feeders.length < 20) return; let ok = false; lvQuiet(() => { ok = pr3Set(true); }); if (ok) toast('نسب الفترات الآن من معدل الأيام الثلاثة. القديمة محفوظة وترجع من صفحة الفترات.'); }
 const pr3Bar = ed => { const z = S.per0; if (!syObj(z) || !Array.isArray(z.o) || !lvOk()) return ''; return `<div class="perbar"><span>${z.on ? `نسب الساعات من <b>معدل الأربعاء والخميس والجمعة</b>، منذ <bdi>${esc(z.at)}</bdi>.` : 'رجعت النسب القديمة.'}</span><button class="btn keep" data-pr3="cmp">قارن القديم والجديد</button>${ed && pr3Ok() ? `<button class="btn keep" data-pr3="${z.on ? 'off' : 'on'}">${z.on ? 'إرجاع النسب القديمة' : 'اعتماد معدل الأيام الثلاثة'}</button>` : ''}</div>`; };
 function pr3Dlg() {
   const z = S.per0, pk = S.feeders.reduce((a, f) => a + (+f.load || 0), 0) / NG, p = v => (v * 100).toFixed(1) + '%', mw = (a, H) => S.feeders.reduce((s, f) => { const x = f.pl && f.pl[H]; return s + (x !== '' && x != null ? num(x) : (+f.load || 0) * a[H]); }, 0) / NG, A1 = z.on ? z.o : z.n, B1 = z.on ? z.n : z.o;
@@ -9628,7 +9627,7 @@ function lqRb(t) {
   if (!pr3Ok()) return; const now = S.periods.map(p => +p[1]), z = S.per0, o = Array.isArray(LQ.pv) && LQ.pv.length === 24 ? LQ.pv : syObj(z) && z.on && Array.isArray(z.o) ? z.o : now; LQ.pv = now; if (o.every((v, i) => v === now[i])) return;
   const P = S.periods, B = a => { S.periods = a.map((v, i) => [P[i][0], v]); try { return [0, 1].map(h => Array.from({ length: 24 }, (_, H) => lqBase(new Date(t).setHours(H, 30, 0, 0), h))); } finally { S.periods = P; } }, a = B(o), b = B(now); [0, 1].forEach(h => LQ.c[h].forEach((c, H) => { if (LQ.cn[h][H] && a[h][H] > 0 && b[h][H] > 0) LQ.c[h][H] = lqCl(c * a[h][H] / b[h][H], .4, 1.8); }));
 }
-let mgTk1 = 0; setInterval(() => { try { mgCell(); fnTick(); if (inFrame || WIN.mode || !CU || !LVF || !LVF.mon || !lvSee()) return; const n = Date.now(); mgDoOk(); if (mgTk1++ % 10 === 5) { if (lvOk()) { hlOld(); if (mgTk1 > 15) pr3Auto(); if (!MG) mgLoadM(mgYm(n)); mgTab(n); } mgPub(n); mgAsk(n); } if (MG && n - mgZ.sv > 3e5) { mgZ.sv = n; mgSave(); } } catch (e) { console.error('mg', e); } }, 1000);
+let mgTk1 = 0; setInterval(() => { try { mgCell(); fnTick(); if (inFrame || WIN.mode || !CU || !LVF || !LVF.mon || !lvSee()) return; const n = Date.now(); mgDoOk(); if (mgTk1++ % 10 === 5) { if (lvOk()) { hlOld(); if (!MG) mgLoadM(mgYm(n)); mgTab(n); } mgPub(n); mgAsk(n); } if (MG && n - mgZ.sv > 3e5) { mgZ.sv = n; mgSave(); } } catch (e) { console.error('mg', e); } }, 1000);
 /* ---------- تصاميم شجرة التغذية الحديثة: الجناحان، خريطة المترو، مسار المحطة ----------
    الأرقام من القراءة الحية حيث وُجدت، وتقدير المغذي من محولته حيث لا مقياس له، وإلا حمل الفترة كما في بقية التصاميم */
 const LX = { ink: '#eef6ff', mut: '#9db5d2', line: '#264469', cy: '#38bdf8', ok: '#34d399', wa: '#fbbf24', hi: '#fb7185', off: '#4a5f7e', bad: '#fb923c', em: '#a78bfa', mnt: '#e0242c' };
