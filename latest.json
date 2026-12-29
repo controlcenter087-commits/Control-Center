@@ -1,9 +1,9 @@
 {
- "v": "1.7.64",
+ "v": "1.7.65",
  "el": "45",
- "size": 2908536,
- "sha": "2b89f60ec4c1cf763b5325bbfa9d81db53c96c10603be12ed0d89d51ee2110ce",
- "file": "app-1.7.64.asar",
- "n": "الأحمال من جدول الشهر لآخر يوم دوام، حمل الرجوع بعد الإطفاء، العطل، ونسب الفترات من معدل ثلاثة أيام",
- "sig": "qtBOUBdTawgzOspBiXEA9FhAtwsmSATKF+wry0LPnkt4EVEsikA+WCGRlSD/pKr6GwlilAO74s1BKK4vXDJfDg=="
+ "size": 2908785,
+ "sha": "869d3d16a16ee79cc6e37c48d868eed4e49e9613e3130c297702401550411ca2",
+ "file": "app-1.7.65.asar",
+ "n": "ترحيل المغذي العامل إلى الساعة 00:00 في اليوم الجديد، حتى لو كُتب له OFF بلا ON قبله",
+ "sig": "vZDGec6oX6sIDSUvX1RtKUEiiQjpIhqMyMLcGE2ZweqxRrlf5dHu/8ajjhxQstm5Ziad5OTA5HTGOSPaTdtFCw=="
 }
