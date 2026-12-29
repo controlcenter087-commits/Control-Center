@@ -1,9 +1,9 @@
 {
- "v": "1.7.66",
+ "v": "1.7.67",
  "el": "45",
- "size": 2909468,
- "sha": "819237cca3696485ee9966925d10a84c6c133a90dab72f999cc8d4a8559e1e93",
- "file": "app-1.7.66.asar",
- "n": "حمل السكك من الموقع يصبح حمل محطتها، وترحيل المغذي العامل إلى اليوم الجديد",
- "sig": "DvKX/2uT9DL0qbw+ti/Rd5PNK0Fy+kojO8KZpzUQN2pa2mGiYBN8zH9tpiMxLEIJhf+poomlpxxFxYYcFOPuCg=="
+ "size": 2922120,
+ "sha": "03f80792cab11d0e3ff34341cbf5532bc64f0b6469a53075d2464dbd882b52e1",
+ "file": "app-1.7.67.asar",
+ "n": "نوبات المناوبين: أسماء ومسؤول ومجاز ونقل، وعند حفظ التسليم تنزل أسماء النوبة المستلمة في سجل التشغيل",
+ "sig": "k/psTU2ZOLZ+/3CivE20TSQjnKGJRwEww5o9lQx8xFsbhaEywLopXxdlE0tqlEtfznYGY4jOtt7feqIZPBDbDw=="
 }
