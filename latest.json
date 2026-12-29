@@ -1,9 +1,9 @@
 {
- "v": "1.7.65",
+ "v": "1.7.66",
  "el": "45",
- "size": 2908785,
- "sha": "869d3d16a16ee79cc6e37c48d868eed4e49e9613e3130c297702401550411ca2",
- "file": "app-1.7.65.asar",
- "n": "ترحيل المغذي العامل إلى الساعة 00:00 في اليوم الجديد، حتى لو كُتب له OFF بلا ON قبله",
- "sig": "vZDGec6oX6sIDSUvX1RtKUEiiQjpIhqMyMLcGE2ZweqxRrlf5dHu/8ajjhxQstm5Ziad5OTA5HTGOSPaTdtFCw=="
+ "size": 2909468,
+ "sha": "819237cca3696485ee9966925d10a84c6c133a90dab72f999cc8d4a8559e1e93",
+ "file": "app-1.7.66.asar",
+ "n": "حمل السكك من الموقع يصبح حمل محطتها، وترحيل المغذي العامل إلى اليوم الجديد",
+ "sig": "DvKX/2uT9DL0qbw+ti/Rd5PNK0Fy+kojO8KZpzUQN2pa2mGiYBN8zH9tpiMxLEIJhf+poomlpxxFxYYcFOPuCg=="
 }
