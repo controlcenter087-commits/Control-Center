@@ -3124,18 +3124,28 @@ function save() { try { autoAlt33(); } catch (e) { } idSyncSafe(); try { histChe
 window.addEventListener('beforeunload', () => { if (saveT) { clearTimeout(saveT); saveT = null; doSave(); } });
 
 /* ---------- calculations ---------- */
+/* هل بقي المغذي بالعمل في آخر صفه؟ تشغيل أكثر من الإطفاء، أو آخر ما كُتب تشغيل بلا إطفاء ولا إطفاء بعده وقتاً.
+   إطفاء كُتب بلا تشغيل قبله (مغذٍ كان يعمل ولم يُكتب وقت تشغيله) لا يُلغي تشغيلاً جاء بعده. */
+function rowOpen(r) {
+  let on = 0, off = 0, last = null, mx = -1;
+  for (let k = 0; k < NP; k++) {
+    const a = tmin(r[2 * k]), b = tmin(r[2 * k + 1]);
+    if (a != null) { on++; last = a; }
+    if (b != null) { off++; last = null; if (b > mx) mx = b; }
+  }
+  return on > off || (last != null && last >= mx);
+}
 function rowStatsX(X, i) {
   const r = X.rows[i], cl = tmin(X.closure);
-  let tot = 0, con = 0, cof = 0;
+  let tot = 0;
   for (let k = 0; k < NP; k++) {
     const on = tmin(r[2 * k]), off = tmin(r[2 * k + 1]);
     if (on != null) {
-      con++;
-      if (off != null) { cof++; let d = off - on; if (d < 0) d += 1440; tot += d; }
-      else if (cl != null && on <= cl) { cof++; tot += cl - on; }
-    } else if (off != null) cof++;
+      if (off != null) { let d = off - on; if (d < 0) d += 1440; tot += d; }
+      else if (cl != null && on <= cl) tot += cl - on;
+    }
   }
-  return { min: tot, working: con > cof && cl == null };
+  return { min: tot, working: cl == null && rowOpen(r) };
 }
 const rowStats = i => rowStatsX(S, i);
 function groupLoads() {
@@ -4892,9 +4902,9 @@ function newDay(d) {
   if (!arcSaveAsk(arc)) { Object.assign(S, was); alert('لم يُحفظ اليوم في الأرشيف، لذلك لم يبدأ يوم جديد. سجل اليوم باقٍ كما هو.'); return; }
   S.obsHold = null;
   S.ntf = (S.ntf || []).filter(x => !x.closed);
-  // feeders still working at the end of the day (an ON without a matching OFF) start the new day ON at 00:00
+  // feeders still working at the end of the day (rowOpen) start the new day ON at 00:00
   (S.maint || []).forEach(m => { if (!m.t2) { m.loss = (m.loss || 0) + mntLiveLoss(m, tmin(S.closure) || 1440); m.cont = 1; } });
-  const carry = S.rows.map(r => { let on = 0, off = 0; for (let k = 0; k < NP; k++) { if (tmin(r[2 * k]) != null) on++; if (tmin(r[2 * k + 1]) != null) off++; } return on > off; });
+  const carry = S.rows.map(rowOpen);
   { aggregate(); const pn = o => { const q = {}; Object.keys(o).forEach(k => { q[k] = { t: o[k].t, n: o[k].n.slice(), g: (o[k].g || []).slice() }; }); return q; }; S.prev = { date: S.date, lon: A.lon, loff: A.loff, sOn: pn(A.onN), sOff: pn(A.offN) }; }
   const cutU = new Map(cutLists().map(([x, l]) => [x.id, l.map(i => S.feeders[i].uid)]));
   S.rows = S.feeders.map((_, i) => { const r = Array(NP * 2).fill(''); if (carry[i]) r[0] = '00:00'; return r; });
@@ -11810,9 +11820,9 @@ function dayPic(X) {
   const om = (X.maint || []).filter(m => !m.t2), mt = new Set(om.map(m => m.uid)), by = (X.stations || []).map(s => ({ n: s.name, on: 0, off: 0, mw: 0, min: 0 }));
   let on = 0, load = 0, all = 0, min = 0, done = 0;
   F.forEach((f, i) => {
-    const r = X.rows[i] || [], s = rowStatsX(X, i), b = by[f.s]; let a = 0, z = 0, o = null, m = s.min;
-    for (let k = 0; k < NP; k++) { const x = tmin(r[2 * k]), y = tmin(r[2 * k + 1]); if (x != null) { a++; if (y == null) o = x; } if (y != null) z++; }
-    const w = a > z, l = mt.has(f.uid) ? 0 : pl(f); if (w && now != null && o != null && now > o) m += now - o;
+    const r = X.rows[i] || [], s = rowStatsX(X, i), b = by[f.s]; let o = null, m = s.min;
+    for (let k = 0; k < NP; k++) { const x = tmin(r[2 * k]), y = tmin(r[2 * k + 1]); if (x != null && y == null) o = x; }
+    const w = rowOpen(r), l = mt.has(f.uid) ? 0 : pl(f); if (w && now != null && o != null && now > o) m += now - o;
     done += s.min; min += m; all += l; if (w) { on++; load += l; } if (b) { b[w ? 'on' : 'off']++; b.min += m; if (w) b.mw += l; }
   });
   const net = num(X.quota) - num(X.emerg) - num(X.rutba), av = all / NG, rem = (X.remote || []).filter(r => !r.t2), rid = new Set();
@@ -14494,7 +14504,7 @@ function syArc(m, t, mine) {
   A.forEach((v, k) => { if (k[0] !== 'R' || !Z.has(k)) return; const x = JSON.parse(v), y = JSON.parse(Z.get(k)); o.set(k, JSON.stringify(x.map((c, i) => c && y[i] ? (mine ? c : y[i]) : c || y[i] || ''))); });
   return Object.assign({}, mine ? m : t, { data: syUnflat(o, (mine ? m : t).data) });
 }
-const syCarry = r => { let on = 0, off = 0; for (let k = 0; k < NP; k++) { if (tmin(r[2 * k]) != null) on++; if (tmin(r[2 * k + 1]) != null) off++; } return on > off; };
+const syCarry = rowOpen;
 /* b أصل، l هنا، d ما وصل {المفتاح: النص أو null}. تعيد ما يجب أن يتغير هنا، والتعارضات. at(k): وقت تعديل هذه الحاسبة، rt(k): وقت تعديل الأخرى */
 function syMerge(B, L, D, at, rt) {
   const P = new Map(), C = [], R = k => D.has(k) ? D.get(k) : B.get(k), v = (m, k) => { const t = m.get(k); return t == null ? undefined : JSON.parse(t); }, set = (k, t) => { if (syEq(L.get(k), t)) P.delete(k); else P.set(k, t == null ? null : t); };
