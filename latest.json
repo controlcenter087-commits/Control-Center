@@ -1,9 +1,9 @@
 {
- "v": "1.7.68",
+ "v": "1.7.69",
  "el": "45",
- "size": 2932261,
- "sha": "b7328b18176d74a48eb2e44dc4a1bb07823a9cb3f653f489d83ed5dec904b446",
- "file": "app-1.7.68.asar",
- "n": "تصفير كامل للأدمن: سجل التشغيل والتقارير والأرشيف ومحاضر التسليم وسجل التغييرات، بنسخة كاملة مؤكدة قبل المسح",
- "sig": "VTmOrP+Yo0buNqxUZhWNI4Cra5qXSGbiJNl29dgy2VMchfb+CSGRujMOCYxDfB5AserhdnnNZQSlY0sXqmM+BA=="
+ "size": 2937826,
+ "sha": "0b8695d7e5a5a7030a17e54f4556162896f0f97d07363e889b9bf3a0ce6dcffb",
+ "file": "app-1.7.69.asar",
+ "n": "تصفير كل شيء مع بقاء أوقات سجل اليوم: يمسح الأرشيف ومحاضر التسليم وسجل التغييرات والتبليغات وسجلات الصيانة وإطفاءات 132",
+ "sig": "pjX+zs/NJ4oT1idQhAZx4T8ayR9VTP4lRPaNS5l3sHHiL+Jx1Myyqu3Ef5VnxhtalHbZC5TofReIJfCBcKhHCw=="
 }
