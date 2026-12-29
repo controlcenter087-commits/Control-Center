@@ -9637,7 +9637,13 @@ function lqRb(t) {
   if (!pr3Ok()) return; const now = S.periods.map(p => +p[1]), z = S.per0, o = Array.isArray(LQ.pv) && LQ.pv.length === 24 ? LQ.pv : syObj(z) && z.on && Array.isArray(z.o) ? z.o : now; LQ.pv = now; if (o.every((v, i) => v === now[i])) return;
   const P = S.periods, B = a => { S.periods = a.map((v, i) => [P[i][0], v]); try { return [0, 1].map(h => Array.from({ length: 24 }, (_, H) => lqBase(new Date(t).setHours(H, 30, 0, 0), h))); } finally { S.periods = P; } }, a = B(o), b = B(now); [0, 1].forEach(h => LQ.c[h].forEach((c, H) => { if (LQ.cn[h][H] && a[h][H] > 0 && b[h][H] > 0) LQ.c[h][H] = lqCl(c * a[h][H] / b[h][H], .4, 1.8); }));
 }
-let mgTk1 = 0; setInterval(() => { try { mgCell(); fnTick(); if (inFrame || WIN.mode || !CU || !LVF || !LVF.mon || !lvSee()) return; const n = Date.now(); mgDoOk(); if (mgTk1++ % 10 === 5) { if (lvOk()) { hlOld(); if (!MG) mgLoadM(mgYm(n)); mgTab(n); } mgPub(n); mgAsk(n); } if (MG && n - mgZ.sv > 3e5) { mgZ.sv = n; mgSave(); } } catch (e) { console.error('mg', e); } }, 1000);
+/* حمل السكك في الموقع هو حمل محطتها، لأنها غير داخلة في RTU: يُطابق مع خطها دون ضغط زر. مطابقة اختارها المدير لا تُغيَّر، وحاسبة لم تصلها المطابقة بعد تنتظرها */
+const LW_SK = 'SEEKEK|33|FD 33KV SEEKEK|WEB';
+function lwLink() {
+  if (LOCKED || !LVF.rows) return; const x = LVF.rows(); if (!x || !x.rows || !x.rows.some(r => r.k === LW_SK)) return;
+  const m = lvGet().map, u = 'L:L33-0049'; if (!Object.keys(m).length || m[LW_SK] || Object.values(m).includes(u) || !S.l33.some(z => z.id === 'L33-0049')) return; lvSet(d => { d.map[LW_SK] = u; });
+}
+let mgTk1 = 0; setInterval(() => { try { mgCell(); fnTick(); if (inFrame || WIN.mode || !CU || !LVF || !LVF.mon || !lvSee()) return; const n = Date.now(); mgDoOk(); if (mgTk1++ % 10 === 5) { lwLink(); if (lvOk()) { hlOld(); if (!MG) mgLoadM(mgYm(n)); mgTab(n); } mgPub(n); mgAsk(n); } if (MG && n - mgZ.sv > 3e5) { mgZ.sv = n; mgSave(); } } catch (e) { console.error('mg', e); } }, 1000);
 /* ---------- تصاميم شجرة التغذية الحديثة: الجناحان، خريطة المترو، مسار المحطة ----------
    الأرقام من القراءة الحية حيث وُجدت، وتقدير المغذي من محولته حيث لا مقياس له، وإلا حمل الفترة كما في بقية التصاميم */
 const LX = { ink: '#eef6ff', mut: '#9db5d2', line: '#264469', cy: '#38bdf8', ok: '#34d399', wa: '#fbbf24', hi: '#fb7185', off: '#4a5f7e', bad: '#fb923c', em: '#a78bfa', mnt: '#e0242c' };
