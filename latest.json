@@ -1,9 +1,9 @@
 {
- "v": "1.7.67",
+ "v": "1.7.68",
  "el": "45",
- "size": 2922120,
- "sha": "03f80792cab11d0e3ff34341cbf5532bc64f0b6469a53075d2464dbd882b52e1",
- "file": "app-1.7.67.asar",
- "n": "نوبات المناوبين: أسماء ومسؤول ومجاز ونقل، وعند حفظ التسليم تنزل أسماء النوبة المستلمة في سجل التشغيل",
- "sig": "k/psTU2ZOLZ+/3CivE20TSQjnKGJRwEww5o9lQx8xFsbhaEywLopXxdlE0tqlEtfznYGY4jOtt7feqIZPBDbDw=="
+ "size": 2932261,
+ "sha": "b7328b18176d74a48eb2e44dc4a1bb07823a9cb3f653f489d83ed5dec904b446",
+ "file": "app-1.7.68.asar",
+ "n": "تصفير كامل للأدمن: سجل التشغيل والتقارير والأرشيف ومحاضر التسليم وسجل التغييرات، بنسخة كاملة مؤكدة قبل المسح",
+ "sig": "VTmOrP+Yo0buNqxUZhWNI4Cra5qXSGbiJNl29dgy2VMchfb+CSGRujMOCYxDfB5AserhdnnNZQSlY0sXqmM+BA=="
 }
