@@ -8538,6 +8538,16 @@ const lvOk = () => !!(LVF && CU && CU.admin), LVM = 'feederApp.live.on';
 const lvSee = () => !!(LVF && CU && (CU.admin || store.get(LVM) === '1') && dvMine().lvb !== 'none');
 function lvGet() { let d = {}; try { d = JSON.parse(store.get(LVK)) || {}; } catch (e) { } return { host: typeof d.host === 'string' ? d.host : '', map: d.map && typeof d.map === 'object' ? d.map : {}, hr: d.hr === 1 ? 1 : 0, back: d.back ? 1 : 0, ign: Array.isArray(d.ign) ? d.ign : [], ...(Number.isInteger(d.col) ? { col: d.col } : {}), noc: d.noc ? 1 : 0, ...([1, 2].includes(d.vw) ? { vw: d.vw } : {}) }; }
 function lvSet(f) { const d = lvGet(); f(d); store.set(LVK, JSON.stringify(d)); }
+/* خلية 33 في محطة المصدر مطابقة مع مغذٍ، والشبكة تضعه على محولة يغذيها خط فيه مغذيات أخرى: المقياس للخط كله، فتُنقل المطابقة إليه. مطابقة قديمة كانت تعطي ابوطيبان حمل خط المحمدي كله على حاسبات السيطرة */
+let lvMfS = '', lvMfT = 0;
+function lvMapFix() {
+  const n = Date.now(), g = store.get(LVK) || ''; if (g === lvMfS && Math.abs(n - lvMfT) < 5000) return; lvMfS = g; lvMfT = n; const m = lvGet().map, C = [], has = new Set(Object.values(m).map(String));
+  Object.entries(m).forEach(([k, u]) => {
+    if (typeof u !== 'number' || k.split('|')[1] !== '33') return; const L = new Set(); S.stations.forEach(s => (s.trs || []).forEach(t => { if ((t.fd || []).includes(u) && t.idr && t.idr.l33) L.add(t.idr.l33); })); if (L.size !== 1) return; const id = [...L][0];
+    if (has.has('L:' + id) || !(S.l33 || []).some(z => z.id === id) || !S.stations.some(s => (s.trs || []).some(t => t.idr && t.idr.l33 === id && (t.fd || []).some(f => f !== u)))) return; has.add('L:' + id); C.push([k, 'L:' + id]);
+  });
+  if (C.length) { lvSet(d => C.forEach(([k, v]) => { d.map[k] = v; })); lvMfS = store.get(LVK) || ''; }
+}
 const LV_E = { addr: 'العنوان غير صحيح. اكتب عنوان الجهاز في الشبكة الداخلية، مثل 192.168.1.10', none: 'اضغط «فتح صفحة الجهاز» وادخل بحسابك أولاً.', net: 'لا يصل البرنامج إلى الجهاز الآن، ويعيد المحاولة وحده.', login: 'انتهت جلسة الدخول. اضغط «فتح صفحة الجهاز» وادخل من جديد.', win: 'أُغلقت صفحة الجهاز.', pass: 'لم يقبل الجهاز اسم المستخدم أو كلمة المرور مرتين، فتوقف الطلب حتى لا يُقفل الحساب. تأكد منهما في كروم ثم اضغط «إيقاف وقطع الاتصال» وابدأ من جديد.', pass1: 'لم يقبل الجهاز الحساب المحفوظ، فحُذفت كلمة المرور ولم تُعد المحاولة. اضغط «فتح صفحة الجهاز» وادخل من جديد.', canc: 'لم يكتمل الدخول. اضغط «إيقاف وقطع الاتصال» ثم افتح صفحة الجهاز من جديد.', max: 'صفحات الجهاز أكثر من الحد الأعلى (800)، فلن تُقرأ كلها.', tree: 'لم يعثر البرنامج على صفحات القياسات وحده. افتح في صفحة الجهاز Hardware Tree، ثم صفحة قياسات MFI واحدة.', seal: 'تعمل القراءة، لكن تعذّر حفظ الحساب مشفراً، فسيُطلب في المرة القادمة.' };
 const lvBay = b => { const m = /(\d+)\s*$/.exec(String(b || '')); return m ? +m[1] : null; };
 const lvT = t => t ? new Date(t).toLocaleTimeString('en-GB') : '—';
@@ -9068,7 +9078,7 @@ document.addEventListener('click', e => {
 
 /* القيم السليمة الآن: المقابل ← { mw, i, at, ph }. ما له خليتان لا يُؤخذ */
 function lvLive(learn) {
-  if (!lvSee() || !LVF.rows) return null; const x = LVF.rows(); if (!x || !x.on || !x.rows.length) return null; const m = lvGet().map, o = new Map(), two = new Set(), n = Date.now(); let at = 0;
+  if (!lvSee() || !LVF.rows) return null; lvMapFix(); const x = LVF.rows(); if (!x || !x.on || !x.rows.length) return null; const m = lvGet().map, o = new Map(), two = new Set(), n = Date.now(); let at = 0;
   x.rows.forEach(r => { const u = m[r.k]; if (!u) return; if (o.has(u) || two.has(u)) { two.add(u); o.delete(u); return; } at = Math.max(at, r.at); if (r.mw == null || r.iv || r.odd || n - r.at > 120000) return; o.set(u, { mw: Math.abs(r.mw), i: r.i, at: r.at, ph: r.ph, fl: r.fl }); });
   mtApply(o, learn); lvFixUp(o); lvDer(o); return { o, at, k: m };
 }
@@ -15831,7 +15841,7 @@ async function lvTake(d) {
     if (v !== s.rev && v !== lvNo) {
       const c = await syApi('ctl_live', { p_dev: cnDev() }); if (!c || !c.rev || !CU) return;
       if (!LVF.cfg({ rev: c.rev, host: c.host, u: c.u, p: c.p, ev: c.ev })) { lvNo = v; await syApi('ctl_live', { p_dev: cnDev(), p_st: 'seal', p_rev: v }); return; }
-      if (c.map && Object.keys(c.map).length && (!d.own || !Object.keys(lvGet().map).length)) lvSet(x => { x.map = c.map; }); store.set(LVM, '1'); lvAuto = false; lvRep = ''; if (curPage === 'home') renderHome(); return;
+      if (c.map && Object.keys(c.map).length && (!d.own || !Object.keys(lvGet().map).length)) lvSet(x => { x.map = c.map; }); lvMapFix(); store.set(LVM, '1'); lvAuto = false; lvRep = ''; if (curPage === 'home') renderHome(); return;
     }
     const t = s.rev === v ? lvStOf(s) : ''; if (t && (t !== lvRep || Date.now() - lvRepAt > 6e5)) { await syApi('ctl_live', { p_dev: cnDev(), p_st: t, p_rev: v }); lvRep = t; lvRepAt = Date.now(); }
   } finally { lvTkB = false; }
