@@ -9554,13 +9554,22 @@ function mgBase(t, dt) {
 const mgTk = () => LQ && LQ.k && lqKT(LQ.k) || .02, mgTf = T => T == null ? 1 : 1 + mgTk() * lqDeg(T);
 /* ---------- قيمة كل مغذٍ في كل ساعة ----------
    من آخر يوم من النوع نفسه قيست فيه هذه الساعة: الدوام من آخر يوم دوام، والعطلة من آخر عطلة، ورمضان من رمضان. ليست معدل أيام.
-   d[يوم].f لكل مغذٍ 24 نسبة من ذروته، ثلاثة رموز لكل ساعة، وd[يوم].T الحرارة. ما لا قراءة له يبقى على النسبة المكتوبة */
+   d[يوم].f لكل مغذٍ 24 نسبة من ذروته، ثلاثة رموز لكل ساعة، وd[يوم].T الحرارة. ما لا قراءة له يُقدَّر من أقرب ساعات مقاسة (mgFill)، وإلا يبقى على النسبة المكتوبة */
 const mgDec = (s, H) => { const v = typeof s === 'string' ? parseInt(s.slice(H * 3, H * 3 + 3), 36) : 0; return v > 0 && v < 4000 ? v : 0; }, mgEnc = (s, H, v) => { s = typeof s === 'string' && s.length === 72 ? s : '0'.repeat(72); return s.slice(0, H * 3) + v.toString(36).padStart(3, '0') + s.slice(H * 3 + 3); };
+/* الساعة التي لم تُقَس بعد تُقدَّر من أقرب ساعتين مقاستين قبلها وبعدها، لا من النسبة المكتوبة.
+   C منحنى كل المغذيات المقاسة (ساعة قيس فيها 20 مغذياً فأكثر)، والمغذي يتبعه بنسبته هو منه في أقرب ساعاته. فجوة أطول من 12 ساعة تبقى على المكتوب، إلا ساعتين من طرفيها */
+const mgNr = (K, H) => { let a = 99, b = 99; K.forEach(k => { a = Math.min(a, (H - k + 24) % 24); b = Math.min(b, (k - H + 24) % 24); }); return [a, b]; };
+function mgFill(V) {
+  const N = v => v[0] / (v[1] == null ? 1 : mgTf(v[1])), D = Array(24).fill(0), W = Array(24).fill(0), Q = Array(24).fill(0); S.feeders.forEach(f => { const a = V.get(f.uid), L = +f.load || 0; if (a && L > .1) a.forEach((v, H) => { if (v) { D[H] += N(v) * L; W[H] += L; Q[H]++; } }); });
+  const C = D.map((d, H) => Q[H] >= Math.min(20, S.feeders.length / 4) && d > 0 ? d / W[H] : 0), K = C.map((c, H) => c ? H : -1).filter(H => H >= 0); if (!K.length) return V; const ip = (g, [a, b], H) => a === 0 ? g(H) : (g((H - a + 24) % 24) * b + g((H + b) % 24) * a) / (a + b);
+  const G = C.map((c, H) => { if (c) return c; const n = mgNr(K, H), [a, b] = n; return a + b <= 12 ? ip(h => C[h], n, H) : Math.min(a, b) <= 2 ? C[a <= b ? (H - a + 24) % 24 : (H + b) % 24] : 0; });
+  S.feeders.forEach(f => { let a = V.get(f.uid); const own = a ? a.map((v, H) => v && G[H] ? H : -1).filter(H => H >= 0) : []; if (!a) V.set(f.uid, a = Array(24).fill(null)); const r = {}; own.forEach(H => { r[H] = N(a[H]) / G[H]; }); for (let H = 0; H < 24; H++) if (!a[H] && G[H]) a[H] = [lqCl(own.length ? ip(h => r[h], mgNr(own, H), H) : 1, .4, 2.5) * G[H], 22, '', 1]; }); return V;
+}
 function mgIdx(X, dt) {
   const k = X.m + '|' + dt + '|' + (X === MG ? 1 : 0) + (X._k || '') + '|' + mgRev + '|' + JSON.stringify(S.hol || 0), o = mgCc[k]; if (o) return o; const V = new Map(), P = X === MG ? mgPv || [] : [], at = u => { let a = V.get(+u); if (!a) V.set(+u, a = Array(24).fill(null)); return a; };
   [X].concat(P).forEach(Y => Object.keys(Y.d || {}).sort().reverse().forEach(d => { const D = Y.d[d]; if (!D || !D.f || mgDt(new Date(d + 'T12:00:00').getTime()) !== dt) return; Object.keys(D.f).forEach(u => { const a = at(u), s = D.f[u]; for (let H = 0; H < 24; H++) if (!a[H]) { const v = mgDec(s, H); if (v) a[H] = [v / 1000, D.T && D.T[H] != null ? D.T[H] : null, d]; } }); }));
   [X].concat(P).forEach(Y => Object.keys(Y.f).forEach(u => { const s = Y.f[u].s && Y.f[u].s[dt]; if (!s) return; const a = at(u); for (let H = 0; H < 24; H++) if (!a[H] && s[H] && s[H][0] > 0) a[H] = [s[H][1] / 1000, 22, '']; }));   // ما تعلمته 1.7.60 و1.7.61 قبل حفظ كل يوم وحده
-  const K = Object.keys(mgCc); if (K.length > 12) mgCc = {}; return mgCc[k] = V;
+  const K = Object.keys(mgCc); if (K.length > 12) mgCc = {}; return mgCc[k] = mgFill(V);
 }
 /* النسبة المكتوبة للساعة: حمل الفترة إن كُتب للمغذي، وإلا نسبة الفترة. ورمضان معكوس */
 function mgWr(X, f, dt, H) {
@@ -9570,15 +9579,15 @@ function mgWr(X, f, dt, H) {
 /* { p نسبة الذروة، w مكتوبة لا مقاسة، c: m مؤكد، e تقدير من محولته، p من النسبة المكتوبة، d يومها } */
 function mgPct(X, f, dt, H, T) {
   const a = mgIdx(X, dt).get(f.uid), v = a && a[H], x = X.f[f.uid]; if (!v) return { p: mgWr(X, f, dt, H), n: 0, c: 'p', w: true, d: '' };
-  return { p: lqCl(v[0] * (T == null || v[1] == null ? 1 : mgTf(T) / mgTf(v[1])), .01, 3), n: 1, c: x && (x.q || x.c) ? 'm' : 'e', w: false, d: v[2] };
+  return { p: lqCl(v[0] * (T == null || v[1] == null ? 1 : mgTf(T) / mgTf(v[1])), .01, 3), n: v[3] ? 0 : 1, c: !v[3] && x && (x.q || x.c) ? 'm' : 'e', w: false, x: v[3] || 0, d: v[2] };
 }
 /* الحمل المستقر المتوقع عند وقت t، بلا رجوع. بين ساعة وأخرى يتدرج */
 function mgLoad(f, t, c, T, X) {
   X = X || MG; const dt = mgDt(t, c), M = (lqMn(t) + 1410) % 1440, H = Math.floor(M / 60), z = M % 60 / 60, a = mgPct(X, f, dt, H, T), b = mgPct(X, f, dt, (H + 1) % 24, T), k = z < .5 ? a : b, p = a.w === b.w ? a.p + (b.p - a.p) * z : k.p;
-  return { v: (+f.load || 0) * p, c: k.c, n: k.n, w: k.w };
+  return { v: (+f.load || 0) * p, c: k.c, n: k.n, w: k.w, x: k.x || 0 };
 }
 /* تصحيح اللحظة للاقتراح وحده: للمقاس معامل، وللنسبة المكتوبة معامل */
-let mgFw = 1; const mgK = l => l.w ? mgFw : mgF, mgLv1 = l => l.v * mgK(l);
+let mgFw = 1; const mgK = l => l.w || l.x ? mgFw : mgF, mgLv1 = l => l.v * mgK(l);
 /* زيادة الرجوع نسبةً من الذروة: 60% نهاراً بعد ساعة إطفاء فأكثر وقليلة جداً من منتصف الليل إلى الخامسة، ثم ما يُقاس. تنتهي خلال 45 دقيقة.
    مدة الإطفاء أربعة أقسام: أقل من ساعة، إلى 4، إلى 6، و6 ساعات فأكثر. الأخير يبدأ من قسم 4 ساعات إلى أن يُقاس وحده */
 const mgPart = t => { const h = new Date(t).getHours(); return h < 5 ? 0 : h < 12 ? 1 : h < 17 ? 2 : 3; }, mgBin = m => m < 60 ? 0 : m < 240 ? 1 : m < 360 ? 2 : 3;
@@ -9624,7 +9633,7 @@ function mgTick(o, K, t) {
   S.feeders.forEach((f, i) => { const v = o.get(f.uid); if (v && !v.ph && +f.load > .1 && on[i] && v.mw > Math.max(.05, f.load * .03)) V.set(i, [v.mw, 1, ret(St[i])]); });
   P.forEach(p => { const J = p.fd.map(u => I.get(u)).filter(i => i != null && on[i] && !o.get(S.feeders[i].uid) && !V.has(i)); if (!J.length || !(p.q > .08) || p.q > 1.35) return; const bad = J.some(i => ret(St[i]) || St[i].since < 4), W = J.map(i => { const x = LQ && LQ.f[S.feeders[i].uid]; return x && x.e.length && x.b > 0 ? x.b : +S.feeders[i].load || 0; }), w = W.reduce((a, b) => a + b, 0), mw = J.reduce((a, i) => a + (+S.feeders[i].load || 0), 0) * p.q; if (w > 0) J.forEach((i, j) => V.set(i, [Math.min(mw * W[j] / w, 1.6 * S.feeders[i].load), 0, bad])); });
   let E = 0, A0 = 0; V.forEach(([v, q, r], i) => {
-    const f = S.feeders[i], s = St[i], L0 = mgLoad(f, t, c, T), l = mgLv1(L0), ad = s.off == null ? 0 : mgAdd(f.uid, s.off, t, s.since) * f.load, mz = L0.w ? mgZ.m2 : mgZ.m1; E += l + ad; A0 += v; if (mz && !r) { mz[0] += L0.v; mz[1] += v; } let h = mgZ.h.get(i); if (!h) mgZ.h.set(i, h = { a: 0, n: 0, q, d: 0, k: 0, x: 0 }); h.d += v; h.k++;
+    const f = S.feeders[i], s = St[i], L0 = mgLoad(f, t, c, T), l = mgLv1(L0), ad = s.off == null ? 0 : mgAdd(f.uid, s.off, t, s.since) * f.load, mz = L0.w || L0.x ? mgZ.m2 : mgZ.m1; E += l + ad; A0 += v; if (mz && !r) { mz[0] += L0.v; mz[1] += v; } let h = mgZ.h.get(i); if (!h) mgZ.h.set(i, h = { a: 0, n: 0, q, d: 0, k: 0, x: 0 }); h.d += v; h.k++;
     if (q && s.on && s.since < 45 && s.off >= 10) { const x = mgFx(f.uid); if (!x.r || v > x.r[0]) x.r = [mgR(v, 2), Math.round(t / 6e4), Math.round(s.off)]; } if (r || s.since < 4) return; h.a += v; h.n++; h.q = q; if (q) { const a = h.l = (h.l || []).slice(-4).concat(v); if (a.length === 5) h.x = Math.max(h.x, lqMed(a)); }
   });
   if (V.size && A0 > 5) { mgZ.e += E; mgZ.a += A0; mgZ.w += mgRun(t, on, c, T); mgZ.n++; } mgZ.T = T; mgZ.c = c;
@@ -9739,7 +9748,7 @@ const mgLvN = { g: 'المجاميع العامة', s: 'مجاميع المحط�
 function mgPageM() {
   const now = mgYm(Date.now()), L = [...new Set((JSON.parse(LVF.mon('') || '[]')).concat(now))].sort().reverse(); if (!L.includes(mgMo)) mgMo = now; if (mgDy == null) mgDy = mgDt(Date.now()); const X = mgMo === now && MG ? MG : mgRead(mgMo) || mgNew(mgMo), dn = X.ok, DD = Object.keys(X.d).filter(d => X.d[d].f).sort().reverse(), Dy = DD.includes(mgDd) ? mgDd : '', R = (Dy ? mgDayRows(X, mgLv, Dy) : mgRows(X, mgLv, mgDy)).filter(r => mgLv === 'g' || !lqQ.trim() || r.n.includes(lqQ.trim()) || r.sn.includes(lqQ.trim())), sel = (k, a, v) => a.map(x => `<button class="btn keep${x[0] === v ? ' on' : ''}" data-mg="${k}" data-v="${x[0]}">${x[1]}</button>`).join(''), dd = Object.keys(X.d).length;
   return `<div class="mg-f"><label>الشهر <select id="mg-mo" class="keep">${L.map(m => `<option${m === mgMo ? ' selected' : ''}>${m}</option>`).join('')}</select></label><span class="ln-n">${sel('lv', Object.entries(mgLvN), mgLv)}</span><label>اليوم <select id="mg-dd" class="keep"><option value="">آخر يوم مشابه</option>${DD.map(d => `<option value="${d}"${d === Dy ? ' selected' : ''}>${d}، ${MG_DT[mgDt(new Date(d + 'T12:00:00').getTime())]}</option>`).join('')}</select></label>${Dy ? '' : `<span class="ln-n">${sel('dy', MG_DT.map((x, i) => [i, x]), mgDy)}</span>`}<span class="mg-s"></span>${dn ? `<b class="lvg">معتمد ${esc(dn.at)}، ${esc(dn.by)}</b><button class="btn keep" data-mg="no">إلغاء الاعتماد</button>` : `<button class="btn go keep" data-mg="ok"${Object.keys(X.f).length ? '' : ' disabled'}>اعتماد الشهر</button>`}<button class="btn keep" data-mg="xl">تصدير Excel</button></div>
-   <div class="mut">أيام القراءة في هذا الشهر: ${dd}. الذروة المكتوبة لا تتغير. الحمل بالميكاواط${mgLv === 'f' ? '، وتحته النسبة من الذروة' : ' لو عملت المجموعة كلها'}. ${Dy ? 'هذا ما قيس في ' + Dy + ' ساعة بساعة، والمجموعة بما عمل منها. ساعة بلا قراءة تظهر «—».' : `كل ساعة من آخر يوم ${MG_DT[mgDy]} قيست فيه. ${lqDot('g', 'مؤكد')} من مقياسه أو من إطفائه وتشغيله. ${lqDot('y', 'تقدير')} من نصيبه في محولته. ${lqDot('r', 'مكتوب')} لم يُقَس بعد فيبقى على النسبة المكتوبة. ${mgCfg().au ? 'خلية الميكا والاختناق والمجاميع المطلوبة في السجل تأخذ من هذا الجدول.' : 'اختر «تلقائي» في السجل لتأخذ منه خلية الميكا والاختناق والمجاميع المطلوبة.'}`}</div>
+   <div class="mut">أيام القراءة في هذا الشهر: ${dd}. الذروة المكتوبة لا تتغير. الحمل بالميكاواط${mgLv === 'f' ? '، وتحته النسبة من الذروة' : ' لو عملت المجموعة كلها'}. ${Dy ? 'هذا ما قيس في ' + Dy + ' ساعة بساعة، والمجموعة بما عمل منها. ساعة بلا قراءة تظهر «—».' : `كل ساعة من آخر يوم ${MG_DT[mgDy]} قيست فيه. ${lqDot('g', 'مؤكد')} من مقياسه أو من إطفائه وتشغيله. ${lqDot('y', 'تقدير')} من نصيبه في محولته، أو من أقرب ساعات مقاسة إن لم تُقَس ساعته بعد. ${lqDot('r', 'مكتوب')} لا قراءة قريبة منه فيبقى على النسبة المكتوبة. ${mgCfg().au ? 'خلية الميكا والاختناق والمجاميع المطلوبة في السجل تأخذ من هذا الجدول.' : 'اختر «تلقائي» في السجل لتأخذ منه خلية الميكا والاختناق والمجاميع المطلوبة.'}`}</div>
    <div class="lvw mg-t"><table class="lvt ln"><thead><tr><th>${mgLv === 'f' ? 'المغذي' : 'المجموعة'}</th>${mgLv === 'g' ? '' : '<th>المحطة</th>'}${mgLv === 'f' ? '<th>مج</th>' : ''}<th>الذروة المكتوبة</th><th>أعلى حمل طبيعي</th><th>أعلى حمل رجوع</th><th>الحالة</th>${Array.from({ length: 24 }, (_, h) => `<th><bdi>${String(h).padStart(2, '0')}</bdi></th>`).join('')}</tr></thead><tbody>${R.map(r => `<tr><td><b>${esc(r.n)}</b></td>${mgLv === 'g' ? '' : `<td>${esc(r.sn)}</td>`}${mgLv === 'f' ? `<td>${r.g || '—'}</td>` : ''}<td>${mgMw(r.pk)}</td><td>${r.a == null ? '—' : `<b${r.a > r.pk * 1.02 ? ' class="lvx" title="أعلى من الذروة المكتوبة"' : ''}>${mgMw(r.a)}</b><small><bdi>${r.at}</bdi></small>`}</td><td>${r.r == null ? '—' : `<b>${mgMw(r.r)}</b><small>${r.rt.includes(':') ? '<bdi>' + r.rt + '</bdi>' : r.rt}</small>`}</td><td>${lqDot(r.day ? 'g' : mgCn[r.c][1], r.day ? 'قراءة ' + r.day + ' ساعة' : r.c === 'p' ? 'مكتوب' : mgCn[r.c][0])}</td>${r.h.map(x => x[0] == null ? '<td class="mut">—</td>' : `<td class="mg-${x[1]}">${x[0] < 10 ? mgR(x[0], 1).toFixed(1) : Math.round(x[0])}${mgLv === 'f' ? `<small${x[0] > r.pk * 1.02 ? ' class="lvx"' : ''}>${r.pk ? Math.round(x[0] / r.pk * 100) + '%' : ''}</small>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function mgXlsx() {
