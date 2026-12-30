@@ -473,6 +473,7 @@ body.dark :is(#p-brf,#p-sma){color:#E6EDF5}body.dark :is(#p-brf,#p-sma) .mut,bod
 @page brf{size:A4 portrait;margin:9mm}
 #p-brf .shg{display:grid;grid-template-columns:repeat(auto-fit,minmax(31em,1fr));gap:12px;margin:10px 0;align-items:start}#p-brf .shc{border:1px solid #D6E4F3;border-radius:12px;background:#fff;padding:10px 12px}#p-brf .shc.cur{border:2px solid #2e9e5b}#p-brf .shc h4{margin:0 0 8px;color:var(--pri);display:flex;justify-content:space-between;align-items:center}#p-brf .shc h4 span{background:#2e9e5b;color:#fff;border-radius:20px;padding:1px 10px;font-size:.85em}#p-brf .shr{display:flex;gap:6px;align-items:center;margin-bottom:6px}#p-brf .shr input[type=text]{flex:1;min-width:8em;padding:6px 9px;border:1px solid #c6d7e5;border-radius:8px;font:inherit;background:#fff;color:#17334d}#p-brf .shr select,#p-brf .hdf select{padding:6px 8px;border:1px solid #c6d7e5;border-radius:8px;font:inherit;background:#fff;color:#17334d}#p-brf .shr .st{border:0;background:none;font-size:1.35em;line-height:1;color:#8aa0b3;cursor:pointer;padding:2px 4px}#p-brf .shr .st.on{color:#d99a00}#p-brf .brp .br2.shw{margin-bottom:10px}#p-brf .lvc{margin:0!important;display:flex;gap:4px;align-items:center;border:1px solid #c6d7e5;border-radius:8px;padding:5px 8px;cursor:pointer;white-space:nowrap}#p-brf .lvc.on{background:#fde9d9;border-color:#d9822b;color:#7a3f00;font-weight:700}#p-brf .shr.add{border-top:1px dashed #D6E4F3;padding-top:8px;margin:8px 0 0}#p-brf .shb{display:flex;gap:8px}#p-brf .hdf>div{display:flex;flex-direction:column;gap:8px;align-self:start}#p-brf .shp{display:flex;flex-wrap:wrap;gap:5px}#p-brf .shp .on{background:var(--pri);color:#fff}#p-brf .shp .lv{padding:4px 9px;border:1px dashed #d9822b;border-radius:8px;color:#a35a10}
 body.dark #p-brf .shc{background:#12243d;border-color:#1d3354}body.dark #p-brf .shc.cur{border-color:#2e9e5b}body.dark #p-brf .shr input[type=text],body.dark #p-brf .shr select,body.dark #p-brf .hdf select{background:#16304f;border-color:#27426a;color:#E6EDF5}body.dark #p-brf .shc h4{color:#cfe3f7}body.dark #p-brf .lvc{border-color:#27426a}body.dark #p-brf .lvc.on{background:#4a2d10;color:#ffd9ad}body.dark #p-brf .shp .lv{color:#ffbf80}
+#p-brf .shj{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0;padding:9px 12px;border:1px solid #D6E4F3;border-radius:12px;background:#fff}#p-brf .shj>span:not(.mut){display:inline-flex;align-items:center;gap:4px;background:#E6F1FB;color:#0C447C;border-radius:20px;padding:3px 12px}#p-brf .shj span button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;padding:0 3px}#p-brf .shj input{padding:6px 9px;border:1px solid #c6d7e5;border-radius:8px;font:inherit;width:12em;background:#fff;color:#17334d}#p-brf .shq{display:flex;gap:4px;align-items:stretch}#p-brf .shp .shq .lvc{flex-direction:row;font-size:.9em}#p-brf .shp .shq .lvc.on{background:#fde9d9;color:#7a3f00}body.dark #p-brf .shp .shq .lvc.on{background:#4a2d10;color:#ffd9ad}#p-brf .shq .btn small{display:block;font-weight:400;opacity:.85}#p-brf .shq.off .btn{opacity:.5;text-decoration:line-through}body.dark #p-brf .shj{background:#12243d;border-color:#1d3354}body.dark #p-brf .shj>span:not(.mut){background:#17375c;color:#cfe6ff}body.dark #p-brf .shj input{background:#16304f;border-color:#27426a;color:#E6EDF5}
 @media print{.hstat{display:none!important}#p-brf{page:brf}#p-brf .brp{max-width:none;border:0;padding:0;font-size:12px;line-height:1.4}#p-brf .brn{gap:5px}#p-brf .brn>div{padding:3px 5px}#p-brf .br3{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}#p-brf .br3.hd{grid-template-columns:1fr 1fr}#p-brf .br2{gap:6px}#p-brf .br2 td{padding:0 4px}#p-brf .brl{padding:3px 7px}}
 /* الاقتراحات والتحليل */
 #p-sma .brp{max-width:1080px}#p-sma .brp.wide{max-width:1240px}#p-sma .brp h3{margin:14px 0 6px;color:var(--pri)}#p-sma .sgn,#askb .sgn{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}#p-sma .sgn>div:first-child{grid-column:auto}
@@ -2411,13 +2412,13 @@ body.dark #p-dev .dvok{color:#6fd39b}body.dark #p-dev .dvbad,body.dark #p-dev .d
 html body.dvpri:not(.x1):not(.x2):not(.x3):not(.x4) #bar,body.dvpri #tabstrip,body.dvpri.home .hgrid .hcard[data-go=log]{background:var(--pri)!important}
 .obk{position:sticky;top:6px;z-index:5;display:flex;justify-content:flex-start;margin:0 0 6px;pointer-events:none}.obk .btn{pointer-events:auto;font-weight:700;box-shadow:0 2px 8px #0003}@media print{.obk{display:none!important}}
 #p-lvb{padding:0!important;overflow:hidden!important;background:#050b18!important}body.solo:has(#p-lvb #lvb) #pbtn{display:none!important}
-#lal{position:fixed;left:14px;bottom:14px;z-index:900;width:min(390px,92vw);direction:rtl;color:#eef6ff;background:#0a1930;border:1px solid #35557f;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.55);overflow:hidden;font-weight:700}
-#lal button{font:inherit;color:inherit;background:none;border:0;text-align:right;cursor:pointer}#lal button:focus-visible{outline:2px solid #7dd3fc;outline-offset:-2px}
-#lal .hd{width:100%;display:flex;justify-content:space-between;padding:9px 14px;background:#132c50}#lal .ls{max-height:min(46vh,380px);overflow:auto}
-#lal .it{border-top:1px solid #1c3a63;border-inline-start:5px solid;padding:8px 12px}#lal .up{border-inline-start-color:#ef4444}#lal .dn{border-inline-start-color:#f59e0b}
-#lal .it>button:first-child{display:block;width:100%;padding:0}#lal .it b{display:block}#lal .up b{color:#fca5a5}#lal .dn b{color:#fcd34d}#lal .v{display:flex;align-items:center;gap:7px;font-size:1.12em}#lal .v bdi{direction:ltr}#lal .v i{font-style:normal;font-size:.76em;color:#9db5d2;margin-inline-start:auto}#lal small{display:block;color:#b6cbe5;font-weight:600}
-#lal .ok{margin-top:6px;border:1px solid #35557f!important;border-radius:9px;padding:3px 11px!important;font-size:.86em!important}#lal .ok:hover{background:#12305a}
-@keyframes lalx{50%{filter:drop-shadow(0 0 9px #ef4444) brightness(1.5)}}.lalx{animation:lalx 1.2s infinite}@media(prefers-reduced-motion:reduce){.lalx{animation:none;filter:drop-shadow(0 0 7px #ef4444)}}@media print{#lal{display:none!important}}
+#nwt{flex:none;position:relative;display:flex;align-items:center;gap:12px;height:44px;box-sizing:border-box;padding:0 12px;background:#06182e;border-top:1px solid #1c3a63;color:#b6cbe5;direction:rtl;font-weight:700}#nwt button{font:inherit;color:#eef6ff;background:none;border:0;cursor:pointer;white-space:nowrap}#nwt button:focus-visible{outline:2px solid #7dd3fc;outline-offset:-2px}
+#nwt .lg{flex:none;border:1px solid #35557f;border-radius:10px;padding:4px 14px}#nwt .lg:hover{background:#12305a}#nwt .lg b{display:inline-block;min-width:1.6em;border-radius:20px;background:#38bdf8;color:#04121f;margin-inline-start:4px}
+#nwt .vw{flex:1;min-width:0;overflow:hidden}#nwt .tk{display:flex;width:max-content;min-width:100%;animation:nwt 20s linear infinite}#nwt .tk>div{flex:none;display:flex;gap:46px;box-sizing:border-box;min-width:calc(100vw - 230px);padding-inline-end:46px}#nwt .vw:hover .tk,#nwt .vw:focus-within .tk{animation-play-state:paused}@keyframes nwt{to{transform:translateX(var(--w))}}
+#nwt .tk button{padding:8px 4px;font-size:1.08em}#nwt .tk button:hover{text-decoration:underline}#nwt .tk .up{color:#fda4af}#nwt .tk .dn{color:#fcd34d}#nwt .tk i{font-style:normal;font-weight:500;color:#9db5d2;margin-inline-end:9px}#nwt bdi,.nwb bdi{direction:ltr;unicode-bidi:isolate}#nwt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+@media(prefers-reduced-motion:reduce){#nwt .tk{animation:none}#nwt .vw{overflow-x:auto}#nwt .tk>div+div{display:none}}@media print{#nwt{display:none!important}}
+#askb.nwb .in{width:min(980px,95vw)}#askb.nwb .ctw{max-height:62vh}#askb.nwb tbody tr{cursor:pointer}#askb.nwb tbody tr:hover td{background:#E6F1FB}body.dark #askb.nwb tbody tr:hover td{background:#17375c}#askb.nwb .up{color:#b42318;font-weight:700}#askb.nwb .dn{color:#8a5a00;font-weight:700}body.dark #askb.nwb .up{color:#fda4af}body.dark #askb.nwb .dn{color:#fcd34d}
+#nw-cv{position:relative;margin:10px 0;border-radius:12px;overflow:hidden;background:#081426}#nw-cv svg{display:block;width:100%;height:auto}#nw-cv .hl{display:none;position:absolute;top:0;bottom:0;width:1px;background:#7dd3fc88;pointer-events:none}#nw-cv .ht{display:none;position:absolute;bottom:34px;transform:translateX(-50%);background:#eef6ff;color:#04121f;border-radius:8px;padding:2px 10px;font-style:normal;font-weight:700;white-space:nowrap;direction:ltr;pointer-events:none}
 #lvb{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:12px 16px;color:#eef6ff;font-weight:700;direction:rtl;text-align:right;background:radial-gradient(1100px 620px at 60% 10%,#0c2447 0%,#050b18 70%)}
 #lvb button{font:inherit;color:inherit;text-align:inherit;cursor:pointer}#lvb button:focus-visible{outline:2px solid #7dd3fc}#lvb bdi{direction:ltr}
 #lvb small{color:#9db5d2;font-size:.8em;font-weight:600;display:block}#lvb .w{color:#fb923c;font-style:normal}
@@ -3801,7 +3802,7 @@ function renderHrs() {
   <div class="note" title="الخانة = ساعات تجهيز المغذي في ذلك اليوم" style="display:none">تُملأ الأيام تلقائياً من الأرشيف (حسب تاريخ كل يوم) ومن سجل اليوم الحالي إن كان تاريخه في هذا الشهر. الخانة = ساعات تجهيز المغذي في ذلك اليوم.</div>
   <div class="tools" style="border:1px solid #aaa;margin:6px 0">
    <span>الشهر:</span><input type="month" id="mon-sel" value="${monSel}">
-   <button class="btn" id="hrs-print">طباعة…</button><span>الأيام المسجّلة: <b>${H.days}</b> من ${nd}</span>${H.mv ? `<span title="لكل محطة سطر بالأيام التي سُجّل فيها المغذي عليها. الفرق والتقييم على شهره كله.">مغذيات سُجّلت على أكثر من محطة: <b>${H.mv}</b></span>` : ''}
+   <button class="btn" id="hrs-print">طباعة…</button><button class="btn keep" id="hrs-xl" title="كل المحطات والمغذيات لهذا الشهر">📊 تصدير إكسل</button><span>الأيام المسجّلة: <b>${H.days}</b> من ${nd}</span>${H.mv ? `<span title="لكل محطة سطر بالأيام التي سُجّل فيها المغذي عليها. الفرق والتقييم على شهره كله.">مغذيات سُجّلت على أكثر من محطة: <b>${H.mv}</b></span>` : ''}
    <span>حدّ الانحراف الأول (ساعة):</span><input data-thr="0" value="${t1}" style="width:4em;text-align:center">
    <span>الثاني:</span><input data-thr="1" value="${t2}" style="width:4em;text-align:center">
    <span>معدل مجموع التجهيز للمغذي: <b>${meanTot.toFixed(1)}</b> ساعة</span>
@@ -4759,7 +4760,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.act === 'stgreset') { delete S.stations[stgSel].gl; refresh(); renderStg(); }
   else if (t.id === 'b-stcut') cutAskSt(+$('#i-st').value, $('#i-stt'));
   else if (t.id === 'b-lncut') cutAskSel($('#i-lnt'));
-  else if (t.id === 'hrs-print') openHrsPrint();
+  else if (t.id === 'hrs-print') openHrsPrint(); else if (t.id === 'hrs-xl') hrsXlsx();
   else if (t.dataset.act === 'ov') openOv('edit', +t.dataset.i);
   else if (t.dataset.act === 'afov') openOv('new');
   else if (t.dataset.act === 'addf') addFeeder();
@@ -4913,7 +4914,7 @@ function newDay(d) {
   S.rows = S.feeders.map((_, i) => { const r = Array(NP * 2).fill(''); if (carry[i]) r[0] = '00:00'; return r; });
   S.cutL = (S.cutL || []).filter(x => !x.hid).map(x => { const u = cutU.get(x.id); return Object.assign({}, x, { uids: u, nd: 1 }); }).filter(x => x.uids && x.uids.length);   // ما بقي مطفأً ينتقل بقائمته إلى اليوم الجديد
   S.qlog = String(S.quota || '').trim() ? [{ id: 'Q' + Date.now().toString(36), t: '00:00', v: String(S.quota).trim(), by: '' }] : [];
-  if (S.altF) S.altF = altOn(); S.hand = []; if (S.mv) S.mv = []; if (S.sched) S.sched = null; CHD = { d: S.date, n: carry.filter(Boolean).length };
+  if (S.altF) S.altF = altOn(); S.hand = []; if (crAll().length) S.ops = Array(7).fill(''); try { localStorage.removeItem(NBK); } catch (e) { } if (S.mv) S.mv = []; if (S.sched) S.sched = null; CHD = { d: S.date, n: carry.filter(Boolean).length };
   S.closure = ''; S.day = ''; S.date = ''; if (syMeta().e) S.dk = syDk();
   buildHeader(); buildTable(); refresh(); undoStack = []; redoStack = []; try { save(); window.flushSave(); } catch (e) { console.error(e); }
   const nc = carry.filter(Boolean).length;
@@ -5577,6 +5578,15 @@ function openHrsPrint() {
     const o = { kind: document.querySelector('input[name=pk]:checked').value, day: +$('#pk-day').value, flt: document.querySelector('input[name=pf]:checked').value, st: $('#pf-st').value, qd: $('#pf-qd').value };
     $('#modal').style.display = 'none'; printHrs(o);
   };
+}
+/* جدول الشهر كله كما في الصفحة: كل محطة ومغذٍ، وعمود لكل يوم، ثم المجموع والمعدل اليومي */
+function hrsXlsx() {
+  if (dvBlk('xls')) return; aggregate(); const [y, mo] = monSel.split('-').map(Number), H = hrMon(y, mo), nd = H.nd; if (!H.days) { toast('لا توجد أيام مسجّلة في هذا الشهر'); return; }
+  const V = v => ({ v: v == null ? '' : r2n(v) }), D = Array.from({ length: nd }, (_, d) => d + 1), T = 'ساعات تجهيز المغذيات، ' + MONTHS[mo - 1] + ' ' + y, w = nd + 5, rows = [[{ v: T, f: '0C447C', b: 1, w: 1 }, ...Array(w - 1).fill(0).map(() => ({ v: '', f: '0C447C' }))], HD(['القضاء', 'المحطة', 'المغذي', ...D.map(String), 'المجموع (ساعة)', 'المعدل اليومي'])];
+  H.st.forEach(s => s.L.forEach(r => rows.push([{ v: s.qd || '' }, { v: s.n, b: 1, f: SCOL[s.i] }, { v: r.o.n, b: 1 }, ...D.map(d => V(r.h[d])), r.cnt ? { v: r2n(r.tot), b: 1 } : V(), V(r.cnt ? r.tot / r.cnt : null)])));
+  const av = D.map(d => { const v = H.rows.map(r => r.h[d]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }), aa = av.filter(x => x != null); rows.push([{ v: 'معدل تجهيز المغذي', f: 'DDEBF7', b: 1 }, { v: '', f: 'DDEBF7' }, { v: '', f: 'DDEBF7' }, ...av.concat(H.mean, aa.length ? aa.reduce((a, b) => a + b, 0) / aa.length : null).map(v => ({ ...V(v), f: 'DDEBF7', b: 1 }))]);
+  saveBlob(gridXlsx([{ name: 'ساعات التجهيز ' + monthName(y, mo), rows, merges: ['A1:' + String.fromCharCode(65 + Math.floor((w - 1) / 26) - 1) + String.fromCharCode(65 + (w - 1) % 26) + '1', 'A' + rows.length + ':C' + rows.length], widths: [14, 24, 24, ...D.map(() => 7), 15, 13], freeze: { x: 3, y: 2 } }]), 'ساعات_التجهيز_' + monthName(y, mo) + '.xlsx');
+  toast('نُزّل ملف ساعات التجهيز لشهر ' + MONTHS[mo - 1] + '، الأيام المسجلة ' + H.days + ' من ' + nd);
 }
 function printHrs(o) {
   const [y, mo] = monSel.split('-').map(Number);
@@ -7886,7 +7896,7 @@ const dvBtn = id => !!dvMine()['b_' + id];
 /* stop: موقوفة، cut: أُلغي ربطها. تبقى العلامة بعد إغلاق البرنامج وبلا إنترنت */
 const dvSt = () => { try { return localStorage.getItem(DVS) || ''; } catch (e) { return ''; } };
 const DV_BTN = [
-  ['xls', 'تصدير Excel', '[data-act=netexp],[data-nx],[data-cx=xl],[data-pf=exp],[data-rm=exp],[data-ld=xexport],[data-ld=xlsx],[data-sm=xl],[data-br=cxl],[data-jl=xl],[data-ad],[data-rep],[data-cl=fallback],#mnt-xl,#mxo-go', []],
+  ['xls', 'تصدير Excel', '[data-act=netexp],[data-nx],[data-cx=xl],[data-pf=exp],[data-rm=exp],[data-ld=xexport],[data-ld=xlsx],[data-sm=xl],[data-br=cxl],[data-jl=xl],[data-ad],[data-rep],[data-cl=fallback],#mnt-xl,#mxo-go,#hrs-xl', []],
   ['prt', 'الطباعة', '#pbtn,#hrs-print,[data-ld=print]', ['openHrsPrint', 'printHrs', 'lastPrint']],
   ['new', 'يوم جديد', '#b-new', ['newDay']],
   ['undo', 'التراجع والإعادة', '#b-undo,#b-redo', []],
@@ -8929,7 +8939,7 @@ function lvDer(o) {
     M.forEach(z => { const k = 'L:' + z.id, x = o.get(k), f = F33.get(nm(z.name)), q = f && !z.no && o.get(f); if (x) take(k, x); else if (q) take(f, q); else U.push(z); });
     ((l.tf || [])[j] || []).forEach(u => { const q = o.get(u); if (sub.has(u)) return; if (q) take(u, q); else ok = false; });
     if (!ok || U.length !== 1 || !S.stations.some(s => (s.trs || []).some(x => x.idr && x.idr.l33 === U[0].id && (x.fd || []).length))) return;
-    const r = v.mw - [...sub.values()].reduce((a, x) => a + x, 0); o.set('L:' + U[0].id, { mw: r < Math.max(.1, v.mw * .02) ? 0 : r, i: null, at, est: 'S:' + id });
+    const r = v.mw - [...sub.values()].reduce((a, x) => a + x, 0); o.set('L:' + U[0].id, { mw: r < Math.max(.1, v.mw * .02) ? 0 : r, i: null, at, est: 'S:' + id, sb: [...sub.keys()] });
   }));
 }
 /* محطة على خطين يُحسب حملهما معاً ويوزع على مغذياتها كلها: إن كان أحدهما محسوباً من المحولة، أو بلا حمل طوال اليوم والآخر يحمل المحطة */
@@ -9058,8 +9068,8 @@ setInterval(() => {
   if (curPage === 'tree' && onScreen()) lvTree();
   if (!inFrame && !WIN.mode && LVF && LVF.far) try { lrRun(); if (CU) lrPush().catch(e => console.error('live relay', e)); } catch (e) { console.error('live source', e); }
   if (!inFrame && !WIN.mode && CU) slPush().catch(e => console.error('site live', e));
-  if (lvTk % 5 === 0) try { lwAlert(); if (!inFrame && !WIN.mode && CU) laRun(); } catch (e) { console.error('live alert', e); }
-  if (!WIN.mode || CU) try { laPaint(); } catch (e) { console.error('load alert', e); }
+  if (lvTk % 5 === 0) try { lwAlert(); if (!inFrame && !WIN.mode && CU) nbRun(); } catch (e) { console.error('live alert', e); }
+  if (!WIN.mode || CU) try { nbPaint(); } catch (e) { console.error('load alert', e); }
   if (!inFrame && !WIN.mode && (++lvTk % 15 === 0 || lvGet().back)) try { lvHour(); lwQuota(); } catch (e) { console.error('live hour', e); }
   if (!inFrame && !WIN.mode) { if (!lvOk() && !(CU && store.get(LVM) === '1')) lvAuto = false; else if (!lvAuto) { lvAuto = true; lvHotSig = null; lvHot(); if (!lvFar()) LVF.auto(); if (lvSee() && LVF.site) LVF.site.auto(); } }   // عند دخول المدير تبدأ القراءة بالحساب المحفوظ
 }, 1000);
@@ -9794,11 +9804,7 @@ function lvNow() {
 function lvLook(w, N, L) { const s = new Set(L.map(f => (N.R.get(f.uid) || {}).k).filter(Boolean)); LVF.look(w, Object.entries(N.k).filter(x => s.has(x[1])).map(x => x[0])); }
 const lvCol = p => p >= 95 ? '#dc2626' : p >= 80 ? '#f59e0b' : '#16a34a', lvPk = g => g.pk ? Math.round(g.mw / g.pk * 100) : 0, lvSN = s => String((s || {}).name || '').replace(/^محطة\s+/, '').replace(/\s*33\/11.*$/, '');
 
-/* ---------- تنبيه صعود الحمل وانخفاضه في شجرة التغذية واللوحة الحية ----------
-   كل مغذٍ له مقياس، وكل محولة أو خط 33 لمحطة بلا مقاييس 11، يُقارن بحمله المعتاد في الدقائق السابقة وبالسجل:
-   صعد وفيه مغذٍ OFF ولم يُكتب تشغيل، أو انخفض وفيه مغذٍ ON ولم يُكتب إطفاء. يُنتظر دقيقة وقراءة ثانية قبل التنبيه، فالكتابة في السجل تتأخر قليلاً.
-   يزول وحده حين يُكتب التغيير في السجل أو يرجع الحمل. النافذة الرئيسية وحدها تحسب، والصفحتان تعرضان */
-const LAK = 'feederApp.live.al', LAX = 'feederApp.live.alx', LA = new Map(), LA_W = 60000, LA_H = 180000;
+/* محولات وخطوط المحطات بلا مقاييس 11 مع مغذياتها، لتنبيهات اللوحة الحية */
 function laGroups(L, on) {
   const F = new Map(S.feeders.map((f, i) => [f.uid, i])), T = lvTrs(), G = [];
   S.feeders.forEach((f, i) => { const v = L.o.get(f.uid); if (v) G.push({ k: 'F:' + f.uid, mw: v.mw, at: v.at, fd: [i], s: f.s, u: f.uid, nm: f.n + ' · ' + lvSN(S.stations[f.s]) }); });
@@ -9808,38 +9814,95 @@ function laGroups(L, on) {
   });
   return G;
 }
-function laStep(n) {
-  const L = lvLive(); if (!L) return null; const on = S.feeders.map((f, i) => rowStats(i).working), pk = i => +S.feeders[i].load || 0, x = (localStorage.getItem(LAX) || '').split('|');
-  if (x[0]) { localStorage.removeItem(LAX); const a = LA.get(x[0]); if (a) { a.al = null; a.ref = null; } }   // «تمت المراجعة»: الحمل الحالي يصير هو المعتاد
-  laGroups(L, on).forEach(g => {
-    const sig = g.fd.filter(i => on[i]).map(i => S.feeders[i].uid).join() + (g.fx ? '*' : '') + (g.jn ? '+' : ''), a = LA.get(g.k); if (!a || n - a.n > 6e5) { LA.set(g.k, { ref: g.mw, sig, n, hold: 0, p: null, al: null }); return; }
-    const dt = n - a.n; a.n = n; if (a.sig !== sig) { a.sig = sig; a.hold = n + LA_H; a.p = a.al = null; } if (a.hold) { if (n < a.hold) return; a.hold = 0; a.ref = null; } if (a.ref == null) { a.ref = g.mw; return; }
-    if (a.al) { if ((g.mw - a.al.a) / (a.al.b - a.al.a) < .4) { a.al = null; a.ref = g.mw; } else a.al.now = g.mw; return; }
-    const d = g.mw - a.ref, up = d > 0, C = g.fd.filter(i => on[i] !== up && pk(i) > 0), w = g.fd.reduce((s, i) => s + (on[i] ? pk(i) : 0), 0), m = C.length ? Math.min(...C.map(pk)) : 0;
-    /* الحد: قرابة نصف حمل أصغر مغذٍ يمكن أن يفسّر التغير، وعُشر الحمل على الأقل، فلا ينبّه تذبذب الاستهلاك */
-    const lim = up ? Math.max(.5, a.ref * .1, m * .45) : Math.min(Math.max(.4, a.ref * .1, m * Math.min(1, a.ref / (w || 1)) * .5), Math.max(.4, a.ref * .7));
-    if (!C.length || Math.abs(d) < lim) { a.p = null; a.ref += d * Math.min(1, dt / 24e4); return; }
-    if (!a.p || a.p.up !== up) { a.p = { up, t: n, at: g.at }; return; } if (n - a.p.t < LA_W || g.at <= a.p.at) return;
-    const D = Math.abs(d), q = up ? .85 : Math.min(1, a.ref / (w || 1)); a.al = { k: g.k, up, a: a.ref, b: g.mw, now: g.mw, t: a.p.t, nm: g.nm, s: g.s, u: g.u || 0, fd: C.sort((i, j) => Math.abs(pk(i) * q - D) - Math.abs(pk(j) * q - D)).map(i => S.feeders[i].n) }; a.p = null;
+
+/* ---------- شريط أخبار الأحمال في بطاقة شجرة التغذية ----------
+   كل محطة من كل خط 33 يغذيها، وكل مغذٍ له مقياس، يُقارن بحمله في الدقائق السابقة. تغيّر 1 MW فأكثر يثبت دقيقة وتؤكده قراءة ثانية: خبر يبقى في الشريط 5 دقائق وفي سجل اليوم.
+   النافذة الرئيسية وحدها تحسب، وأقسام البطاقة والنوافذ المنفصلة تعرض. الأخبار محفوظة على هذه الحاسبة وتُفرغ مع «يوم جديد» */
+const NBK = 'feederApp.live.nw', NBB = 'feederApp.live.nwb', NB = new Map(), NB_MW = 1, NB_W = 60000, NB_S = 300000, NB_T = 600000;
+/* p وm مقابلات تُجمع وتُطرح، ومنها يُرسم مخطط اليوم نفسه من سجل القراءات */
+function nbSer(L) {
+  const o = L.o, out = [], by = new Map(), one = new Map(), J = new Map(Object.entries(LV_JOIN).map(([a, b]) => [String(L.k[a] || ''), String(L.k[b] || '')])), cov = new Set([...J].filter(([a, b]) => b && o.has(a) && !o.has(b)).map(x => x[1]));
+  const add = (k, nm, ln, s, p, m) => { const g = { k, nm, ln, s, p, m, mw: Math.max(0, p.reduce((a, u) => a + o.get(u).mw, 0) - m.reduce((a, u) => a + o.get(u).mw, 0)), at: Math.min(...p.concat(m).map(u => o.get(u).at)) }; out.push(g); return g; };
+  S.feeders.forEach(f => { if (o.has(f.uid)) add('F:' + f.uid, f.n, lvSN(S.stations[f.s]), f.s, [f.uid], []).u = f.uid; });
+  S.stations.forEach((s, k) => { if (!s.hide) (s.trs || []).forEach(x => { const z = x.id && x.idr && x.idr.l33; if (z && !njIs(x.off)) by.set(z, (by.get(z) || []).concat([[k, 'T:' + x.id]])); }); });
+  S.l33.forEach(z => {
+    const a = by.get(z.id); if (!a) return; const l = 'L:' + z.id, ln = l3key(z), m = [], rest = [];
+    [...new Set(a.map(x => x[0]))].forEach(k => { const t = a.filter(x => x[0] === k).map(x => x[1]), r = t.filter(u => o.has(u)); if (r.length && t.every(u => o.has(u) || cov.has(u))) { const g = add('N:' + k + '|' + z.id, lvSN(S.stations[k]), ln, k, r, []); m.push(...r); one.set(k, (one.get(k) || []).concat({ g, l })); } else rest.push(k); });
+    const v = o.get(l); if (!v || !rest.length) return; const g = add('N:' + rest.join('+') + '|' + z.id, rest.map(k => lvSN(S.stations[k])).join(' و'), ln, rest[0], v.est ? [v.est] : [l], (v.est ? v.sb : []).concat(m)); if (rest.length === 1) one.set(rest[0], (one.get(rest[0]) || []).concat({ g, l, est: v.est }));
   });
-  return [...LA.values()].filter(a => a.al && n - a.n < 6e5).map(a => a.al).sort((a, b) => b.t - a.t);
+  /* محطة على خطين أحدهما محسوب أو بلا مقياس يعمل: يُؤخذ مجموعهما، فالتوزيع بينهما غير معروف */
+  one.forEach((a, k) => {
+    if (a.length < 2 || !(a.some(x => x.est) || a.some(x => x.g.mw < .1 && lvFixC.z.has(x.l)) && a.some(x => x.g.mw >= 1))) return; const c = u => a.some(x => x.g.m.includes(u)), p = a.flatMap(x => x.g.p).filter(u => !c(u)), m = a.flatMap(x => x.g.m).filter(u => !a.some(x => x.g.p.includes(u)));
+    a.forEach(x => out.splice(out.indexOf(x.g), 1)); if (p.length) add('N:' + k + '|2', lvSN(S.stations[k]), '2' + a.map(x => x.g.ln).sort().join(' و'), k, p, m);
+  });
+  return out;
 }
-function laRun() { if (!lvSee()) { LA.clear(); localStorage.removeItem(LAK); return; } const A = laStep(Date.now()); if (!A) return; const j = JSON.stringify(A); if ((localStorage.getItem(LAK) || '[]') !== j) localStorage.setItem(LAK, j); }
-const laSeen = new Set(); let laMin = false;
-const laGet = () => { try { return JSON.parse(localStorage.getItem(LAK)) || []; } catch (e) { return []; } };
-function laPaint() {
-  const pg = curPage === 'tree' || curPage === 'lvb', A = pg && lvSee() && onScreen() ? laGet() : []; let e = $('#lal'); if (!pg) return;
-  document.querySelectorAll('.lalx').forEach(x => x.classList.remove('lalx')); A.forEach(a => document.querySelectorAll(`#tai-svg [data-st="${a.s}"],#lvb .cd[data-s="${a.s}"]` + (a.u ? `,#tai-svg [data-fu="${a.u}"],#lvb [data-u="${a.u}"]` : '')).forEach(x => x.classList.add('lalx')));
-  if (!A.length) { if (e) e.remove(); laSeen.clear(); return; } const nw = A.filter(a => !laSeen.has(a.k + a.t)); nw.forEach(a => laSeen.add(a.k + a.t)); if (nw.length) { cnBeep(); setTimeout(cnBeep, 500); laMin = false; }
-  if (!e) { e = document.createElement('div'); e.id = 'lal'; e.className = 'noprt'; e.setAttribute('role', 'alert'); document.body.appendChild(e); }
-  const h = `<button class="hd" data-la="min" aria-expanded="${!laMin}">🔔 تنبيهات الحمل: ${A.length}<span>${laMin ? '▴' : '▾'}</span></button>` + (laMin ? '' : '<div class="ls">' + A.map(a => `<div class="it ${a.up ? 'up' : 'dn'}"><button data-la="go" data-s="${a.s}" data-u="${a.u}" title="فتح في شجرة التغذية"><b>${a.up ? '▲ صعد حمل' : '▼ انخفض حمل'} ${esc(a.nm)}</b><span class="v"><bdi>${a.a.toFixed(1)}</bdi> ← <bdi>${a.now.toFixed(1)} MW</bdi><i>${lvbHm(new Date(a.t).getHours() * 60 + new Date(a.t).getMinutes())}</i></span><small>${a.up ? (a.u ? 'المغذي OFF في السجل' : 'لم يُكتب تشغيل. OFF في السجل: ') : a.u ? 'المغذي ON في السجل' : 'لم يُكتب إطفاء. ON في السجل: '}${a.u ? '' : esc(a.fd.slice(0, 3).join('، ')) + (a.fd.length > 3 ? ` و${a.fd.length - 3} غيرها` : '')}</small></button><button class="ok" data-la="ok" data-k="${esc(a.k)}">✓ تمت المراجعة</button></div>`).join('') + '</div>');
-  if (e._h !== h) { e._h = h; e.innerHTML = h; }
+const nbKey = () => String(S.dk || '');
+function nbAll() { let d = {}; try { d = JSON.parse(localStorage.getItem(NBK)) || {}; } catch (e) { } const n = Date.now(); return d.d === nbKey() && Array.isArray(d.e) ? d.e.filter(x => n - x.n < 864e5) : []; }
+/* المرجع يتبع الحمل ببطء (قرابة 10 دقائق)، فتغيّر الاستهلاك التدريجي على مدى ساعات ليس خبراً */
+function nbStep(L, n) {
+  const E = [];
+  nbSer(L).forEach(g => {
+    const sg = g.p.join() + '-' + g.m.join(), a = NB.get(g.k); if (!a || a.sg !== sg || n - a.n > NB_T) { NB.set(g.k, { sg, ref: g.mw, n, p: null }); return; }
+    const dt = n - a.n, d = g.mw - a.ref, up = d > 0; a.n = n; if (Math.abs(d) < NB_MW) { a.p = null; a.ref += d * Math.min(1, dt / NB_T); return; }
+    if (!a.p || a.p.up !== up) { a.p = { up, t: n, s: n, at: g.at, v: g.mw }; return; }
+    if (Math.abs(g.mw - a.p.v) > Math.max(.5, Math.abs(d) * .25) && n - a.p.t < NB_W * 3) { a.p.s = n; a.p.at = g.at; a.p.v = g.mw; return; }   // ما زال يتحرك: تبدأ الدقيقة من جديد
+    if (n - a.p.s < NB_W || g.at <= a.p.at) return;
+    E.push({ id: n.toString(36) + E.length, k: g.k, up: up ? 1 : 0, a: +a.ref.toFixed(2), b: +g.mw.toFixed(2), t: a.p.t, n, nm: g.nm, ln: g.ln, s: g.s, u: g.u || 0, p: g.p, m: g.m }); a.ref = g.mw; a.p = null;
+  });
+  return E;
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-la]'); if (!b || !lvSee()) return; const k = b.dataset.la; if (k === 'min') { laMin = !laMin; laPaint(); return; }
-  if (k === 'ok') { localStorage.setItem(LAX, b.dataset.k + '|' + Date.now()); localStorage.setItem(LAK, JSON.stringify(laGet().filter(a => a.k !== b.dataset.k))); laPaint(); return; }
-  trgTree(+b.dataset.u ? b.dataset.u : 's' + b.dataset.s);
+function nbRun() { if (!lvSee()) { NB.clear(); return; } const L = lvLive(); if (!L) return; const E = nbStep(L, Date.now()); if (E.length) localStorage.setItem(NBK, JSON.stringify({ d: nbKey(), e: nbAll().concat(E).slice(-600) })); }
+const nbHM = t => { const d = new Date(t); return two(d.getHours()) + ':' + two(d.getMinutes()); }, nbLn = x => x.ln[0] === '2' ? 'خطي ' + x.ln.slice(1) : /^خط/.test(x.ln) ? x.ln : 'خط ' + x.ln, nbD = x => Math.abs(x.b - x.a).toFixed(1);
+const nbWho = x => x.u ? `المغذي ${x.nm} (محطة ${x.ln})` : `محطة ${x.nm}`, nbTx = x => x.u ? `${nbWho(x)} ${x.up ? 'صعد' : 'نزل'}` : `${nbWho(x)} ${x.up ? 'صعدت' : 'نزلت'} من ${nbLn(x)}`;
+let nbRd = 0, nbRs = '';
+function nbPaint() {
+  if (!TRGI && !TRGW) return; let e = $('#nwt'); if (!CU || LOCKED || !lvSee() || !TRG.includes(curPage)) { if (e) e.remove(); return; } if (!onScreen()) return;
+  if (!e) { e = document.createElement('div'); e.id = 'nwt'; e.className = 'noprt'; document.body.appendChild(e); }
+  const n = Date.now(), A = nbAll(), W = A.filter(x => n - x.n < NB_S).reverse(), F = W.filter(x => n - x.n < 15000); if (n - nbRd > 5000) { nbRd = n; nbRs = lvLive() ? 'لا يوجد صعود أو نزول في آخر 5 دقائق' : 'لا تصل قراءات حية الآن'; }
+  if (F.length && F[0].n > (+localStorage.getItem(NBB) || 0)) { localStorage.setItem(NBB, F[0].n); cnBeep(); }   // نافذة واحدة تصوّت
+  const h = W.length ? W.map(x => `<button data-nw="${x.id}" class="${x.up ? 'up' : 'dn'}" title="فتح مخطط اليوم"><i>${nbHM(x.t)}</i>${x.up ? '▲' : '▼'} ${esc(nbTx(x))} <bdi>${nbD(x)} MW</bdi></button>`).join('') : '', sg = h + '|' + A.length + nbRs; if (e._s === sg) return; e._s = sg;
+  const b = e.querySelector('.tr'), s0 = b && W.length ? b.scrollLeft : 0;
+  e.innerHTML = `<button class="lg" data-nw="log" title="صعود ونزول الأحمال اليوم">🔔 سجل التنبيهات <b>${A.length}</b></button><div class="vw">${h ? `<div class="tk"><div>${h}</div><div aria-hidden="true">${h.replace(/<button /g, '<button tabindex="-1" ')}</div></div>` : `<span>${nbRs}</span>`}</div><p class="sr" role="status">${W.length ? esc(nbTx(W[0]) + ' ' + nbD(W[0]) + ' MW') : ''}</p>`;
+  const t = e.querySelector('.tk'); if (t) { const w = t.firstChild.offsetWidth; t.style.setProperty('--w', w + 'px'); t.style.animationDuration = Math.max(12, w / 55) + 's'; }
+}
+/* مجموع السلسلة في كل وقت من سجل قراءات ذلك اليوم على هذه الحاسبة، نقطة كل 5 دقائق. الناقص يُكمل من سابقه لربع ساعة لا أكثر */
+function nbDay(x) {
+  const mp = lvGet().map, X = lvFix(), U = x.p.map(u => [u, 1]).concat(x.m.map(u => [u, -1])), ks = U.map(([u]) => Object.keys(mp).find(k => String(mp[k]) === String(u)) || '-'), d = new Date(x.t), iso = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), now = new Date(), same = d.toDateString() === now.toDateString();
+  const D = LVF.day ? LVF.day(ks, same ? '' : iso) : null, last = U.map(() => [0, -99]), P = [];
+  (D && D.r || []).map(([t, v]) => [tmin(t), v]).sort((a, b) => a[0] - b[0]).forEach(([t, v]) => { v.forEach((q, i) => { if (q != null) last[i] = [q * ((X.get(U[i][0]) || {}).k || 1), t]; }); if (last.every(q => t - q[1] <= 15)) P.push([t, Math.max(0, last.reduce((a, q, i) => a + q[0] * U[i][1], 0))]); });
+  const E = nbAll().filter(q => q.k === x.k && new Date(q.t).toDateString() === d.toDateString()), mn = t => { const q = new Date(t); return q.getHours() * 60 + q.getMinutes() + q.getSeconds() / 60; }; if (!E.some(q => q.id === x.id)) E.push(x);
+  E.forEach(q => { if (new Date(q.n).toDateString() === d.toDateString()) P.push([mn(q.n), q.b]); }); const L = same && lvLive(); if (L && U.every(q => L.o.has(q[0]))) P.push([mn(Date.now()), Math.max(0, U.reduce((a, q) => a + L.o.get(q[0]).mw * q[1], 0))]);
+  P.sort((a, b) => a[0] - b[0]); return { P, E: E.map(q => ({ ...q, m: mn(q.t) })), far: P.length <= E.length + 1 };
+}
+let nbPts = [];
+function nbSvg(x, D) {
+  const W = 900, H = 380, V = D.P.map(q => q[1]).concat(x.a, x.b), mx = Math.max(...V), mi = Math.min(...V), lo0 = mi > mx * .45 ? mi - (mx - mi) * .25 : 0, sp = [.5, 1, 2, 5, 10, 20, 50, 100].find(q => (mx * 1.08 - lo0) / q <= 6) || 200, lo = Math.floor(lo0 / sp) * sp, top = Math.max(lo + sp, Math.ceil(mx * 1.08 / sp) * sp), X = t => 52 + t / 1440 * (W - 76), Y = v => H - 32 - (v - lo) / (top - lo) * (H - 74), c = q => q.up ? LX.hi : LX.wa;
+  let g = ''; for (let v = lo; v <= top + 1e-9; v += sp) g += `<path d="M52 ${Y(v).toFixed(1)}H${W - 24}" stroke="#1b3761"/>` + lxN(45, Y(v) + 4, sp < 1 ? v.toFixed(1) : v, 13, 'r', LX.mut, 500); for (let h = 0; h <= 24; h += 3) g += lxN(X(h * 60), H - 9, two(h) + ':00', 13, 'm', LX.mut, 500);
+  D.E.filter(q => q.id !== x.id).forEach(q => { g += `<path d="M${X(q.m).toFixed(1)} 42V${H - 32}" stroke="${c(q)}" stroke-opacity=".4" stroke-dasharray="3 5"/>`; });
+  const e = D.E.find(q => q.id === x.id), S2 = []; D.P.forEach((q, i) => { if (!i || q[0] - D.P[i - 1][0] > 16) S2.push([]); S2.at(-1).push(q); });
+  S2.forEach(s => { const q = s.map((z, i) => `${i ? 'L' : 'M'}${X(z[0]).toFixed(1)} ${Y(z[1]).toFixed(1)}`).join(''); if (s.length > 1) g += (lo ? '' : `<path d="${q}L${X(s.at(-1)[0]).toFixed(1)} ${Y(0)}L${X(s[0][0]).toFixed(1)} ${Y(0)}Z" fill="${LX.cy}" fill-opacity=".14"/>`) + `<path d="${q}" fill="none" stroke="${LX.cy}" stroke-width="2.4" stroke-linejoin="round"/>`; else g += `<circle cx="${X(s[0][0]).toFixed(1)}" cy="${Y(s[0][1]).toFixed(1)}" r="3" fill="${LX.cy}"/>`; });
+  const ex = X(e.m), tx = Math.min(W - 110, Math.max(140, ex)); g += `<path d="M${ex.toFixed(1)} 36V${H - 32}" stroke="${c(x)}" stroke-width="2"/><circle cx="${ex.toFixed(1)}" cy="${Y(x.a).toFixed(1)}" r="5" fill="#081426" stroke="${c(x)}" stroke-width="3"/><circle cx="${ex.toFixed(1)}" cy="${Y(x.b).toFixed(1)}" r="6" fill="${c(x)}"/><rect x="${tx - 86}" y="6" width="172" height="29" rx="9" fill="${c(x)}"/>` + lxN(tx, 26, `${x.up ? '▲' : '▼'} ${nbD(x)} MW  ${nbHM(x.t)}`, 16, 'm', '#04121f');
+  nbPts = D.P.map(q => [X(q[0]) / W, q]); return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="مخطط حمل اليوم">${g}</svg><i class="hl"></i><i class="ht"></i>`;
+}
+function nbBox(html, on) { const o = askBox(html, '.in', on); o.classList.add('nwb'); return o; }
+function nbChart(id, back) {
+  const x = nbAll().find(q => q.id === id); if (!x) { toast('هذا التنبيه لم يعد في سجل اليوم'); return; } const D = nbDay(x);
+  nbBox(`<h3>${esc(nbTx(x))} <bdi>${nbD(x)} MW</bdi></h3><div>من <bdi>${x.a.toFixed(1)}</bdi> إلى <bdi>${x.b.toFixed(1)} MW</bdi>، الساعة <bdi>${nbHM(x.t)}</bdi></div><div id="nw-cv">${nbSvg(x, D)}</div><div class="mut">${D.far ? 'لا توجد قراءات محفوظة كافية لهذا اليوم على هذه الحاسبة. يكتمل المخطط مع استمرار القراءة.' : `حمل ${esc(x.u ? nbWho(x) : nbWho(x) + ' من ' + nbLn(x))} طوال اليوم، نقطة كل 5 دقائق.${D.E.length > 1 ? ' الخطوط المتقطعة تغيرات أخرى اليوم.' : ''}`}</div>
+  <div class="bts">${back ? '<button class="btn" data-ab="back">↩ رجوع إلى السجل</button>' : ''}<button class="btn" data-ab="tree">🌳 فتح في شجرة التغذية</button><button class="btn go" data-ab="no">إغلاق</button></div>`,
+    (b, o, end) => end(() => b.dataset.ab === 'back' ? nbLog() : trgTree(x.u ? String(x.u) : 's' + x.s)));
+}
+function nbLog() {
+  const A = nbAll().reverse();
+  nbBox(`<h3>سجل التنبيهات اليوم (${A.length})</h3>${A.length ? `<div class="ctw"><table class="gen"><thead><tr><th>الوقت</th><th>المحطة أو المغذي</th><th>الخط</th><th>التغير (MW)</th><th>من ← إلى</th><th></th></tr></thead><tbody>${A.map(x => `<tr data-ab="ev" data-id="${x.id}"><td>${nbHM(x.t)}</td><td class="wrap">${esc(nbWho(x))}</td><td class="wrap">${x.u ? '—' : esc(nbLn(x))}</td><td class="${x.up ? 'up' : 'dn'}">${x.up ? '▲ صعود' : '▼ نزول'} <bdi>${nbD(x)}</bdi></td><td><bdi>${x.a.toFixed(1)}</bdi> ← <bdi>${x.b.toFixed(1)}</bdi></td><td><button class="btn" data-ab="ev" data-id="${x.id}">📈 المخطط</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="note">لا يوجد صعود أو نزول مسجل اليوم.</div>'}<div class="mut">يُسجل كل تغير من 1 MW فأكثر ثبت قرابة دقيقة أثناء تشغيل البرنامج والقراءة. يُفرغ السجل مع «يوم جديد».</div><div class="bts"><button class="btn go" data-ab="no">إغلاق</button></div>`,
+    (b, o, end) => end(() => nbChart(b.dataset.id, 1)));
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#nwt [data-nw]'); if (!b || !lvSee()) return; if (b.dataset.nw === 'log') nbLog(); else nbChart(b.dataset.nw); });
+document.addEventListener('pointermove', e => {
+  const b = $('#nw-cv'); if (!b) return; const l = b.querySelector('.hl'), t = b.querySelector('.ht'), r = b.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; let q = null; if (b.contains(e.target)) nbPts.forEach(p => { if (!q || Math.abs(p[0] - x) < Math.abs(q[0] - x)) q = p; });
+  l.style.display = t.style.display = q ? 'block' : 'none'; if (!q) return; l.style.left = q[0] * r.width + 'px'; t.textContent = `${lvbHm(q[1][0])} · ${q[1][1].toFixed(1)} MW`; t.style.left = Math.min(r.width - 70, Math.max(70, q[0] * r.width)) + 'px';
 });
+window.addEventListener('resize', () => { const e = $('#nwt'); if (e) e._s = ''; });
 
 /* ---------- القراءات الحية في الموقع الإلكتروني ----------
    ما يعرضه السجل واللوحة الحية نفسه، من النافذة الرئيسية وحدها، كل 10 ثوانٍ، وفقط حين تقول الخدمة إن أحداً يفتح الصفحة.
@@ -11871,10 +11934,10 @@ function cpTx(tx) {
 }
 
 /* ---------- نوبات المناوبين ---------- */
-/* S.crew: [{id, n الاسم, sh رقم النوبة, lv: 1 مجاز}]، وS.shf: {n عدد النوبات, cur النوبة العاملة, to آخر مستلم, ld: {رقم النوبة: معرف مسؤولها}}.
+/* S.crew: [{id, n الاسم, sh رقم النوبة, lv: 1 مجاز, j الوصف الوظيفي}]، وS.jobs قائمة الأوصاف التي يكتبها المدير، وS.shf: {n عدد النوبات, cur النوبة العاملة, to آخر مستلم, ld: {رقم النوبة: معرف مسؤولها}}.
    لا شيء يتبدل بالساعة: حفظ التسليم وحده ينقل النوبة العاملة وينزل أسماء المستلمين في سجل التشغيل */
 const crAll = () => Array.isArray(S.crew) ? S.crew : [], shO = () => S.shf && typeof S.shf === 'object' ? S.shf : {}, crOf = k => crAll().filter(x => +x.sh === +k);
-const shN = () => Math.max(+shO().n || 4, ...crAll().map(x => +x.sh || 1)), shNext = k => k >= shN() ? 1 : k + 1, shNm = k => 'النوبة ' + k, crTx = x => x.n + (x.lv ? ' (مجاز)' : '');
+const shN = () => Math.max(+shO().n || 4, ...crAll().map(x => +x.sh || 1)), shNext = k => k >= shN() ? 1 : k + 1, shNm = k => 'النوبة ' + k, crTx = x => { const a = [x.j, x.lv ? 'مجاز' : ''].filter(Boolean); return x.n + (a.length ? ' (' + a.join('، ') + ')' : ''); }, crJob = n => (crAll().find(x => x.n === n) || {}).j || '', crJobs = () => Array.isArray(S.jobs) ? S.jobs : [];
 const shLd = k => { const i = (shO().ld || {})[k]; return crOf(k).find(x => x.id === i) || null; };
 /* المسلّم المقترح من استلم آخر مرة، ثم مسؤول النوبة. المستلم المقترح مسؤول النوبة المستلمة، إلا إن كان مجازاً فيُختار غيره */
 function shPick() {
@@ -11884,16 +11947,16 @@ function shPick() {
 const crSig = () => crAll().length ? JSON.stringify([S.crew, S.shf]) : '';
 function shForm() {
   const p = shPick(), n = shN(), op = v => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === v ? ' selected' : ''}>${shNm(i + 1)}</option>`).join('');
-  const nm = (k, id, v) => `<div class="shp">${crOf(k).map(x => x.lv ? `<span class="lv">${esc(crTx(x))}</span>` : `<button type="button" class="btn${x.n === v ? ' on' : ''}" data-br="pick" data-f="${id}" data-v="${esc(x.n)}">${(shLd(k) || {}).id === x.id ? '★ ' : ''}${esc(x.n)}</button>`).join('') || '<span class="mut">لا توجد أسماء في هذه النوبة. يضيفها المدير من صفحة «النوبات».</span>'}</div>`;
+  const nm = (k, id, v) => `<div class="shp">${crOf(k).map(x => `<div class="shq${x.lv ? ' off' : ''}"><button type="button" class="btn${x.n === v ? ' on' : ''}" data-br="pick" data-f="${id}" data-v="${esc(x.n)}"${x.lv ? ' disabled' : ''}>${(shLd(k) || {}).id === x.id ? '★ ' : ''}${esc(x.n)}${x.j ? `<small>${esc(x.j)}</small>` : ''}</button><label class="lvc${x.lv ? ' on' : ''}"><input type="checkbox" data-crl="${esc(x.id)}"${x.lv ? ' checked' : ''}>مجاز</label></div>`).join('') || '<span class="mut">لا توجد أسماء في هذه النوبة. يضيفها المدير من صفحة «النوبات».</span>'}</div>`;
   const r = shLd(p.ts);
   return `<div><label>النوبة المسلّمة<select id="hd-fs">${op(p.fs)}</select></label><label>المسلّم<input id="hd-from" type="text" value="${esc(p.from)}"></label>${nm(p.fs, 'from', p.from)}</div>
    <div><label>النوبة المستلمة<select id="hd-ts">${op(p.ts)}</select></label><label>المستلم<input id="hd-to" type="text" value="${esc(p.to)}" placeholder="${r && r.lv ? 'مسؤول النوبة مجاز، اختر المستلم' : 'اختر الاسم أو اكتبه'}"></label>${nm(p.ts, 'to', p.to)}</div>`;
 }
 /* أسماء النوبة المستلمة كما تنزل في السجل. مستلم من خارج النوبة ينزل اسمه أولاً */
-function shOps(k, to) { const l = crOf(k).map(crTx); if (!crOf(k).some(x => x.n === to)) l.unshift(to); while (l.length < 7) l.push(''); return l; }
+function shOps(k, to) { const l = crOf(k).map(crTx), o = crAll().find(x => x.n === to); if (!crOf(k).some(x => x.n === to)) l.unshift(o ? crTx(o) : to); while (l.length < 7) l.push(''); return l; }
 function shTake(h, p) {
   const l = (S.ops || []).map(x => String(x || '').trim()).filter(Boolean);
-  h.fs = p.fs; h.ts = p.ts; h.fo = l.length ? l : crOf(p.fs).map(crTx); h.po = (S.ops || []).slice(); h.pt = shO().to || ''; h.pc = +shO().cur || 0; S.ops = shOps(p.ts, h.to); h.to2 = S.ops.filter(Boolean); S.shf = Object.assign({}, shO(), { cur: p.ts, to: h.to });
+  h.fs = p.fs; h.ts = p.ts; h.fj = crJob(h.from); h.tj = crJob(h.to); h.fo = l.length ? l : crOf(p.fs).map(crTx); h.po = (S.ops || []).slice(); h.pt = shO().to || ''; h.pc = +shO().cur || 0; S.ops = shOps(p.ts, h.to); h.to2 = S.ops.filter(Boolean); S.shf = Object.assign({}, shO(), { cur: p.ts, to: h.to });
 }
 /* حذف آخر تسليم حُفظ خطأً يعيد النوبة والأسماء كما كانت قبله، ما لم تُعدَّل الأسماء بعده */
 const shBack = h => !!h.ts && handOf(S)[handOf(S).length - 1] === h && +shO().cur === h.ts && JSON.stringify((S.ops || []).filter(Boolean)) === JSON.stringify(h.to2);
@@ -11903,9 +11966,10 @@ const shWho = (h, k) => h.ts ? ' — ' + shNm(k) : '', shRec = h => !h.ts ? '' :
 /* صفحة النوبات، للمدير وحده */
 function shHtml() {
   const n = shN(), c = +shO().cur, op = k => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === k ? ' selected' : ''}>${i + 1 === k ? shNm(k) : 'نقل إلى ' + shNm(i + 1)}</option>`).join('');
-  return `<div class="note">★ مسؤول النوبة، وهو المستلم المقترح عند التسليم. المجاز ينزل اسمه في سجل التشغيل ومكتوب بجانبه «مجاز». التعديل هنا يظهر في السجل عند حفظ التسليم التالي.</div>
+  return `<div class="note">★ مسؤول النوبة، وهو المستلم المقترح عند التسليم. علامة «مجاز» يضعها المناوب من صفحة «تسليم المناوبة». التعديل هنا يظهر في السجل عند حفظ التسليم التالي.</div>
+  <div class="shj"><b>الأوصاف الوظيفية</b>${crJobs().map((j, i) => `<span>${esc(j)}<button type="button" data-br="jdel" data-v="${i}" title="حذف من القائمة" aria-label="حذف ${esc(j)}">✕</button></span>`).join('') || '<span class="mut">اكتب الأوصاف هنا، ثم اختر لكل موظف وصفه.</span>'}<input type="text" id="cj-n" placeholder="وصف جديد"><button type="button" class="btn go" data-br="jadd">إضافة</button></div>
   <div class="shg">${Array.from({ length: n }, (_, i) => i + 1).map(k => { const l = crOf(k), ld = shLd(k); return `<div class="shc${k === c ? ' cur' : ''}"><h4>${shNm(k)} (${l.length})${k === c ? '<span>العاملة الآن</span>' : ''}</h4>
-   ${l.map(x => `<div class="shr"><button type="button" class="st${ld === x ? ' on' : ''}" data-br="cld" data-v="${esc(x.id)}" title="مسؤول النوبة" aria-pressed="${ld === x}">${ld === x ? '★' : '☆'}</button><input type="text" id="cn-${esc(x.id)}" data-crn="${esc(x.id)}" value="${esc(x.n)}" aria-label="الاسم"><label class="lvc${x.lv ? ' on' : ''}"><input type="checkbox" data-crl="${esc(x.id)}"${x.lv ? ' checked' : ''}>مجاز</label><select data-crm="${esc(x.id)}" aria-label="نقل إلى نوبة">${op(k)}</select><button type="button" class="btn" data-br="cdel" data-v="${esc(x.id)}" title="حذف الاسم">✕</button></div>`).join('') || '<div class="mut">لا توجد أسماء بعد.</div>'}
+   ${l.map(x => `<div class="shr"><button type="button" class="st${ld === x ? ' on' : ''}" data-br="cld" data-v="${esc(x.id)}" title="مسؤول النوبة" aria-pressed="${ld === x}">${ld === x ? '★' : '☆'}</button><input type="text" id="cn-${esc(x.id)}" data-crn="${esc(x.id)}" value="${esc(x.n)}" aria-label="الاسم"><select data-crj="${esc(x.id)}" aria-label="الوصف الوظيفي"><option value="">بلا وصف</option>${[...new Set(crJobs().concat(x.j || []))].map(j => `<option${j === x.j ? ' selected' : ''}>${esc(j)}</option>`).join('')}</select>${x.lv ? '<span class="lvc on">مجاز</span>' : ''}<select data-crm="${esc(x.id)}" aria-label="نقل إلى نوبة">${op(k)}</select><button type="button" class="btn" data-br="cdel" data-v="${esc(x.id)}" title="حذف الاسم">✕</button></div>`).join('') || '<div class="mut">لا توجد أسماء بعد.</div>'}
    <div class="shr add"><input type="text" id="ca-${k}" data-cra="${k}" placeholder="اسم الموظف"><button type="button" class="btn go" data-br="cadd" data-v="${k}">إضافة</button></div></div>`; }).join('')}</div>
   <div class="shb"><button type="button" class="btn" data-br="shp">+ إضافة نوبة</button>${n > 2 && !crOf(n).length && n !== c ? `<button type="button" class="btn" data-br="shm">حذف ${shNm(n)}</button>` : ''}</div>`;
 }
@@ -11915,16 +11979,20 @@ function crAdd(k) {
   const e = document.getElementById('ca-' + k), n = crName(e && e.value); if (!crOk()) return; if (!n) { toast('اكتب اسم الموظف'); if (e) e.focus(); return; } if (crDup(n)) return;
   e.value = ''; e.__ty = 0; S.crew = crAll().concat({ id: 'E' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n, sh: +k }); crSave('إضافة موظف إلى ' + shNm(k)); const a = document.getElementById('ca-' + k); if (a) a.focus();
 }
-function crSet(id, o) { if (!crOk()) return; const x = crAll().find(x => x.id === id); if (!x) return; if (o.sh && +o.sh !== +x.sh && (shO().ld || {})[x.sh] === id) { const ld = Object.assign({}, S.shf.ld); delete ld[x.sh]; S.shf = Object.assign({}, S.shf, { ld }); } Object.assign(x, o); if (!x.lv) delete x.lv; crSave('تعديل النوبات'); }
+function crSet(id, o) { if (!crOk()) return; const x = crAll().find(x => x.id === id); if (!x) return; if (o.sh && +o.sh !== +x.sh && (shO().ld || {})[x.sh] === id) { const ld = Object.assign({}, S.shf.ld); delete ld[x.sh]; S.shf = Object.assign({}, S.shf, { ld }); } Object.assign(x, o); if (!x.lv) delete x.lv; if (!x.j) delete x.j; crSave('تعديل النوبات'); }
+/* المجاز يضعه من عليه الدوام في صفحة التسليم، ويبقى حتى يرفعه */
+function crLv(id, on) { const x = crAll().find(x => x.id === id); if (!x || WIN.mode === 'arc' || !can('log', 'edit')) { renderBrf(); return; } if (on) x.lv = 1; else delete x.lv; if (on && brF.to === x.n) brF.to = ''; if (on && brF.from === x.n) brF.from = null; crSave((on ? 'مجاز: ' : 'رفع المجاز: ') + x.n); }
+function crJobAdd() { const e = $('#cj-n'), n = crName(e && e.value); if (!crOk()) return; if (!n) { toast('اكتب الوصف الوظيفي'); if (e) e.focus(); return; } if (crJobs().includes(n)) { toast('الوصف موجود في القائمة'); return; } S.jobs = crJobs().concat(n); crSave('إضافة وصف وظيفي'); const a = $('#cj-n'); if (a) { a.value = ''; a.focus(); } }
+function crJobDel(i) { const j = crJobs()[i], c = crAll().filter(x => x.j === j).length; if (!crOk() || j == null || c && !confirm('الوصف «' + j + '» مختار لعدد من الموظفين: ' + c + '. يُحذف من القائمة ويبقى عندهم حتى تغيّره. متابعة؟')) return; S.jobs = crJobs().filter(x => x !== j); crSave('حذف وصف وظيفي'); }
 function crDel(id) { const x = crAll().find(x => x.id === id); if (!crOk() || !x || !confirm('حذف «' + x.n + '» من ' + shNm(x.sh) + '؟')) return; S.crew = S.crew.filter(y => y.id !== id); if (!S.crew.length) delete S.crew; crSave('حذف موظف من النوبات'); }
 function crLead(id) { const x = crAll().find(x => x.id === id); if (!crOk() || !x) return; const ld = Object.assign({}, shO().ld); if (ld[x.sh] === id) delete ld[x.sh]; else ld[x.sh] = id; S.shf = Object.assign({}, shO(), { ld }); crSave('مسؤول ' + shNm(x.sh)); }
 function shCount(d) { const n = shN() + d; if (!crOk() || n < 2 || n > 20) return; S.shf = Object.assign({}, shO(), { n }); crSave('عدد النوبات'); }
 document.addEventListener('change', e => {
-  const t = e.target, d = t.dataset || {}; if (d.crl) crSet(d.crl, { lv: t.checked ? 1 : 0 }); else if (d.crm) { crSet(d.crm, { sh: +t.value }); toast('نُقل إلى ' + shNm(t.value)); }
+  const t = e.target, d = t.dataset || {}; if (d.crl) crLv(d.crl, t.checked); else if (d.crj) crSet(d.crj, { j: t.value }); else if (d.crm) { crSet(d.crm, { sh: +t.value }); toast('نُقل إلى ' + shNm(t.value)); }
   else if (d.crn) { const x = crAll().find(x => x.id === d.crn), n = crName(t.value); if (!x || n === x.n) return; if (!n || crDup(n, x.id)) { t.value = x.n; return; } crSet(d.crn, { n }); }
   else if (t.id === 'hd-fs') { brF.fs = +t.value; brF.ts = 0; brF.from = null; brF.to = ''; brF.tt = 0; renderBrf(); } else if (t.id === 'hd-ts') { brF.ts = +t.value; brF.to = ''; brF.tt = 0; renderBrf(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.cra) { e.preventDefault(); crAdd(e.target.dataset.cra); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.cra) { e.preventDefault(); crAdd(e.target.dataset.cra); } else if (e.key === 'Enter' && e.target.id === 'cj-n') { e.preventDefault(); crJobAdd(); } });
 
 /* تسليم المناوبة: S.hand مع اليوم نفسه، وينتقل معه إلى الأرشيف. النص المحفوظ هو حالة لحظة التسليم ولا يتغير بعدها */
 const handOf = X => Array.isArray(X.hand) ? X.hand : [];
@@ -11936,10 +12004,10 @@ function handSnap() {
 }
 const hdOpen = n => `<div class="br3 hd">${HD_ST.map(([k, t]) => { const l = (n[k] || []).filter(x => can(x[0])).map(x => x[1]); return ['left', 'alt', 'plan'].includes(k) && !l.length ? '' : k === 'ntf' && !can('ntf') || k === 'mnt' && !MNT_SECS.some(s => can(s)) ? '' : brList(t, l, 25); }).join('')}</div>`;
 function hdRec(h, X) {
-  return `<div class="brp">${brHead('محضر تسليم المناوبة', { day: X.day || '', date: h.d }, 'وقت التسليم ' + esc(h.t))}<div class="hdw"><div><small>المسلّم${shWho(h, h.fs)}</small><b>${esc(h.from)}</b></div><div><small>المستلم${shWho(h, h.ts)}</small><b>${esc(h.to)}</b></div></div>
+  return `<div class="brp">${brHead('محضر تسليم المناوبة', { day: X.day || '', date: h.d }, 'وقت التسليم ' + esc(h.t))}<div class="hdw"><div><small>المسلّم${shWho(h, h.fs)}</small><b>${esc(h.from)}</b>${h.fj ? `<small>${esc(h.fj)}</small>` : ''}</div><div><small>المستلم${shWho(h, h.ts)}</small><b>${esc(h.to)}</b>${h.tj ? `<small>${esc(h.tj)}</small>` : ''}</div></div>
    ${shRec(h)}${brNums(h.snap)}${hdOpen(h.snap)}<div class="brl"><h4>ملاحظات المسلّم</h4><div class="hdn">${esc(h.note) || '<span class="mut">لا توجد</span>'}</div></div></div>`;
 }
-const hdText = (h, X) => { const n = h.snap, d = n.net - n.load; return ['محضر تسليم المناوبة', [X.day, h.d].filter(Boolean).join(' ') + '، الساعة ' + h.t, 'المسلّم: ' + h.from + shWho(h, h.fs), 'المستلم: ' + h.to + shWho(h, h.ts), ...(h.ts ? ['أسماء ' + shNm(h.fs) + ': ' + (h.fo || []).join('، '), 'أسماء ' + shNm(h.ts) + ': ' + (h.to2 || []).join('، ')] : []), '', n.hasQ ? `الحصة الصافية: ${n1(n.net)} MW` : 'الحصة: لم تُكتب', `الحمل العامل: ${n1(n.load)} MW`, n.hasQ ? `${d < 0 ? 'تجاوز الحصة' : 'المتبقي من الحصة'}: ${n1(Math.abs(d))} MW` : null, `المغذيات: ${n.on} عاملة، ${n.off} مطفأة، من ${n.tot}`, '',
+const hdText = (h, X) => { const n = h.snap, d = n.net - n.load; return ['محضر تسليم المناوبة', [X.day, h.d].filter(Boolean).join(' ') + '، الساعة ' + h.t, 'المسلّم: ' + h.from + (h.fj ? ' (' + h.fj + ')' : '') + shWho(h, h.fs), 'المستلم: ' + h.to + (h.tj ? ' (' + h.tj + ')' : '') + shWho(h, h.ts), ...(h.ts ? ['أسماء ' + shNm(h.fs) + ': ' + (h.fo || []).join('، '), 'أسماء ' + shNm(h.ts) + ': ' + (h.to2 || []).join('، ')] : []), '', n.hasQ ? `الحصة الصافية: ${n1(n.net)} MW` : 'الحصة: لم تُكتب', `الحمل العامل: ${n1(n.load)} MW`, n.hasQ ? `${d < 0 ? 'تجاوز الحصة' : 'المتبقي من الحصة'}: ${n1(Math.abs(d))} MW` : null, `المغذيات: ${n.on} عاملة، ${n.off} مطفأة، من ${n.tot}`, '',
   ...HD_ST.map(([k, t]) => { const l = (n[k] || []).filter(x => can(x[0])); return l.length ? t + ': ' + l.length + '\n' + l.map(x => '- ' + x[1]).join('\n') : null; }), h.note ? 'ملاحظات المسلّم: ' + h.note : null].filter(x => x != null).join('\n'); };
 function hdSave() {
   const sh = crAll().length ? shPick() : null, from = String(sh ? sh.from : brF.from == null ? CU.name : brF.from).trim(), to = (sh ? sh.to : brF.to).trim(); if (!from || !to) { toast(from ? 'اكتب اسم المستلم' : 'اكتب اسم المسلّم'); const e = $(from ? '#hd-to' : '#hd-from'); if (e) e.focus(); return false; }
@@ -11977,7 +12045,7 @@ document.addEventListener('click', e => {
   if (a === 'tab') { brF.tab = v; brF.rec = ''; renderBrf(); } else if (a === 'rec') { brF.rec = v; renderBrf(); } else if (a === 'back') { brF.rec = ''; renderBrf(); }
   else if (a === 'copy') { const X = brX(), h = brF.rec && handOf(X).find(x => x.id === brF.rec); cpTx(h ? hdText(h, X) : brText(X)); }
   else if (a === 'pick') { brF[b.dataset.f] = v; const q = $('#hd-' + b.dataset.f); if (q) q.value = v; b.parentElement.querySelectorAll('.btn').forEach(x => x.classList.toggle('on', x === b)); }
-  else if (a === 'cadd') crAdd(v); else if (a === 'cdel') crDel(v); else if (a === 'cld') crLead(v); else if (a === 'shp') shCount(1); else if (a === 'shm') shCount(-1);
+  else if (a === 'cadd') crAdd(v); else if (a === 'cdel') crDel(v); else if (a === 'cld') crLead(v); else if (a === 'jadd') crJobAdd(); else if (a === 'jdel') crJobDel(+v); else if (a === 'shp') shCount(1); else if (a === 'shm') shCount(-1);
   else if (a === 'hsave') hdSave(); else if (a === 'hdel') hdDel(v); else if (a === 'more') { brF.n += 300; renderBrf(); } else if (a === 'cxl') chgXlsx();
 });
 document.addEventListener('input', e => { const k = { 'hd-from': 'from', 'hd-to': 'to', 'hd-note': 'note', 'cg-q': 'q' }[e.target.id]; if (!k) return; brF[k] = e.target.value; if (k === 'to') brF.tt = 1; if (k === 'q') { brF.n = 200; renderBrf(); } });
@@ -15245,11 +15313,11 @@ const acEye = (k, a, n) => acSee() ? `<button class="btn" data-ac="${a}" data-id
   }, 'view', true);
   /* تصدير وطباعة وفتح نوافذ: تحتاج صلاحية مشاهدة القسم */
   guardAll({
-    log: ['viewArchive', 'lastPrint', 'detToggle', 'qlogOpen'], 'log hrs mnt': ['fhOpen'], adm: ['chgXlsx', 'njXlsx'], 'log rep': ['dlArchive'], rep: ['makeReport'], per: ['perLoadsExport'], rem: ['remExport'], hrs: ['openHrsPrint', 'printHrs'],
+    log: ['viewArchive', 'lastPrint', 'detToggle', 'qlogOpen'], 'log hrs mnt': ['fhOpen'], adm: ['chgXlsx', 'njXlsx'], 'log rep': ['dlArchive'], rep: ['makeReport'], per: ['perLoadsExport'], rem: ['remExport'], hrs: ['openHrsPrint', 'printHrs', 'hrsXlsx'],
     net: ['netExport', 'xpXlsx'], lod: ['lodXlsx', 'lodXExport'], 'mnt m33 rem': ['mntReport'], 'log hrs lod mnt m33 rem': ['smXlsx']
   }, 'view');
   guardAll({
-    log: ['cutFeeders', 'cutStation', 'cutLine', 'cutL33', 'cutSel', 'setCells', 'fillSelected', 'grpOp', 'swapCells', 'arcSave', 'arcPut', 'arcSaveAsk', 'arcDupOk', 'cutAsk', 'cutAskSel', 'xpAsk', 'cutAskSt', 'cutKeep', 'cutHide', 'cutRestAsk', 'qlogAdd', 'qlogTime', 'dayFix', 'newDay', 'hdSave', 'altAsk', 'altPut', 'altEnd', 'sgAsk', 'sgRun', 'sdSave', 'sdDrop', 'cnTake'],
+    log: ['cutFeeders', 'cutStation', 'cutLine', 'cutL33', 'cutSel', 'setCells', 'fillSelected', 'grpOp', 'swapCells', 'arcSave', 'arcPut', 'arcSaveAsk', 'arcDupOk', 'cutAsk', 'cutAskSel', 'xpAsk', 'cutAskSt', 'cutKeep', 'cutHide', 'cutRestAsk', 'qlogAdd', 'qlogTime', 'dayFix', 'newDay', 'hdSave', 'crLv', 'altAsk', 'altPut', 'altEnd', 'sgAsk', 'sgRun', 'sdSave', 'sdDrop', 'cnTake'],
     'log rem': ['lnRestore', 'xpRest'], 'log rem ntf': ['lnNtfRestore'], any: ['ntfAdd'],
     per: ['perSwitch', 'perLoadsImport'], rem: ['remBack', 'remAdd'], ntf: ['ntfClick', 'ntfFu', 'ntfMaxSet', 'chPost', 'chSeen', 'chSend'], lod: ['lodApplyLive', 'lodXImport'],
     obs: ['stfObs'], grp: ['autoDistribute', 'autoUndo'], 'grp net': ['openOv', 'leaveOv'],

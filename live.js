@@ -168,6 +168,8 @@ function flush() {
 }
 /* قراءات اليوم للخلايا المطلوبة من ملف اليوم، لمنحنى الحمل. يُقرأ ما أُضيف إلى الملف منذ المرة السابقة وحده */
 let dc = { d: '', pos: 0, rest: '', t: new Map() };
+const dayLn = (t, l) => { const c = l.split(','); if (c.length !== 9 || c[8] !== 'سليمة' && c[8] !== FLT || c[6] === '' || !/^\d\d:\d\d$/.test(c[1])) return; let m = t.get(c[1]); if (!m) t.set(c[1], m = new Map()); m.set([c[2], c[3], c[4], c[5]].join('|'), Math.abs(+c[6])); };
+function dayOld(ks, d) { const t = new Map(); try { fs.readFileSync(path.join(dir(), 'قراءات_' + d + '.csv'), 'utf8').split(/\r?\n/).forEach(l => dayLn(t, l)); } catch (e) { } return { d, r: [...t].map(([q, m]) => [q, ks.map(k => m.has(k) ? m.get(k) : null)]) }; }
 function day(ks) {
   const n = new Date(), d = n.getFullYear() + '-' + two(n.getMonth() + 1) + '-' + two(n.getDate()), f = path.join(dir(), 'قراءات_' + d + '.csv'); if (dc.d !== d) dc = { d, pos: 0, rest: Buffer.alloc(0), t: new Map() };
   try {
@@ -175,7 +177,7 @@ function day(ks) {
     if (z > dc.pos) {
       const b = Buffer.alloc(z - dc.pos), h = fs.openSync(f, 'r'); let g = 0; try { g = fs.readSync(h, b, 0, b.length, dc.pos); } finally { fs.closeSync(h); } dc.pos += g;
       const a = Buffer.concat([dc.rest, b.subarray(0, g)]), e = a.lastIndexOf(10) + 1; dc.rest = a.subarray(e);
-      a.subarray(0, e).toString('utf8').split(/\r?\n/).forEach(l => { const c = l.split(','); if (c.length !== 9 || c[8] !== 'سليمة' && c[8] !== FLT || c[6] === '' || !/^\d\d:\d\d$/.test(c[1])) return; let m = dc.t.get(c[1]); if (!m) dc.t.set(c[1], m = new Map()); m.set([c[2], c[3], c[4], c[5]].join('|'), Math.abs(+c[6])); });
+      a.subarray(0, e).toString('utf8').split(/\r?\n/).forEach(l => dayLn(dc.t, l));
     }
   } catch (e) { }
   return { d, r: [...dc.t].map(([t, m]) => [t, ks.map(k => m.has(k) ? m.get(k) : null)]) };
@@ -350,7 +352,7 @@ function register(isMain, getWin, sealed) {
   const geo = () => path.join(app.getPath('userData'), 'geo-map.json');
   ipcMain.on('live:map', e => { let v = ''; if (own(e)) for (const f of [geo(), path.join(app.getPath('userData'), 'updates', 'geo-map.json')]) try { v = fs.readFileSync(f, 'utf8'); break; } catch (x) { } e.returnValue = v; });
   ipcMain.on('live:mapPut', (e, t) => { let v = false; try { if (own(e) && typeof t === 'string' && t.length < 4e7 && JSON.parse(t).v === 1) { fs.writeFileSync(geo() + '.tmp', t); fs.renameSync(geo() + '.tmp', geo()); v = true; } } catch (x) { } e.returnValue = v; });
-  ipcMain.on('live:day', (e, a) => { let v = null; try { if (own(e) && Array.isArray(a)) v = day(a.slice(0, 600).map(String)); } catch (x) { } e.returnValue = v; });
+  ipcMain.on('live:day', (e, a, d) => { let v = null; try { if (own(e) && Array.isArray(a)) { const k = a.slice(0, 600).map(String); v = /^\d{4}-\d\d-\d\d$/.test(d || '') ? dayOld(k, d) : day(k); } } catch (x) { } e.returnValue = v; });
   /* ما تعلمه البرنامج من أحمال المغذيات: ملف واحد على هذه الحاسبة. النافذة الرئيسية تكتبه، وصفحته تقرؤه */
   const lf = () => path.join(app.getPath('userData'), 'live-learn.json'); let lt = null, ld = false; const lw = () => { if (!ld || !lt) return; try { fs.writeFileSync(lf() + '.tmp', lt); fs.renameSync(lf() + '.tmp', lf()); ld = false; } catch (x) { } };
   ipcMain.on('live:learn', e => { let v = ''; if (own(e)) { if (lt == null) try { lt = fs.readFileSync(lf(), 'utf8'); } catch (x) { lt = ''; } v = lt; } e.returnValue = v; });
