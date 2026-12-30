@@ -2445,6 +2445,19 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #lt th.lvq{cursor:grab;touch-action:none;user-select:none}.lvn{display:block;white-space:nowrap;margin-bottom:3px}.lvm{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.lvm>span{overflow-wrap:normal}.lvm button{font:inherit;font-size:.8em;border:0;border-radius:4px;background:rgba(255,255,255,.18);color:inherit;cursor:pointer;padding:4px 3px;line-height:1}.lvm button:hover{background:rgba(255,255,255,.4)}.lvm button:disabled{opacity:.25;cursor:default}
 #lvmk{position:fixed;width:4px;background:#f59e0b;border-radius:2px;z-index:99;pointer-events:none}body.lvdrag,body.lvdrag *{cursor:grabbing!important}
 @media print{#lt .lvq{display:none!important}}
+#lhbar{display:flex;align-items:center;gap:8px;flex:0 0 auto;box-sizing:border-box;min-width:0;max-width:100%;padding:5px 10px;border-radius:12px;background:#fff7ed;border:1.5px solid #fb923c;color:#7c2d12;direction:rtl}
+#lhbar .t{font-weight:800;font-size:14px;white-space:nowrap}#lhbar .t i,#askb.lhb h3 i{font-style:normal;display:inline-block;min-width:24px;text-align:center;background:#c2410c;color:#fff;border-radius:9px;padding:0 6px;margin-inline-start:4px}
+#lhbar .cs{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:6px;height:30px;overflow:hidden}#lhbar .cs button{height:30px;background:#fff;border:1px solid #fdba74;border-radius:9px;padding:0 9px;font:700 13.5px inherit;font-family:inherit;color:#1f2937;white-space:nowrap;cursor:pointer}#lhbar .cs u{text-decoration:none;color:#c2410c;font-weight:800}
+#lhbar .m{font-size:13px;font-weight:700;white-space:nowrap}#lhbar .go{background:#c2410c;color:#fff;border:0;border-radius:9px;height:30px;padding:0 13px;font:800 13.5px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+#lhbar.ok{background:#f0faf4;border-color:#a7dcbc;color:#14532d}#lhbar.ok .go{background:#166534}#lhbar button:focus-visible{outline:2px solid #0b6bb0;outline-offset:1px}
+body.solo.logview #p-log>#lhbar{grid-column:1 / -1;width:100%}
+#lt tbody td.hr[data-low]{background:#ffedd5!important;color:#9a3412!important;box-shadow:inset 0 0 0 2px #ea580c!important;font-weight:800}#lt tbody td.hr[data-low]::after{content:attr(data-low);display:block;font-size:10.5px;line-height:1.2;color:#b43c06;white-space:nowrap}
+#askb.lhb .in{width:min(920px,95vw)}#askb.lhb .hd{display:flex;align-items:center;gap:10px}#askb.lhb .hd h3{flex:1;margin:0;text-align:right}#askb.lhb .sg{display:inline-flex;background:#e8eef4;border-radius:11px;padding:3px}#askb.lhb .sg button{border:0;background:none;border-radius:9px;padding:5px 16px;font:800 14px inherit;font-family:inherit;color:#475569;cursor:pointer}#askb.lhb .sg .s{background:#0c4a7c;color:#fff}
+#askb.lhb .rw{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;margin:10px 0;font-weight:700}#askb.lhb #lh-lim{width:58px;text-align:center;font-weight:800}#askb.lhb .ctw{max-height:56vh}#askb.lhb .ctw th{position:sticky;top:0;z-index:1}#askb.lhb td.d{color:#c2410c;font-weight:800}
+#askb.lhb .br{display:block;height:6px;width:100px;margin:2px auto 0;border-radius:4px;background:#dbe4ee;overflow:hidden}#askb.lhb .br i{display:block;height:100%;background:#ea580c}#askb.lhb .w{display:inline-block;background:#dc2626;color:#fff;border-radius:8px;padding:1px 9px;font-weight:700;white-space:nowrap}#askb.lhb .w.on{background:#15803d}
+body.dark #lhbar{background:#3a2413;border-color:#c2621b;color:#ffd9b8}body.dark #lhbar .cs button{background:#12243d;border-color:#8a4a1c;color:#E6EDF5}body.dark #lhbar .cs u,body.dark #askb.lhb td.d{color:#ffb074}body.dark #lhbar.ok{background:#12301f;border-color:#2b6b46;color:#c9f2d9}body.dark #askb.lhb .sg{background:#0b1a2e}body.dark #askb.lhb .sg button{color:#cfe0f0}
+body.dark #lt tbody td.hr[data-low]{background:#4a2a12!important;color:#ffd9b8!important}body.dark #lt tbody td.hr[data-low]::after{color:#ffb074}
+@media print{#lhbar{display:none!important}#lt tbody td.hr[data-low]::after{display:none!important}}
 
 @media screen{html body.solo.logview #p-log.act{padding-bottom:0!important}}
 
@@ -3408,7 +3421,7 @@ function refresh(rows) {
     if (allDirty) S.feeders.forEach((_, i) => paintRow(i)); else dirtyRows.forEach(i => paintRow(i));
     dirtyRows.clear(); allDirty = false;
     if ($('#qm').value || gTab !== 'all') applyFilter();
-    renderActive(); save();
+    renderActive(); save(); lhSoon();
   }, 30);
 }
 
@@ -13040,6 +13053,66 @@ function smBlk() {
 /* ما يتجاوز سعته إن شُغّلت هذه المغذيات */
 const smOver = ids => capOver(ids).map(capTx);
 
+/* ---------- أقل المغذيات تجهيزاً ----------
+   شريط فوق جدول السجل، وعلامة على خانة ساعات المغذي، وقائمة. لا يغيّر حساب الساعات ولا يشغّل شيئاً.
+   المعدل: معدل المغذيات الداخلة في المقارنة. تخرج منها الطوارئ، وما في الصيانة أو مقفل بسببها، وما خطه أو محطته مقطوعة.
+   S.lowh = { d حد اليوم بالساعات، m حد الشهر } ينتقل مع المزامنة. LHK على هذه الحاسبة: من نُبّه عنه بصوت اليوم */
+const LHK = 'feederApp.low.seen', LHF = { mo: 0, t: null, sig: '' };
+const lhLim = k => { const v = syObj(S.lowh) ? num(S.lowh[k]) : 0; return v > 0 ? v : k === 'm' ? 5 : 2; };
+const lhNm = s => String(s || '').replace(/^محطة\s+/, '').replace(/\s*33\s*\/\s*11\s*كف\s*$/, '').trim() || String(s || '');
+const lhUse = () => ltOn && WIN.mode !== 'arc' && WIN.mode !== 'cards' && !IDARC && curPage === 'log' && !!CU && !LOCKED;
+/* { a المعدل بالدقائق، l الناقصون من الأقل، n عدد الأيام } */
+function lhCalc(mo) {
+  const blk = smBlk(), T = smToday(), ok = S.feeders.map(f => !f.em && !(A.mnt && A.mnt.has(f.uid)) && !(A.mntOv && A.mntOv.has(f.uid)) && !blk.has(f.uid)), days = [], p = parseDate(S.date), lim = lhLim(mo ? 'm' : 'd') * 60;
+  if (mo) smDays(smMon()).forEach(x => { if (!p || x.d !== p.d) days.push(i => { const v = x.h.get(i); return v ? v[0] : null; }); });
+  days.push(i => T.get(i)[0]);
+  const R = S.feeders.map((f, i) => ({ i, f, m: 0, d: 0 })); let a = 0;
+  days.forEach(g => { const v = R.filter(r => ok[r.i]).map(r => [r, g(r.i)]).filter(x => x[1] != null); if (!v.length) return; const av = smAv(v.map(x => x[1])); a += av; v.forEach(([r, m]) => { r.m += m; r.d += av - m; }); });   // مغذٍ لم يكن في يومٍ ما لا يُحاسب عليه
+  return { a, n: days.length, l: R.filter(r => ok[r.i] && r.d >= lim - .5).sort((x, y) => y.d - x.d || x.i - y.i) };
+}
+/* حالته الآن ومنذ متى */
+function lhNow(i) {
+  const r = S.rows[i], w = rowStats(i).working; let t = null;
+  for (let k = 0; k < NP; k++) { const a = tmin(r[2 * k]), b = tmin(r[2 * k + 1]); if (w) { if (a != null && b == null) t = a; } else if (b != null) t = b; }
+  return [w, (w ? 'يعمل' : 'مطفأ') + (t != null ? ' منذ ' + fmtHM(t) : w ? '' : '، لم يعمل اليوم')];
+}
+let lhT = null; function lhSoon() { if (!lhT) lhT = setTimeout(() => { lhT = null; try { lhPaint(); } catch (e) { console.error('lh', e); } }, 150); }
+function lhPaint() {
+  let e = document.getElementById('lhbar'); if (!ltOn) return; const on = lhUse() && A.st.length === S.feeders.length, old = smOld();
+  if (!on || old) { if (e) e.style.display = 'none'; lhMark([]); return; }   // تاريخ السجل ليس اليوم: ساعات ما زال يعمل غير معروفة، وشريط التاريخ ظاهر
+  if (!e) { e = document.createElement('div'); e.id = 'lhbar'; $('#gtw').after(e); e.addEventListener('click', x => { const c = x.target.closest('[data-lh]'); if (!c) return; if (c.dataset.lh === 'all') lhOpen(); else lhGo(+c.dataset.lh); }); }
+  const C = lhCalc(0), L = C.l; e.style.display = ''; lhMark(L);
+  const h = L.length ? `<b class="t">⏱ أقل المغذيات تجهيزاً اليوم <i>${L.length}</i></b><span class="cs">${L.slice(0, 8).map(r => `<button data-lh="${r.f.uid}" title="${esc(S.stations[r.f.s].name)}، ينقص عن المعدل ${hm(r.d)}">${esc(r.f.n)} <u>${hm(r.m)}</u></button>`).join('')}</span><span class="m">المعدل ${hm(C.a)}</span><button class="go" data-lh="all">عرض الكل</button>`
+    : `<b class="t">⏱ لا يوجد مغذٍ ينقص عن المعدل ${lhLim('d')} ساعة أو أكثر</b><span class="cs"></span><span class="m">المعدل ${hm(C.a)}</span><button class="go" data-lh="all">التفاصيل</button>`;
+  e.classList.toggle('ok', !L.length); if (LHF.sig !== h) { LHF.sig = h; e.innerHTML = h; }
+  lhBeep(L); if (document.querySelector('#askb.lhb')) lhList();
+}
+function lhMark(L) {
+  const M = new Map(L.map(r => [r.i, r])), rows = $('#lt tbody').rows;
+  for (const tr of rows) { const c = tr.querySelector('td.hr'), r = M.get(+tr.dataset.r); if (!c) continue; const t = r ? 'أقل بـ ' + hm(r.d) : ''; if ((c.dataset.low || '') === t) continue; if (t) { c.dataset.low = t; c.title = 'تجهيزه حتى الآن ' + hm(r.m); } else { delete c.dataset.low; c.removeAttribute('title'); } }
+}
+/* صوت واحد لكل مغذٍ في اليوم. أول حساب في اليوم على هذه الحاسبة يُحفظ بلا صوت */
+function lhBeep(L) {
+  let o = null; try { o = JSON.parse(store.get(LHK)); } catch (e) { } const k = S.date || todayS(), u = L.map(r => r.f.uid);
+  if (!syObj(o) || o.d !== k || !Array.isArray(o.u)) { store.set(LHK, JSON.stringify({ d: k, u })); return; }
+  const nw = u.filter(x => !o.u.includes(x)); if (!nw.length) return; store.set(LHK, JSON.stringify({ d: k, u: o.u.concat(nw) })); cnBeep();
+}
+function lhGo(u) { gsShow('f', S.feeders.some(f => f.uid === u) ? u : -1); }
+function lhOpen() {
+  LHF.mo = 0; const o = askBox('<div id="lhl"></div>', '[data-ab=no]', b => { const k = b.dataset.ab; if (k === 'd' || k === 'm') { LHF.mo = k === 'm' ? 1 : 0; lhList(1); } else if (k[0] === 'g') { o.remove(); lhGo(+k.slice(1)); } });
+  o.classList.add('lhb'); o.addEventListener('change', e => { if (e.target.id !== 'lh-lim') return; const v = num(e.target.value), k = LHF.mo ? 'm' : 'd'; if (denyLog() || !(v > 0 && v <= 500)) { if (!(v > 0 && v <= 500)) toast('اكتب عدد ساعات أكبر من صفر'); lhList(1); return; } S.lowh = Object.assign({}, syObj(S.lowh) ? S.lowh : {}, { [k]: Math.round(v * 100) / 100 }); save(); lhList(1); lhSoon(); });
+  lhList(1);
+}
+function lhList(force) {
+  const b = document.getElementById('lhl'); if (!b || !force && document.activeElement && document.activeElement.id === 'lh-lim') return;
+  const mo = LHF.mo, C = lhCalc(mo), ed = can('log', 'edit'), y = b.querySelector('.ctw'), top = y ? y.scrollTop : 0, f = document.activeElement && b.contains(document.activeElement) ? document.activeElement.dataset.ab : '';
+  b.innerHTML = `<div class="hd"><h3>⏱ أقل المغذيات تجهيزاً <i>${C.l.length}</i></h3><span class="sg"><button data-ab="d" class="${mo ? '' : 's'}" aria-pressed="${!mo}">اليوم</button><button data-ab="m" class="${mo ? 's' : ''}" aria-pressed="${!!mo}">الشهر</button></span><button class="btn" data-ab="no" title="إغلاق">✕</button></div>
+   <div class="rw"><label>نبّهني إذا نقص المغذي عن المعدل بـ <input id="lh-lim" inputmode="decimal" value="${lhLim(mo ? 'm' : 'd')}"${ed ? '' : ' disabled'}> ساعة أو أكثر${mo ? ' في الشهر' : ''}</label><span>${mo ? `معدل المغذيات في ${C.n} من أيام الشهر` : 'معدل المغذيات' + (smNow() != null ? ' حتى ' + fmtHM(smNow()) : '')}: <b>${hm(C.a)}</b></span></div>
+   <div class="ctw"><table class="gen"><thead><tr><th>#</th><th>المغذي</th><th>المحطة</th><th>مج</th><th>ساعات التجهيز</th><th>النقص عن المعدل</th><th>الحالة الآن</th><th></th></tr></thead><tbody>${C.l.length ? C.l.map((r, k) => { const w = lhNow(r.i); return `<tr><td>${k + 1}</td><td><b>${esc(r.f.n)}</b></td><td>${esc(lhNm(S.stations[r.f.s].name))}</td><td style="background:#${GCOL[r.f.g] || 'fff'};color:#123">${r.f.g || '—'}</td><td>${hm(r.m)}<span class="br"><i style="width:${C.a ? Math.max(0, Math.min(100, r.m / C.a * 100)).toFixed(0) : 0}%"></i></span></td><td class="d">${hm(r.d)}</td><td><span class="w${w[0] ? ' on' : ''}">${w[1]}</span></td><td><button class="btn" data-ab="g${r.f.uid}">اذهب إليه</button></td></tr>`; }).join('') : '<tr><td colspan="8">لا يوجد مغذٍ ينقص بهذا القدر</td></tr>'}</tbody></table></div>
+   <div class="mut">لا تدخل هنا مغذيات الطوارئ، ولا المغذي الموجود الآن في الصيانة أو المقطوع خطه.${mo ? ' الشهر يشمل اليوم المفتوح، والنقص يُحسب للأيام التي كان المغذي فيها في السجل.' : ''}</div>`;
+  const z = b.querySelector('.ctw'); if (z) z.scrollTop = top; if (f) { const g = b.querySelector(`[data-ab="${f}"]`); if (g) g.focus(); }
+}
+setInterval(() => { if (lhUse() && onScreen()) lhSoon(); }, 30000);
 /* ---------- المجموعة التالية ---------- */
 function sgCalc() {
   aggregate(); const P = S.periods, H = smHours(), blk = smBlk(), n = smNow(), hasQ = String(S.quota == null ? '' : S.quota).trim() !== '', net = A.net, load = A.activeLoad, left = net - load, np = perFollow() && P.length > 1 ? (S.period + 1) % P.length : -1, E = .05, G = [];
