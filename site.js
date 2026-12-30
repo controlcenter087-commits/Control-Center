@@ -4,7 +4,7 @@
 const { app, BrowserWindow, ipcMain, session, shell } = require('electron');
 const path = require('path'), fs = require('fs'), http = require('http'), { spawn } = require('child_process');
 const PART = 'persist:site-read', TEST = process.env.FEEDER_LIVE_TEST === '1', T = (a, b) => TEST ? b : a;
-const EVERY = T(5000, 300), STALE = T(300000, 4000), RETRY = T(60000, 1500), LATE = 900000, HOME = '/DashboardAnbarCenter/Index', TAB = 'Real RTU';
+const EVERY = T(5000, 300), STALE = T(300000, 4000), RETRY = T(60000, 1500), LATE = 900000, HOME = '/DashboardAnbarCenter/Index', TAB = 'Real RTU', TAB2 = 'Dashboard';
 let ask = false, win = null, disk = null, on = false, err = '', at = 0, data = null, sig = '', moved = 0, went = 0, timer = null, busy = false, quit = false, noted = '';
 const saved = () => disk ? disk.get() : {}, keep = f => { const x = JSON.parse(JSON.stringify(disk.get())); f(x); return disk.set(x); };
 /* العنوان: ما كتبه المستخدم، أو ملف وُضع على هذه الحاسبة. لا يُكتب في الكود */
@@ -27,7 +27,13 @@ function parse(text) {
     const k = G.find(x => x[1].test(n)); if (k) { if (g[k[0]] == null) g[k[0]] = +v; c = null; continue; }
     if (c && !/^Total$/i.test(n)) c.rows.push([n, +v]);
   }
-  return { cards: cards.filter(x => x.rows.length), g };
+  const hz = freq(L); if (hz != null) g.hz = hz; return { cards: cards.filter(x => x.rows.length), g };
+}
+/* التردد في تبويب «Dashboard»: رقم بين 45 و55 قرب «Frequency Anbar Center»، قبله أو بعده. ما معه Hz أولاً، ثم الأدق منزلةً، ثم الأقرب */
+function freq(L) {
+  const F = L.map((x, i) => /freq|التردد/i.test(x) ? i : -1).filter(i => i >= 0), i = F.find(j => /anbar|الانبار|الأنبار/i.test(L[j] + ' ' + (L[j + 1] || ''))) ?? F[0]; if (i == null) return null; let b = null;
+  for (let j = Math.max(0, i - 4); j <= Math.min(L.length - 1, i + 5); j++) { const m = /^(?:.*(?:freq|التردد)[^\d]*)?(\d\d(?:\.\d+)?) *(hz|هرتز)?$/i.exec(L[j]); if (!m || +m[1] < 45 || +m[1] > 55) continue; const h = m[2] || /^hz$/i.test(L[j + 1] || '') ? 1 : 0, p = Math.min(2, (m[1].split('.')[1] || '').length); if (!h && !p) continue; const s = h * 100 + p * 20 - Math.abs(j - i) - (j < i ? .5 : 0); if (!b || s > b[0]) b = [s, +m[1]]; }
+  return b && b[1];
 }
 /* ما لا يصل من RTU: محطات ليست في جهاز المركز، وسطور في محطة معروفة ليست من محولاتها */
 const KNOWN = /^(HEET|RAMADI (EAST|WEST|NEW|NORTH|SOUTH)|JAZERIA|JAZEERA|KUBE)/;
@@ -84,7 +90,7 @@ function took(m) {
   const n = Date.now(); ch.seen = n; if (!host() && typeof m.h === 'string' && okHost(m.h)) { keep(s => { s.host = m.h; }); } const idle = n - ch.at > AGE / 5; if (m.login) { if (idle) ch.e = 'login'; return; }
   const p = parse(m.t), o = outside(p), w = o.length ? 1 : 0; if (!w && p.g.q == null) { if (idle) ch.e = 'tab'; note(m.t); return; }
   const k = JSON.stringify([p.cards, p.g]), z = ch.pg[w] || (ch.pg[w] = { k: '', at: 0 }); if (k !== z.k) { z.k = k; z.at = n; } if (n - z.at > STALE) { if (idle) ch.e = 'old'; z.at = n; return 'again'; }
-  if (w) { ch.o = o; ch.oat = n; mark(); } const f = n - ch.oat < AGE; Object.keys(p.g).forEach(x => { ch.g[x] = p.g[x]; ch.gat[x] = n; }); const g = {}; Object.keys(ch.g).forEach(x => { if (n - ch.gat[x] < AGE) g[x] = ch.g[x]; });
+  if (!w) note(m.t, 'website-dashboard'); if (w) { ch.o = o; ch.oat = n; mark(); } const f = n - ch.oat < AGE; Object.keys(p.g).forEach(x => { ch.g[x] = p.g[x]; ch.gat[x] = n; }); const g = {}; Object.keys(ch.g).forEach(x => { if (n - ch.gat[x] < AGE) g[x] = ch.g[x]; });
   ch.at = n; ch.e = f ? '' : 'tab'; ch.data = { g, o: f ? ch.o : [], oat: ch.oat };
 }
 function serve() {
@@ -99,32 +105,34 @@ function serve() {
 const unserve = () => { if (srv) srv.close(); srv = null; ch = none(); };
 const extDir = () => path.join(app.getPath('documents'), 'EOC-Chrome');
 /* ملفات الإضافة تُكتب على هذه الحاسبة بعنوان الموقع، فلا يدخل في كود البرنامج */
-const EXTV = '1.2';
+const EXTV = '1.3';
 function extWrite() {
   const h = host(); if (!h) return false; const d = extDir(), at = (TEST ? 'http://' + h.split(':')[0] : 'https://' + h) + '/*', put = (n, t) => fs.writeFileSync(path.join(d, n), t);
   fs.mkdirSync(d, { recursive: true });
-  put('read.js', `/* يقرأ النص الظاهر. وفي صفحة القراءة المثبتة وحدها يفتح تبويب العرض «${TAB}»، ولا يضغط غيره */
+  put('read.js', `/* يقرأ النص الظاهر. وفي صفحتي القراءة المثبتتين وحدهما يفتح تبويب العرض: «${TAB}» في الأولى و«${TAB2}» في الثانية، ولا يضغط غيرهما */
 const read=()=>{if(/^\\/Account\\//i.test(location.pathname))return{login:true};${WALK}return{t:o.join('\\n')}};
 let last=0;
-const view=()=>{if(Date.now()-last<${T(20000, 1000)})return;const e=[...document.querySelectorAll('a,button,li,[role=tab]')].filter(x=>x.textContent.replace(/\\s+/g,' ').trim().toLowerCase()===${JSON.stringify(TAB.toLowerCase())}).pop();if(e){last=Date.now();e.click()}};
-const send=()=>{const m=read();m.h=location.host;try{chrome.runtime.sendMessage(m).then(a=>{if(a&&a.reader&&m.t&&!/KV SIDE|GATE ?WAY/i.test(m.t))view()}).catch(()=>{})}catch(e){}};
+const view=(name,ms)=>{if(Date.now()-last<ms)return;const e=[...document.querySelectorAll('a,button,li,[role=tab]')].filter(x=>x.textContent.replace(/\\s+/g,' ').trim().toLowerCase()===name).pop();if(e){last=Date.now();e.click()}};
+const send=()=>{const m=read();m.h=location.host;try{chrome.runtime.sendMessage(m).then(a=>{if(!a||!m.t)return;if(a.reader===1&&!/KV SIDE|GATE ?WAY/i.test(m.t))view(${JSON.stringify(TAB.toLowerCase())},${T(20000, 1000)});if(a.reader===2&&!/freq|التردد/i.test(m.t))view(${JSON.stringify(TAB2.toLowerCase())},${T(120000, 1000)})}).catch(()=>{})}catch(e){}};
 setInterval(send,${EVERY});send();
 chrome.runtime.onMessage.addListener(m=>{if(m==='read')send()});
 `);
   put('bg.js', `const AT='${at}',HOME='${base() + HOME}',V=chrome.runtime.getManifest().version,ACC=/^https?:\\/\\/[^/]+\\/Account\\//i;
 /* الإرسال إلى البرنامج على هذه الحاسبة وحدها. */
 const go=async m=>{try{const r=await fetch('http://127.0.0.1:${PORT}/site',{method:'POST',headers:{'x-ver':V,'content-type':'application/json'},body:JSON.stringify(m)});if(!r.ok)return null;return await r.json()}catch(e){return null}};
-/* صفحة القراءة: تبويب مثبت صغير تفتحه الإضافة وحدها ما دام البرنامج يعمل، ولا تلمس صفحات المستخدم الأخرى */
+/* صفحتا القراءة: تبويبان مثبتان صغيران تفتحهما الإضافة وحدها ما دام البرنامج يعمل، ولا تلمس صفحات المستخدم الأخرى. الأقدم للأحمال، والثاني للتردد */
+const pins=a=>a.filter(t=>t.pinned).sort((x,y)=>x.id-y.id);
 let busy=null,at=0;
 const ensure=()=>busy||(busy=run().catch(()=>{}).finally(()=>{busy=null}));
-async function run(){at=Date.now();if(!await go({hi:1}))return;const all=await chrome.tabs.query({url:AT}),r=all.find(t=>t.pinned);if(!r){await chrome.tabs.create({url:HOME,pinned:true,active:false});return}
-if(ACC.test(r.url||'')&&all.some(t=>t.id!==r.id&&t.status==='complete'&&!ACC.test(t.url||''))){await chrome.tabs.update(r.id,{url:HOME});return}
-for(const t of all)chrome.tabs.sendMessage(t.id,'read').catch(()=>{if(t.id===r.id&&t.status==='complete')chrome.tabs.reload(t.id).catch(()=>{})})}
-chrome.runtime.onMessage.addListener((m,s,back)=>{if(s.id!==chrome.runtime.id||!s.tab)return;const p=s.tab.pinned;if(p)chrome.tabs.update(s.tab.id,{autoDiscardable:false}).catch(()=>{});else if(Date.now()-at>${T(10000, 700)})ensure();go(m).then(a=>{if(a&&a.again&&p)chrome.tabs.reload(s.tab.id).catch(()=>{});back({reader:p})});return true});
+async function run(){at=Date.now();if(!await go({hi:1}))return;const all=await chrome.tabs.query({url:AT}),P=pins(all).slice(0,2);if(!P.length){await chrome.tabs.create({url:HOME,pinned:true,active:false});return}
+if(P.length<2&&P[0].status==='complete'&&!ACC.test(P[0].url||'')){await chrome.tabs.create({url:HOME,pinned:true,active:false});return}
+for(const r of P)if(ACC.test(r.url||'')&&all.some(t=>t.id!==r.id&&t.status==='complete'&&!ACC.test(t.url||''))){await chrome.tabs.update(r.id,{url:HOME});return}
+for(const t of all)chrome.tabs.sendMessage(t.id,'read').catch(()=>{if(P.some(r=>r.id===t.id)&&t.status==='complete')chrome.tabs.reload(t.id).catch(()=>{})})}
+chrome.runtime.onMessage.addListener((m,s,back)=>{if(s.id!==chrome.runtime.id||!s.tab)return;const p=s.tab.pinned;if(p)chrome.tabs.update(s.tab.id,{autoDiscardable:false}).catch(()=>{});else if(Date.now()-at>${T(10000, 700)})ensure();go(m).then(async a=>{if(a&&a.again&&p)chrome.tabs.reload(s.tab.id).catch(()=>{});const i=p?pins(await chrome.tabs.query({url:AT})).findIndex(t=>t.id===s.tab.id):-1;back({reader:i===0?1:i===1?2:0})}).catch(()=>back({reader:0}));return true});
 /* كروم يبطئ الصفحات غير الظاهرة، فتوقظها الإضافة كل نصف دقيقة */
 chrome.alarms.create('r',{periodInMinutes:.5});chrome.alarms.onAlarm.addListener(ensure);chrome.runtime.onStartup.addListener(ensure);chrome.runtime.onInstalled.addListener(ensure);ensure();
 `);
-  put('manifest.json', JSON.stringify({ manifest_version: 3, name: 'EOC - قراءة الموقع (للمشاهدة فقط)', version: EXTV, description: 'ترسل الأرقام الظاهرة في صفحة الموقع إلى برنامج تشغيل وتحكم المغذيات على هذه الحاسبة. تفتح تبويب العرض «' + TAB + '» وحده، ولا تكتب ولا تغيّر شيئاً.', key: EKEY, minimum_chrome_version: '110', permissions: ['alarms'], host_permissions: [at, 'http://127.0.0.1/*'], background: { service_worker: 'bg.js' }, content_scripts: [{ matches: [at], js: ['read.js'], run_at: 'document_idle' }] }, null, 1));
+  put('manifest.json', JSON.stringify({ manifest_version: 3, name: 'EOC - قراءة الموقع (للمشاهدة فقط)', version: EXTV, description: 'ترسل الأرقام الظاهرة في صفحة الموقع إلى برنامج تشغيل وتحكم المغذيات على هذه الحاسبة. تفتح تبويبي العرض «' + TAB + '» و«' + TAB2 + '» وحدهما، ولا تكتب ولا تغيّر شيئاً.', key: EKEY, minimum_chrome_version: '110', permissions: ['alarms'], host_permissions: [at, 'http://127.0.0.1/*'], background: { service_worker: 'bg.js' }, content_scripts: [{ matches: [at], js: ['read.js'], run_at: 'document_idle' }] }, null, 1));
   return true;
 }
 /* تحديث البرنامج يحدّث ملفات الإضافة، ويقرؤها كروم عند فتحه من جديد */
@@ -158,7 +166,8 @@ function chrome(h) {
 /* الأساس نافذة البرنامج. إن انقطعت دقيقة ونصفاً أخذ من كروم */
 function pick() { const n = Date.now(), a = data && !err && n - at < T(90000, 2500), b = ch.data && n - ch.at < AGE; return a ? { via: 'win', data, at } : b && (!data || ch.data.o.length || n - at > AGE) ? { via: 'chrome', data: ch.data, at: ch.at } : { via: '', data, at }; }
 /* نص الصفحة كما قُرئ، مرة في الساعة، على هذه الحاسبة وحدها: يُراجع منه ما لم يُفهم */
-function note(t) { const k = new Date().toISOString().slice(0, 13) + (data ? 1 : 0); if (k === noted) return; noted = k; try { const d = path.join(app.getPath('userData'), 'live-log'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'website.txt'), String(t).slice(0, 30000)); } catch (e) { } }
+const noted2 = {};
+function note(t, f = 'website') { const k = new Date().toISOString().slice(0, 13) + (data ? 1 : 0); if (f !== 'website') { if (noted2[f] === k) return; noted2[f] = k; } else { if (k === noted) return; noted = k; } try { const d = path.join(app.getPath('userData'), 'live-log'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, f + '.txt'), String(t).slice(0, 30000)); } catch (e) { } }
 function open(h, parent) {
   h = String(h || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); if (!okHost(h)) return { ok: false, e: 'addr' };
   if (h !== host()) { stop(); data = null; } keep(s => { s.host = h; s.on = true; });
@@ -174,7 +183,7 @@ function rows() {
 }
 /* qat: آخر وصول للحصة، أو وقت فتح البرنامج. بعد lim من الانقطاع تُفتح كتابتها باليد */
 const born = Date.now(), CUT = T(600000, 6000);
-const state = () => { const p = pick(); return { qat: Math.max(born, data && data.g.q != null ? at : 0, ch.gat.q || 0), lim: CUT, on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, got: !!saved().got, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, rows: rows(), ext: !saved().noext && (!!ch.seen || !!saved().got || !!extHas()), extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, extOld: !!ch.seen && ch.v !== EXTV, dir: extDir() }; };
+const state = () => { const p = pick(); return { qat: Math.max(born, data && data.g.q != null ? at : 0, ch.gat.q || 0), lim: CUT, on, err, at: p.at, via: p.via, host: host(), saved: !!saved().on, got: !!saved().got, vis: !!win && !win.isDestroyed() && win.isVisible(), g: p.data ? p.data.g : null, hz: ch.g.hz != null && Date.now() - ch.gat.hz < 6e5 ? [ch.g.hz, ch.gat.hz] : data && data.g.hz != null ? [data.g.hz, at] : null, rows: rows(), ext: !saved().noext && (!!ch.seen || !!saved().got || !!extHas()), extOn: !!srv, extErr: srvErr || ch.e, extAt: ch.at, extSeen: ch.seen, extOld: !!ch.seen && ch.v !== EXTV, dir: extDir() }; };
 function register(isMain, getWin, sealed) {
   disk = sealed('site.dat', () => ({ host: '', on: false, in: false }));
   const reg = (ch, bad, fn) => ipcMain.on('site:' + ch, (e, ...a) => { let v = bad; try { if (isMain(e)) v = fn(...a); } catch (x) { } e.returnValue = v; });
