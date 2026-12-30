@@ -15841,11 +15841,23 @@ async function lvTake(d) {
     if (v !== s.rev && v !== lvNo) {
       const c = await syApi('ctl_live', { p_dev: cnDev() }); if (!c || !c.rev || !CU) return;
       if (!LVF.cfg({ rev: c.rev, host: c.host, u: c.u, p: c.p, ev: c.ev })) { lvNo = v; await syApi('ctl_live', { p_dev: cnDev(), p_st: 'seal', p_rev: v }); return; }
-      if (c.map && Object.keys(c.map).length && (!d.own || !Object.keys(lvGet().map).length)) lvSet(x => { x.map = c.map; }); lvMapFix(); store.set(LVM, '1'); lvAuto = false; lvRep = ''; if (curPage === 'home') renderHome(); return;
+      if (c.map && Object.keys(c.map).length && (!d.own || !Object.keys(lvGet().map).length)) { const g = lmGet(); lvSet(x => { x.map = g ? g.m : c.map; }); lvMapFix(); lmPut(g ? g.t : 0); } store.set(LVM, '1'); lvAuto = false; lvRep = ''; if (curPage === 'home') renderHome(); return;
     }
     const t = s.rev === v ? lvStOf(s) : ''; if (t && (t !== lvRep || Date.now() - lvRepAt > 6e5)) { await syApi('ctl_live', { p_dev: cnDev(), p_st: t, p_rev: v }); lvRep = t; lvRepAt = Date.now(); }
   } finally { lvTkB = false; }
 }
+/* ---------- المطابقة على كل الحاسبات ----------
+   S.lvm = { t وقت آخر تغيير بالمللي ثانية، m المطابقة كلها } ينتقل مع المزامنة. المدير وحده يكتبه، وكل حاسبة تأخذ الأحدث منه.
+   LMK على هذه الحاسبة: { t آخر ما أُخذ أو أُرسل، j المطابقة عندها }. أول مرة: ترسل حاسبة المدير التي تقرأ بحسابها هي، لا التي أخذت مطابقتها من الخدمة */
+const LMK = 'feederApp.live.mapAt', lmUp = Date.now(), lmGet = () => { const x = S && S.lvm; return syObj(x) && x.t > 0 && syObj(x.m) && Object.keys(x.m).length ? x : null; }, lmPut = t => store.set(LMK, JSON.stringify({ t, j: njHash(lvMS(lvGet().map)) })), lmSee = () => { try { const x = JSON.parse(store.get(LMK)); return syObj(x) ? x : null; } catch (e) { return null; } };
+function lmTick() {
+  if (!isRoot || inFrame || WIN.mode || !LVF || !CU || LOCKED || IDARC || !lvSee()) return; lvMapFix(); const g = lmGet(), r = lmSee(), m = lvGet().map, s = lvMS(m), n = Date.now();
+  if (g && g.t > (r ? r.t : 0)) { if (lvMS(g.m) !== s) { lvSet(d => { d.map = Object.assign({}, g.m); }); MTX.at = 0; lvFixC.at = 0; if (curPage === 'liv') lvPaint(); } lmPut(g.t); return; }
+  if (!lvOk() || !Object.keys(m).length || g && lvMS(g.m) === s) return;
+  if (!r || !r.t) { const own = store.get(LVM) !== '1'; if (!r && !own) { lmPut(0); return; } if (r ? r.j === njHash(s) && !own : n - lmUp < LMW) return; }   // حاسبة أخذت مطابقتها من الخدمة لا ترسل حتى يغيّر المدير شيئاً عليها
+  const t = Math.max(n, (g ? g.t : 0) + 1, (r ? r.t : 0) + 1); S.lvm = { t, m: Object.assign({}, m) }; save(); lmPut(t);
+}
+const LMW = 60000; setInterval(() => { try { lmTick(); } catch (e) { console.error('lm', e); } }, 2000);
 /* لا أحد يضغط «تشغيل» على حاسبة السيطرة: إذا توقفت القراءة لغير رفض الحساب تُعاد كل 10 دقائق. وإذا فُصلت الحاسبة عن الأونلاين يُمسح حسابها */
 setInterval(() => {
   if (!isRoot || inFrame || WIN.mode || store.get(LVM) !== '1') return; if (!cnGet().on) { lvDrop(); return; }
