@@ -1,9 +1,9 @@
 {
- "v": "1.7.69",
+ "v": "1.7.70",
  "el": "45",
- "size": 2937826,
- "sha": "0b8695d7e5a5a7030a17e54f4556162896f0f97d07363e889b9bf3a0ce6dcffb",
- "file": "app-1.7.69.asar",
- "n": "تصفير كل شيء مع بقاء أوقات سجل اليوم: يمسح الأرشيف ومحاضر التسليم وسجل التغييرات والتبليغات وسجلات الصيانة وإطفاءات 132",
- "sig": "pjX+zs/NJ4oT1idQhAZx4T8ayR9VTP4lRPaNS5l3sHHiL+Jx1Myyqu3Ef5VnxhtalHbZC5TofReIJfCBcKhHCw=="
+ "size": 2938127,
+ "sha": "b68c8fccc2813473ec13e2281b576fbffb9a37be67585efba863a1521c980ba8",
+ "file": "app-1.7.70.asar",
+ "n": "إصلاح تجمّد البرنامج عند الدخول على محطات 33 وخطوط 33 ومحطات وخطوط 132 في بطاقة الشبكة",
+ "sig": "2R5mKP3rAb0w7wNokT9KO8RLSy0Xhi4ZUJkAyWSJyl88fOxKhQ6nrNPKOTC3Zcyw8ALveiHTjAFS+HfALbIZBg=="
 }
