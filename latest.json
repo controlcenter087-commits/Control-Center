@@ -1,9 +1,9 @@
 {
- "v": "1.7.70",
+ "v": "1.7.71",
  "el": "45",
- "size": 2938127,
- "sha": "b68c8fccc2813473ec13e2281b576fbffb9a37be67585efba863a1521c980ba8",
- "file": "app-1.7.70.asar",
- "n": "إصلاح تجمّد البرنامج عند الدخول على محطات 33 وخطوط 33 ومحطات وخطوط 132 في بطاقة الشبكة",
- "sig": "2R5mKP3rAb0w7wNokT9KO8RLSy0Xhi4ZUJkAyWSJyl88fOxKhQ6nrNPKOTC3Zcyw8ALveiHTjAFS+HfALbIZBg=="
+ "size": 2954266,
+ "sha": "fbfd41d05061abb00bc31fed4c52dd7aa08fa36a0d5638a5f4d2605db1b8e8ff",
+ "file": "app-1.7.71.asar",
+ "n": "وصف وظيفي ومجاز في التسليم، وشريط أخبار صعود ونزول الأحمال مع مخطط وسجل اليوم، وتصدير ساعات التجهيز إلى إكسل",
+ "sig": "re4h62TOkSoK9hxVezZ8AQlSNtfjpvuvWsiNzsFaFLTpbTlZt2RC2TOXJWgW43XWxPi5wOTSUwK/hacopGueCA=="
 }
