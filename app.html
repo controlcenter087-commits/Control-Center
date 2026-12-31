@@ -416,6 +416,7 @@ body.dark #cbar{background:#0a2540}
 body.dark .card .nm.on,body.dark .card .nm.off{color:#000}
 body.dark .gbox{background:#16304f;border-top-color:#1d3354}
 #gtw{flex:none;overflow:hidden;background:#eef3f8;border-bottom:1px solid #aaa;padding-top:5px;font-size:max(11px,calc(var(--fs,14px)*var(--tz,1)*.92))}
+body.gt-off #p-log>#gtw{display:none!important}
 #gtabs{display:flex;gap:2px;padding:0;will-change:transform}
 #gtabs .gt{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:3px 2px!important;border:1px solid #777;border-bottom:4px solid var(--gc,#0C447C);background:#fff;padding:3px 12px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:700;white-space:nowrap;font-family:inherit;color:#111}
 #gtabs .gt i{font-style:normal;font-size:.8em;opacity:.7;margin-inline-start:4px}
@@ -16296,7 +16297,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
   const STORAGE_KEY = 'feederApp.tableDisplay.v1';
   const DEFAULTS = {
     stationW: 118, feederW: 128, groupW: 58, timeW: 48, hoursW: 76, rateW: 88,
-    headFont: 14, nameFont: 17, groupFont: 18, timeFont: 11, zoom: 100, tbFont: 12, tbH: 30, tbGap: 6
+    headFont: 14, nameFont: 17, groupFont: 18, timeFont: 11, zoom: 100, tbFont: 12, tbH: 30, tbGap: 6, hideGroups: false
   };
   const SPECS = [
     ['stationW', 'عرض عمود المحطة', 85, 240, 1, 'px'],
@@ -16331,6 +16332,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
       if (Number.isFinite(Number(saved[key]))) prefs[key] = clamp(Number(saved[key]), min, max);
     }
     if (Number(saved.timeFont) === 17) prefs.timeFont = DEFAULTS.timeFont;
+    prefs.hideGroups = saved.hideGroups === true;
     if (Number.isFinite(Number(saved.zoom))) prefs.zoom = clamp(Number(saved.zoom), 50, 160);
   } catch (e) { /* Keep defaults if the saved display preferences are unavailable. */ }
 
@@ -16389,7 +16391,13 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     fitRaf = requestAnimationFrame(() => { fitRaf = 0; try { doFit(); } catch (e) { } });
   }
   window.fitToolbar = fitToolbar;
+  /* إخفاء بطاقات المجاميع: يعود الجدول إلى «الكل» كي لا يبقى مرشحاً على مجموعة لا يظهر زرها */
+  function applyGroups() {
+    if (prefs.hideGroups && typeof gTab !== 'undefined' && gTab !== 'all') { const b = document.querySelector('#gtabs [data-gt="all"]'); if (b) b.click(); }
+    document.body.classList.toggle('gt-off', prefs.hideGroups);
+  }
   function applyPrefs() {
+    applyGroups();
     applyToolbar(prefs);
     const table = document.getElementById('lt');
     applyValuesToTable(table, prefs, true);
@@ -16476,6 +16484,10 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
             <div class="table-style-section-title">شريط الأدوات (الأزرار والحقول)</div>
             <div class="table-style-grid">${TB_SPECS.map(item => rangeItem(item, draft)).join('')}</div>
           </section>
+          <section class="table-style-controls-card" id="tbl-groups-card">
+            <div class="table-style-section-title">بطاقات المجاميع</div>
+            <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:800"><input type="checkbox" id="tbl-hide-groups" style="width:19px;height:19px;flex:none;accent-color:#0879b5"${draft.hideGroups ? ' checked' : ''}><span>إخفاء بطاقات المجاميع (مج 1، مج 2 …)</span></label>
+          </section>
           <section class="table-style-controls-card" id="tbl-cards-card">
             <div class="table-style-section-title"><span>البطاقات العلوية</span><output id="tbl-tc-readout">${(typeof UI !== 'undefined' && UI.tc) || 100}%</output></div>
             <input id="tbl-tc-range" type="range" min="50" max="150" step="5" value="${(typeof UI !== 'undefined' && UI.tc) || 100}">
@@ -16531,6 +16543,8 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
         refreshPreview();
       });
     });
+    const hideGroups = box.querySelector('#tbl-hide-groups');
+    hideGroups.addEventListener('change', () => { draft.hideGroups = hideGroups.checked; });
     zoomRange.addEventListener('input', () => setDraftZoom(Number(zoomRange.value)));
     box.querySelector('#tbl-zoom-in').onclick = () => setDraftZoom(draft.zoom + 5);
     box.querySelector('#tbl-zoom-out').onclick = () => setDraftZoom(draft.zoom - 5);
@@ -16553,6 +16567,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     });
     box.querySelector('#tbl-reset').onclick = () => {
       draft = copy(DEFAULTS);
+      hideGroups.checked = draft.hideGroups;
       draftTc = 100; if (tcRange) tcRange.value = 100; if (tcOut) tcOut.textContent = '100%';
       applyToolbar(draft);
       box.querySelectorAll('[data-table-pref]').forEach(input => {
