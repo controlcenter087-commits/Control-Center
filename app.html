@@ -2032,6 +2032,13 @@ body.dark #pstrip{background:#0d2136;border-color:#21425f;color:#e5f0f8}
 #pstrip .ph b{font-size:.95em}
 #pstrip .panelwrap{margin:0}
 #pstrip .panel{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:6px!important;margin:0!important}
+#pstrip .swhint{margin-inline-end:auto;margin-inline-start:12px;opacity:.75}
+#pstrip .gn{cursor:default;min-width:1.9em;padding:1px 7px;font-size:1.1em;transition:background .12s}#pstrip .gn:hover{background:#0c447c;color:#fff}
+#swtip{position:fixed;z-index:9000;display:none;pointer-events:none;min-width:250px;max-width:380px;background:#fff;color:#10243b;border:1px solid #b9cde0;border-radius:12px;overflow:hidden;font-size:13.5px;box-shadow:0 14px 36px rgba(0,16,36,.35);direction:rtl}
+#swtip .swh{display:flex;justify-content:space-between;gap:14px;padding:7px 12px;color:#fff;font-weight:800;font-size:15px}#swtip .swh.on{background:#137a3f}#swtip .swh.off{background:#b3262f}#swtip .swh.mix{background:#a86a00}
+#swtip .sws{padding:5px 12px;background:#eef4fb;font-size:12.5px}
+#swtip .swr{display:grid;grid-template-columns:10px 1fr auto auto;gap:9px;align-items:center;padding:4px 12px;border-top:1px solid #edf2f7;font-weight:700}#swtip .swr i{width:9px;height:9px;border-radius:50%}#swtip .swr i.on{background:#1fa155}#swtip .swr i.off{background:#d9434d}
+body.dark #swtip{background:#0f2236;color:#e6f2fb;border-color:#2f5675}body.dark #swtip .sws{background:#16324d}body.dark #swtip .swr{border-color:#1d3a55}
 #b-sw.on{outline:2px solid #2e9b57}
 @media print{#pstrip,#b-sw{display:none!important}}
 body.solo.logview #bar{
@@ -3286,8 +3293,31 @@ function buildPanel() {
   $('#panel').innerHTML = S.stations.map((s, i) => `<div class="card"${s.hide ? ' style="display:none"' : ''}>
    <div class="sname" style="background:#${SCOL[i] || 'ddd'}">${esc(s.name)}</div>
    <div class="nm on" id="pon${i}"></div><div class="nm off" id="poff${i}"></div>
-   <div class="gbox" id="pg${i}"></div></div>`).join('');
+   </div>`).join('') + '<div class="note" id="pnone" style="grid-column:1/-1;padding:14px">لا توجد تبديلات اليوم</div>';
 }
+/* التبديل الحالي للمحطة: آخر وقت فيها اليوم. الإطفاء والتشغيل تبديل واحد إن كان بينهما خمس دقائق أو أقل */
+const SW_GAP = 5;
+function swNow(i) {
+  let a = A.onN[i], b = A.offN[i]; if (a && a.prev) a = null; if (b && b.prev) b = null;
+  if (a && b && Math.abs(a.t - b.t) > SW_GAP) { if (a.t > b.t) b = null; else a = null; }
+  return a || b ? { on: a, off: b } : null;
+}
+/* تفاصيل مجموعة في محطة: كل مغذٍ فيها، حالته الآن ومنذ متى */
+function swTip(s, g) {
+  const L = []; S.feeders.forEach((f, i) => { if (f.s !== s || (f.g || 0) !== g) return;
+    const on = !!(A.st[i] && A.st[i].working), r = S.rows[i]; let t = null; for (let k = on ? 0 : 1; k < NP * 2; k += 2) { const v = tmin(r[k]); if (v != null && (t == null || v > t)) t = v; }
+    const old = on && t === 0 && !!S.prev; L.push({ f, on, t, tx: t == null ? (on ? 'ON' : 'لم تشتغل اليوم') : old ? 'ON من أمس' : (on ? 'ON ' : 'OFF ') + fmtHM(t) }); });
+  const w = L.filter(x => x.on).length, st = w === L.length ? 'مشتغلة' : w ? 'مشتغل منها ' + w + ' من ' + L.length : 'طافية', same = new Set(L.map(x => x.tx)).size === 1 && L[0].t != null, ld = L.reduce((a, x) => a + (fNL(x.f, S.period) || 0), 0);
+  return `<div class="swh ${w === L.length ? 'on' : w ? 'mix' : 'off'}"><b>مج ${g || '—'}</b><span>${st}${same ? ' · <bdi dir="ltr">' + L[0].tx + '</bdi>' : ''}</span></div><div class="sws">${esc((S.stations[s] || {}).name || '')} · ${L.length} مغذٍ · <bdi dir="ltr">${ld.toFixed(1)} MW</bdi></div>${L.map(x => `<div class="swr"><i class="${x.on ? 'on' : 'off'}"></i><span>${esc(x.f.n)}</span><bdi dir="ltr">${(fNL(x.f, S.period) || 0).toFixed(1)} MW</bdi><bdi dir="auto">${x.tx}</bdi></div>`).join('')}`;
+}
+document.addEventListener('mouseover', e => {
+  const g = e.target.closest && e.target.closest('[data-swg]'); let t = document.getElementById('swtip');
+  if (!g) { if (t) t.style.display = 'none'; return; }
+  if (!t) { t = document.createElement('div'); t.id = 'swtip'; document.body.appendChild(t); }
+  const [s, k] = g.dataset.swg.split('|').map(Number); t.innerHTML = swTip(s, k); t.style.display = 'block';
+  const r = g.getBoundingClientRect(); let y = r.bottom + 7; if (y + t.offsetHeight > innerHeight - 6) y = Math.max(6, r.top - t.offsetHeight - 7);
+  t.style.left = Math.max(6, Math.min(r.left + r.width / 2 - t.offsetWidth / 2, innerWidth - t.offsetWidth - 6)) + 'px'; t.style.top = y + 'px';
+});
 function updateHeader() {
   const f2 = v => (v == null || !isFinite(v)) ? '—' : (Math.round(v * 100) / 100).toFixed(2);
   $('#o-tot').textContent = A.total;
@@ -3314,18 +3344,11 @@ function updateHeader() {
   $('#o-lon').textContent = A.lon == null ? '—' : fmtHM(A.lon); $('#o-lon').title = A.lonPrev ? 'من اليوم السابق' : '';
   $('#o-loff').textContent = A.loff == null ? '—' : fmtHM(A.loff); $('#o-loff').title = A.loffPrev ? 'من اليوم السابق' : '';
   { const lp = $('#o-lon'), fp = $('#o-loff'); lp.classList.toggle('prevd', !!A.lonPrev); fp.classList.toggle('prevd', !!A.loffPrev); }
-  const gk = {}; S.feeders.forEach((f, i) => { const k = f.s + '_' + f.g; (gk[k] = gk[k] || []).push(i); });
+  let swN = 0;
   S.stations.forEach((s, i) => {
-    { const pf = (x, ic) => x ? `<span class="pt">${ic} ${fmtHM(x.t)}${x.prev ? ' (أمس)' : ''}</span> ` + [...new Set(x.g)].sort((a, b) => a - b).map(g => `<b class="gn">${g}</b>`).join(' ') + ((x.n || []).length ? `<div class="pn">${esc([...new Set(x.n)].join(' · '))}</div>` : '') : ''; const e1 = $('#pon' + i), e2 = $('#poff' + i); if (e1) e1.innerHTML = pf(A.onN[i], '▶'); if (e2) e2.innerHTML = pf(A.offN[i], '■'); }
-    const gl = s.gl || [], bx = $('#pg' + i); if (!bx) return; let h = '';
-    for (let k = 1; k <= NG; k++) {
-      const arr = gk[i + '_' + (gl[k - 1] || k)]; if (!arr) continue;
-      if (!arr.some(j => S.rows[j].some(v => v))) continue;
-      const w = arr.filter(j => A.st[j] && A.st[j].working).length, cl = w === arr.length ? 'on' : w === 0 ? 'off' : 'mix';
-      h += `<span class="gchip ${cl}" title="مجموعة ${k}: ${w} من ${arr.length} تعمل — ${esc(arr.map(j => S.feeders[j].n).join('، '))}">${k}</span>`;
-    }
-    bx.innerHTML = h || '<span class="note">لا توجد تبديلات</span>';
+    { const pf = (x, ic) => x ? `<span class="pt">${ic} ${fmtHM(x.t)}${x.prev ? ' (أمس)' : ''}</span> ` + [...new Set(x.g)].sort((a, b) => a - b).map(g => `<b class="gn" data-swg="${i}|${g || 0}">${g || '—'}</b>`).join(' ') + ((x.n || []).length ? `<div class="pn">${esc([...new Set(x.n)].join(' · '))}</div>` : '') : ''; const e1 = $('#pon' + i), e2 = $('#poff' + i), w = s.hide ? null : swNow(i); if (w) swN++; if (e1) { e1.innerHTML = pf(w && w.on, '▶'); e1.style.display = w && w.on ? '' : 'none'; e1.parentElement.style.display = w ? '' : 'none'; } if (e2) { e2.innerHTML = pf(w && w.off, '■'); e2.style.display = w && w.off ? '' : 'none'; } }
   });
+  { const e = $('#pnone'); if (e) e.style.display = swN ? 'none' : ''; }
 }
 
 /* ---------- log table ---------- */
@@ -4507,27 +4530,6 @@ function tmIssues(r) {
 }
 /* وقت لم يحن بعد: يُفحص فقط إذا كان السجل بتاريخ اليوم. خمس دقائق سماح */
 function tmFuture(t) { const d = new Date(), n = d.getHours() * 60 + d.getMinutes(); return t != null && WIN.mode !== 'arc' && S.date === todayS() && t > n + 5 ? `الوقت ${fmtHM(t)} لم يحن بعد (الآن ${fmtHM(n)})` : ''; }
-/* ما يستحق التنبيه في تعديل قبل حفظه. الخطأ الموجود من قبل في الصف نفسه لا يُعاد السؤال عنه */
-function tmCheck(list) {
-  const by = new Map(), out = []; list.forEach(([r, c, v]) => { if (!by.has(r)) by.set(r, []); by.get(r).push([c, v]); });
-  by.forEach((ch, r) => {
-    if (!ch.some(x => x[1]) || (A.mnt && A.mnt.has(S.feeders[r].uid))) return;
-    const row = S.rows[r].slice(); ch.forEach(([c, v]) => { row[c] = v; });
-    const had = new Set(tmIssues(S.rows[r]).map(x => x.tx)), cs = new Set(ch.map(x => x[0]));
-    const tx = tmIssues(row).filter(x => !had.has(x.tx) && x.cs.some(c => cs.has(c))).map(x => x.tx);
-    const fu = ch.map(([c, v]) => v && v !== S.rows[r][c] ? tmFuture(tmin(v)) : '').find(Boolean); if (fu) tx.push(fu);
-    if (tx.length) out.push({ r, tx });
-  });
-  return out;
-}
-function tmAsk(bad, n, yes, no) {
-  const nm = r => { const f = S.feeders[r]; return `<b>${esc(f.n)}</b> <span class="mut">${esc((S.stations[f.s] || {}).name || '')} · مج ${f.g || '—'}</span>`; };
-  askBox(`<h3>⚠ راجع الوقت قبل الحفظ</h3>${n > 1 ? `<div>${bad.length} من ${n} مغذٍ:</div>` : ''}<ul class="tml">${bad.slice(0, 8).map(x => `<li>${nm(x.r)}<div>${x.tx.map(esc).join('<br>')}</div></li>`).join('')}</ul>${bad.length > 8 ? `<div class="mut">و${bad.length - 8} غيرها.</div>` : ''}
-   <div class="bts"><button class="btn go" data-ab="no">تصحيح الوقت</button><button class="btn" data-ab="yes">حفظه كما هو</button></div>`, '[data-ab=no]', (b, o, end) => end(yes), no);
-}
-/* مؤشر الكتابة يعود إلى خانة المغذي نفسه بعد طلب التصحيح */
-function cellFocus(uid, c) { const i = S.feeders.findIndex(f => f.uid === uid), tr = i >= 0 && ltRows()[i], e = tr && tr.querySelectorAll('input')[c]; if (e) { e.focus(); e.select(); } }
-
 /* ---------- معاينة أثر القطع ---------- */
 /* الأسماء والمغذيات من الوظائف التي تنفذ القطع نفسها، فلا تختلف المعاينة عن التنفيذ */
 function cutPlan(v) {
@@ -4607,7 +4609,7 @@ function cutRestAsk(id, ts, keep) {
     if (a !== 'yes') return;
     const t = parseT(box.querySelector('#cr-t').value); if (t == null || isNaN(t)) { toast('اكتب الوقت بصيغة مثل 13:15'); return; }
     const us = new Set(cb.filter(e => e.checked).map(e => +e.dataset.cu)); if (!us.size) { toast('حدّد المغذيات أولاً'); return; }
-    end(() => { const list = []; S.feeders.forEach((f, i) => { if (us.has(f.uid) && free(i) >= 0) list.push([i, free(i), fmtHM(t)]); }); setCells(list, 'إعادة مغذيات ' + x.nm + ' (' + fmtHM(t) + ')', 0, () => cutRestAsk(x.id, fmtHM(t), us)); });
+    end(() => { const list = []; S.feeders.forEach((f, i) => { if (us.has(f.uid) && free(i) >= 0) list.push([i, free(i), fmtHM(t)]); }); setCells(list, 'إعادة مغذيات ' + x.nm + ' (' + fmtHM(t) + ')'); });
   });
   const sum = () => { const ids = [...o.querySelectorAll('[data-cu]:checked')].map(e => S.feeders.findIndex(f => f.uid === +e.dataset.cu)).filter(i => i >= 0), w = ids.reduce((s, i) => s + (fNL(S.feeders[i], S.period) || 0), 0), bk = ids.reduce((s, i) => s + fnBk(i), 0); o.querySelector('#cr-s').innerHTML = `المحدد: <b>${ids.length}</b> مغذٍ، حملها <bdi dir="ltr"><b>${bk.toFixed(1)}</b> MW</bdi>${bk > w + .05 ? ` عند الرجوع ثم ${w.toFixed(1)}` : ''}، تعادل <b>${A.avgPL > 0 ? (w / A.avgPL).toFixed(2) : '0.00'}</b> مجموعة` + smOver(ids).map(z => `<div class="cwn">⚠ اختناق ${esc(z)}</div>`).join(''); };
   o.addEventListener('change', e => { if (e.target.id === 'cr-l') cutRestAsk(e.target.value, o.querySelector('#cr-t').value); else sum(); });
@@ -4684,7 +4686,6 @@ document.addEventListener('change', e => {
     if (A.mnt && A.mnt.has(S.feeders[i].uid)) { t.value = S.rows[i][c]; toast('المغذي في صيانة — أخرجه من الصيانة أولاً'); return; }
     if (A.mntOv && A.mntOv.has(S.feeders[i].uid) && c % 2 === 0 && t.value.trim()) { t.value = S.rows[i][c]; toast('المغذي متداخل مع مغذٍ في صيانة — يعود تلقائياً عند خروج ذلك المغذي'); return; }
     const v = t.value.trim(), old0 = S.rows[i][c];
-    { const m = v ? parseT(v) : null, nv = m == null || isNaN(m) ? '' : fmtHM(m), bad = nv && nv !== old0 ? tmCheck([[i, c, nv]]) : []; if (bad.length) { const u = S.feeders[i].uid; t.value = old0; t.classList.remove('bad'); tmAsk(bad, 1, () => setCells([[S.feeders.findIndex(f => f.uid === u), c, nv]], 'تعديل خلية', 1), () => cellFocus(u, c)); return; } }
     if (!v) { S.rows[i][c] = ''; t.classList.remove('bad'); }
     else { const m = parseT(v); if (m == null || isNaN(m)) { t.classList.add('bad'); toast('اكتب الوقت بصيغة مثل 13:15'); return; } t.classList.remove('bad'); S.rows[i][c] = fmtHM(m); t.value = S.rows[i][c]; }
     if (S.rows[i][c] !== old0) pushUndo({ cells: [[i, c, old0]], label: 'تعديل خلية' });
@@ -4974,6 +4975,7 @@ document.addEventListener('input', e => { if (e.target.id === 'g-q') { gF.q = e.
 
 
 /* ---------- multi-cell selection / bulk fill ---------- */
+const cellBlur = () => { const a = document.activeElement; if (!a) return; if (clCell(a)) a.setSelectionRange(0, 0); a.blur(); };
 let sel = { a: null, b: null }, dragging = false, dragMoved = false;
 const cellOf = el => { const inp = el.closest ? el.closest('td') : null; if (!inp || !inp.querySelector('input[data-r]')) return null; const i = inp.querySelector('input[data-r]'); return { r: +i.dataset.r, c: +i.dataset.c, td: inp }; };
 function selCells() {
@@ -4981,6 +4983,7 @@ function selCells() {
   const r1 = Math.min(sel.a.r, sel.b.r), r2 = Math.max(sel.a.r, sel.b.r), c1 = Math.min(sel.a.c, sel.b.c), c2 = Math.max(sel.a.c, sel.b.c);
   const out = [], rows = ltRows();
   for (let r = r1; r <= r2; r++) { if (rows[r].classList.contains('hid')) continue; for (let c = c1; c <= c2; c++) out.push([r, c]); }
+  if (sel.x && sel.x.size) { const has = new Set(out.map(String)); sel.x.forEach(k => { if (has.has(k)) return; const [r, c] = k.split(',').map(Number); if (rows[r] && !rows[r].classList.contains('hid')) out.push([r, c]); }); out.sort((a, b) => a[0] - b[0] || a[1] - b[1]); }
   return out;
 }
 const tdCache = new WeakMap();
@@ -4997,10 +5000,9 @@ function paintSel() {
     $('#selG').textContent = A && A.avgPL > 0 ? (ld / A.avgPL).toFixed(2) : '0.00'; { const mw = $('#selMW'); if (mw) { mw.textContent = (ld + rt).toFixed(1); mw.parentElement.title = rt > .05 ? `حمل المستقر ${ld.toFixed(1)} MW، ومعه ${rt.toFixed(1)} حمل رجوع للمطفأ منها، يهدأ خلال 45 دقيقة` : 'مجموع أحمال المغذيات المحددة (ميغاواط) لهذه الساعة'; } } }
 }
 function clearSel() { sel = { a: null, b: null }; paintSel(); }
-function setCells(list, label, sure, no) {
+function setCells(list, label) {
   if (typeof denyLog === 'function' && denyLog()) return;
   list = list.filter(x => S.feeders[x[0]]);
-  if (!sure) { const bad = tmCheck(list); if (bad.length) { const L = list.map(([r, c, v]) => [S.feeders[r].uid, c, v]); tmAsk(bad, new Set(list.map(x => x[0])).size, () => { const at = new Map(S.feeders.map((f, i) => [f.uid, i])); setCells(L.map(([u, c, v]) => [at.get(u), c, v]), label, 1); }, no); return; } }
   const rows = ltRows(), ch = [];
   list.forEach(([r, c, v]) => {
     if (A.mnt && A.mnt.has(S.feeders[r].uid)) return;
@@ -5025,9 +5027,21 @@ document.addEventListener('mousedown', e => {
   if (!t.closest('#tw') && !t.closest('#fillbar')) { if (sel.a) clearSel(); return; }
   const c = cellOf(t); if (!c) return;
   if (e.button === 2 && clHas(c)) { e.preventDefault(); return; }   // الزر الأيمن فوق المحدد لا يلغيه
-  if (e.shiftKey && sel.a) { sel.b = c; paintSel(); e.preventDefault(); if (document.activeElement) document.activeElement.blur(); return; }
+  if (e.shiftKey && sel.a) { sel.b = c; paintSel(); e.preventDefault(); cellBlur(); return; }
+  if (e.ctrlKey && e.button === 0) {
+    e.preventDefault(); cellBlur();
+    const x = new Set(selCells().map(String)), k = c.r + ',' + c.c;
+    if (x.delete(k)) { const l = [...x].pop(); if (!l) { clearSel(); return; } const [r, q] = l.split(',').map(Number), p = { r, c: q }; sel = { a: p, b: p, x }; paintSel(); return; }
+    sel = { a: c, b: c, x }; dragging = true; dragMoved = false; paintSel(); return;
+  }
   sel = { a: c, b: c }; dragging = true; dragMoved = false; paintSel();
+  clNew = e.button === 0 && t.tagName === 'INPUT' && document.activeElement !== t ? t : null;
 });
+/* 6: الضغط على خلية يحدد ما فيها، فالكتابة تحل محله. ضغطة ثانية على الخلية نفسها تضع المؤشر داخل الوقت لتعديل جزء منه */
+let clNew = null;
+document.addEventListener('click', e => { const t = clNew; clNew = null; if (t && e.target === t && !dragMoved && document.activeElement === t) t.select(); });
+/* الكتابة وعدة خلايا محددة: تذهب إلى خانة الوقت، وEnter يضعه فيها كلها */
+document.addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey || !/^[\d٠-٩]$/.test(e.key) || !clOn(e.target) || clCell(e.target) || selCells().length < 2) return; const v = $('#fillv'); v.value = ''; v.focus(); });
 let mx = 0, my = 0, asRaf = null, asT = 0;
 function autoScroll(ts) {
   asRaf = null;
@@ -5055,7 +5069,7 @@ document.addEventListener('mousemove', e => {
   if (!dragging) return;
   const c = cellOf(e.target); if (!c) return;
   if (c.r !== sel.b.r || c.c !== sel.b.c) {
-    if (!dragMoved) { dragMoved = true; document.body.classList.add('noselect'); if (document.activeElement) document.activeElement.blur(); }
+    if (!dragMoved) { dragMoved = true; document.body.classList.add('noselect'); cellBlur(); }
     sel.b = c; paintSel();
     if (!asRaf) asRaf = requestAnimationFrame(autoScroll);
   }
@@ -5169,8 +5183,12 @@ const clOn = t => ltOn && sel.a && (clCell(t) || t === document.body || t === do
 /* المستخدم يكتب داخل الخلية أو حدد جزءاً من نصها: يبقى النسخ واللصق العادي */
 const clTyping = t => clCell(t) && (t.selectionStart !== t.selectionEnd && !(t.selectionStart === 0 && t.selectionEnd === t.value.length) || t.value !== (S.rows[+t.dataset.r] || [])[+t.dataset.c]);
 function clText() { const m = new Map(); selCells().forEach(([r, c]) => { if (!m.has(r)) m.set(r, []); m.get(r).push(S.rows[r][c]); }); return [...m.values()].map(a => a.join('\t')).join('\n'); }
+/* خلايا متفرقة لا تكوّن جدولاً: لا تُنسخ، وتُلصق فيها قيمة واحدة فقط */
+const clGrid = (L = selCells()) => L.length === new Set(L.map(x => x[0])).size * new Set(L.map(x => x[1])).size;
 function clPaste(txt) {
-  const cells = selCells(); if (!cells.length || !txt.trim()) return; const G = txt.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t')), R = [...new Set(cells.map(x => x[0]))], C = [...new Set(cells.map(x => x[1]))], w = Math.max(...G.map(l => l.length));
+  const cells = selCells(); if (!cells.length || !txt.trim()) return;
+  if (!clGrid(cells)) { if (/[\t\n]/.test(txt.trim())) toast('الخلايا المحددة متفرقة: انسخ خلية واحدة لتُلصق فيها كلها'); else fillSelected(txt); return; }
+  const G = txt.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(l => l.split('\t')), R = [...new Set(cells.map(x => x[0]))], C = [...new Set(cells.map(x => x[1]))], w = Math.max(...G.map(l => l.length));
   /* المحدد مضاعف للمنسوخ: يُكرر فيه. وإلا يُلصق المنسوخ مرة من أول خلية محددة */
   const tile = R.length % G.length === 0 && C.length % w === 0, list = []; let bad = 0; const put = (r, c, v) => { const n = normVal(v); if (n === null) bad++; else list.push([r, c, n]); };
   if (tile) R.forEach((r, i) => C.forEach((c, j) => { const v = G[i % G.length][j % w]; if (v !== undefined) put(r, c, v); }));
@@ -5180,6 +5198,7 @@ function clPaste(txt) {
 const clWipe = () => setCells(selCells().map(([r, c]) => [r, c, '']), 'قص');
 ['copy', 'cut'].forEach(n => document.addEventListener(n, e => {
   if (!clOn(e.target) || clTyping(e.target) || String(getSelection()) && !clCell(e.target)) return; const k = selCells().length; if (!k) return;
+  if (!clGrid()) { e.preventDefault(); toast('لا يمكن نسخ خلايا متفرقة أو قصها. حدّدها متجاورة'); return; }
   e.clipboardData.setData('text/plain', clText()); e.preventDefault(); if (n === 'cut') clWipe(); else toast(k > 1 ? 'نُسخت ' + k + ' خلية' : 'نُسخت الخلية');
 }));
 document.addEventListener('paste', e => { if (!clOn(e.target)) return; const x = e.clipboardData.getData('text'); if (!x || clTyping(e.target) && !/[\t\n]/.test(x.trim())) return; e.preventDefault(); clPaste(x); });
@@ -5195,7 +5214,7 @@ window.addEventListener('blur', clShut); document.addEventListener('scroll', clS
 async function clDo(k) {
   try {
     window.focus(); if (k === 'v') clPaste(await navigator.clipboard.readText()); else if (k === 'd') fillSelected('');
-    else if (!document.execCommand('copy')) throw 0; else if (k === 'x') clWipe();   // حدث النسخ أعلاه يضع المحدد في الحافظة
+    else if (!document.execCommand('copy')) throw 0; else if (k === 'x' && clGrid()) clWipe();   // حدث النسخ أعلاه يضع المحدد في الحافظة
   } catch (x) { toast('لم يسمح ويندوز بالوصول إلى الحافظة. استعمل Ctrl+C وCtrl+V'); }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-clm]'); if (b) { clShut(); clDo(b.dataset.clm); } });
@@ -7143,24 +7162,31 @@ document.addEventListener('mousedown', e => { const g = e.target.closest && e.ta
 
 /* ===== آخر تشغيل / آخر إطفاء: شاشة المغذيات ===== */
 let lastDlgK = null;
-function lastData(kind) {
-  aggregate(); const T = kind === 'on' ? A.lon : A.loff, prev = kind === 'on' ? A.lonPrev : A.loffPrev, by = {};
+/* آخر أربعة أوقات مختلفة، الأحدث أولاً. آخر وقت من أمس يكملها إن كانت أقل */
+let lastN = 0;
+function lastTimes(kind) {
+  const q = kind === 'on' ? 0 : 1, T = new Set(); S.rows.forEach(r => { for (let k = q; k < NP * 2; k += 2) { const v = tmin(r[k]); if (v != null && !(!q && v === 0 && S.prev)) T.add(v); } });
+  const L = [...T].sort((a, b) => b - a).slice(0, 4).map(t => ({ t, prev: false })), p = S.prev && (q ? S.prev.loff : S.prev.lon); if (L.length < 4 && p != null) L.push({ t: p, prev: true }); return L;
+}
+function lastData(kind, n) {
+  aggregate(); const { t: T, prev } = lastTimes(kind)[n || 0] || { t: null, prev: false }, by = {};
   if (T == null) return { T, prev, by, n: 0, ld: 0, groups: [] };
   if (!prev) S.feeders.forEach((f, i) => { const r = S.rows[i] || []; for (let k = 0; k < NP; k++) { const v = tmin(r[2 * k + (kind === 'on' ? 0 : 1)]); if (v === T && !(kind === 'on' && v === 0 && S.prev)) { (by[f.s] = by[f.s] || []).push(f); break; } } });
   else { const src = (S.prev || {})[kind === 'on' ? 'sOn' : 'sOff'] || {}; Object.keys(src).forEach(si => { if (src[si].t !== T) return; (src[si].n || []).forEach(nm => { const f = netAllF().find(x => x.n === nm && x.s === +si) || (REG ? netAllF().find(x => x.s === +si && idKnown(REG.e[fdId(x.uid)], idT(nm))) : null); if (f) (by[si] = by[si] || []).push(f); }); }); }
   const all = Object.values(by).flat(); return { T, prev, by, n: all.length, ld: all.reduce((a, f) => a + fNL(f, S.period), 0), groups: [...new Set(all.map(f => f.g).filter(Boolean))].sort((a, b) => a - b) };
 }
 function lastHtml(kind, full) {
-  const d = lastData(kind), on = lastData('on'), off = lastData('off');
+  const LT = lastTimes(kind); lastN = Math.max(0, Math.min(lastN, LT.length - 1)); const d = lastData(kind, lastN), on = lastData('on'), off = lastData('off');
   const tab = (k, lbl, x) => `<button class="ldt ${k}${kind === k ? ' act' : ''}" data-ld="${k}">${lbl} ${x.T == null ? '—' : fmtHM(x.T)}${x.prev ? ' (أمس)' : ''} (${x.n})</button>`;
   const cards = Object.keys(d.by).sort((a, b) => a - b).map(si => { const fs = d.by[si], ld = fs.reduce((a, f) => a + fNL(f, S.period), 0); return `<div class="lst"><h5 style="border-inline-start:5px solid #${SCOL[si] || 'cbd5e1'}"><span>${esc((S.stations[si] || {}).name || '')}</span><span>${fs.length} مغذي · ${ld.toFixed(1)} MW</span></h5>${fs.map(f => `<div style="background:#${ovShow(f.oc || 'fff')}"><span>${esc(f.n)}</span><span>مج ${f.g || '—'} · ${fNL(f, S.period).toFixed(2)} MW</span></div>`).join('')}</div>`; }).join('');
-  return `<div class="ldh ${kind}"><b>${kind === 'on' ? '▶ آخر تشغيل' : '■ آخر إطفاء'} — الساعة ${d.T == null ? '—' : fmtHM(d.T)}${d.prev ? ' (من اليوم السابق)' : ''}</b>${full ? '' : '<button class="ldx" data-ld="x" title="إغلاق (Esc)">✕</button>'}</div>
+  return `<div class="ldh ${kind}"><b>${kind === 'on' ? (lastN ? '▶ تشغيل سابق' : '▶ آخر تشغيل') : (lastN ? '■ إطفاء سابق' : '■ آخر إطفاء')} — الساعة ${d.T == null ? '—' : fmtHM(d.T)}${d.prev ? ' (من اليوم السابق)' : ''}</b>${full ? '' : '<button class="ldx" data-ld="x" title="إغلاق (Esc)">✕</button>'}</div>
    <div class="ldtb">${tab('on', '▶ آخر تشغيل', on)}${tab('off', '■ آخر إطفاء', off)}<span style="flex:1"></span>${full ? '' : '<button class="ldt" data-ld="pop">🖥 فتح في نافذة مستقلة</button>'}<button class="ldt" data-ld="print">🖨 طباعة</button></div>
+   ${LT.length ? `<div class="ldn"><b>آخر ${LT.length > 1 ? LT.length + ' ' : ''}${kind === 'on' ? 'تشغيل' : 'إطفاء'}:</b>${LT.map((x, i) => { const z = lastData(kind, i); return `<button class="ldt ${kind}${i === lastN ? ' act' : ''}" data-ld="n" data-n="${i}"><bdi dir="ltr">${fmtHM(x.t)}</bdi>${x.prev ? ' (أمس)' : ''}<small>${z.groups.length ? 'مج ' + z.groups.join('، ') : ''} · ${z.n} مغذٍ</small></button>`; }).join('')}</div>` : ''}
    <div class="ldb">${cards || '<div class="note" style="padding:20px">لا توجد مغذيات مسجّلة لهذا الوقت</div>'}</div>
    <div class="ldf"><span>المغذيات: ${d.n}</span><span>الحمل: ${d.ld.toFixed(1)} MW</span><span>المجاميع: ${d.groups.join('، ') || '—'}</span><span style="margin-inline-start:auto;font-weight:400;color:#64748b">الفترة ${esc((S.periods[S.period] || [''])[0])}</span></div>`;
 }
-function lastOpen(kind) {
-  lastDlgK = kind; let d = document.getElementById('lastdlg');
+function lastOpen(kind, n) {
+  lastN = n || 0; lastDlgK = kind; let d = document.getElementById('lastdlg');
   if (!d) { d = document.createElement('div'); d.id = 'lastdlg-bg'; d.innerHTML = '<div id="lastdlg"></div>'; document.body.appendChild(d); d = document.getElementById('lastdlg'); }
   d.innerHTML = lastHtml(kind); document.getElementById('lastdlg-bg').style.display = 'flex';
 }
@@ -7168,13 +7194,14 @@ function lastClose() { lastDlgK = null; const b = document.getElementById('lastd
 function lastRefresh() { if (lastDlgK) { const d = document.getElementById('lastdlg'); if (d) d.innerHTML = lastHtml(lastDlgK); } if (typeof curPage !== 'undefined' && curPage === 'last') renderLast(); }
 let lastPgK = 'on';
 function renderLast() { const h = document.getElementById('p-last'); if (!h) return; document.body.classList.add('lastwin'); document.title = lastPgK === 'on' ? 'آخر تشغيل' : 'آخر إطفاء'; h.innerHTML = `<div id="lastdlg" class="full">${lastHtml(lastPgK, true)}</div>`; }
-function lastPrint(kind) { const w = window.open('', '_blank'); if (!w) { toast('المتصفح منع النافذة'); return; } w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>${kind === 'on' ? 'آخر تشغيل' : 'آخر إطفاء'}</title><style>${LASTCSS}body{font-family:Segoe UI,Tahoma;margin:12px}.ldtb,.ldx{display:none!important}#lastdlg{position:static;box-shadow:none}</style></head><body><div id="lastdlg">${lastHtml(kind, true)}</div><script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close(); }
+function lastPrint(kind) { const w = window.open('', '_blank'); if (!w) { toast('المتصفح منع النافذة'); return; } w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>${kind === 'on' ? 'آخر تشغيل' : 'آخر إطفاء'}</title><style>${LASTCSS}body{font-family:Segoe UI,Tahoma;margin:12px}.ldtb,.ldn,.ldx{display:none!important}#lastdlg{position:static;box-shadow:none}</style></head><body><div id="lastdlg">${lastHtml(kind, true)}</div><script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close(); }
 document.addEventListener('click', e => {
   let box = e.target.closest && e.target.closest('.lb'); if (box && !box.querySelector('#o-lon,#o-loff')) box = null;
   if (box && !e.target.closest('#lastdlg')) { lastOpen(box.querySelector('#o-loff') ? 'off' : 'on'); return; }
   const b = e.target.closest && e.target.closest('[data-ld]');
   if (b) { const a = b.dataset.ld; const inPg = typeof curPage !== 'undefined' && curPage === 'last';
-    if (a === 'x') lastClose(); else if (a === 'on' || a === 'off') { if (inPg) { lastPgK = a; renderLast(); } else lastOpen(a); }
+    if (a === 'x') lastClose(); else if (a === 'on' || a === 'off') { if (inPg) { lastPgK = a; lastN = 0; renderLast(); } else lastOpen(a); }
+    else if (a === 'n') { if (inPg) { lastN = +b.dataset.n; renderLast(); } else lastOpen(lastDlgK, +b.dataset.n); }
     else if (a === 'print') lastPrint(inPg ? lastPgK : lastDlgK); else if (a === 'pop') { try { localStorage.setItem('feederApp.treeTok', CU ? CU.u : ''); localStorage.setItem('feederApp.lastK', lastDlgK || 'on'); } catch (x) { } const w = window.open(location.href.split('#')[0] + '#win=pg&t=last', 'feederLast', 'popup,width=1300,height=850'); if (!w) toast('المتصفح منع النافذة'); lastClose(); }
     return; }
   if (e.target.id === 'lastdlg-bg') lastClose();
@@ -7185,6 +7212,7 @@ const LASTCSS = `#lastdlg{background:#fff;border-radius:16px;box-shadow:0 20px 6
 #lastdlg .ldh{display:flex;gap:8px;align-items:center;padding:12px 16px;color:#fff;font-size:17px}#lastdlg .ldh.on{background:linear-gradient(90deg,#065f46,#0b4777)}#lastdlg .ldh.off{background:linear-gradient(90deg,#7f1d1d,#0b4777)}
 #lastdlg .ldx{margin-inline-start:auto;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
 #lastdlg .ldtb{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
+#lastdlg .ldn{display:flex;gap:8px;align-items:center;padding:9px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;flex-wrap:wrap}#lastdlg .ldn .ldt{display:flex;flex-direction:column;align-items:center;min-width:120px;font-size:17px;line-height:1.3}#lastdlg .ldn small{font-size:11.5px;font-weight:600;opacity:.8}
 #lastdlg .ldt{border:1px solid #cbd5e1;border-radius:9px;padding:6px 14px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#0b4777}
 #lastdlg .ldt.on{color:#086c32}#lastdlg .ldt.off{color:#a91f2a}#lastdlg .ldt.on.act{background:#e5f8ec;border-color:#62c888}#lastdlg .ldt.off.act{background:#fff0f0;border-color:#e78b91}
 #lastdlg .ldb{overflow:auto;padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:max-content;gap:10px;align-content:start;align-items:start;flex:1 1 auto;min-height:0}
@@ -7194,7 +7222,7 @@ const LASTCSS = `#lastdlg{background:#fff;border-radius:16px;box-shadow:0 20px 6
 { const st = document.createElement('style'); st.textContent = LASTCSS + `#lastdlg-bg{position:fixed;inset:0;background:rgba(4,12,24,.55);z-index:8000;display:none;align-items:center;justify-content:center}
 #log-last-times .lb{cursor:pointer}#log-last-times .lb:hover{filter:brightness(.95);box-shadow:0 0 0 2px rgba(12,68,124,.25)}
 body.lastwin #bar,body.lastwin #pbtn{display:none!important}body.lastwin .page{padding:0!important;margin:0!important}
-body.dark #lastdlg{background:#0f2236;color:#e6f2fb}body.dark #lastdlg .lst{border-color:#284b68}body.dark #lastdlg .lst h5{background:#16324d}body.dark #lastdlg .ldf{background:#0b1a2b}body.dark #lastdlg .ldt{background:#10283e;color:#cfe6fb;border-color:#284b68}`; document.head.appendChild(st); }
+body.dark #lastdlg{background:#0f2236;color:#e6f2fb}body.dark #lastdlg .lst{border-color:#284b68}body.dark #lastdlg .lst h5{background:#16324d}body.dark #lastdlg .ldn{background:#0b1a2b;border-color:#284b68}body.dark #lastdlg .ldf{background:#0b1a2b}body.dark #lastdlg .ldt{background:#10283e;color:#cfe6fb;border-color:#284b68}`; document.head.appendChild(st); }
 
 const taiCut = (t, n) => { t = String(t || ''); n = Math.max(3, Math.floor(n)); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 function renderTreeAI() {
@@ -10867,7 +10895,6 @@ function mntClick(t, sure) {
     const oth = mnF.y === '__other__', y = oth ? (mnF.yo || '').trim() : (mnF.y || '').trim(); if (oth && !y) { toast('اكتب نوع العارض'); return; }
     const t1 = fmtHM(tm), i = S.feeders.indexOf(f);
     /* دخول الصيانة يكتب OFF في السجل بوقته، فيُفحص كأي وقت يُكتب فيه */
-    if (!sure && A.st[i] && A.st[i].working) { const k = Array.from({ length: NP }, (_, q) => q).find(q => tmin(S.rows[i][2 * q]) != null && !S.rows[i][2 * q + 1]), bad = k == null ? [] : tmCheck([[i, 2 * k + 1, t1]]); if (bad.length) { tmAsk(bad, 1, () => mntClick(t, true), () => { const e = $('#mn-t'); if (e) e.focus(); }); return; } }
     let auto = false;
     if (A.st[i] && A.st[i].working) for (let k = 0; k < NP; k++) { if (tmin(S.rows[i][2 * k]) != null && !S.rows[i][2 * k + 1]) { S.rows[i][2 * k + 1] = t1; auto = true; break; } }
     { const T = MT(); if (y && !oth && !T.includes(y)) T.push(y); }
@@ -12841,7 +12868,7 @@ function planRun(id, t0) {
    ${early ? `<div class="cwn">⚠ موعده ${esc(x.d)} ${esc(x.t)} ولم يحن بعد.</div>` : ''}${mt.length ? `<div class="cwn">⚠ في الصيانة من قبل ولا يتغير: ${esc(mt.map(f => f.n).join('، '))}</div>` : ''}<div class="mut">يُسجَّل في الصيانة بهذا الوقت، ويُكتب OFF للمغذيات الشغالة.</div>
    <div class="bts"><label>وقت الإطفاء <input id="pz-r" class="tm" value="${esc(t0 || nowHM())}" inputmode="numeric"></label><button class="btn cut" data-ab="yes">تأكيد الإطفاء (${on.length} مغذٍ)</button><button class="btn" data-ab="no">إلغاء</button></div>`, '#pz-r', (b, o, end) => {
     const t = parseT(o.querySelector('#pz-r').value); if (t == null || isNaN(t)) { toast('اكتب الوقت بصيغة مثل 13:15'); return; } const ts = fmtHM(t), fu = tmFuture(t); if (fu) { toast(fu); return; }
-    end(() => { const bad = tmCheck(on.map(i => { const k = Array.from({ length: NP }, (_, q) => q).find(q => tmin(S.rows[i][2 * q]) != null && !S.rows[i][2 * q + 1]); return k == null ? null : [i, 2 * k + 1, ts]; }).filter(Boolean)); if (bad.length) tmAsk(bad, on.length, () => planDo(id, ts), () => planRun(id, ts)); else planDo(id, ts); });
+    end(() => planDo(id, ts));
   });
 }
 /* التنفيذ من وظيفة الصيانة نفسها، فيُسجَّل ويُحسب كأي إدخال يدوي */
@@ -16197,9 +16224,9 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
  const pw=document.querySelector('#top .panelwrap'),ph=document.getElementById('phead'),tb=document.getElementById('b-table-style');
  if(!pw||!ph||!tb)return;
  const s=document.createElement('div');s.id='pstrip';
- s.innerHTML='<div class="ph"><b>🔁 تبديلات المحطات — آخر تشغيل وإطفاء</b><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
+ s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي في كل محطة</b><small class="swhint">ضع الماوس على رقم المجموعة لترى تفاصيلها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
  s.appendChild(pw);document.body.appendChild(s);
- const bt=document.createElement('button');bt.type='button';bt.id='b-sw';bt.className=tb.className;bt.textContent='🔁 التبديلات';bt.title='آخر تشغيل وإطفاء لكل محطة';
+ const bt=document.createElement('button');bt.type='button';bt.id='b-sw';bt.className=tb.className;bt.textContent='🔁 التبديلات';bt.title='التبديل الحالي في كل محطة';
  tb.parentNode.insertBefore(bt,tb.nextSibling);
  const pos=()=>{const r=ph.getBoundingClientRect();s.style.top=Math.round(r.bottom+6)+'px'};
  const set=o=>{if(o)pos();s.classList.toggle('open',o);bt.classList.toggle('on',o)};
