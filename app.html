@@ -2456,11 +2456,11 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 @media print{#lt .lvq{display:none!important}}
 html body #p-log>#phead#phead.panelhead .gone.gone{display:none!important}
 html body #p-log>#phead#phead>#grpops,html body #p-log>#phead#phead #qs#qs{display:none!important}
-html body #p-log>#phead#phead.panelhead #log-last-times>.al{font-family:inherit!important;cursor:pointer;background:#fff1dd!important;border:1px solid #f0a04b!important;color:#9a4a06!important}
-html body #p-log>#phead#phead.panelhead #log-last-times>.al-off{background:#f3e8fd!important;border-color:#b98be0!important;color:#6b21a8!important}
-html body #p-log>#phead#phead.panelhead #log-last-times>.al b{min-width:2.2em!important;background:#c2410c!important;border-color:#c2410c!important;color:#fff!important;font-size:1.15em!important}
-html body #p-log>#phead#phead.panelhead #log-last-times>.al-off b{background:#7e22ce!important;border-color:#7e22ce!important}
-html body #p-log>#phead#phead.panelhead #log-last-times>.al.z{background:#f0faf4!important;border-color:#a7dcbc!important;color:#14532d!important}html body #p-log>#phead#phead.panelhead #log-last-times>.al.z b{background:#166534!important;border-color:#166534!important}
+html body #p-log>#phead#phead.panelhead #log-alerts>.al{font-family:inherit!important;cursor:pointer;background:#fff1dd!important;border:1px solid #f0a04b!important;color:#9a4a06!important}
+html body #p-log>#phead#phead.panelhead #log-alerts>.al-off{background:#f3e8fd!important;border-color:#b98be0!important;color:#6b21a8!important}
+html body #p-log>#phead#phead.panelhead #log-alerts>.al b{min-width:2.2em!important;background:#c2410c!important;border-color:#c2410c!important;color:#fff!important;font-size:1.15em!important}
+html body #p-log>#phead#phead.panelhead #log-alerts>.al-off b{background:#7e22ce!important;border-color:#7e22ce!important}
+html body #p-log>#phead#phead.panelhead #log-alerts>.al.z{background:#f0faf4!important;border-color:#a7dcbc!important;color:#14532d!important}html body #p-log>#phead#phead.panelhead #log-alerts>.al.z b{background:#166534!important;border-color:#166534!important}
 html body #p-log>#phead#phead #b-sts.sel{background:#0c4a7c!important;color:#fff!important}html body #p-log>#phead#phead #b-sta{background:#166534!important;color:#fff!important}
 html body #lt :is(th,td),html body #lt :is(th,td) *{font-weight:800!important}
 #askb.lhb.stb .in{width:min(1240px,96vw);max-width:none}#askb.stb .full{background:#166534;color:#fff;font-weight:800}
@@ -2469,7 +2469,8 @@ html body #lt :is(th,td),html body #lt :is(th,td) *{font-weight:800!important}
 #askb.stb .stg button:hover,#askb.stb .stg button:focus-visible{border-color:#0b6bb0;background:#e2f0fd;outline:0}#askb.stb .stg button.sel{background:#0c4a7c;border-color:#0c4a7c;color:#fff}
 #askb.stb .stg b{font-size:15.5px;font-weight:800}#askb.stb .stg span{display:flex;justify-content:center;gap:6px}#askb.stb .stg i{font-style:normal;font-weight:800;font-size:13.5px;border-radius:7px;padding:1px 9px;color:#fff;background:#15803d}#askb.stb .stg i.off{background:#c62f38}
 body.dark #askb.stb .stg button{background:#12243d;border-color:#2b5876;color:#E6EDF5}body.dark #askb.stb .stg button:hover{background:#1a3556}
-html body #p-log>#phead#phead.panelhead #log-last-times#log-last-times>.lb{font-size:max(11px,.9em)!important}
+html body #p-log>#phead#phead.panelhead :is(#log-last-times#log-last-times,#log-alerts#log-alerts)>.lb{font-size:max(11px,.9em)!important}
+html body #p-log>#phead#phead.panelhead>#log-alerts{flex:1 0 auto!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}html body #p-log>#phead#phead.panelhead #log-alerts>.al{flex:1 0 auto!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:800;white-space:nowrap;padding:3px calc(var(--pb-gap-e,var(--pb-gap,6px)) + 2px);border-radius:9px}
 html body #p-log>#phead#phead.pb-tight #table-style-trigger#table-style-trigger{min-width:max-content!important}html body #p-log>#phead#phead.pb-tight #b-table-style#b-table-style{width:auto!important;flex:0 0 auto!important}html body #p-log>#phead#phead.pb-tight #b-sw#b-sw{min-width:max-content!important;width:auto!important;flex:0 0 auto!important;padding:0 8px!important}
 #lhbar{display:flex;align-items:center;gap:8px;flex:0 0 auto;box-sizing:border-box;min-width:0;max-width:100%;padding:5px 10px;border-radius:12px;background:#fff7ed;border:1.5px solid #fb923c;color:#7c2d12;direction:rtl}
 #lhbar .t{font-weight:800;font-size:14px;white-space:nowrap}#lhbar .t i,#askb.lhb h3 i{font-style:normal;display:inline-block;min-width:24px;text-align:center;background:#c2410c;color:#fff;border-radius:9px;padding:0 6px;margin-inline-start:4px}
@@ -13207,7 +13208,7 @@ function ofCalc() {
 }
 const ofAt = t => t == null ? 'قبل اليوم' : t >= 0 ? fmtHM(t) : (t >= -1440 ? 'أمس ' : 'قبل ' + Math.ceil(-t / 1440) + ' أيام، ') + fmtHM(((t % 1440) + 1440) % 1440);
 function phAl(C) {
-  const g = document.getElementById('log-last-times'); if (!g) return; let a = g.querySelector('.al-low'), b = g.querySelector('.al-off');
+  const g = document.getElementById('log-alerts'); if (!g) return; let a = g.querySelector('.al-low'), b = g.querySelector('.al-off');
   if (!a) {
     const mk = (c, t, k) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'lb al ' + c; e.innerHTML = `${t} <b>—</b>`; e.onclick = k; g.append(e); return e; };
     a = mk('al-low', '⏱ أقل تجهيز', () => lhOpen()); b = mk('al-off', '⏻ إطفاء أكثر من 4 س', () => ofOpen());
@@ -16403,6 +16404,8 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
       group.setAttribute('aria-label', 'آخر أوقات التشغيل والإطفاء');
       group.append(onBox, offBox);
       phead.insertBefore(group, oldDd || null);
+      const alerts = document.createElement('span'); alerts.id = 'log-alerts'; alerts.className = 'tg';
+      phead.insertBefore(document.getElementById('fillbar'), group); phead.prepend(alerts);
     }
   }
 
