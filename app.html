@@ -9391,49 +9391,77 @@ function lqEvUp(t, u, a, b) { const e = LQ.ev.slice().reverse().find(x => x[1] =
 function lqTake(u, t, v, w) { const x = lqF(u), R = lqR(t); if (!(R > 0)) return; x.e.push([Math.round(t / 6e4), Math.round(v / R * 1000) / 1000, w || 1]); if (x.e.length > 12) x.e.shift(); x.b = Math.round(lqMed(x.e.map(q => q[1])) * 1000) / 1000; }
 /* امتحان: ما توقعه البرنامج لما أُطفئ أو شُغّل، قبل أن يتعلم منه، مع ما تغير في القراءة. يُجمع لكل مجموعة ما وقع منها خلال 6 دقائق */
 function lqGx(g, k, t, p, a, o, U, c) { if (!(g > 0) || !(a > 0)) return; const e = lqZ.ex.find(x => x.g === g && x.k === k && Math.abs(x.t - t) < 36e4); if (e) { e.p += p; e.a += a; e.o += o; e.n += c; e.U.push(...U); } else lqZ.ex.push({ g, k, t, p, a, o, n: c, U: [...U] }); }
-function lqGxEnd(now) { lqZ.ex = lqZ.ex.filter(e => { if (now - e.t < 20 * 6e4) return true; if (e.a >= .5) { mgGx(e); const r = v => Math.round(v * 100) / 100; LQ.ex.push([Math.round(e.t), e.g, e.k === 'on' ? 1 : 0, r(e.p), r(e.a), r(e.o), e.n, e.U]); if (LQ.ex.length > 600) LQ.ex.splice(0, 100); } return false; }); }
+function lqGxEnd(now) { lqZ.ex = lqZ.ex.filter(e => { if (now - e.t < 45 * 6e4) return true; if (e.a >= .5) { mgGx(e); const r = v => Math.round(v * 100) / 100; LQ.ex.push([Math.round(e.t), e.g, e.k === 'on' ? 1 : 0, r(e.p), r(e.a), r(e.o), e.n, e.U]); if (LQ.ex.length > 600) LQ.ex.splice(0, 100); } return false; }); }
 /* دقة المجموعة: آخر 10 امتحانات. o دقة الحساب القديم في الامتحانات نفسها، وc ما دخل الامتحان من حمل المجموعة، فلا يُحكم على مجموعة كاملة من مغذٍ واحد */
 function lqAcc(g) { const e = LQ.ex.filter(x => x[1] === g).slice(-10), a = e.reduce((s, x) => s + x[4], 0), d = j => a > 0 ? Math.max(0, Math.round(100 - e.reduce((s, x) => s + Math.abs(x[j] - x[4]), 0) / a * 100)) : null; const U = new Set(LQ.ex.filter(x => x[1] === g).slice(-60).flatMap(x => x[7] || [])), F = S.feeders.filter(f => f.g === g), w = F.reduce((s, f) => s + (+f.load || 0), 0); return { n: e.length, p: d(3), o: d(5), c: w ? Math.round(F.reduce((s, f) => s + (U.has(f.uid) ? +f.load || 0 : 0), 0) / w * 100) : 0 }; }
-/* ---------- تغير القراءة حول وقت الإطفاء أو التشغيل ----------
-   s: +1 تشغيل، -1 إطفاء. يُبحث من 12 دقيقة قبل المكتوب إلى 9 دقائق بعده لأن الكتابة تتقدم أو تتأخر، ويُطرح الصعود التدريجي الذي كان قبله (الفجر والدوام والمغرب) */
-function lqStep(A, t0, t1, s, one) {
-  const X = A.filter(x => x[0] >= t0 - 12 * 6e4 && x[0] <= t1 + 9 * 6e4), B = X.filter(x => x[0] <= t0 + 6e4), C = X.filter(x => x[0] > t1); if (!B.length || !C.length) return { e: 'cut' }; for (let i = 1; i < X.length; i++) if (X[i][0] - X[i - 1][0] > 7.5 * 6e4) return { e: 'cut' }; if (X.length < 3) return { e: 'cut' };
-  const d = X.slice(1).map((x, i) => s * (x[1] - X[i][1])), lv = lqMed(X.map(x => x[1])), nz = A.filter(x => x[0] >= t0 - 40 * 6e4 && x[0] <= t1 + 9 * 6e4), qz = nz.slice(1).map((x, i) => Math.abs(x[1] - nz[i][1])).sort((x, y) => x - y)[Math.floor((nz.length - 1) * .4)] || 0, th = Math.max(.12, lv * .008), wide = (one ? 4.5 : 8) * 6e4 + (t1 - t0); let b = null;
-  for (let i = 0; i < d.length; i++) { let q = 0; for (let j = i; j < d.length && X[j + 1][0] - X[i][0] <= Math.max(wide, X[i + 1][0] - X[i][0]); j++) { q += d[j] - th * .5; if (!b || q > b.q) b = { q, i, j: j + 1 }; } } if (!b || b.q <= 0) return { e: 'none' };
-  const pre = X.slice(Math.max(0, b.i - 2), b.i + 1).filter(x => X[b.i][0] - x[0] <= 15e4), post = X.slice(b.j, b.j + 3).filter((x, i, a) => x[0] - a[0][0] <= 15e4), L0 = lqMed(pre.map(x => x[1])), L1 = lqMed(post.map(x => x[1])), at = X[b.j][0];
-  const W = A.filter(x => x[0] <= X[b.i][0] && x[0] >= X[b.i][0] - 25 * 6e4); let sl = 0; if (W.length >= 5 && W[W.length - 1][0] - W[0][0] >= 8 * 6e4) { const mt = W.reduce((a, x) => a + x[0], 0) / W.length, mv = W.reduce((a, x) => a + x[1], 0) / W.length, xx = W.reduce((a, x) => a + (x[0] - mt) ** 2, 0); sl = lqCl(W.reduce((a, x) => a + (x[0] - mt) * (x[1] - mv), 0) / xx, -lv * .01 / 6e4, lv * .01 / 6e4); }
-  const v = s * (L1 - L0 - sl * (lqMed(post.map(x => x[0])) - lqMed(pre.map(x => x[0])))); if (v < Math.max(.15, qz * 2.5, lv * .012)) return { e: 'none', nz: Math.max(.15, qz * 2.5, lv * .012) };
-  if (one) { const rest = d.reduce((a, x, i) => i >= b.i && i < b.j ? a : Math.max(a, Math.abs(x)), 0); if (rest > v * .6 && rest > th * 2) return { e: 'two' }; }
-  return { v, at, L0, L1, sl };
+/* ---------- وقت التبديل الفعلي ----------
+   الجدول يقول من تبدّل، والقراءة تقول متى. يُنتظر الصعود (أو الهبوط) الفعلي على القراءة من 30 دقيقة قبل وقت الجدول إلى 30 بعده، لأن الجدول يُكتب والاتصالات تتأخر أو تسبق.
+   منه يُؤخذ الحمل وما بعد نصف ساعة وساعة ومدة الإطفاء. وإن لم يظهر لا يُتعلم شيء، وإلى أن يظهر يتوقف تصحيح تلك المحولة.
+   LQ.act المغذي: { n: [وقت الجدول، الفعلي] تشغيل، f: إطفاء }، LQ.cl ما حُسب من كل قراءة فلا يُحسب مرتين، LQ.pn العاملة في آخر لحظة من السجل، وLQ.po قبل تغير يومه */
+const LQ_W = 30;
+const lqM0 = t => { const z = new Date(S.date ? S.date + 'T00:00:00' : t); if (!S.date) z.setHours(0, 0, 0, 0); return z.getTime(); }, lqSd = t => S.date || lqDay(t);
+const lqAc = (u, k, T) => { const a = LQ.act && LQ.act[u], x = a && a[k % 2 ? 'f' : 'n']; return x && x[0] === T ? x[1] : T; };
+const lqTm = (i, k, z) => { const t = k >= 0 ? tmin(S.rows[i][k]) : null; return t == null ? null : lqAc(S.feeders[i].uid, k, z + t * 6e4); };
+const lqOwnOk = (u, t) => { const x = LQ.own[u]; return x && x.on != null && Math.abs(t - x.a) < 6e5 ? x : null; };
+/* حال المغذي الفعلي عند t كما في lqAt، بالأوقات الفعلية. w: كُتب تبديله ولم يظهر على القراءة بعد */
+function lqEs(i, t) {
+  const r = S.rows[i], u = S.feeders[i].uid, z = lqM0(t), sd = lqSd(t), x = lqOwnOk(u, t); let on = false, at = null, off = null, last = null, w = 0;
+  for (let k = 0; k < r.length; k++) { const q = tmin(r[k]); if (q == null) continue; const T = z + q * 6e4, a = lqAc(u, k, T), o = k % 2 === 0; if (!x && T - t <= LQ_W * 6e4 && t - T < (LQ_W + 12) * 6e4 && !LQ.done[u + '|' + sd + '|' + k + '|' + q]) w = 1; if (a > t) continue; if (o && last != null) off = (a - last) / 6e4; on = o; at = a; if (!o) last = a; }
+  let since = at == null ? null : (t - at) / 6e4; if (x && x.on && on && t >= (x.st || 0)) { if (x.t) { since = (t - x.t) / 6e4; if (x.off != null) off = x.off / 6e4; } else if (since != null) since = Math.max(since, (t - (x.st || t)) / 6e4); }
+  return { on, since, off: on ? off : null, w };
 }
-const LQ_WHY = { cut: 'انقطعت القراءة وقتها', none: 'لم يتغير الحمل وقت الكتابة', two: 'تغير آخر في الوقت نفسه', pk: 'لا يوافق الذروة المكتوبة', nom: 'لا قراءة لمحولته ولا لمصدرها', both: 'أُطفئ مغذٍ وشُغّل آخر معاً' };
-/* أوقات السجل الجديدة لليوم، وتُحسب بعد 10 دقائق من آخر وقت متقارب على نقطة القياس نفسها */
+/* كل تغير منفصل بالاتجاه s بين lo وhi: من أين وإلى أين وكم، بعد طرح الصعود التدريجي. ما حُسب قبلاً وما انقطعت قراءته لا يدخل */
+function lqSteps(q, lo, hi, s, mn) {
+  const A = lqZ.s.get(q) || [], X = A.filter(x => x[0] >= lo && x[0] <= hi), R = []; R.cut = X.length < 3; if (R.cut) return R; const Cl = LQ.cl && LQ.cl[q] || [], lv = lqMed(X.map(x => x[1])), df = X.slice(1).map((x, i) => Math.abs(x[1] - X[i][1])).sort((a, b) => a - b), qz = df[Math.floor(df.length * .4)] || 0, th = Math.max(.12, lv * .008), lim = Math.max(.15, qz * 2.5, lv * .012, mn || 0);
+  const d = X.slice(1).map((x, i) => { const a = X[i][0], b = x[0]; if (b - a > 7.5 * 6e4) { R.cut = true; return null; } return Cl.some(c => a < c[1] && b > c[0]) ? null : s * (x[1] - X[i][1]); });
+  const rec = (p, e, dp) => {
+    if (e <= p || dp > 12) return; let b = null; for (let i = p; i < e; i++) { let g = 0; for (let j = i; j < e && d[j] != null && X[j + 1][0] - X[i][0] <= Math.max(4.5 * 6e4, X[i + 1][0] - X[i][0]); j++) { g += d[j] - th * .5; if (!b || g > b.g) b = { g, i, j: j + 1 }; } } if (!b || b.g <= 0) return;
+    const pre = X.slice(Math.max(p, b.i - 2), b.i + 1).filter(x => X[b.i][0] - x[0] <= 15e4), post = X.slice(b.j, Math.min(e, b.j + 2) + 1).filter((x, i, a) => x[0] - a[0][0] <= 15e4), L0 = lqMed(pre.map(x => x[1])), L1 = lqMed(post.map(x => x[1])), gap = lqMed(post.map(x => x[0])) - lqMed(pre.map(x => x[0]));
+    const W = A.filter(x => x[0] <= X[b.i][0] && x[0] >= X[b.i][0] - 25 * 6e4); let sl = 0; if (W.length >= 5 && W[W.length - 1][0] - W[0][0] >= 8 * 6e4) { const J = W.slice(1).map((x, i) => x[1] - W[i][1]); if (J.some(v => Math.abs(v) >= lim)) sl = lqMed(J.map((v, i) => v / (W[i + 1][0] - W[i][0]))); else { const mt = W.reduce((a, x) => a + x[0], 0) / W.length, mv = W.reduce((a, x) => a + x[1], 0) / W.length; sl = W.reduce((a, x) => a + (x[0] - mt) * (x[1] - mv), 0) / W.reduce((a, x) => a + (x[0] - mt) ** 2, 0); } sl = lqCl(sl, -lv * .01 / 6e4, lv * .01 / 6e4); }
+    const v = s * (L1 - L0 - sl * gap); if (v < lim) return; rec(p, b.i, dp + 1); R.push({ v, from: X[b.i][0], at: X[b.j][0], L0, L1, sl }); rec(b.j, e, dp + 1);
+  };
+  rec(0, X.length - 1, 0); return R;
+}
+/* أوقات السجل التي لم تُحسب بعد. كل ما تقارب وقته على القراءة نفسها يُحسب معاً */
 function lqLog(now) {
-  const day = lqDay(now); if (S.date && S.date !== day) return; const z = new Date(now); z.setHours(0, 0, 0, 0); const m0 = z.getTime(), m = lqMn(now), E = new Map();
-  S.feeders.forEach((f, i) => { if (LQ.own[f.uid] && now - LQ.own[f.uid].a < 6e5) return; const r = S.rows[i]; let off = null; r.forEach((v, k) => { const t = tmin(v); if (t == null || t > m + 1) return; const o = k % 2 === 0; const id = f.uid + '|' + day + '|' + k + '|' + t, d = o && off != null ? t - off : null; if (!o) off = t; const q = lqZ.p.get(f.uid) || '-'; if (!E.has(q)) E.set(q, []); E.get(q).push({ id, u: f.uid, i, f, t: m0 + t * 6e4, s: o ? 1 : -1, off: d, k }); }); });
+  const gp = S.date ? mgGap(now) : 0; if (gp < 0 || gp > 1) return; const z = lqM0(now), sd = lqSd(now), m = (now - z) / 6e4, E = new Map(), nw = S.feeders.filter((f, i) => lqAt(i, m).on).map(f => f.uid);
+  if (LQ.pd !== sd) { LQ.po = LQ.pn || []; LQ.pd = sd; } LQ.pn = nw; const po = new Set(LQ.po || []); LQ.act = LQ.act || {}; LQ.cl = LQ.cl || {}; Object.keys(LQ.cl).forEach(k => { LQ.cl[k] = LQ.cl[k].filter(c => now - c[1] < 4 * 36e5); if (!LQ.cl[k].length) delete LQ.cl[k]; });
+  S.feeders.forEach((f, i) => { if (lqOwnOk(f.uid, now)) return; S.rows[i].forEach((v, k) => { const t = tmin(v); if (t == null || t > m + LQ_W) return; const id = f.uid + '|' + sd + '|' + k + '|' + t; if (LQ.done[id]) return; if (k === 0 && t === 0 && po.has(f.uid)) { LQ.done[id] = Math.round(now / 6e4); return; } const q = lqZ.p.get(f.uid) || '-'; if (!E.has(q)) E.set(q, []); E.get(q).push({ id, u: f.uid, i, f, k, t: z + t * 6e4, s: k % 2 ? -1 : 1 }); }); });
   E.forEach((a, q) => {
     a.sort((x, y) => x.t - y.t); const C = []; a.forEach(e => { const c = C[C.length - 1]; if (c && e.t - c[c.length - 1].t <= 6 * 6e4) c.push(e); else C.push([e]); });
-    C.forEach(c => { const N = c.filter(e => !LQ.done[e.id]); if (!N.length) return; const t0 = c[0].t, t1 = c[c.length - 1].t; if (now < t1 + 10 * 6e4) return; c.forEach(e => { LQ.done[e.id] = Math.round(now / 6e4); }); if (N.length < c.length && !lqZ.back) return;   // كُتب بعضها متأخراً: حُسب الباقي قبله
-      lqBatch(q, c, t0, t1, now); });
+    const cf = lqCfg(), N = C.flatMap(c => [-1, 1].map(s => { const L = c.filter(e => e.s === s); if (!L.length) return null; L.forEach(e => { e.off0 = s > 0 ? lqTm(e.i, e.k - 1, z) : null; e.p = lqLoad(e.f, Math.min(e.t, now), cf) * (s > 0 ? lqRet(e.u, lqBinOf(e.off0 == null ? null : (e.t - e.off0) / 6e4))[0] : 1); }); return { c, s, L, t0: L[0].t, t1: L[L.length - 1].t, sum: L.reduce((x, e) => x + e.p, 0), pk: L.reduce((x, e) => x + (+e.f.load || 0), 0) }; }).filter(Boolean));
+    C.forEach(c => { const G = N.filter(n => n.c === c), t1 = c[c.length - 1].t, end = now >= t1 + (LQ_W + 3) * 6e4, fin = w => { c.forEach(e => { LQ.done[e.id] = Math.round(now / 6e4); }); if (w) lqRej(c, w); };
+      if (q === '-' || !lqZ.s.has(q)) { if (now >= t1 + 10 * 6e4) fin(q === '-' ? 'nom' : 'cut'); return; }
+      const R = G.map(n => lqFit(q, n, N.filter(x => x !== n && x.s === n.s && !x.c.ok), now, end, G.length > 1)); if (R.some(r => r.e)) { if (end) fin(G.length > 1 && R.some(r => r.e === 'none') && R.some(r => !r.e) ? 'both' : R.find(r => r.e).e); else if (R.some(r => r.e === 'two')) fin('two'); return; }
+      if (R.some(r => r.wait)) return; fin(''); c.ok = 1; G.forEach((n, i) => lqBatch(q, n, R[i], z)); });
   });
 }
-function lqBatch(q, c, t0, t1, now) {
-  const A = lqZ.s.get(q), cf = lqCfg(), hush = c.every(e => e.k === 0), D = [], rej = (C, w) => { if (hush && w !== 'pk' || C.length > 6 || w === 'nom') return; C.forEach(e => lqEv(e.t, e.u, e.s > 0 ? 1 : 0, null, 'x', LQ_WHY[w], e.off)); };
-  if (!A) { rej(c, q === '-' ? 'nom' : 'cut'); return; } const mix = c.some(e => e.s !== c[0].s);
-  /* تبديل مجموعة بأخرى على المحولة نفسها: يُقاس الهبوط وحده والصعود وحده، ولا يُقبلان إلا إن وافق كل منهما ما يُتوقع لمغذياته */
-  for (const s of mix ? [-1, 1] : [c[0].s]) {
-    const C = c.filter(e => e.s === s), one = C.length === 1, r = lqStep(A, t0, t1, s, one && !mix); if (r.e) { rej(c, mix && r.e === 'none' ? 'both' : r.e); return; }
-    const P = C.map(e => lqLoad(e.f, r.at, cf) * (s > 0 ? lqRet(e.u, lqBinOf(e.off))[0] : 1)), sum = P.reduce((a, b) => a + b, 0), pk = C.reduce((a, e) => a + (+e.f.load || 0), 0), top = s > 0 && C.some(e => e.off >= 240) ? 2.2 : 1.4;
-    if (!(pk > 0) || r.v > pk * top || r.v < pk * .15) { rej(c, 'pk'); return; } if (mix && (r.v < sum * .5 || r.v > sum * 1.8)) { rej(c, 'both'); return; } D.push({ C, s, one, r, P, sum });
+function lqRej(C, w) { if (C.every(e => e.k === 0) && w !== 'pk' || C.length > 6 || w === 'nom') return; C.forEach(e => lqEv(e.t, e.u, e.s > 0 ? 1 : 0, null, 'x', LQ_WHY[w], e.off0 == null ? null : (e.t - e.off0) / 6e4)); }
+/* أي تغير يعود إلى هذه المغذيات: { v, at, L1 }، أو wait ما زال يُنتظر، أو e سبب الرفض عند انتهاء المهلة */
+function lqFit(q, n, oth, now, end, mix) {
+  const one = n.L.length === 1, far = at => Math.max(0, n.t0 - at, at - n.t1) / 6e4, sc = (x, v, at) => Math.abs(Math.log(v / (x.sum || .01))) + Math.max(0, x.t0 - at, at - x.t1) / (LQ_W * 6e4) * .5, top = n.s > 0 && n.L.some(e => e.off0 != null && n.t0 - e.off0 >= 240 * 6e4) ? 2.2 : 1.4, none = r => end ? { e: r.cut ? 'cut' : 'none' } : { wait: 1 };
+  if (!(n.pk > 0) || !(n.sum > 0)) return { e: 'pk' }; const lo = Math.max(n.t0 - LQ_W * 6e4, ...n.L.map(e => { const p = lqTm(e.i, e.k - 1, lqM0(now)); return p == null ? 0 : p; })), R = lqSteps(q, lo - 15e4, Math.min(now, n.t1 + (LQ_W + 3) * 6e4), n.s, .35 * Math.min(...n.L.map(e => e.p)));
+  if (one) {
+    const K = R.filter(r => r.at <= n.t1 + LQ_W * 6e4 && !oth.some(x => x.L.length === 1 && sc(x, r.v, r.at) < sc(n, r.v, r.at))).map(r => ({ r, x: sc(n, r.v, r.at) })).sort((a, b) => a.x - b.x); if (!K.length) return none(R); const r = K[0].r, ra = r.v / n.sum; if (now - r.at < 15e4) return { wait: 1 };
+    if (!(ra >= .5 && ra <= 1.8)) { if (!end) return { wait: 1 }; if (r.v > n.pk * top || r.v < n.pk * .15) return { e: 'pk' }; if ((far(r.at) > 12 || mix) && (ra < .35 || ra > 2)) return { e: 'none' }; }
+    if (K[1] && K[1].x - K[0].x < .15) return { e: 'two' }; return { ...r, iv: [[r.from, r.at]] };
   }
-  D.forEach(({ C, s, one, r, P, sum }) => {
-    if (new Set(C.map(e => e.f.g)).size === 1) lqGx(C[0].f.g, s > 0 ? 'on' : 'off', C[0].t, sum, r.v, C.reduce((a, e) => a + lqOld(e.f, r.at), 0), C.map(e => e.u), C.length);
-    C.forEach((e, j) => lqEv(e.t, e.u, s > 0 ? 1 : 0, r.v * P[j] / (sum || 1), one ? 's' : 'g', one ? '' : 'مع ' + (C.length - 1) + ' غيره', e.off));
-    if (s < 0) { const st = lqAt(C[0].i, (C[0].t - new Date(C[0].t).setHours(0, 0, 0, 0)) / 6e4 - 1); if (!one) lqShare(C, P, sum, r.v, .3); else if (st.since == null || st.since >= 60 || st.off == null) lqTake(C[0].u, r.at, r.v); return; }
-    const off = C.map(e => e.off).filter(x => x != null), om = off.length === C.length ? lqMed(off) : null;
-    if (one && (om == null || om < 60)) lqTake(C[0].u, r.at, r.v); else if (!one) lqShare(C, P, sum, r.v, .3);
-    lqZ.pend.push({ q, u: C.map(e => e.u), t: c.map(e => e.t), all: c.map(e => e.u), at: r.at, v: r.v, L1: r.L1, om, one, h: 0 });
-  });
+  /* عدة مغذيات: اتصالات متتالية، فتُجمع خطواتها بالترتيب إلى أن يكتمل المتوقع */
+  let v = 0; const I = []; for (const r of R) { if (r.at > n.t1 + LQ_W * 6e4 || oth.some(x => x.L.length === 1 && Math.abs(Math.log(r.v / x.sum)) < .3 && Math.max(0, x.t0 - r.at, r.at - x.t1) < far(r.at) * 6e4)) continue; if (v >= .6 * n.sum && v + r.v > 1.25 * n.sum) break; v += r.v; I.push(r); } if (!I.length) return none(R); const l = I[I.length - 1];
+  if (now - l.at < 15e4 || !end && (v < .85 * n.sum || now - l.at < 8 * 6e4)) return { wait: 1 }; if (v > n.pk * top || v > n.sum * 1.8) return { e: 'pk' }; if (v < .5 * n.sum || v < n.pk * .15) return { e: 'none' };
+  return { v, at: l.at, L0: I[0].L0, L1: l.L1, long: l.at - I[0].at > 10 * 6e4, iv: I.map(r => [r.from, r.at]), st: I };
+}
+const LQ_WHY = { cut: 'انقطعت القراءة وقتها', none: 'لم يظهر تغير الحمل خلال 30 دقيقة', two: 'تغيران متشابهان، ولا يُعرف أيهما له', pk: 'لا يوافق الذروة المكتوبة', nom: 'لا قراءة لمحولته ولا لمصدرها', both: 'أُطفئ مغذٍ وشُغّل آخر معاً' };
+function lqBatch(q, n, r, z) {
+  const cf = lqCfg(), C = n.L, s = n.s, one = C.length === 1; LQ.cl[q] = (LQ.cl[q] || []).concat(r.iv);
+  C.forEach(e => { const a = LQ.act[e.u] = LQ.act[e.u] || {}; a[s > 0 ? 'n' : 'f'] = [e.t, r.at]; e.off = e.off0 == null ? null : Math.max(0, (r.at - e.off0) / 6e4); });
+  const P = C.map(e => lqLoad(e.f, r.at, cf) * (s > 0 ? lqRet(e.u, lqBinOf(e.off))[0] : 1)), sum = P.reduce((a, b) => a + b, 0);
+  if (new Set(C.map(e => e.f.g)).size === 1) lqGx(C[0].f.g, s > 0 ? 'on' : 'off', C[0].t, sum, r.v, C.reduce((a, e) => a + lqOld(e.f, r.at), 0), C.map(e => e.u), C.length);
+  C.forEach((e, j) => lqEv(r.at, e.u, s > 0 ? 1 : 0, r.v * P[j] / (sum || 1), one ? 's' : 'g', one ? '' : 'مع ' + (C.length - 1) + ' غيره', e.off));
+  if (s < 0) { const e = C[0], on = lqTm(e.i, e.k - 1, z), b = lqTm(e.i, e.k - 2, z); if (!one) lqShare(C, P, sum, r.v, .3); else if (on == null || r.at - on >= 36e5 || b == null) lqTake(e.u, r.at, r.v); return; }
+  const off = C.map(e => e.off).filter(x => x != null), om = off.length === C.length ? lqMed(off) : null;
+  if (one && (om == null || om < 60)) lqTake(C[0].u, r.at, r.v); else if (!one) lqShare(C, P, sum, r.v, .3);
+  if (!r.long) lqZ.pend.push({ q, u: C.map(e => e.u), at: r.at, v: r.v, L1: r.L1, om, one, h: 0, sd: lqSd(r.at) });
 }
 /* مغذيات وُزن حملها معاً: يُصحح كل واحد بقدر حصته، والمتعلم وحده لا يتحرك إلا قليلاً */
 function lqShare(c, P, sum, v, mu) {
@@ -9444,18 +9472,18 @@ function lqShare(c, P, sum, v, mu) {
 function lqPend(now) {
   const cf = lqCfg(); lqZ.pend = lqZ.pend.filter(p => {
     const A = lqZ.s.get(p.q) || [], at = m => { const x = A.filter(a => Math.abs(a[0] - p.at - m * 6e4) <= 4 * 6e4).map(a => a[1]); return x.length ? lqMed(x) : null; }, oth = S.feeders.map((f, i) => [f, i]).filter(([f]) => lqZ.p.get(f.uid) === p.q && !p.u.includes(f.uid)), m0 = new Date(p.at).setHours(0, 0, 0, 0);
-    if (oth.some(([f, i]) => { const a = lqAt(i, lqMn(p.at)); return a.on && a.since < 60 && a.off >= 60; })) return false;   // غيره ما زال ينزل من حمل رجوعه
-    if (S.rows.some((r, i) => { const f = S.feeders[i]; return lqZ.p.get(f.uid) === p.q && r.some(v => { const t = tmin(v); if (t == null) return false; const T = m0 + t * 6e4; return T > p.at + 6e4 && T < Math.min(now, p.at + 62 * 6e4) && !((p.all || p.u).includes(f.uid) && p.t.includes(T)); }); })) return false;
-    const val = m => { const x = at(m); if (x == null) return null; const T = p.at + m * 6e4, o = oth.reduce((a, [f, i]) => a + (lqAt(i, lqMn(T)).on ? lqLoad(f, T, cf) - lqLoad(f, p.at, cf) : 0), 0); return lqCl(p.v + x - p.L1 - o, p.v * .3, p.v * 1.3); };
-    if (now >= p.at + 34 * 6e4 && !p.h) { p.v3 = val(30); p.h = 1; if (p.v3 != null && p.one) lqEvUp(p.t[(p.all || p.u).indexOf(p.u[0])], p.u[0], p.v3, null); } if (now < p.at + 64 * 6e4) return true;
-    const v6 = val(60); if (v6 == null) return false; if (p.om != null) lqRetAdd(p.one ? p.u[0] : 0, p.om, p.v, p.v3 || v6, v6, p.at); if (p.one) { lqEvUp(p.t[(p.all || p.u).indexOf(p.u[0])], p.u[0], null, v6); if (p.om == null || p.om >= 60) lqTake(p.u[0], p.at + 36e5, v6); } return false;
+    if (oth.some(([f, i]) => { const a = lqEs(i, p.at); return a.on && a.since < 60 && a.off >= 60; })) return false;   // غيره ما زال ينزل من حمل رجوعه
+    const z0 = lqM0(now), lim = Math.min(now, p.at + 62 * 6e4); if ((LQ.cl[p.q] || []).some(c => c[1] > p.at + 6e4 && c[1] < lim) || S.date && p.sd === S.date && S.rows.some((r, i) => { const u = S.feeders[i].uid; return lqZ.p.get(u) === p.q && !p.u.includes(u) && r.some((v, k) => { const T = lqTm(i, k, z0); return T != null && T > p.at + 6e4 && T < lim; }); })) return false;
+    const val = m => { const x = at(m); if (x == null) return null; const T = p.at + m * 6e4, o = oth.reduce((a, [f, i]) => a + (lqEs(i, T).on ? lqLoad(f, T, cf) - lqLoad(f, p.at, cf) : 0), 0); return lqCl(p.v + x - p.L1 - o, p.v * .3, p.v * 1.3); };
+    if (now >= p.at + 34 * 6e4 && !p.h) { p.v3 = val(30); p.h = 1; if (p.v3 != null && p.one) lqEvUp(p.at, p.u[0], p.v3, null); } if (now < p.at + 64 * 6e4) return true;
+    const v6 = val(60); if (v6 == null) return false; if (p.om != null) lqRetAdd(p.one ? p.u[0] : 0, p.om, p.v, p.v3 || v6, v6, p.at); if (p.one) { lqEvUp(p.at, p.u[0], null, v6); if (p.om == null || p.om >= 60) lqTake(p.u[0], p.at + 36e5, v6); } return false;
   });
 }
 /* كل 5 دقائق: مجموع أحمال العاملة على كل محولة يُقارن بقراءتها ويُصحح قليلاً. لا يُحسب بعد تغيير قريب، ولا إن كان السجل لا يطابق الواقع */
 function lqNudge(P, t) {
-  const cf = lqCfg(), R = lqR(t, cf), m = lqMn(t), F = new Map(S.feeders.map((f, i) => [f.uid, i])); LQ.tl = {};
+  const cf = lqCfg(), R = lqR(t, cf), F = new Map(S.feeders.map((f, i) => [f.uid, i])); LQ.tl = {};
   P.forEach(p => {
-    if (!p._k) return; const I = p.fd.filter(u => lqZ.p.get(u) === p._k && F.has(u)).map(u => F.get(u)), St = I.map(i => lqAt(i, m)); const on = I.map((i, j) => ({ f: S.feeders[i], u: S.feeders[i].uid, i, a: St[j] })).filter(e => e.a.on); if (!on.length || p.E >= p.left) return;
+    if (!p._k) return; const I = p.fd.filter(u => lqZ.p.get(u) === p._k && F.has(u)).map(u => F.get(u)), St = I.map(i => lqEs(i, t)); if (St.some(a => a.w)) return; const on = I.map((i, j) => ({ f: S.feeders[i], u: S.feeders[i].uid, i, a: St[j] })).filter(e => e.a.on); if (!on.length || p.E >= p.left) return;
     const v = p.left - p.E, L = on.map(e => lqLoad(e.f, t, cf, R)), s = L.reduce((a, b) => a + b, 0), bad = !(s > .3) || v / s < .4 || v / s > 1.8; LQ.tl[p.k] = [Math.round(s * 100) / 100, Math.round(v * 100) / 100, bad ? 1 : 0]; if (bad || St.some(a => a.since != null && a.since < (a.on && a.off >= 60 ? 60 : 15))) return; lqShare(on, L, s, v, .1);
   });
 }
@@ -9693,9 +9721,9 @@ const mgFx = u => MG.f[u] = MG.f[u] || { s: [] };
 /* ---------- التعلّم: كل دقيقة عينة، وكل ساعة خلاصة ---------- */
 function mgTick(o, K, t) {
   const ym = mgYm(t); if (!MG || MG.m !== ym) { if (MG) mgHour(); if (MG) mgSave(); mgLoadM(ym); mgZ.hk = ''; } const hk = lvHk(t); if (mgZ.hk !== hk) { if (mgZ.hk) mgHour(); Object.assign(mgZ, { hk, h: new Map(), e: 0, a: 0, w: 0, n: 0, t0: t, sg: null, m1: [0, 0], m2: [0, 0] }); } if (t - mgZ.t < 55000 && t >= mgZ.t) return; mgZ.t = t;
-  const gp = mgGap(t); if (gp < 0 || gp > 1) return; const m = mgMn(t), c = lqCfg(), T = lqTemp(t, c), St = S.feeders.map((f, i) => lqAt(i, m)), on = St.map(s => s.on), P = lvPool(o, K, on), I = new Map(S.feeders.map((f, i) => [f.uid, i])), ret = s => s.on && s.since < 45 && s.off >= 10, V = new Map(); mgZ.on = on;
+  const gp = mgGap(t); if (gp < 0 || gp > 1) return; const c = lqCfg(), T = lqTemp(t, c), St = S.feeders.map((f, i) => lqEs(i, t)), on = St.map(s => s.on), P = lvPool(o, K, on), I = new Map(S.feeders.map((f, i) => [f.uid, i])), ret = s => s.on && s.since < 45 && s.off >= 10, V = new Map(); mgZ.on = on;
   S.feeders.forEach((f, i) => { const v = o.get(f.uid); if (v && !v.ph && +f.load > .1 && on[i] && v.mw > Math.max(.05, f.load * .03)) V.set(i, [v.mw, 1, ret(St[i])]); });
-  P.forEach(p => { const J = p.fd.map(u => I.get(u)).filter(i => i != null && on[i] && !o.get(S.feeders[i].uid) && !V.has(i)); if (!J.length || !(p.q > .08) || p.q > 1.35) return; const bad = J.some(i => ret(St[i]) || St[i].since < 4), W = J.map(i => { const x = LQ && LQ.f[S.feeders[i].uid]; return x && x.e.length && x.b > 0 ? x.b : +S.feeders[i].load || 0; }), w = W.reduce((a, b) => a + b, 0), mw = J.reduce((a, i) => a + (+S.feeders[i].load || 0), 0) * p.q; if (w > 0) J.forEach((i, j) => V.set(i, [Math.min(mw * W[j] / w, 1.6 * S.feeders[i].load), 0, bad])); });
+  P.forEach(p => { if (p.fd.some(u => I.has(u) && St[I.get(u)].w)) return; const J = p.fd.map(u => I.get(u)).filter(i => i != null && on[i] && !o.get(S.feeders[i].uid) && !V.has(i)); if (!J.length || !(p.q > .08) || p.q > 1.35) return; const bad = J.some(i => ret(St[i]) || St[i].since < 4), W = J.map(i => { const x = LQ && LQ.f[S.feeders[i].uid]; return x && x.e.length && x.b > 0 ? x.b : +S.feeders[i].load || 0; }), w = W.reduce((a, b) => a + b, 0), mw = J.reduce((a, i) => a + (+S.feeders[i].load || 0), 0) * p.q; if (w > 0) J.forEach((i, j) => V.set(i, [Math.min(mw * W[j] / w, 1.6 * S.feeders[i].load), 0, bad])); });
   let E = 0, A0 = 0; V.forEach(([v, q, r], i) => {
     const f = S.feeders[i], s = St[i], L0 = mgLoad(f, t, c, T), l = mgLv1(L0), ad = s.off == null ? 0 : mgAdd(f.uid, s.off, t, s.since) * f.load, mz = L0.w || L0.x ? mgZ.m2 : mgZ.m1; E += l + ad; A0 += v; if (mz && !r) { mz[0] += L0.v; mz[1] += v; } let h = mgZ.h.get(i); if (!h) mgZ.h.set(i, h = { a: 0, n: 0, q, d: 0, k: 0, x: 0 }); h.d += v; h.k++;
     if (q && s.on && s.since < 45 && s.off >= 10) { const x = mgFx(f.uid); if (!x.r || v > x.r[0]) x.r = [mgR(v, 2), Math.round(t / 6e4), Math.round(s.off)]; } if (r || s.since < 4) return; h.a += v; h.n++; h.q = q; if (q) { const a = h.l = (h.l || []).slice(-4).concat(v); if (a.length === 5) h.x = Math.max(h.x, lqMed(a)); }
