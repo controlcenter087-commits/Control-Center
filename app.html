@@ -2454,6 +2454,23 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #lt th.lvq{cursor:grab;touch-action:none;user-select:none}.lvn{display:block;white-space:nowrap;margin-bottom:3px}.lvm{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.lvm>span{overflow-wrap:normal}.lvm button{font:inherit;font-size:.8em;border:0;border-radius:4px;background:rgba(255,255,255,.18);color:inherit;cursor:pointer;padding:4px 3px;line-height:1}.lvm button:hover{background:rgba(255,255,255,.4)}.lvm button:disabled{opacity:.25;cursor:default}
 #lvmk{position:fixed;width:4px;background:#f59e0b;border-radius:2px;z-index:99;pointer-events:none}body.lvdrag,body.lvdrag *{cursor:grabbing!important}
 @media print{#lt .lvq{display:none!important}}
+html body #p-log>#phead#phead.panelhead .gone.gone{display:none!important}
+html body #p-log>#phead#phead>#grpops,html body #p-log>#phead#phead #qs#qs{display:none!important}
+html body #p-log>#phead#phead.panelhead #log-last-times>.al{font-family:inherit!important;cursor:pointer;background:#fff1dd!important;border:1px solid #f0a04b!important;color:#9a4a06!important}
+html body #p-log>#phead#phead.panelhead #log-last-times>.al-off{background:#f3e8fd!important;border-color:#b98be0!important;color:#6b21a8!important}
+html body #p-log>#phead#phead.panelhead #log-last-times>.al b{min-width:2.2em!important;background:#c2410c!important;border-color:#c2410c!important;color:#fff!important;font-size:1.15em!important}
+html body #p-log>#phead#phead.panelhead #log-last-times>.al-off b{background:#7e22ce!important;border-color:#7e22ce!important}
+html body #p-log>#phead#phead.panelhead #log-last-times>.al.z{background:#f0faf4!important;border-color:#a7dcbc!important;color:#14532d!important}html body #p-log>#phead#phead.panelhead #log-last-times>.al.z b{background:#166534!important;border-color:#166534!important}
+html body #p-log>#phead#phead #b-sts.sel{background:#0c4a7c!important;color:#fff!important}html body #p-log>#phead#phead #b-sta{background:#166534!important;color:#fff!important}
+html body #lt :is(th,td),html body #lt :is(th,td) *{font-weight:800!important}
+#askb.lhb.stb .in{width:min(1240px,96vw);max-width:none}#askb.stb .full{background:#166534;color:#fff;font-weight:800}
+#askb.stb .stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:9px;margin:12px 0;max-height:72vh;overflow:auto;padding:2px}
+#askb.stb .stg button{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:74px;padding:10px;border:1.5px solid #b9d3e8;border-radius:12px;background:#f3f9ff;color:#0c3558;font:inherit;cursor:pointer;text-align:center}
+#askb.stb .stg button:hover,#askb.stb .stg button:focus-visible{border-color:#0b6bb0;background:#e2f0fd;outline:0}#askb.stb .stg button.sel{background:#0c4a7c;border-color:#0c4a7c;color:#fff}
+#askb.stb .stg b{font-size:15.5px;font-weight:800}#askb.stb .stg span{display:flex;justify-content:center;gap:6px}#askb.stb .stg i{font-style:normal;font-weight:800;font-size:13.5px;border-radius:7px;padding:1px 9px;color:#fff;background:#15803d}#askb.stb .stg i.off{background:#c62f38}
+body.dark #askb.stb .stg button{background:#12243d;border-color:#2b5876;color:#E6EDF5}body.dark #askb.stb .stg button:hover{background:#1a3556}
+html body #p-log>#phead#phead.panelhead #log-last-times#log-last-times>.lb{font-size:max(11px,.9em)!important}
+html body #p-log>#phead#phead.pb-tight #table-style-trigger#table-style-trigger{min-width:max-content!important}html body #p-log>#phead#phead.pb-tight #b-table-style#b-table-style{width:auto!important;flex:0 0 auto!important}html body #p-log>#phead#phead.pb-tight #b-sw#b-sw{min-width:max-content!important;width:auto!important;flex:0 0 auto!important;padding:0 8px!important}
 #lhbar{display:flex;align-items:center;gap:8px;flex:0 0 auto;box-sizing:border-box;min-width:0;max-width:100%;padding:5px 10px;border-radius:12px;background:#fff7ed;border:1.5px solid #fb923c;color:#7c2d12;direction:rtl}
 #lhbar .t{font-weight:800;font-size:14px;white-space:nowrap}#lhbar .t i,#askb.lhb h3 i{font-style:normal;display:inline-block;min-width:24px;text-align:center;background:#c2410c;color:#fff;border-radius:9px;padding:0 6px;margin-inline-start:4px}
 #lhbar .cs{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:6px;height:30px;overflow:hidden}#lhbar .cs button{height:30px;background:#fff;border:1px solid #fdba74;border-radius:9px;padding:0 9px;font:700 13.5px inherit;font-family:inherit;color:#1f2937;white-space:nowrap;cursor:pointer}#lhbar .cs u{text-decoration:none;color:#c2410c;font-weight:800}
@@ -3448,6 +3465,7 @@ function applyFilter() {
     tr.classList.toggle('hid', !ok);
     if (ok) shown++;
   });
+  phStBtn();
 }
 let rafT = null, dirtyRows = new Set(), allDirty = false;
 function refresh(rows) {
@@ -13131,13 +13149,9 @@ function lhNow(i) {
 }
 let lhT = null; function lhSoon() { if (!lhT) lhT = setTimeout(() => { lhT = null; try { lhPaint(); } catch (e) { console.error('lh', e); } }, 150); }
 function lhPaint() {
-  let e = document.getElementById('lhbar'); if (!ltOn) return; const on = lhUse() && A.st.length === S.feeders.length, old = smOld();
-  if (!on || old) { if (e) e.style.display = 'none'; lhMark([]); return; }   // تاريخ السجل ليس اليوم: ساعات ما زال يعمل غير معروفة، وشريط التاريخ ظاهر
-  if (!e) { e = document.createElement('div'); e.id = 'lhbar'; $('#gtw').after(e); e.addEventListener('click', x => { const c = x.target.closest('[data-lh]'); if (!c) return; if (c.dataset.lh === 'all') lhOpen(); else lhGo(+c.dataset.lh); }); }
-  const C = lhCalc(0), L = C.l; e.style.display = ''; lhMark(L);
-  const h = L.length ? `<b class="t">⏱ أقل المغذيات تجهيزاً اليوم <i>${L.length}</i></b><span class="cs">${L.slice(0, 8).map(r => `<button data-lh="${r.f.uid}" title="${esc(S.stations[r.f.s].name)}، ينقص عن المعدل ${hm(r.d)}">${esc(r.f.n)} <u>${hm(r.m)}</u></button>`).join('')}</span><span class="m">المعدل ${hm(C.a)}</span><button class="go" data-lh="all">عرض الكل</button>`
-    : `<b class="t">⏱ لا يوجد مغذٍ ينقص عن المعدل ${lhLim('d')} ساعة أو أكثر</b><span class="cs"></span><span class="m">المعدل ${hm(C.a)}</span><button class="go" data-lh="all">التفاصيل</button>`;
-  e.classList.toggle('ok', !L.length); if (LHF.sig !== h) { LHF.sig = h; e.innerHTML = h; }
+  if (!ltOn) return; const on = lhUse() && A.st.length === S.feeders.length, old = smOld();
+  if (!on || old) { phAl(null); lhMark([]); return; }   // تاريخ السجل ليس اليوم: ساعات ما زال يعمل غير معروفة، وشريط التاريخ ظاهر
+  const C = lhCalc(0), L = C.l; lhMark(L); phAl(C);
   lhBeep(L); if (document.querySelector('#askb.lhb')) lhList();
 }
 function lhMark(L) {
@@ -13166,6 +13180,67 @@ function lhList(force) {
   const z = b.querySelector('.ctw'); if (z) z.scrollTop = top; if (f) { const g = b.querySelector(`[data-ab="${f}"]`); if (g) g.focus(); }
 }
 setInterval(() => { if (lhUse() && onScreen()) lhSoon(); }, 30000);
+/* ---------- تنبيهان بجانب آخر ON وآخر OFF، وبطاقات المحطات ----------
+   «أقل تجهيز» يفتح قائمة أقل المغذيات تجهيزاً (lhOpen). «إطفاء +4 س» يفتح المغذيات المطفأة منذ أكثر من أربع ساعات.
+   #qs يبقى مخفياً ويحمل المحطة المختارة، فيعمل معه التصفية والبحث كما كانا */
+const OFH = 240, OFC = { k: '', t: 0, m: null };
+/* آخر إطفاء قبل اليوم من الأرشيف: بالدقائق نسبةً إلى بداية اليوم (سالب). من بقي يعمل لنهاية يومه ولم يُرحَّل يُحسب من نهايته */
+function ofPrev() {
+  const k = S.date + '|' + S.feeders.length; if (OFC.m && OFC.k === k && Date.now() - OFC.t < 6e5) return OFC.m;
+  const o = new Map(), dn = p => Date.UTC(p.y, p.m - 1, p.d) / 864e5, p0 = parseDate(S.date); OFC.k = k; OFC.t = Date.now(); OFC.m = o; if (!p0) return o;
+  const w = mvAll(), l = brArc().map(a => [parseDate(a.date), a]).filter(x => x[0]).map(x => [dn(p0) - dn(x[0]), x[1]]).filter(x => x[0] > 0).sort((a, b) => a[0] - b[0] || (b[1].t > a[1].t ? 1 : -1)).slice(0, 7), seen = new Set();
+  for (const [b, a] of l) {
+    if (seen.has(b)) continue; seen.add(b); const X = dayX(a.data, w), at = idDay(X);
+    X.feeders.forEach((f, j) => { const i = at[j], r = X.rows[j]; if (i < 0 || !r || o.has(i)) return; let t = null; for (let c = 0; c + 1 < r.length; c += 2) { const x = tmin(r[c]), y = tmin(r[c + 1]); if (y != null) t = y; else if (x != null) t = 1440; } if (t != null) o.set(i, t - b * 1440); });
+  }
+  return o;
+}
+/* { i, f, t وقت الإطفاء بالدقائق (null غير معروف), d مدة الإطفاء } الأطول أولاً */
+function ofCalc() {
+  const n = smNow(); if (n == null) return []; const blk = smBlk(), P = ofPrev(), L = [];
+  S.feeders.forEach((f, i) => {
+    if (f.em || S.stations[f.s].hide || A.st[i].working || blk.has(f.uid) || A.mnt && A.mnt.has(f.uid) || A.mntOv && A.mntOv.has(f.uid)) return;
+    const r = S.rows[i]; let t = null; for (let k = 0; k < NP; k++) { const b = tmin(r[2 * k + 1]); if (b != null) t = b; } if (t == null && P.has(i)) t = P.get(i);
+    const d = t == null ? n : n - t; if (d > OFH) L.push({ i, f, t, d });
+  });
+  return L.sort((a, b) => b.d - a.d || a.i - b.i);
+}
+const ofAt = t => t == null ? 'قبل اليوم' : t >= 0 ? fmtHM(t) : (t >= -1440 ? 'أمس ' : 'قبل ' + Math.ceil(-t / 1440) + ' أيام، ') + fmtHM(((t % 1440) + 1440) % 1440);
+function phAl(C) {
+  const g = document.getElementById('log-last-times'); if (!g) return; let a = g.querySelector('.al-low'), b = g.querySelector('.al-off');
+  if (!a) {
+    const mk = (c, t, k) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'lb al ' + c; e.innerHTML = `${t} <b>—</b>`; e.onclick = k; g.append(e); return e; };
+    a = mk('al-low', '⏱ أقل تجهيز', () => lhOpen()); b = mk('al-off', '⏻ إطفاء أكثر من 4 س', () => ofOpen());
+    a.title = 'المغذيات الأقل تجهيزاً من المعدل اليوم. اضغط لعرضها'; b.title = 'المغذيات المطفأة منذ أكثر من 4 ساعات. اضغط لعرضها'; window.fitToolbar && fitToolbar();
+  }
+  a.classList.toggle('gone', !C); b.classList.toggle('gone', !C); if (!C) return;
+  const set = (e, n) => { const x = e.querySelector('b'); if (x.textContent !== String(n)) x.textContent = n; e.classList.toggle('z', !n); };
+  set(a, C.l.length); set(b, ofCalc().length); if (document.querySelector('#askb.ofb')) ofList();
+}
+function ofOpen() {
+  const o = askBox('<div id="ofl"></div>', '[data-ab=no]', b => { if (b.dataset.ab[0] === 'g') { o.remove(); lhGo(+b.dataset.ab.slice(1)); } }); o.classList.add('lhb', 'ofb'); ofList();
+}
+function ofList() {
+  const b = document.getElementById('ofl'); if (!b) return; const L = ofCalc(), T = smToday(), y = b.querySelector('.ctw'), top = y ? y.scrollTop : 0, f = b.contains(document.activeElement) ? document.activeElement.dataset.ab : '';
+  b.innerHTML = `<div class="hd"><h3>⏻ مغذيات مطفأة أكثر من 4 ساعات <i>${L.length}</i></h3><button class="btn" data-ab="no" title="إغلاق">✕</button></div>
+   <div class="ctw"><table class="gen"><thead><tr><th>#</th><th>المغذي</th><th>المحطة</th><th>مج</th><th>مطفأ منذ</th><th>مدة الإطفاء</th><th>تجهيزه اليوم</th><th></th></tr></thead><tbody>${L.length ? L.map((r, k) => `<tr><td>${k + 1}</td><td><b>${esc(r.f.n)}</b></td><td>${esc(lhNm(S.stations[r.f.s].name))}</td><td style="background:#${GCOL[r.f.g] || 'fff'};color:#123">${r.f.g || '—'}</td><td>${ofAt(r.t)}</td><td class="d">${r.t == null ? 'أكثر من ' : ''}${hm(r.d)}</td><td>${hm(T.get(r.i)[0])}</td><td><button class="btn" data-ab="g${r.f.uid}">اذهب إليه</button></td></tr>`).join('') : '<tr><td colspan="8">لا يوجد مغذٍ مطفأ أكثر من 4 ساعات</td></tr>'}</tbody></table></div>
+   <div class="mut">الأطول إطفاءً أولاً. لا تدخل هنا مغذيات الطوارئ، ولا المغذي الموجود الآن في الصيانة أو المقطوع خطه.</div>`;
+  const z = b.querySelector('.ctw'); if (z) z.scrollTop = top; if (f) { const g = b.querySelector(`[data-ab="${f}"]`); if (g) g.focus(); }
+}
+/* زر المحطات: اسمه اسم المحطة المعروضة، وبجانبه الرجوع للجدول كاملاً */
+function phStBtn() {
+  const b = document.getElementById('b-sts'); if (!b) return; const v = $('#qs').value, s = v !== '' && S.stations[+v], t = s ? '🏢 ' + lhNm(s.name) : '🏢 المحطات'; if (b.textContent === t && b.classList.contains('sel') === !!s) return;
+  b.textContent = t; b.classList.toggle('sel', !!s); document.getElementById('b-sta').classList.toggle('gone', !s); window.fitToolbar && setTimeout(fitToolbar, 0);
+}
+function phStAll() { $('#qs').value = ''; applyFilter(); const w = document.getElementById('tw'); if (w) w.scrollTop = 0; }
+function phStOpen() {
+  aggregate(); const v = $('#qs').value, N = S.stations.map(() => [0, 0]); S.feeders.forEach((f, i) => N[f.s][A.st[i].working ? 0 : 1]++);
+  const o = askBox(`<div class="hd"><h3>🏢 اختر المحطة</h3><button class="btn full" data-ab="all">↩ الجدول كامل</button><button class="btn" data-ab="no" title="إغلاق">✕</button></div>
+   <div class="stg">${S.stations.map((s, i) => s.hide || !(N[i][0] + N[i][1]) ? '' : `<button data-ab="s${i}" class="${v === String(i) ? 'sel' : ''}"><b>${esc(lhNm(s.name))}</b><span><i class="on">▶ ${N[i][0]}</i><i class="off">■ ${N[i][1]}</i></span></button>`).join('')}</div>
+   <div class="mut">▶ عدد المغذيات العاملة الآن، ■ عدد المطفأة. اضغط المحطة لعرضها وحدها في الجدول.</div>`, '[data-ab=no]', b => { const k = b.dataset.ab; o.remove(); if (k === 'all') phStAll(); else gsShow('s', +k.slice(1)); });
+  o.classList.add('lhb', 'stb');
+}
+{ const q = $('#qs'); q.insertAdjacentHTML('beforebegin', '<button type="button" class="btn keep" id="b-sts" title="اختر محطة لعرضها وحدها">🏢 المحطات</button><button type="button" class="btn keep gone" id="b-sta" title="عرض كل المحطات">↩ الجدول كامل</button>'); $('#b-sts').onclick = phStOpen; $('#b-sta').onclick = phStAll; }
 /* ---------- المجموعة التالية ---------- */
 function sgCalc() {
   aggregate(); const P = S.periods, H = smHours(), blk = smBlk(), n = smNow(), hasQ = String(S.quota == null ? '' : S.quota).trim() !== '', net = A.net, load = A.activeLoad, left = net - load, np = perFollow() && P.length > 1 ? (S.period + 1) % P.length : -1, E = .05, G = [];
