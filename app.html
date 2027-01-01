@@ -2459,6 +2459,18 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #lt th.lvq{cursor:grab;touch-action:none;user-select:none}.lvn{display:block;white-space:nowrap;margin-bottom:3px}.lvm{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.lvm>span{overflow-wrap:normal}.lvm button{font:inherit;font-size:.8em;border:0;border-radius:4px;background:rgba(255,255,255,.18);color:inherit;cursor:pointer;padding:4px 3px;line-height:1}.lvm button:hover{background:rgba(255,255,255,.4)}.lvm button:disabled{opacity:.25;cursor:default}
 #lvmk{position:fixed;width:4px;background:#f59e0b;border-radius:2px;z-index:99;pointer-events:none}body.lvdrag,body.lvdrag *{cursor:grabbing!important}
 @media print{#lt .lvq{display:none!important}}
+@media(min-width:761px){
+html body #lt tbody td.s2.mhd{display:none!important}
+html body.solo.logview #lt :is(th,td).s2{width:9%!important}
+html body.solo.logview #lt :is(th,td).s3{width:13%!important}
+html body #lt tbody td.s2{text-align:center;vertical-align:middle;padding:1px!important}
+html body #lt tbody td.s2 .stnv{display:inline-block;line-height:1.15;overflow-wrap:normal;max-width:100%}
+html body #lt tbody td.s2:not(.mvt) .stnv{font-size:clamp(10px,.85vw,14px);letter-spacing:-.2px}
+html body #lt tbody td.s2.mvt .stnv{writing-mode:vertical-rl;transform:rotate(180deg);max-height:calc(var(--mn)*30px);position:sticky;top:44px;bottom:8px;font-size:min(15px,1em)}
+html body #lt tbody tr.mgs>td{border-top:2px solid #0b4777!important}body.dark #lt tbody tr.mgs>td{border-top-color:#7fb2dc!important}
+}
+html body.solo.logview #lt thead :is(.s1,.s2,.s3,.s4){position:sticky!important;top:0!important}
+@media print{html body #lt tbody td.s2 .stnv{position:static!important}}
 html body #p-log>#phead#phead.panelhead .gone.gone{display:none!important}
 html body #p-log>#phead#phead>#grpops,html body #p-log>#phead#phead #qs#qs{display:none!important}
 html body #p-log>#phead#phead.panelhead #log-alerts>.al{font-family:inherit!important;cursor:pointer;background:#fff1dd!important;border:1px solid #f0a04b!important;color:#9a4a06!important}
@@ -3462,7 +3474,7 @@ function buildTable(need) {
   let b = '';
   S.feeders.forEach((f, i) => {
     const gc = GCOL[f.g] || 'ddd', sc = SCOL[f.s] || 'ddd';
-    b += `<tr data-r="${i}"><td class="s2" style="background:#${sc}">${esc(S.stations[f.s].name)}</td>` +
+    b += `<tr data-r="${i}"><td class="s2" style="background:#${sc}" title="${esc(S.stations[f.s].name)}"><span class="stnv">${esc(lhNm(S.stations[f.s].name).replace(/\s*33\/11$/, ""))}</span></td>` +
       `<td class="s3" style="background:#${ovShow(f.oc)}">${esc(f.n)}</td><td class="s4" title="${esc(trTitle(f))}">${esc(trOf(f))}</td><td class="s1" style="background:#${gc}"><span class="gn">${f.g || '—'}</span></td>`;
     for (let k = 0; k < NP; k++) b += `<td class="on"><input data-r="${i}" data-c="${2 * k}"></td><td class="off"><input data-r="${i}" data-c="${2 * k + 1}"></td>`;
     b += '<td class="hr"></td><td class="st"></td></tr>';
@@ -3470,7 +3482,16 @@ function buildTable(need) {
   $('#lt tbody').innerHTML = b;
   const rows = $('#lt tbody').rows;
   S.rows.forEach((r, i) => { const inp = rows[i].querySelectorAll('input'); r.forEach((v, c) => inp[c].value = v); });
-  buildGTabs(); lvcDraw();
+  stMg(); buildGTabs(); lvcDraw();
+}
+/* اسم المحطة خانة واحدة على مغذياتها المتتالية الظاهرة، مكتوب عمودياً. الخلايا المدموجة تبقى في الصف مخفية، فلا يتغيّر ترتيب الأعمدة */
+function stMg() {
+  if (!ltOn) return; const rows = [...$('#lt tbody').rows]; let h = null, n = 0, s = -1;
+  const end = () => { if (!h) return; if (h.rowSpan !== n) h.rowSpan = n; h.classList.toggle('mvt', n > 1); h.classList.remove('mhd'); h.style.setProperty('--mn', n); };
+  rows.forEach(tr => {
+    if (tr.classList.contains('hid')) return; const f = S.feeders[+tr.dataset.r], c = tr.querySelector('td.s2'); if (!f || !c) return;
+    if (f.s === s) { n++; c.classList.add('mhd'); tr.classList.remove('mgs'); c.classList.remove('mvt'); if (c.rowSpan !== 1) c.rowSpan = 1; } else { end(); h = c; n = 1; tr.classList.add('mgs'); s = f.s; }
+  }); end();
 }
 function paintRow(i) {
   if (!ltOn) return;
@@ -3503,7 +3524,7 @@ function applyFilter() {
     tr.classList.toggle('hid', !ok);
     if (ok) shown++;
   });
-  phStBtn();
+  phStBtn(); stMg();
 }
 let rafT = null, dirtyRows = new Set(), allDirty = false;
 function refresh(rows) {
