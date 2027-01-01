@@ -2033,6 +2033,11 @@ body.dark #pstrip{background:#0d2136;border-color:#21425f;color:#e5f0f8}
 #pstrip .panelwrap{margin:0}
 #pstrip .panel{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:6px!important;margin:0!important}
 #sw-times{display:inline-flex;gap:5px;margin-inline-start:12px}#sw-times .btn{padding:3px 12px;font-weight:800;opacity:.75}#sw-times .btn.act{background:#0c447c;color:#fff;border-color:#0c447c;opacity:1}
+#sw-calls{margin-inline-start:12px;font-weight:800;color:#0c447c}#sw-calls.z{color:#0b6b35}body.dark #sw-calls{color:#8cc8f5}body.dark #sw-calls.z{color:#6fdc9b}
+#pstrip .card{display:flex;flex-direction:column}#pstrip .cf{margin-top:auto;min-height:38px;padding:5px 6px;border-top:1px solid #cfdbe8;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:.95em}
+#pstrip .cf button{font:inherit;font-weight:800;cursor:pointer;border-radius:8px;padding:3px 16px;border:1px solid transparent;color:#fff}#pstrip .cf .cr{background:#0b5fa8}#pstrip .cf .co{background:#0b7a3b}#pstrip .cf .cx{background:#fff;color:#35506e;border-color:#8aa2bd;padding:3px 8px;font-size:.86em}#pstrip .cf button:hover{filter:brightness(1.12)}
+#pstrip .cf.dn{background:#e0f7e8;color:#0b6b35}#pstrip .cf.bz,#pstrip .cf.ch{background:#fff1cf;color:#7a4d00}#pstrip .cf small{font-weight:700}
+body.dark #pstrip .cf{border-top-color:#21425f}body.dark #pstrip .cf.dn{background:#0f3a24;color:#a8ecc2}body.dark #pstrip .cf.bz,body.dark #pstrip .cf.ch{background:#46350f;color:#ffdf94}
 #pstrip .swhint{margin-inline-end:auto;margin-inline-start:12px;opacity:.75}
 #pstrip .gn{cursor:default;min-width:1.9em;padding:1px 7px;font-size:1.1em;transition:background .12s}#pstrip .gn:hover{background:#0c447c;color:#fff}
 #swtip{position:fixed;z-index:9000;display:none;pointer-events:none;min-width:430px;max-width:620px;background:#fff;color:#10243b;border:1px solid #b9cde0;border-radius:12px;overflow:hidden;font-size:13.5px;box-shadow:0 14px 36px rgba(0,16,36,.35);direction:rtl}
@@ -3311,7 +3316,7 @@ function qlogBtn() { const b = $('#b-qlog'), n = qlogOf(S).length - 1; if (b) { 
 function buildPanel() {
   $('#panel').innerHTML = S.stations.map((s, i) => `<div class="card"${s.hide ? ' style="display:none"' : ''}>
    <div class="sname" data-swg="${i}|0" style="background:#${SCOL[i] || 'ddd'}">${esc(s.name)}</div>
-   <div class="nm on" id="pon${i}"></div><div class="nm off" id="poff${i}"></div>
+   <div class="nm on" id="pon${i}"></div><div class="nm off" id="poff${i}"></div><div class="cf" id="pcf${i}"></div>
    </div>`).join('') + '<div class="note" id="pnone" style="grid-column:1/-1;padding:14px">لا توجد تبديلات اليوم</div>';
 }
 /* آخر أربعة أوقات تبديل في السجل كله، تشغيلاً وإطفاءً معاً، الأحدث أولاً. المغذي المنقول من أمس (ON 00:00) ليس تبديلاً */
@@ -3332,6 +3337,37 @@ function swAt(x) {
 let swSel = null;
 function swShown() { const L = swTimes(); return { L, x: L.find(z => z.t === swSel) || L[0] || null }; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-swt]'); if (b) { swSel = +b.dataset.swt; updateHeader(); } });
+/* ---------- حجز الاتصال بالمحطات ----------
+   S.calls = { "دقيقة التبديل|معرف المحطة": نص JSON [1 محجوزة أو 2 تم الاتصال، الوقت، الحاسبة، الاسم، بصمة ما تبدّل] } ينتقل مع المزامنة. القيمة نص واحد فلا يختلط حجزان.
+   لا يدخل الأرشيف ولا خطوات التراجع، ويُفرغ مع يوم جديد. وما مضى عليه 18 ساعة لا يُقرأ: وصل متأخراً من يوم سابق */
+const callAll = () => syObj(S.calls) ? S.calls : {}, callK = (t, s) => t + '|' + ((S.stations[s] || {}).id || (S.stations[s] || {}).name || s);
+const callP = v => { try { const a = JSON.parse(v); return Array.isArray(a) && (a[0] === 1 || a[0] === 2) ? { st: a[0], at: +a[1] || 0, o: a[2], n: String(a[3] || ''), g: a[4] || '' } : null; } catch (e) { return null; } };
+const callG = w => njHash(w.on.map(f => '1' + f.uid).concat(w.off.map(f => '0' + f.uid)).sort().join());
+function callGet(k, w) { const x = callP(callAll()[k]); if (!x || Date.now() - x.at > 648e5) return null; x.me = x.o === cnDev(); x.old = x.st === 2 && x.g !== callG(w); return x; }
+/* حجز الاثنان المحطة نفسها قبل أن يصل حجز أحدهما إلى الآخر: الاتصال الذي تم يغلب الحجز، وإلا فالأسبق. النتيجة واحدة على كل الحاسبات */
+function callPick(a, b) { const x = callP(a), y = callP(b); if (!x || !y) return x ? a : b; if (x.st !== y.st) return x.st > y.st ? a : b; return x.at !== y.at ? (x.at < y.at ? a : b) : a < b ? a : b; }
+function callDo(a, t, s) {
+  if (denyLog() || WIN.mode === 'arc') return; kyIn(); const w = swAt({ t, prev: false })[s]; if (!w) { updateHeader(); return; } const k = callK(t, s), x = callGet(k, w), nm = (S.stations[s] || {}).name || '';
+  const free = !x || x.old; if (a === 'res' ? !free : !(x && x.me && !x.old && x.st === (a === 'un' ? 2 : 1))) { if (x && !x.me) toast(nm + ': ' + (x.st === 2 ? 'اتصل بها ' : 'محجوزة: ') + x.n); updateHeader(); return; }
+  const o = Object.assign({}, callAll()), put = st => { o[k] = JSON.stringify([st, syNow(), cnDev(), CU.name || CU.u || '', callG(w)]); };
+  if (a === 'res' || a === 'un') put(1); else if (a === 'ok') put(2); else delete o[k];
+  S.calls = o; callSeen[k] = a === 'no' ? 0 : 1; save(); window.flushSave(); updateHeader();
+}
+/* مفاتيح ما حجزته هذه النافذة: إن صار لغيرها فقد سبقه الآخر */
+const callSeen = {};
+function callFoot(i, t, w) {
+  const k = callK(t, i), x = callGet(k, w), ed = can('log', 'edit') && WIN.mode !== 'arc', b = (a, tx, c) => ed ? `<button type="button" class="${c}" data-call="${a}|${t}|${i}">${tx}</button>` : '';
+  if (x && !x.me && callSeen[k]) { callSeen[k] = 0; if (!x.old) setTimeout(() => toast('سبقك ' + x.n + ' إلى ' + ((S.stations[i] || {}).name || '')), 0); }
+  if (!x) return [0, b('res', 'حجز', 'cr') || '<span>لم يُتصل بها</span>', ''];
+  if (x.old) return [0, `<span>تغيّر بعد الاتصال</span>${b('res', 'حجز', 'cr')}`, 'ch'];
+  if (x.st === 2) { const d = new Date(x.at); return [1, `<span>✓ تم الاتصال</span><small>${esc(x.n)} <bdi dir="ltr">${fmtHM(d.getHours() * 60 + d.getMinutes())}</bdi></small>${x.me ? b('un', 'تراجع', 'cx') : ''}`, 'dn']; }
+  return [0, x.me && ed ? b('ok', 'اتصلت', 'co') + b('no', 'إلغاء الحجز', 'cx') : `<span>محجوزة: ${esc(x.n)}</span>`, x.me ? 'me' : 'bz'];
+}
+function callPaint(SW, SB) {
+  let n = 0, d = 0; S.stations.forEach((s, i) => { const e = $('#pcf' + i); if (!e) return; const w = s.hide || !SW.x ? null : SB[i]; if (!w) { if (e.innerHTML) e.innerHTML = ''; e.dataset.h = ''; return; } const f = callFoot(i, SW.x.t, w), h = f[2] + f[1]; n++; d += f[0]; if (e.dataset.h !== h) { e.dataset.h = h; e.className = 'cf ' + f[2]; e.innerHTML = f[1]; } });
+  const c = $('#sw-calls'); if (c) { c.textContent = n ? 'تم الاتصال ' + d + ' من ' + n : ''; c.classList.toggle('z', n > 0 && d === n); }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-call]'); if (b) { const [a, t, s] = b.dataset.call.split('|'); callDo(a, +t, +s); } });
 /* تفاصيل المحطة الآن: كل مجاميعها، المشتغل في جهة والطافي في جهة، ولكل مغذٍ مجموعته ووقته. g المجموعة التي عليها الماوس فتُميَّز */
 function swTip(s, g) {
   const L = { on: [], off: [] }; S.feeders.forEach((f, i) => { if (f.s !== s) return;
@@ -3380,6 +3416,7 @@ function updateHeader() {
     { const pf = (fs, ic) => fs && fs.length ? `<span class="pt">${ic} ${fmtHM(SW.x.t)}</span> ` + [...new Set(fs.map(f => f.g))].sort((a, b) => a - b).map(g => `<b class="gn" data-swg="${i}|${g || 0}">${g || '—'}</b>`).join(' ') + `<div class="pn">${esc(fs.map(f => f.n).join(' · '))}</div>` : ''; const e1 = $('#pon' + i), e2 = $('#poff' + i), w = s.hide ? null : SB[i]; if (w) swN++; if (e1) { e1.innerHTML = pf(w && w.on, '▶'); e1.style.display = w && w.on.length ? '' : 'none'; e1.parentElement.style.display = w ? '' : 'none'; } if (e2) { e2.innerHTML = pf(w && w.off, '■'); e2.style.display = w && w.off.length ? '' : 'none'; } }
   });
   { const e = $('#pnone'); if (e) e.style.display = swN ? 'none' : ''; }
+  try { callPaint(SW, SB); } catch (e) { console.error('calls', e); }
 }
 
 /* ---------- log table ---------- */
@@ -4867,7 +4904,7 @@ function getArc() { try { return JSON.parse(store.get(AKEY)) || []; } catch (e) 
 const ARC_RESERVE = 500000;   // مساحة تبقى فارغة لسجل اليوم
 function trySet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 /* نسخة اليوم في الأرشيف بلا خطوات التراجع ونسخ الاسترجاع الداخلية (ليست من بيانات اليوم) */
-function arcSlim(X) { Object.keys(X).forEach(k => { if (k === 'hist' || k === 'netJ' || k === 'mgt' || /Bak$/.test(k)) delete X[k]; }); return X; }
+function arcSlim(X) { Object.keys(X).forEach(k => { if (k === 'hist' || k === 'netJ' || k === 'mgt' || k === 'calls' || /Bak$/.test(k)) delete X[k]; }); return X; }
 function arcRoom() { const k = 'feederApp.room', ok = trySet(k, 'x'.repeat(ARC_RESERVE)); try { localStorage.removeItem(k); } catch (e) { } return ok; }
 function arcPut(list) {
   const old = store.get(AKEY), tx = JSON.stringify(list);
@@ -4967,7 +5004,7 @@ function newDay(d) {
   S.rows = S.feeders.map((_, i) => { const r = Array(NP * 2).fill(''); if (carry[i]) r[0] = '00:00'; return r; });
   S.cutL = (S.cutL || []).filter(x => !x.hid).map(x => { const u = cutU.get(x.id); return Object.assign({}, x, { uids: u, nd: 1 }); }).filter(x => x.uids && x.uids.length);   // ما بقي مطفأً ينتقل بقائمته إلى اليوم الجديد
   S.qlog = String(S.quota || '').trim() ? [{ id: 'Q' + Date.now().toString(36), t: '00:00', v: String(S.quota).trim(), by: '' }] : [];
-  if (S.altF) S.altF = altOn(); S.hand = []; if (crAll().length) S.ops = Array(7).fill(''); try { localStorage.removeItem(NBK); } catch (e) { } if (S.mv) S.mv = []; if (S.sched) S.sched = null; CHD = { d: S.date, n: carry.filter(Boolean).length };
+  if (S.altF) S.altF = altOn(); S.hand = []; if (S.calls) S.calls = {}; if (crAll().length) S.ops = Array(7).fill(''); try { localStorage.removeItem(NBK); } catch (e) { } if (S.mv) S.mv = []; if (S.sched) S.sched = null; CHD = { d: S.date, n: carry.filter(Boolean).length };
   S.closure = ''; S.day = ''; S.date = ''; if (syMeta().e) S.dk = syDk();
   buildHeader(); buildTable(); refresh(); undoStack = []; redoStack = []; try { save(); window.flushSave(); } catch (e) { console.error(e); }
   const nc = carry.filter(Boolean).length;
@@ -15096,6 +15133,7 @@ function syUnflat(M, keep) {
 /* b الأصل المشترك، m هنا، t من الحاسبة الأخرى. mine: تعديل هذه الحاسبة أحدث وقتاً. C يجمع التعارضات */
 function syMix(b, m, t, mine, C, path) {
   const sm = syCan(m), st = syCan(t); if (sm === st) return m; const sb = syCan(b); if (sb === sm) return t; if (sb === st) return m;
+  if (path[0] === 'calls' && path.length === 2 && typeof m === 'string' && typeof t === 'string') return callPick(m, t);
   const ar = Array.isArray, last = path[path.length - 1], win = () => { if (C) C.push([path, m, t, mine]); return mine ? m : t; };
   if (last === 'prev' || last === 'obsHold' || last === 'cut') return mine ? m : t; if (last === 'uidN') return Math.max(+m || 0, +t || 0);
   if (syObj(m) && syObj(t)) { const B = syObj(b) ? b : {}, o = {}; new Set(Object.keys(t).concat(Object.keys(m))).forEach(k => { const v = k in m && k in t ? syMix(B[k], m[k], t[k], mine, C, path.concat(k)) : k in m ? (k in B ? (syCan(B[k]) === syCan(m[k]) ? undefined : m[k]) : m[k]) : k in B ? (syCan(B[k]) === syCan(t[k]) ? undefined : t[k]) : t[k]; if (v !== undefined) o[k] = v; }); return o; }
@@ -15261,7 +15299,7 @@ async function rzRun(mode) {
   }
   if (day) {
     rz.d = t; S.rows = S.feeders.map(() => Array(NP * 2).fill('')); (S.hidF || []).forEach(f => { if (f._r) f._r = Array(NP * 2).fill(''); });
-    S.hand = []; S.cutL = []; if (S.mv) S.mv = []; if (S.sched) S.sched = null; delete S.prev; S.obsHold = null; S.closure = ''; S.date = todayS(); S.day = new Date(S.date + 'T12:00:00').toLocaleDateString('ar-IQ', { weekday: 'long' });
+    S.hand = []; S.cutL = []; if (S.calls) S.calls = {}; if (S.mv) S.mv = []; if (S.sched) S.sched = null; delete S.prev; S.obsHold = null; S.closure = ''; S.date = todayS(); S.day = new Date(S.date + 'T12:00:00').toLocaleDateString('ar-IQ', { weekday: 'long' });
     S.qlog = String(S.quota || '').trim() ? [{ id: 'Q' + Date.now().toString(36), t: '00:00', v: String(S.quota).trim(), by: '' }] : []; if (S.dk || syMeta().e) S.dk = syDk();
     if (S.hist) S.hist = rzHist(S.hist); undoStack = []; redoStack = [];
   }
@@ -16344,7 +16382,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
  const pw=document.querySelector('#top .panelwrap'),ph=document.getElementById('phead'),tb=document.getElementById('b-table-style');
  if(!pw||!ph||!tb)return;
  const s=document.createElement('div');s.id='pstrip';
- s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي</b><span id="sw-times" title="آخر أربعة أوقات تبديل"></span><small class="swhint">ضع الماوس على اسم المحطة أو رقم المجموعة لترى المشتغل والطافي فيها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
+ s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي</b><span id="sw-times" title="آخر أربعة أوقات تبديل"></span><span id="sw-calls"></span><small class="swhint">ضع الماوس على اسم المحطة أو رقم المجموعة لترى المشتغل والطافي فيها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
  s.appendChild(pw);document.body.appendChild(s);
  const bt=document.createElement('button');bt.type='button';bt.id='b-sw';bt.className=tb.className;bt.textContent='🔁 التبديلات';bt.title='التبديل الحالي: المحطات التي طفت أو اشتغلت في آخر وقت';
  tb.parentNode.insertBefore(bt,tb.nextSibling);
