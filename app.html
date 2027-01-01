@@ -2480,7 +2480,6 @@ html body #lt tbody td.s2{text-align:center;vertical-align:middle;padding:1px!im
 html body #lt tbody td.s2 .stnv{display:inline-block;line-height:1.15;overflow-wrap:normal;max-width:100%}
 html body #lt tbody td.s2:not(.mvt) .stnv{font-size:clamp(10px,.85vw,14px);letter-spacing:-.2px}
 html body #lt tbody td.s2.mvt .stnv{writing-mode:vertical-rl;transform:rotate(180deg);max-height:calc(var(--mn)*30px);position:sticky;top:44px;bottom:8px;font-size:min(15px,1em)}
-html body #lt tbody tr.mgs>td{border-top:2px solid #0b4777!important}body.dark #lt tbody tr.mgs>td{border-top-color:#7fb2dc!important}
 }
 html body.solo.logview #lt thead :is(.s1,.s2,.s3,.s4){position:sticky!important;top:0!important}
 @media print{html body #lt tbody td.s2 .stnv{position:static!important}}
@@ -3503,7 +3502,7 @@ function stMg() {
   const end = () => { if (!h) return; if (h.rowSpan !== n) h.rowSpan = n; h.classList.toggle('mvt', n > 1); h.classList.remove('mhd'); h.style.setProperty('--mn', n); };
   rows.forEach(tr => {
     if (tr.classList.contains('hid')) return; const f = S.feeders[+tr.dataset.r], c = tr.querySelector('td.s2'); if (!f || !c) return;
-    if (f.s === s) { n++; c.classList.add('mhd'); tr.classList.remove('mgs'); c.classList.remove('mvt'); if (c.rowSpan !== 1) c.rowSpan = 1; } else { end(); h = c; n = 1; tr.classList.add('mgs'); s = f.s; }
+    if (f.s === s) { n++; c.classList.add('mhd'); c.classList.remove('mvt'); if (c.rowSpan !== 1) c.rowSpan = 1; } else { end(); h = c; n = 1; s = f.s; }
   }); end();
 }
 function paintRow(i) {
