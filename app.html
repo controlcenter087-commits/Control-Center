@@ -2035,11 +2035,11 @@ body.dark #pstrip{background:#0d2136;border-color:#21425f;color:#e5f0f8}
 #sw-times{display:inline-flex;gap:5px;margin-inline-start:12px}#sw-times .btn{padding:3px 12px;font-weight:800;opacity:.75}#sw-times .btn.act{background:#0c447c;color:#fff;border-color:#0c447c;opacity:1}
 #pstrip .swhint{margin-inline-end:auto;margin-inline-start:12px;opacity:.75}
 #pstrip .gn{cursor:default;min-width:1.9em;padding:1px 7px;font-size:1.1em;transition:background .12s}#pstrip .gn:hover{background:#0c447c;color:#fff}
-#swtip{position:fixed;z-index:9000;display:none;pointer-events:none;min-width:250px;max-width:380px;background:#fff;color:#10243b;border:1px solid #b9cde0;border-radius:12px;overflow:hidden;font-size:13.5px;box-shadow:0 14px 36px rgba(0,16,36,.35);direction:rtl}
-#swtip .swh{display:flex;justify-content:space-between;gap:14px;padding:7px 12px;color:#fff;font-weight:800;font-size:15px}#swtip .swh.on{background:#137a3f}#swtip .swh.off{background:#b3262f}#swtip .swh.mix{background:#a86a00}
-#swtip .sws{padding:5px 12px;background:#eef4fb;font-size:12.5px}
-#swtip .swr{display:grid;grid-template-columns:10px 1fr auto auto;gap:9px;align-items:center;padding:4px 12px;border-top:1px solid #edf2f7;font-weight:700}#swtip .swr i{width:9px;height:9px;border-radius:50%}#swtip .swr i.on{background:#1fa155}#swtip .swr i.off{background:#d9434d}
-body.dark #swtip{background:#0f2236;color:#e6f2fb;border-color:#2f5675}body.dark #swtip .sws{background:#16324d}body.dark #swtip .swr{border-color:#1d3a55}
+#swtip{position:fixed;z-index:9000;display:none;pointer-events:none;min-width:430px;max-width:620px;background:#fff;color:#10243b;border:1px solid #b9cde0;border-radius:12px;overflow:hidden;font-size:13.5px;box-shadow:0 14px 36px rgba(0,16,36,.35);direction:rtl}
+#swtip .sw2{display:grid;grid-template-columns:1fr 1fr}#swtip .swc+.swc{border-inline-start:2px solid #c9d8e6}#swtip .swh{display:flex;justify-content:space-between;gap:14px;padding:7px 12px;color:#fff;font-weight:800;font-size:15px}#swtip .swh.on{background:#137a3f}#swtip .swh.off{background:#b3262f}
+#swtip .sws{padding:7px 12px;background:#0b4777;color:#fff;font-size:15px;font-weight:800;text-align:center}
+#swtip .swr{display:grid;grid-template-columns:2.1em 1fr auto;gap:8px;align-items:center;padding:3px 10px;border-top:1px solid #edf2f7;font-weight:700}#swtip .swr.me{background:#fff3c9}
+body.dark #swtip{background:#0f2236;color:#e6f2fb;border-color:#2f5675}body.dark #swtip .swr{border-color:#1d3a55}body.dark #swtip .swr.me{background:#4a3f14}
 #b-sw.on{outline:2px solid #2e9b57}
 @media print{#pstrip,#b-sw{display:none!important}}
 body.solo.logview #bar{
@@ -3292,7 +3292,7 @@ function buildHeader() {
 function qlogBtn() { const b = $('#b-qlog'), n = qlogOf(S).length - 1; if (b) { b.style.display = n > 0 ? '' : 'none'; b.textContent = '🕓 ' + n; } }
 function buildPanel() {
   $('#panel').innerHTML = S.stations.map((s, i) => `<div class="card"${s.hide ? ' style="display:none"' : ''}>
-   <div class="sname" style="background:#${SCOL[i] || 'ddd'}">${esc(s.name)}</div>
+   <div class="sname" data-swg="${i}|0" style="background:#${SCOL[i] || 'ddd'}">${esc(s.name)}</div>
    <div class="nm on" id="pon${i}"></div><div class="nm off" id="poff${i}"></div>
    </div>`).join('') + '<div class="note" id="pnone" style="grid-column:1/-1;padding:14px">لا توجد تبديلات اليوم</div>';
 }
@@ -3314,13 +3314,13 @@ function swAt(x) {
 let swSel = null;
 function swShown() { const L = swTimes(); return { L, x: L.find(z => z.t === swSel) || L[0] || null }; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-swt]'); if (b) { swSel = +b.dataset.swt; updateHeader(); } });
-/* تفاصيل مجموعة في محطة: كل مغذٍ فيها، حالته الآن ومنذ متى */
+/* تفاصيل المحطة الآن: كل مجاميعها، المشتغل في جهة والطافي في جهة، ولكل مغذٍ مجموعته ووقته. g المجموعة التي عليها الماوس فتُميَّز */
 function swTip(s, g) {
-  const L = []; S.feeders.forEach((f, i) => { if (f.s !== s || (f.g || 0) !== g) return;
+  const L = { on: [], off: [] }; S.feeders.forEach((f, i) => { if (f.s !== s) return;
     const on = !!(A.st[i] && A.st[i].working), r = S.rows[i]; let t = null; for (let k = on ? 0 : 1; k < NP * 2; k += 2) { const v = tmin(r[k]); if (v != null && (t == null || v > t)) t = v; }
-    const old = on && t === 0 && !!S.prev; L.push({ f, on, t, tx: t == null ? (on ? 'ON' : 'لم تشتغل اليوم') : old ? 'ON من أمس' : (on ? 'ON ' : 'OFF ') + fmtHM(t) }); });
-  const w = L.filter(x => x.on).length, st = w === L.length ? 'مشتغلة' : w ? 'مشتغل منها ' + w + ' من ' + L.length : 'طافية', same = new Set(L.map(x => x.tx)).size === 1 && L[0].t != null, ld = L.reduce((a, x) => a + (fNL(x.f, S.period) || 0), 0);
-  return `<div class="swh ${w === L.length ? 'on' : w ? 'mix' : 'off'}"><b>مج ${g || '—'}</b><span>${st}${same ? ' · <bdi dir="ltr">' + L[0].tx + '</bdi>' : ''}</span></div><div class="sws">${esc((S.stations[s] || {}).name || '')} · ${L.length} مغذٍ · <bdi dir="ltr">${ld.toFixed(1)} MW</bdi></div>${L.map(x => `<div class="swr"><i class="${x.on ? 'on' : 'off'}"></i><span>${esc(x.f.n)}</span><bdi dir="ltr">${(fNL(x.f, S.period) || 0).toFixed(1)} MW</bdi><bdi dir="auto">${x.tx}</bdi></div>`).join('')}`;
+    L[on ? 'on' : 'off'].push({ f, tx: A.mnt && A.mnt.has(f.uid) ? 'صيانة' : t == null ? 'لم يشتغل اليوم' : on && t === 0 && S.prev ? 'من أمس' : '<bdi dir="ltr">' + fmtHM(t) + '</bdi>' }); });
+  const col = (k, nm) => { const a = L[k].sort((x, y) => (x.f.g || 99) - (y.f.g || 99)); return `<div class="swc"><div class="swh ${k}"><b>${nm} (${a.length})</b><bdi dir="ltr">${lastMW(a.map(x => x.f)).toFixed(1)} MW</bdi></div>${a.map(x => `<div class="swr${g && x.f.g === g ? ' me' : ''}"><b class="gn">${x.f.g || '—'}</b><span>${esc(x.f.n)}</span><span>${x.tx}</span></div>`).join('') || '<div class="swr"><span></span><span>لا يوجد</span></div>'}</div>`; };
+  return `<div class="sws">${esc((S.stations[s] || {}).name || '')}</div><div class="sw2">${col('on', '▶ مشتغل')}${col('off', '■ طافي')}</div>`;
 }
 document.addEventListener('mouseover', e => {
   const g = e.target.closest && e.target.closest('[data-swg]'); let t = document.getElementById('swtip');
@@ -16240,7 +16240,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
  const pw=document.querySelector('#top .panelwrap'),ph=document.getElementById('phead'),tb=document.getElementById('b-table-style');
  if(!pw||!ph||!tb)return;
  const s=document.createElement('div');s.id='pstrip';
- s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي</b><span id="sw-times" title="آخر أربعة أوقات تبديل"></span><small class="swhint">ضع الماوس على رقم المجموعة لترى تفاصيلها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
+ s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي</b><span id="sw-times" title="آخر أربعة أوقات تبديل"></span><small class="swhint">ضع الماوس على اسم المحطة أو رقم المجموعة لترى المشتغل والطافي فيها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
  s.appendChild(pw);document.body.appendChild(s);
  const bt=document.createElement('button');bt.type='button';bt.id='b-sw';bt.className=tb.className;bt.textContent='🔁 التبديلات';bt.title='التبديل الحالي: المحطات التي طفت أو اشتغلت في آخر وقت';
  tb.parentNode.insertBefore(bt,tb.nextSibling);
