@@ -2032,7 +2032,7 @@ body.dark #pstrip{background:#0d2136;border-color:#21425f;color:#e5f0f8}
 #pstrip .ph b{font-size:.95em}
 #pstrip .panelwrap{margin:0}
 #pstrip .panel{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:6px!important;margin:0!important}
-#sw-times{display:inline-flex;gap:5px;margin-inline-start:12px}#sw-times .btn{padding:3px 12px;font-weight:800;opacity:.75}#sw-times .btn.act{background:#0c447c;color:#fff;border-color:#0c447c;opacity:1}
+#pstrip .ph>b,#pstrip .ph #sw-calls,#pstrip .ph #pstrip-x{white-space:nowrap;flex:none}#pstrip .ph .swhint{flex:0 1 auto;max-width:230px}#sw-times{display:inline-flex;flex-wrap:wrap;flex:0 1 auto;gap:4px;margin-inline-start:12px}#sw-times .btn{padding:3px 8px;font-weight:800;opacity:.75}#sw-times .btn.act{background:#0c447c;color:#fff;border-color:#0c447c;opacity:1}
 #sw-calls{margin-inline-start:12px;font-weight:800;color:#0c447c}#sw-calls.z{color:#0b6b35}body.dark #sw-calls{color:#8cc8f5}body.dark #sw-calls.z{color:#6fdc9b}
 #pstrip .card{display:flex;flex-direction:column}#pstrip .cf{margin-top:auto;min-height:38px;padding:5px 6px;border-top:1px solid #cfdbe8;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:.95em}
 #pstrip .cf button{font:inherit;font-weight:800;cursor:pointer;border-radius:8px;padding:3px 16px;border:1px solid transparent;color:#fff}#pstrip .cf .cr{background:#0b5fa8}#pstrip .cf .co{background:#0b7a3b}#pstrip .cf .cx{background:#fff;color:#35506e;border-color:#8aa2bd;padding:3px 8px;font-size:.86em}#pstrip .cf button:hover{filter:brightness(1.12)}
@@ -3343,11 +3343,12 @@ function buildPanel() {
    <div class="nm on" id="pon${i}"></div><div class="nm off" id="poff${i}"></div><div class="cf" id="pcf${i}"></div>
    </div>`).join('') + '<div class="note" id="pnone" style="grid-column:1/-1;padding:14px">لا توجد تبديلات اليوم</div>';
 }
-/* آخر أربعة أوقات تبديل في السجل كله، تشغيلاً وإطفاءً معاً، الأحدث أولاً. المغذي المنقول من أمس (ON 00:00) ليس تبديلاً */
+/* آخر 15 وقت تبديل في السجل كله، تشغيلاً وإطفاءً معاً، الأحدث أولاً. المغذي المنقول من أمس (ON 00:00) ليس تبديلاً */
+const SWMAX = 15;
 function swTimes(withPrev) {
   const T = new Set(); S.rows.forEach(r => { for (let c = 0; c < NP * 2; c++) { const v = tmin(r[c]); if (v != null && !(c % 2 === 0 && v === 0 && S.prev)) T.add(v); } });
-  const L = [...T].sort((a, b) => b - a).slice(0, 4).map(t => ({ t, prev: false })), P = S.prev;
-  if (withPrev && P && L.length < 4 && (P.lon != null || P.loff != null)) L.push({ t: Math.max(P.lon == null ? -1 : P.lon, P.loff == null ? -1 : P.loff), prev: true });
+  const L = [...T].sort((a, b) => b - a).slice(0, SWMAX).map(t => ({ t, prev: false })), P = S.prev;
+  if (withPrev && P && L.length < SWMAX && (P.lon != null || P.loff != null)) L.push({ t: Math.max(P.lon == null ? -1 : P.lon, P.loff == null ? -1 : P.loff), prev: true });
   return L;
 }
 /* ما طفى وما اشتغل في هذا الوقت بالضبط، لكل محطة */
@@ -7264,7 +7265,7 @@ document.addEventListener('mousedown', e => { const g = e.target.closest && e.ta
 
 /* ===== آخر التبديلات: في المحطة نفسها ما طفى وما اشتغل بالوقت نفسه ===== */
 let lastOn = false, lastSel = null, lastPin = null;
-/* وقت فُتحت عليه النافذة وليس بين آخر أربعة (مثل آخر OFF القديم) يبقى تبويبه حتى تُغلق */
+/* وقت فُتحت عليه النافذة وليس بين آخر 15 (مثل آخر OFF القديم) يبقى تبويبه حتى تُغلق */
 function lastList() {
   const L = swTimes(true), same = (a, b) => !!b && a.t === b.t && !!a.prev === !!b.prev, eq = z => same(z, lastSel);
   if (lastSel && lastSel.t != null && !L.some(eq)) lastPin = lastSel; if (lastPin && !L.some(z => same(z, lastPin)) && Object.keys(swAt(lastPin)).length) L.push(lastPin);
@@ -7306,7 +7307,7 @@ const LASTCSS = `#lastdlg{background:#fff;border-radius:16px;box-shadow:0 20px 6
 #lastdlg .ldh{display:flex;gap:8px;align-items:center;padding:12px 16px;color:#fff;font-size:17px}#lastdlg .ldh{background:linear-gradient(90deg,#0c5a78,#0b4777)}
 #lastdlg .ldx{margin-inline-start:auto;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
 #lastdlg .ldtb{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
-#lastdlg .ldn{display:flex;gap:8px;align-items:center;padding:9px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;flex-wrap:wrap}#lastdlg .ldn .ldt{display:flex;flex-direction:column;align-items:center;min-width:120px;font-size:17px;line-height:1.3}#lastdlg .ldn small{font-size:11.5px;font-weight:600;opacity:.8}
+#lastdlg .ldn{display:flex;gap:8px;align-items:center;padding:9px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;flex-wrap:wrap}#lastdlg .ldn .ldt{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:5px 8px;font-size:16px;line-height:1.3}#lastdlg .ldn small{font-size:11.5px;font-weight:600;opacity:.8}
 #lastdlg .ldt{border:1px solid #cbd5e1;border-radius:9px;padding:6px 14px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#0b4777}
 #lastdlg .ldt.act{background:#0c447c;border-color:#0c447c;color:#fff}#lastdlg .ldn i{font-style:normal;font-weight:800;padding:0 5px;border-radius:5px;color:#fff;margin-inline:2px}#lastdlg .ldn i.off,#lastdlg .lst div.h.off{background:#c62f39}#lastdlg .ldn i.on,#lastdlg .lst div.h.on{background:#16834a}#lastdlg .lst div.h{color:#fff;font-weight:800;border:0}
 #lastdlg .ldb{overflow:auto;padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:max-content;gap:10px;align-content:start;align-items:start;flex:1 1 auto;min-height:0}
@@ -16415,7 +16416,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
  const pw=document.querySelector('#top .panelwrap'),ph=document.getElementById('phead'),tb=document.getElementById('b-table-style');
  if(!pw||!ph||!tb)return;
  const s=document.createElement('div');s.id='pstrip';
- s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي</b><span id="sw-times" title="آخر أربعة أوقات تبديل"></span><span id="sw-calls"></span><small class="swhint">ضع الماوس على اسم المحطة أو رقم المجموعة لترى المشتغل والطافي فيها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
+ s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي</b><span id="sw-times" title="آخر 15 وقت تبديل، الأحدث أولاً"></span><span id="sw-calls"></span><small class="swhint">ضع الماوس على اسم المحطة أو رقم المجموعة لترى المشتغل والطافي فيها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
  s.appendChild(pw);document.body.appendChild(s);
  const bt=document.createElement('button');bt.type='button';bt.id='b-sw';bt.className=tb.className;bt.textContent='🔁 التبديلات';bt.title='التبديل الحالي: المحطات التي طفت أو اشتغلت في آخر وقت';
  tb.parentNode.insertBefore(bt,tb.nextSibling);
