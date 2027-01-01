@@ -4848,7 +4848,7 @@ function getArc() { try { return JSON.parse(store.get(AKEY)) || []; } catch (e) 
 const ARC_RESERVE = 500000;   // مساحة تبقى فارغة لسجل اليوم
 function trySet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 /* نسخة اليوم في الأرشيف بلا خطوات التراجع ونسخ الاسترجاع الداخلية (ليست من بيانات اليوم) */
-function arcSlim(X) { Object.keys(X).forEach(k => { if (k === 'hist' || k === 'netJ' || /Bak$/.test(k)) delete X[k]; }); return X; }
+function arcSlim(X) { Object.keys(X).forEach(k => { if (k === 'hist' || k === 'netJ' || k === 'mgt' || /Bak$/.test(k)) delete X[k]; }); return X; }
 function arcRoom() { const k = 'feederApp.room', ok = trySet(k, 'x'.repeat(ARC_RESERVE)); try { localStorage.removeItem(k); } catch (e) { } return ok; }
 function arcPut(list) {
   const old = store.get(AKEY), tx = JSON.stringify(list);
@@ -9640,8 +9640,19 @@ function mgTab(n) {
 /* aggregate تعمل عند فتح البرنامج قبل هذا القسم، فيُؤخذ المكتوب إلى أن يجهز */
 var fnOk = 1; const fnZ = { at: 0, raw: '', T: null, on: null, k: '' };
 function fnGet() {
-  if (!fnOk) return null; const n = Date.now(); if (n - fnZ.at < 1000 && n >= fnZ.at) return fnZ.on; fnZ.at = n; fnZ.on = null; if (WIN.mode === 'arc' || !lvOk() || !LVF.mon || !mgCfg().au) return null;
-  const r = store.get(MGT) || ''; if (r !== fnZ.raw) { fnZ.raw = r; try { fnZ.T = JSON.parse(r); } catch (e) { fnZ.T = null; } } const T = fnZ.T; return fnZ.on = T && T.v && T.d === lqDay(n) ? T : null;
+  if (!fnOk) return null; const n = Date.now(), T = S && S.mgt; if (T === fnZ.T && n - fnZ.at < 1000 && n >= fnZ.at) return fnZ.on; fnZ.at = n; fnZ.T = T; fnZ.on = null; if (WIN.mode === 'arc' || !T || T.off || !T.v || typeof T.v !== 'object') return null;
+  fnZ.raw = T.o + '|' + T.t; return fnZ.on = [0, -864e5, 864e5].some(x => lqDay(n + x) === T.d) ? T : null;
+}
+/* ---------- الجدول نفسه على كل الحاسبات ----------
+   S.mgt = { t وقت الإرسال، o الحاسبة التي أرسلته، off المجاميع يدوية، d اليوم، dt v r a كما في mgTab } ينتقل مع المزامنة، وكل الحاسبات تحسب منه وحده حتى حاسبة المدير.
+   المدير وحده يكتبه: عند الاختيار، وأول اليوم، ثم كل نصف ساعة إن تغير. حاسبة مدير أخرى لا ترسل إلا إذا غابت المرسلة 6 ساعات من اليوم الجديد. وجدول الأمس يبقى إلى أن يصل جدول اليوم */
+const mgLoc = n => { try { const T = JSON.parse(store.get(MGT)); return T && syObj(T.v) && Object.keys(T.v).length && T.d === lqDay(n) ? T : null; } catch (e) { return null; } };
+function mgPut(x) { const g = syObj(S.mgt) ? S.mgt : {}; S.mgt = Object.assign({ t: Math.max(Date.now(), (g.t || 0) + 1), o: cnDev() }, x); save(); refresh(); }
+function mgShare(n) {
+  if (!isRoot || LOCKED || IDARC || NTX || !lvOk()) return; const x = syObj(S.mgt) ? S.mgt : null, c = mgCfg(); if (x && c.au !== (x.off ? 0 : 1)) { mgCfgSet(d => { d.au = x.off ? 0 : 1; }); mgPaint.f = 1; lqPaint(true); }
+  if (x ? x.off : !c.au) return; const T = mgLoc(n); if (!T) return;
+  if (x) { const me = x.o === cnDev(), old = x.d !== T.d; if (!me && !(old && new Date(n).getHours() >= 6)) return; if (x.v && !old && (n - x.t < 18e5 && n >= x.t || JSON.stringify([x.dt, x.v, x.r, x.a]) === JSON.stringify([T.dt, T.v, T.r, T.a]))) return; }
+  mgPut(T);
 }
 /* ساعة الفترة: الآن إن كانت الفترة الحالية، وإلا وسطها */
 function fnH(p) { if (S.perType === 'hr' && S.periods.length === 24) return p; if (perNow() === p) return new Date().getHours(); const r = S.periods[p] && perRange(S.periods[p][0]); return r ? Math.floor((r[0] + r[1]) / 2) % 24 : -1; }
@@ -9655,7 +9666,7 @@ function qNow() {
 }
 function netNow() { const q = qNow() || {}; return (q.q != null ? q.q : num(S.quota)) - num(S.emerg) - (q.r != null ? q.r : num(S.rutba)); };
 /* إعادة الحساب في الصفحة المفتوحة عند تغير الجدول أو الوضع أو حصة الموقع */
-function fnTick() { if (!CU || !LVF || !LVF.mon || !lvSee()) return; fnGet(); const q = qNow(), k = (fnZ.on ? fnZ.raw : '') + '|' + (q ? q.q + '|' + Math.round(q.r) : ''); if (fnZ.k === k) return; const f = fnZ.k; fnZ.k = k; if (f !== '' || k !== '|') refresh(); }
+function fnTick() { if (!CU) return; fnGet(); const q = qNow(), k = (fnZ.on ? fnZ.raw : '') + '|' + (q ? q.q + '|' + Math.round(q.r) : ''); if (fnZ.k === k) return; const f = fnZ.k; fnZ.k = k; if (f !== '' || k !== '|') refresh(); }
 const mgMw = v => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, ''), mgR = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 /* دقائق السجل عند t: سجل أمس الذي لم يُغلق بعد منتصف الليل يستمر */
 const mgGap = t => S.date ? Math.round((new Date(lqDay(t) + 'T12:00:00') - new Date(S.date + 'T12:00:00')) / 864e5) : 0, mgMn = t => lqMn(t) + 1440 * Math.max(0, mgGap(t) || 0);
@@ -9744,11 +9755,11 @@ function mgCell() {
 }
 const mgSeg = () => { const a = mgCfg().au; return `<span class="lrs" role="group" aria-label="طريقة حساب المجاميع"><button class="keep" data-mg="au" data-v="0" aria-pressed="${!a}">يدوي</button><button class="keep" data-mg="au" data-v="1" aria-pressed="${!!a}">تلقائي</button></span>`; };
 function mgBox() {
-  const v = mgSt(), a = mgCfg().au, w = mgWhy(v); if (!a) return '<p class="mut">الحساب الآن يدوي كما تعودت عليه. التلقائي يقترح فقط بجانب قرارك: لا يكتب في السجل ولا يشغّل أو يطفئ شيئاً.</p>'; if (w) return `<p class="mg-w">${w}</p>`;
+  const v = mgSt(), a = mgCfg().au, w = mgWhy(v); if (!a) return '<p class="mut">الحساب الآن يدوي كما تعودت عليه. التلقائي يقترح فقط بجانب قرارك: لا يكتب في السجل ولا يشغّل أو يطفئ شيئاً. واختيارك يسري على كل الحاسبات المربوطة.</p>'; if (w) return `<p class="mg-w">${w}</p>`;
   return `<div class="mg-k"><div><b>${mgCt(v.n)}</b>المقترح</div><div><b>${mgCt(v.w)}</b>العاملة الآن</div><div><b>${mgMw(v.act)}</b>حمل العاملة MW</div><div><b>${mgMw(v.net)}</b>المتاح للمجاميع MW</div></div><ul class="mg-l">${v.L.map(x => `<li class="${x[0]}">${x[1]}</li>`).join('')}</ul><p class="mut">${lqDot(mgCn[v.c][1], mgCn[v.c][0])} ${v.a == null || v.an < 6 ? 'الدقة تظهر بعد ساعات من القراءة.' : `دقة توقع الحمل ${v.a}% في ${v.an} ساعة.${v.an >= 24 && v.a >= MG_OK ? '' : ' يُعتمد عليه بعد يوم كامل ودقة ' + MG_OK + '%.'}`}</p>`;
 }
 function mgDlg() { const up = o => { const h = mgSeg() + mgBox(), b = o.querySelector('#mg-d'); if (b._h !== h) { b._h = h; b.innerHTML = h; } }, o = askBox('<h3>المجاميع المقترحة</h3><div id="mg-d"></div><div class="row"><button class="btn" data-ab="no">إغلاق</button></div>', '[data-ab=no]', b => { if (b.dataset.ab === 'no') return; }); o.addEventListener('click', e => { const b = e.target.closest('[data-mg=au]'); if (b) { mgSetAu(b.dataset.v === '1'); up(o); mgCell(); } }, true); up(o); const i = setInterval(() => { if (!o.isConnected) clearInterval(i); else up(o); }, 2000); }
-function mgSetAu(v) { if (!lvOk() || !!mgCfg().au === v) return; mgCfgSet(d => { d.au = v ? 1 : 0; }); toast(v ? 'المجاميع تلقائية: اقتراح فقط، والقرار لك.' : 'المجاميع يدوية كما كانت.'); }
+function mgSetAu(v) { if (!lvOk() || !!mgCfg().au === v) return; mgCfgSet(d => { d.au = v ? 1 : 0; }); mgPut(v ? Object.assign({ d: lqDay(Date.now()) }, mgLoc(Date.now())) : { off: 1 }); window.flushSave(); toast(v ? 'المجاميع تلقائية على كل الحاسبات: اقتراح فقط، والقرار لك.' : 'المجاميع يدوية على كل الحاسبات كما كانت.'); }
 /* ---------- الصفحة: داخل بطاقة «الفترات والأحمال»، والتعلّم للمدير وحده ---------- */
 let perTab = 'p'; const perLn = () => perTab === 'l' && lvOk() && !!LVF.learn;
 const perTabs = () => lvOk() && LVF.learn ? '<div class="ln-n per-n" role="tablist">' + [['p', 'الفترات'], ['l', 'تعلّم الأحمال']].map(x => `<button class="btn keep${x[0] === perTab ? ' on' : ''}" role="tab" aria-selected="${x[0] === perTab}" data-per="${x[0]}">${x[1]}</button>`).join('') + '</div>' : '';
@@ -9782,7 +9793,7 @@ const mgLvN = { g: 'المجاميع العامة', s: 'مجاميع المحط�
 function mgPageM() {
   const now = mgYm(Date.now()), L = [...new Set((JSON.parse(LVF.mon('') || '[]')).concat(now))].sort().reverse(); if (!L.includes(mgMo)) mgMo = now; if (mgDy == null) mgDy = mgDt(Date.now()); const X = mgMo === now && MG ? MG : mgRead(mgMo) || mgNew(mgMo), dn = X.ok, DD = Object.keys(X.d).filter(d => X.d[d].f).sort().reverse(), Dy = DD.includes(mgDd) ? mgDd : '', R = (Dy ? mgDayRows(X, mgLv, Dy) : mgRows(X, mgLv, mgDy)).filter(r => mgLv === 'g' || !lqQ.trim() || r.n.includes(lqQ.trim()) || r.sn.includes(lqQ.trim())), sel = (k, a, v) => a.map(x => `<button class="btn keep${x[0] === v ? ' on' : ''}" data-mg="${k}" data-v="${x[0]}">${x[1]}</button>`).join(''), dd = Object.keys(X.d).length;
   return `<div class="mg-f"><label>الشهر <select id="mg-mo" class="keep">${L.map(m => `<option${m === mgMo ? ' selected' : ''}>${m}</option>`).join('')}</select></label><span class="ln-n">${sel('lv', Object.entries(mgLvN), mgLv)}</span><label>اليوم <select id="mg-dd" class="keep"><option value="">آخر يوم مشابه</option>${DD.map(d => `<option value="${d}"${d === Dy ? ' selected' : ''}>${d}، ${MG_DT[mgDt(new Date(d + 'T12:00:00').getTime())]}</option>`).join('')}</select></label>${Dy ? '' : `<span class="ln-n">${sel('dy', MG_DT.map((x, i) => [i, x]), mgDy)}</span>`}<span class="mg-s"></span>${dn ? `<b class="lvg">معتمد ${esc(dn.at)}، ${esc(dn.by)}</b><button class="btn keep" data-mg="no">إلغاء الاعتماد</button>` : `<button class="btn go keep" data-mg="ok"${Object.keys(X.f).length ? '' : ' disabled'}>اعتماد الشهر</button>`}<button class="btn keep" data-mg="xl">تصدير Excel</button></div>
-   <div class="mut">أيام القراءة في هذا الشهر: ${dd}. الذروة المكتوبة لا تتغير. الحمل بالميكاواط${mgLv === 'f' ? '، وتحته النسبة من الذروة' : ' لو عملت المجموعة كلها'}. ${Dy ? 'هذا ما قيس في ' + Dy + ' ساعة بساعة، والمجموعة بما عمل منها. ساعة بلا قراءة تظهر «—».' : `كل ساعة من آخر يوم ${MG_DT[mgDy]} قيست فيه. ${lqDot('g', 'مؤكد')} من مقياسه أو من إطفائه وتشغيله. ${lqDot('y', 'تقدير')} من نصيبه في محولته، أو من أقرب ساعات مقاسة إن لم تُقَس ساعته بعد. ${lqDot('r', 'مكتوب')} لا قراءة قريبة منه فيبقى على النسبة المكتوبة. ${mgCfg().au ? 'خلية الميكا والاختناق والمجاميع المطلوبة في السجل تأخذ من هذا الجدول.' : 'اختر «تلقائي» في السجل لتأخذ منه خلية الميكا والاختناق والمجاميع المطلوبة.'}`}</div>
+   <div class="mut">أيام القراءة في هذا الشهر: ${dd}. الذروة المكتوبة لا تتغير. الحمل بالميكاواط${mgLv === 'f' ? '، وتحته النسبة من الذروة' : ' لو عملت المجموعة كلها'}. ${Dy ? 'هذا ما قيس في ' + Dy + ' ساعة بساعة، والمجموعة بما عمل منها. ساعة بلا قراءة تظهر «—».' : `كل ساعة من آخر يوم ${MG_DT[mgDy]} قيست فيه. ${lqDot('g', 'مؤكد')} من مقياسه أو من إطفائه وتشغيله. ${lqDot('y', 'تقدير')} من نصيبه في محولته، أو من أقرب ساعات مقاسة إن لم تُقَس ساعته بعد. ${lqDot('r', 'مكتوب')} لا قراءة قريبة منه فيبقى على النسبة المكتوبة. ${mgCfg().au ? 'خلية الميكا والاختناق والمجاميع المطلوبة والعاملة في السجل تأخذ من هذا الجدول على كل الحاسبات المربوطة.' : 'اختر «تلقائي» في السجل لتأخذ منه خلية الميكا والاختناق والمجاميع المطلوبة.'}`}</div>
    <div class="lvw mg-t"><table class="lvt ln"><thead><tr><th>${mgLv === 'f' ? 'المغذي' : 'المجموعة'}</th>${mgLv === 'g' ? '' : '<th>المحطة</th>'}${mgLv === 'f' ? '<th>مج</th>' : ''}<th>الذروة المكتوبة</th><th>أعلى حمل طبيعي</th><th>أعلى حمل رجوع</th><th>الحالة</th>${Array.from({ length: 24 }, (_, h) => `<th><bdi>${String(h).padStart(2, '0')}</bdi></th>`).join('')}</tr></thead><tbody>${R.map(r => `<tr><td><b>${esc(r.n)}</b></td>${mgLv === 'g' ? '' : `<td>${esc(r.sn)}</td>`}${mgLv === 'f' ? `<td>${r.g || '—'}</td>` : ''}<td>${mgMw(r.pk)}</td><td>${r.a == null ? '—' : `<b${r.a > r.pk * 1.02 ? ' class="lvx" title="أعلى من الذروة المكتوبة"' : ''}>${mgMw(r.a)}</b><small><bdi>${r.at}</bdi></small>`}</td><td>${r.r == null ? '—' : `<b>${mgMw(r.r)}</b><small>${r.rt.includes(':') ? '<bdi>' + r.rt + '</bdi>' : r.rt}</small>`}</td><td>${lqDot(r.day ? 'g' : mgCn[r.c][1], r.day ? 'قراءة ' + r.day + ' ساعة' : r.c === 'p' ? 'مكتوب' : mgCn[r.c][0])}</td>${r.h.map(x => x[0] == null ? '<td class="mut">—</td>' : `<td class="mg-${x[1]}">${x[0] < 10 ? mgR(x[0], 1).toFixed(1) : Math.round(x[0])}${mgLv === 'f' ? `<small${x[0] > r.pk * 1.02 ? ' class="lvx"' : ''}>${r.pk ? Math.round(x[0] / r.pk * 100) + '%' : ''}</small>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function mgXlsx() {
@@ -9855,7 +9866,7 @@ function lwLink() {
   if (LOCKED || !LVF.rows) return; const x = LVF.rows(); if (!x || !x.rows || !x.rows.some(r => r.k === LW_SK)) return;
   const m = lvGet().map, u = 'L:L33-0049'; if (!Object.keys(m).length || m[LW_SK] || Object.values(m).includes(u) || !S.l33.some(z => z.id === 'L33-0049')) return; lvSet(d => { d.map[LW_SK] = u; });
 }
-let mgTk1 = 0; setInterval(() => { try { mgCell(); fnTick(); if (inFrame || WIN.mode || !CU || !LVF || !LVF.mon || !lvSee()) return; const n = Date.now(); mgDoOk(); if (mgTk1++ % 10 === 5) { lwLink(); if (lvOk()) { hlOld(); if (!MG) mgLoadM(mgYm(n)); mgTab(n); } mgPub(n); mgAsk(n); } if (MG && n - mgZ.sv > 3e5) { mgZ.sv = n; mgSave(); } } catch (e) { console.error('mg', e); } }, 1000);
+let mgTk1 = 0; setInterval(() => { try { mgCell(); fnTick(); if (inFrame || WIN.mode || !CU || !LVF || !LVF.mon || !lvSee()) return; const n = Date.now(); mgDoOk(); if (mgTk1++ % 10 === 5) { lwLink(); if (lvOk()) { hlOld(); if (!MG) mgLoadM(mgYm(n)); mgTab(n); mgShare(n); } mgPub(n); mgAsk(n); } if (MG && n - mgZ.sv > 3e5) { mgZ.sv = n; mgSave(); } } catch (e) { console.error('mg', e); } }, 1000);
 /* ---------- تصاميم شجرة التغذية الحديثة: الجناحان، خريطة المترو، مسار المحطة ----------
    الأرقام من القراءة الحية حيث وُجدت، وتقدير المغذي من محولته حيث لا مقياس له، وإلا حمل الفترة كما في بقية التصاميم */
 const LX = { ink: '#eef6ff', mut: '#9db5d2', line: '#264469', cy: '#38bdf8', ok: '#34d399', wa: '#fbbf24', hi: '#fb7185', off: '#4a5f7e', bad: '#fb923c', em: '#a78bfa', mnt: '#e0242c' };
