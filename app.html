@@ -2459,6 +2459,19 @@ body.solo.logview #lt th.lvq,body.solo.logview #lt td.lvq{width:8%!important}
 #lt th.lvq{cursor:grab;touch-action:none;user-select:none}.lvn{display:block;white-space:nowrap;margin-bottom:3px}.lvm{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}.lvm>span{overflow-wrap:normal}.lvm button{font:inherit;font-size:.8em;border:0;border-radius:4px;background:rgba(255,255,255,.18);color:inherit;cursor:pointer;padding:4px 3px;line-height:1}.lvm button:hover{background:rgba(255,255,255,.4)}.lvm button:disabled{opacity:.25;cursor:default}
 #lvmk{position:fixed;width:4px;background:#f59e0b;border-radius:2px;z-index:99;pointer-events:none}body.lvdrag,body.lvdrag *{cursor:grabbing!important}
 @media print{#lt .lvq{display:none!important}}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-sw #b-sw,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-on .last-on,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-off .last-off,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-fill #fillbar,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-sts #b-sts,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-qm #qm#qm,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-obs #b-obs,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-mnt #b-mnt,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-low .al-low,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-of4 .al-off,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-filt #filt,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-al #log-alerts,html body #p-log>#phead#phead#phead#phead#phead.panelhead.no-last #log-last-times{display:none!important}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own :is(.btn,select,input:not([type=hidden]),.lb,#fillbar>span:nth-child(n),#selN,#selG,#selMW){font-size:var(--pb-fit,12px)!important}html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own .lb b{font-size:1.08em!important}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own :is(.btn,select,input:not([type=hidden]),.lb b,#selN,#selG,#selMW){height:var(--pb-h,30px)!important;min-height:0!important;padding-block:0!important}html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own :is(#selN,#selG,#selMW){display:inline-flex!important;align-items:center;justify-content:center}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own :is(.btn,select,input:not([type=hidden])){padding-inline:calc(7px + var(--pb-w,0px)/2)!important;max-width:none!important;min-width:max-content!important;width:auto!important}html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own .lb{height:auto!important;padding:3px calc(6px + var(--pb-w,0px)/2)!important}html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own .lb b{padding-inline:calc(8px + var(--pb-w,0px)/2)!important}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own #fillbar #fillv#fillv{flex:1 0 auto!important;width:calc(6em + var(--pb-w,0px))!important;min-width:calc(6em + var(--pb-w,0px))!important}html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own #fillbar{height:auto!important}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own>.tg{height:auto!important;max-height:none!important}html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own.pb-wrap{flex-wrap:wrap!important;height:auto!important;max-height:none!important;overflow:visible!important;row-gap:6px!important}
+html.tbset body #modal{top:var(--tbset-y,0)!important;align-items:flex-start!important}html.tbset body #modal #modal-in{max-height:calc(100vh - var(--tbset-y,0px) - 8px)!important;margin-top:0!important}
+.tbl-it{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,1fr) 3.4em;align-items:center;gap:4px 9px;padding:5px 8px;border:1px solid #d4e3ef;border-radius:9px;background:#f7fbff;font-weight:800;font-size:.86em}.tbl-it+.tbl-it{margin-top:5px}.tbl-it label{display:flex;align-items:center;gap:7px;cursor:pointer}.tbl-it input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#0879b5}.tbl-it input[type=range]{width:100%;min-width:0;accent-color:#0879b5}.tbl-it output{color:#075a8c;font-weight:900;text-align:center}.tbl-it.x{opacity:.55}body.dark .tbl-it{background:#12243d;border-color:#2b5876}body.dark .tbl-it output{color:#9cc4ee}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own>.tg:not(#fillbar),html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own>.tg:not(#fillbar)>:is(.lb,.btn,select){flex:0 0 auto!important}html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own>#fillbar{flex:1 0 auto!important}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own{justify-content:flex-start!important}html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own.pb-wrap{flex-wrap:wrap-reverse!important;justify-content:flex-end!important}
+#modal-in.table-style-modal .table-style-settings-pane>:is(.tbl-bar,#tbl-items-card){order:-1}
+@media(min-width:761px){#modal-in.table-style-modal .table-style-preview-table td.s2.mhd{display:none!important}}#modal-in.table-style-modal .table-style-preview-table td.s2.mvt .stnv{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;max-height:calc(var(--mn)*28px)}
+html body #p-log>#phead#phead#phead#phead#phead.panelhead.tb-own>#table-style-trigger{margin:0!important}
 @media(min-width:761px){
 html body #lt tbody td.s2.mhd{display:none!important}
 html body.solo.logview #lt :is(th,td).s2{width:9%!important}
@@ -13298,7 +13311,7 @@ function phAl(C) {
   if (!a) {
     const mk = (c, t, k) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'lb al ' + c; e.innerHTML = `${t} <b>—</b>`; e.onclick = k; g.append(e); return e; };
     a = mk('al-low', '⏱ أقل تجهيز', () => lhOpen()); b = mk('al-off', '⏻ إطفاء أكثر من 4 س', () => ofOpen());
-    a.title = 'المغذيات الأقل تجهيزاً من المعدل اليوم. اضغط لعرضها'; b.title = 'المغذيات المطفأة منذ أكثر من 4 ساعات. اضغط لعرضها'; window.fitToolbar && fitToolbar();
+    a.title = 'المغذيات الأقل تجهيزاً من المعدل اليوم. اضغط لعرضها'; b.title = 'المغذيات المطفأة منذ أكثر من 4 ساعات. اضغط لعرضها'; window.tbItems && tbItems(); window.fitToolbar && fitToolbar();
   }
   a.classList.toggle('gone', !C); b.classList.toggle('gone', !C); if (!C) return;
   const set = (e, n) => { const x = e.querySelector('b'); if (x.textContent !== String(n)) x.textContent = n; e.classList.toggle('z', !n); };
@@ -16505,7 +16518,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
   const STORAGE_KEY = 'feederApp.tableDisplay.v1';
   const DEFAULTS = {
     stationW: 118, feederW: 128, groupW: 58, timeW: 48, hoursW: 76, rateW: 88,
-    headFont: 14, nameFont: 17, groupFont: 18, timeFont: 11, zoom: 100, tbFont: 12, tbH: 30, tbGap: 6, hideGroups: false
+    headFont: 14, nameFont: 17, groupFont: 18, timeFont: 11, zoom: 100, tbFont: 12, tbH: 30, tbW: 0, tbGap: 6, tbHide: {}, tbSize: {}, hideGroups: false
   };
   const SPECS = [
     ['stationW', 'عرض عمود المحطة', 85, 240, 1, 'px'],
@@ -16520,10 +16533,20 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     ['timeFont', 'حجم خط إدخال ON / OFF', 8, 150, 1, 'px']
   ];
   const TB_SPECS = [
-    ['tbFont', 'حجم خط الشريط', 9, 18, 1, 'px'],
-    ['tbH', 'ارتفاع الأزرار والحقول', 22, 44, 1, 'px'],
+    ['tbFont', 'حجم الكتابة', 9, 26, 1, 'px'],
+    ['tbH', 'ارتفاع المربعات', 22, 64, 1, 'px'],
+    ['tbW', 'عرض إضافي للمربعات', 0, 60, 2, 'px'],
     ['tbGap', 'المسافات بين العناصر', 2, 16, 1, 'px']
   ];
+  /* كل عنصر في الشريط: يظهر أو يُخفى، وحجمه نسبة مئوية. زر الإعدادات يبقى دائماً */
+  const TB_ITEMS = [['sw', 'التبديلات', '#b-sw'], ['on', 'آخر ON', '.last-on'], ['off', 'آخر OFF', '.last-off'], ['fill', 'بطاقة الخلايا', '#fillbar'], ['sts', 'المحطات', '#b-sts,#b-sta'], ['qm', 'كل الحالات', '#qm'], ['obs', 'مراقب المحطة', '#b-obs'], ['mnt', 'الصيانة', '#b-mnt'], ['low', 'أقل تجهيز', '.al-low'], ['of4', 'إطفاء أكثر من 4 س', '.al-off']];
+  const TB_KEYS = ['tbFont', 'tbH', 'tbW', 'tbGap'], tbOwn = v => TB_KEYS.some(k => v[k] !== DEFAULTS[k]) || TB_ITEMS.some(([k]) => (v.tbSize[k] || 100) !== 100);
+  function applyItems(h, v) {
+    TB_ITEMS.forEach(([k, , q]) => { h.classList.toggle('no-' + k, !!v.tbHide[k]); const z = (v.tbSize[k] || 100) / 100; h.querySelectorAll(q).forEach(e => { e.style.zoom = z === 1 ? '' : z; }); });
+    h.classList.toggle('no-filt', ['sts', 'qm', 'obs', 'mnt'].every(k => v.tbHide[k])); h.classList.toggle('no-al', !!(v.tbHide.low && v.tbHide.of4)); h.classList.toggle('no-last', !!(v.tbHide.on && v.tbHide.off));
+    if (v.tbHide.qm && $('#qm').value) { $('#qm').value = ''; applyFilter(); }
+  }
+  window.tbItems = () => { const h = document.getElementById('phead'); if (h) applyItems(h, prefs); };
   const ALL_SPECS = SPECS.concat(TB_SPECS);
   const CSS_VARS = {
     stationW: '--tbl-station-w', feederW: '--tbl-feeder-w', groupW: '--tbl-group-w',
@@ -16531,7 +16554,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     headFont: '--tbl-head-font', nameFont: '--tbl-name-font', groupFont: '--tbl-group-font', timeFont: '--tbl-time-font'
   };
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const copy = obj => Object.assign({}, obj);
+  const copy = obj => Object.assign({}, obj, { tbHide: Object.assign({}, obj.tbHide), tbSize: Object.assign({}, obj.tbSize) });
   let prefs = copy(DEFAULTS);
   try {
     const raw = typeof store !== 'undefined' ? store.get(STORAGE_KEY) : localStorage.getItem(STORAGE_KEY);
@@ -16541,6 +16564,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     }
     if (Number(saved.timeFont) === 17) prefs.timeFont = DEFAULTS.timeFont;
     prefs.hideGroups = saved.hideGroups === true;
+    TB_ITEMS.forEach(([k]) => { if (saved.tbHide && saved.tbHide[k]) prefs.tbHide[k] = 1; const z = Number(saved.tbSize && saved.tbSize[k]); if (z) prefs.tbSize[k] = clamp(z, 60, 200); });
     if (Number.isFinite(Number(saved.zoom))) prefs.zoom = clamp(Number(saved.zoom), 50, 160);
   } catch (e) { /* Keep defaults if the saved display preferences are unavailable. */ }
 
@@ -16566,12 +16590,13 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     table.style.setProperty('--o1', (stationOffset + feederOffset) + 'px', 'important');
   }
 
-  let fitRaf = 0, fitKey = '';
+  let fitRaf = 0, fitKey = '', tbNow = false;
   function applyToolbar(values) {
     const h = document.getElementById('phead'); if (!h) return;
     h.style.setProperty('--pb-font', values.tbFont + 'px');
     h.style.setProperty('--pb-h', values.tbH + 'px');
     h.style.setProperty('--pb-gap', values.tbGap + 'px');
+    h.style.setProperty('--pb-w', values.tbW + 'px'); tbNow = tbOwn(values); h.classList.toggle('tb-own', tbNow); applyItems(h, values);
     fitKey = ''; fitToolbar();
   }
   function doFit() {
@@ -16585,6 +16610,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     h.style.setProperty('--pb-fit', f0 + 'px'); h.style.setProperty('--pb-gap-e', g0 + 'px');
     const over = () => h.scrollWidth > h.clientWidth + 1;
     if (!over()) return;
+    if (tbNow) { h.classList.add('pb-wrap'); if (over()) h.classList.add('pb-scroll'); return; }   // أحجام اختارها المستخدم لا تُصغَّر: ينزل الزائد إلى سطر ثانٍ
     let f = Math.max(10, Math.floor(f0 * (h.clientWidth / h.scrollWidth) * 2) / 2);
     h.style.setProperty('--pb-fit', f + 'px');
     let n = 0;
@@ -16657,11 +16683,15 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     const box = document.getElementById('modal-in');
     if (!modal || !box) return;
     let draft = copy(prefs);
+    /* الشريط قبل أي تخصيص يُصغَّر ليسع الشاشة: يبدأ التخصيص من الحجم الظاهر الآن، لا من الرقم المحفوظ */
+    const seen = (() => { const h = document.getElementById('phead'), g = n => Math.round(parseFloat(h && h.style.getPropertyValue(n))); return tbOwn(prefs) ? null : { tbFont: g('--pb-fit') || prefs.tbFont, tbGap: g('--pb-gap-e') || prefs.tbGap }; })();
+    if (seen) Object.assign(seen, { tbFont: clamp(seen.tbFont, 9, 26), tbGap: clamp(seen.tbGap, 2, 16) });
+    const seedTb = () => { if (seen && !tbOwn(draft)) Object.assign(draft, seen); };
     box.classList.remove('big');
     box.classList.add('table-style-modal');
     box.innerHTML = `
       <div class="table-style-dialog-head">
-        <h3 class="table-style-title">تنسيق الجدول</h3>
+        <h3 class="table-style-title">تنسيق الجدول والشريط</h3>
         <span class="table-style-head-note">معاينة مباشرة قبل التطبيق</span>
       </div>
       <div class="table-style-layout">
@@ -16688,9 +16718,13 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
             <div class="table-style-section-title">إعدادات الخطوط وعرض الأعمدة</div>
             <div class="table-style-grid">${SPECS.map(item => rangeItem(item, draft)).join('')}</div>
           </section>
-          <section class="table-style-controls-card">
-            <div class="table-style-section-title">شريط الأدوات (الأزرار والحقول)</div>
+          <section class="table-style-controls-card tbl-bar">
+            <div class="table-style-section-title">شريط السجل كله</div>
             <div class="table-style-grid">${TB_SPECS.map(item => rangeItem(item, draft)).join('')}</div>
+          </section>
+          <section class="table-style-controls-card" id="tbl-items-card">
+            <div class="table-style-section-title">كل عنصر في الشريط: إظهاره وحجمه</div>
+            ${TB_ITEMS.map(([k, n]) => `<div class="tbl-it"><label><input type="checkbox" data-tb-item="${k}"><span>${n}</span></label><input type="range" min="60" max="200" step="5" data-tb-size="${k}" aria-label="حجم ${n}"><output></output></div>`).join('')}
           </section>
           <section class="table-style-controls-card" id="tbl-groups-card">
             <div class="table-style-section-title">بطاقات المجاميع</div>
@@ -16738,11 +16772,13 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
       refreshPreview();
     }
     refreshPreview();
+    if (seen) ['tbFont', 'tbGap'].forEach(k => { box.querySelector('#tbl-pref-' + k).value = seen[k]; box.querySelector(`[data-pref-value="${k}"]`).textContent = seen[k] + ' px'; });
 
     box.querySelectorAll('[data-table-pref]').forEach(input => {
       input.addEventListener('input', () => {
         const key = input.dataset.tablePref;
         const spec = ALL_SPECS.find(item => item[0] === key);
+        if (TB_KEYS.includes(key)) seedTb();
         draft[key] = Number(input.value);
         { const nb = box.querySelector(`[data-num-for="${key}"]`); if (nb && document.activeElement !== nb) nb.value = draft[key]; }
         applyToolbar(draft);
@@ -16751,6 +16787,14 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
         refreshPreview();
       });
     });
+    const showItems = () => box.querySelectorAll('.tbl-it').forEach(r => { const c = r.querySelector('[data-tb-item]'), g = r.querySelector('[data-tb-size]'), k = c.dataset.tbItem; c.checked = !draft.tbHide[k]; g.value = draft.tbSize[k] || 100; r.querySelector('output').textContent = g.value + '%'; r.classList.toggle('x', !c.checked); });
+    showItems();
+    box.querySelectorAll('.tbl-it').forEach(r => r.addEventListener('input', e => { const t = e.target, k = t.dataset.tbItem || t.dataset.tbSize; if (t.dataset.tbItem) { if (t.checked) delete draft.tbHide[k]; else draft.tbHide[k] = 1; } else { seedTb(); if (+t.value === 100) delete draft.tbSize[k]; else draft.tbSize[k] = +t.value; } showItems(); applyToolbar(draft); }));
+    const ph = document.getElementById('phead');
+    if (ph && ph.offsetParent) {   // النافذة تحت الشريط، فيُرى التغيير عليه مباشرة
+      const root = document.documentElement, y = () => root.style.setProperty('--tbset-y', Math.ceil(ph.getBoundingClientRect().bottom + 6) + 'px'), ro = new ResizeObserver(y); y(); root.classList.add('tbset'); ro.observe(ph);
+      const iv = setInterval(() => { if (box.classList.contains('table-style-modal') && modal.style.display !== 'none') return; clearInterval(iv); ro.disconnect(); root.classList.remove('tbset'); box.classList.remove('table-style-modal'); applyToolbar(prefs); }, 200);
+    }
     const hideGroups = box.querySelector('#tbl-hide-groups');
     hideGroups.addEventListener('change', () => { draft.hideGroups = hideGroups.checked; });
     zoomRange.addEventListener('input', () => setDraftZoom(Number(zoomRange.value)));
@@ -16775,7 +16819,7 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
     });
     box.querySelector('#tbl-reset').onclick = () => {
       draft = copy(DEFAULTS);
-      hideGroups.checked = draft.hideGroups;
+      hideGroups.checked = draft.hideGroups; showItems();
       draftTc = 100; if (tcRange) tcRange.value = 100; if (tcOut) tcOut.textContent = '100%';
       applyToolbar(draft);
       box.querySelectorAll('[data-table-pref]').forEach(input => {
