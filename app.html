@@ -2032,6 +2032,7 @@ body.dark #pstrip{background:#0d2136;border-color:#21425f;color:#e5f0f8}
 #pstrip .ph b{font-size:.95em}
 #pstrip .panelwrap{margin:0}
 #pstrip .panel{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:6px!important;margin:0!important}
+#sw-times{display:inline-flex;gap:5px;margin-inline-start:12px}#sw-times .btn{padding:3px 12px;font-weight:800;opacity:.75}#sw-times .btn.act{background:#0c447c;color:#fff;border-color:#0c447c;opacity:1}
 #pstrip .swhint{margin-inline-end:auto;margin-inline-start:12px;opacity:.75}
 #pstrip .gn{cursor:default;min-width:1.9em;padding:1px 7px;font-size:1.1em;transition:background .12s}#pstrip .gn:hover{background:#0c447c;color:#fff}
 #swtip{position:fixed;z-index:9000;display:none;pointer-events:none;min-width:250px;max-width:380px;background:#fff;color:#10243b;border:1px solid #b9cde0;border-radius:12px;overflow:hidden;font-size:13.5px;box-shadow:0 14px 36px rgba(0,16,36,.35);direction:rtl}
@@ -3295,13 +3296,24 @@ function buildPanel() {
    <div class="nm on" id="pon${i}"></div><div class="nm off" id="poff${i}"></div>
    </div>`).join('') + '<div class="note" id="pnone" style="grid-column:1/-1;padding:14px">لا توجد تبديلات اليوم</div>';
 }
-/* التبديل الحالي للمحطة: آخر وقت فيها اليوم. الإطفاء والتشغيل تبديل واحد إن كان بينهما خمس دقائق أو أقل */
-const SW_GAP = 5;
-function swNow(i) {
-  let a = A.onN[i], b = A.offN[i]; if (a && a.prev) a = null; if (b && b.prev) b = null;
-  if (a && b && Math.abs(a.t - b.t) > SW_GAP) { if (a.t > b.t) b = null; else a = null; }
-  return a || b ? { on: a, off: b } : null;
+/* آخر أربعة أوقات تبديل في السجل كله، تشغيلاً وإطفاءً معاً، الأحدث أولاً. المغذي المنقول من أمس (ON 00:00) ليس تبديلاً */
+function swTimes(withPrev) {
+  const T = new Set(); S.rows.forEach(r => { for (let c = 0; c < NP * 2; c++) { const v = tmin(r[c]); if (v != null && !(c % 2 === 0 && v === 0 && S.prev)) T.add(v); } });
+  const L = [...T].sort((a, b) => b - a).slice(0, 4).map(t => ({ t, prev: false })), P = S.prev;
+  if (withPrev && P && L.length < 4 && (P.lon != null || P.loff != null)) L.push({ t: Math.max(P.lon == null ? -1 : P.lon, P.loff == null ? -1 : P.loff), prev: true });
+  return L;
 }
+/* ما طفى وما اشتغل في هذا الوقت بالضبط، لكل محطة */
+function swAt(x) {
+  const by = {}, put = (s, k, f) => { const o = by[s] = by[s] || { on: [], off: [] }; if (!o[k].includes(f)) o[k].push(f); }; if (!x) return by;
+  if (!x.prev) S.feeders.forEach((f, i) => S.rows[i].forEach((v, c) => { if (v && tmin(v) === x.t && !(c % 2 === 0 && x.t === 0 && S.prev)) put(f.s, c % 2 ? 'off' : 'on', f); }));
+  else ['on', 'off'].forEach(k => { const src = (S.prev || {})[k === 'on' ? 'sOn' : 'sOff'] || {}; Object.keys(src).forEach(si => { if (src[si].t !== x.t) return; (src[si].n || []).forEach(nm => { const f = netAllF().find(z => z.n === nm && z.s === +si) || (REG ? netAllF().find(z => z.s === +si && idKnown(REG.e[fdId(z.uid)], idT(nm))) : null); if (f) put(si, k, f); }); }); });
+  return by;
+}
+/* الوقت المعروض في «التبديلات»: الأخير ما لم يُضغط وقت قبله. يعود إلى الأخير عند فتحها */
+let swSel = null;
+function swShown() { const L = swTimes(); return { L, x: L.find(z => z.t === swSel) || L[0] || null }; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-swt]'); if (b) { swSel = +b.dataset.swt; updateHeader(); } });
 /* تفاصيل مجموعة في محطة: كل مغذٍ فيها، حالته الآن ومنذ متى */
 function swTip(s, g) {
   const L = []; S.feeders.forEach((f, i) => { if (f.s !== s || (f.g || 0) !== g) return;
@@ -3340,13 +3352,14 @@ function updateHeader() {
   } }
   lnBarPaint();
   { const bm = $('#mnt-n'); if (bm) bm.textContent = A.mnt && A.mnt.size ? ' (' + A.mnt.size + ')' : ''; }
-  try { if (typeof lastRefresh === 'function' && lastDlgK) lastRefresh(); } catch (e) { }
+  try { if (typeof lastRefresh === 'function' && lastOn) lastRefresh(); } catch (e) { }
   $('#o-lon').textContent = A.lon == null ? '—' : fmtHM(A.lon); $('#o-lon').title = A.lonPrev ? 'من اليوم السابق' : '';
   $('#o-loff').textContent = A.loff == null ? '—' : fmtHM(A.loff); $('#o-loff').title = A.loffPrev ? 'من اليوم السابق' : '';
   { const lp = $('#o-lon'), fp = $('#o-loff'); lp.classList.toggle('prevd', !!A.lonPrev); fp.classList.toggle('prevd', !!A.loffPrev); }
-  let swN = 0;
+  const SW = swShown(), SB = swAt(SW.x); let swN = 0;
+  { const e = $('#sw-times'); if (e) e.innerHTML = SW.L.map(z => `<button type="button" class="btn${z === SW.x ? ' act' : ''}" data-swt="${z.t}"><bdi dir="ltr">${fmtHM(z.t)}</bdi></button>`).join(''); }
   S.stations.forEach((s, i) => {
-    { const pf = (x, ic) => x ? `<span class="pt">${ic} ${fmtHM(x.t)}${x.prev ? ' (أمس)' : ''}</span> ` + [...new Set(x.g)].sort((a, b) => a - b).map(g => `<b class="gn" data-swg="${i}|${g || 0}">${g || '—'}</b>`).join(' ') + ((x.n || []).length ? `<div class="pn">${esc([...new Set(x.n)].join(' · '))}</div>` : '') : ''; const e1 = $('#pon' + i), e2 = $('#poff' + i), w = s.hide ? null : swNow(i); if (w) swN++; if (e1) { e1.innerHTML = pf(w && w.on, '▶'); e1.style.display = w && w.on ? '' : 'none'; e1.parentElement.style.display = w ? '' : 'none'; } if (e2) { e2.innerHTML = pf(w && w.off, '■'); e2.style.display = w && w.off ? '' : 'none'; } }
+    { const pf = (fs, ic) => fs && fs.length ? `<span class="pt">${ic} ${fmtHM(SW.x.t)}</span> ` + [...new Set(fs.map(f => f.g))].sort((a, b) => a - b).map(g => `<b class="gn" data-swg="${i}|${g || 0}">${g || '—'}</b>`).join(' ') + `<div class="pn">${esc(fs.map(f => f.n).join(' · '))}</div>` : ''; const e1 = $('#pon' + i), e2 = $('#poff' + i), w = s.hide ? null : SB[i]; if (w) swN++; if (e1) { e1.innerHTML = pf(w && w.on, '▶'); e1.style.display = w && w.on.length ? '' : 'none'; e1.parentElement.style.display = w ? '' : 'none'; } if (e2) { e2.innerHTML = pf(w && w.off, '■'); e2.style.display = w && w.off.length ? '' : 'none'; } }
   });
   { const e = $('#pnone'); if (e) e.style.display = swN ? 'none' : ''; }
 }
@@ -7160,61 +7173,53 @@ document.addEventListener('mouseover', e => {
 });
 document.addEventListener('mousedown', e => { const g = e.target.closest && e.target.closest('.wglow'); if (!g || e.button !== 0) return; e.stopPropagation(); e.preventDefault(); const t = document.getElementById('wtip'); if (t) t.style.display = 'none'; openWin('mnt'); }, true);
 
-/* ===== آخر تشغيل / آخر إطفاء: شاشة المغذيات ===== */
-let lastDlgK = null;
-/* آخر أربعة أوقات مختلفة، الأحدث أولاً. آخر وقت من أمس يكملها إن كانت أقل */
-let lastN = 0;
-function lastTimes(kind) {
-  const q = kind === 'on' ? 0 : 1, T = new Set(); S.rows.forEach(r => { for (let k = q; k < NP * 2; k += 2) { const v = tmin(r[k]); if (v != null && !(!q && v === 0 && S.prev)) T.add(v); } });
-  const L = [...T].sort((a, b) => b - a).slice(0, 4).map(t => ({ t, prev: false })), p = S.prev && (q ? S.prev.loff : S.prev.lon); if (L.length < 4 && p != null) L.push({ t: p, prev: true }); return L;
+/* ===== آخر التبديلات: في المحطة نفسها ما طفى وما اشتغل بالوقت نفسه ===== */
+let lastOn = false, lastSel = null, lastPin = null;
+/* وقت فُتحت عليه النافذة وليس بين آخر أربعة (مثل آخر OFF القديم) يبقى تبويبه حتى تُغلق */
+function lastList() {
+  const L = swTimes(true), same = (a, b) => !!b && a.t === b.t && !!a.prev === !!b.prev, eq = z => same(z, lastSel);
+  if (lastSel && lastSel.t != null && !L.some(eq)) lastPin = lastSel; if (lastPin && !L.some(z => same(z, lastPin)) && Object.keys(swAt(lastPin)).length) L.push(lastPin);
+  return { L, x: L.find(eq) || L[0] || null };
 }
-function lastData(kind, n) {
-  aggregate(); const { t: T, prev } = lastTimes(kind)[n || 0] || { t: null, prev: false }, by = {};
-  if (T == null) return { T, prev, by, n: 0, ld: 0, groups: [] };
-  if (!prev) S.feeders.forEach((f, i) => { const r = S.rows[i] || []; for (let k = 0; k < NP; k++) { const v = tmin(r[2 * k + (kind === 'on' ? 0 : 1)]); if (v === T && !(kind === 'on' && v === 0 && S.prev)) { (by[f.s] = by[f.s] || []).push(f); break; } } });
-  else { const src = (S.prev || {})[kind === 'on' ? 'sOn' : 'sOff'] || {}; Object.keys(src).forEach(si => { if (src[si].t !== T) return; (src[si].n || []).forEach(nm => { const f = netAllF().find(x => x.n === nm && x.s === +si) || (REG ? netAllF().find(x => x.s === +si && idKnown(REG.e[fdId(x.uid)], idT(nm))) : null); if (f) (by[si] = by[si] || []).push(f); }); }); }
-  const all = Object.values(by).flat(); return { T, prev, by, n: all.length, ld: all.reduce((a, f) => a + fNL(f, S.period), 0), groups: [...new Set(all.map(f => f.g).filter(Boolean))].sort((a, b) => a - b) };
-}
-function lastHtml(kind, full) {
-  const LT = lastTimes(kind); lastN = Math.max(0, Math.min(lastN, LT.length - 1)); const d = lastData(kind, lastN), on = lastData('on'), off = lastData('off');
-  const tab = (k, lbl, x) => `<button class="ldt ${k}${kind === k ? ' act' : ''}" data-ld="${k}">${lbl} ${x.T == null ? '—' : fmtHM(x.T)}${x.prev ? ' (أمس)' : ''} (${x.n})</button>`;
-  const cards = Object.keys(d.by).sort((a, b) => a - b).map(si => { const fs = d.by[si], ld = fs.reduce((a, f) => a + fNL(f, S.period), 0); return `<div class="lst"><h5 style="border-inline-start:5px solid #${SCOL[si] || 'cbd5e1'}"><span>${esc((S.stations[si] || {}).name || '')}</span><span>${fs.length} مغذي · ${ld.toFixed(1)} MW</span></h5>${fs.map(f => `<div style="background:#${ovShow(f.oc || 'fff')}"><span>${esc(f.n)}</span><span>مج ${f.g || '—'} · ${fNL(f, S.period).toFixed(2)} MW</span></div>`).join('')}</div>`; }).join('');
-  return `<div class="ldh ${kind}"><b>${kind === 'on' ? (lastN ? '▶ تشغيل سابق' : '▶ آخر تشغيل') : (lastN ? '■ إطفاء سابق' : '■ آخر إطفاء')} — الساعة ${d.T == null ? '—' : fmtHM(d.T)}${d.prev ? ' (من اليوم السابق)' : ''}</b>${full ? '' : '<button class="ldx" data-ld="x" title="إغلاق (Esc)">✕</button>'}</div>
-   <div class="ldtb">${tab('on', '▶ آخر تشغيل', on)}${tab('off', '■ آخر إطفاء', off)}<span style="flex:1"></span>${full ? '' : '<button class="ldt" data-ld="pop">🖥 فتح في نافذة مستقلة</button>'}<button class="ldt" data-ld="print">🖨 طباعة</button></div>
-   ${LT.length ? `<div class="ldn"><b>آخر ${LT.length > 1 ? LT.length + ' ' : ''}${kind === 'on' ? 'تشغيل' : 'إطفاء'}:</b>${LT.map((x, i) => { const z = lastData(kind, i); return `<button class="ldt ${kind}${i === lastN ? ' act' : ''}" data-ld="n" data-n="${i}"><bdi dir="ltr">${fmtHM(x.t)}</bdi>${x.prev ? ' (أمس)' : ''}<small>${z.groups.length ? 'مج ' + z.groups.join('، ') : ''} · ${z.n} مغذٍ</small></button>`; }).join('')}</div>` : ''}
+const lastMW = fs => fs.reduce((a, f) => a + (fNL(f, S.period) || 0), 0), lastG = fs => [...new Set(fs.map(f => f.g).filter(Boolean))].sort((a, b) => a - b).join('، ') || '—';
+function lastHtml(full) {
+  aggregate(); const { L, x } = lastList(), by = swAt(x), sum = (b, k) => Object.values(b).flatMap(o => o[k]), on = sum(by, 'on'), off = sum(by, 'off');
+  const sec = (fs, k) => fs.length ? `<div class="h ${k}"><span>${k === 'on' ? '▶ اشتغل' : '■ طفى'} (${fs.length})</span><span>${lastMW(fs).toFixed(1)} MW</span></div>${fs.map(f => `<div style="background:#${ovShow(f.oc || 'fff')}"><span>${esc(f.n)}</span><span>مج ${f.g || '—'} · ${fNL(f, S.period).toFixed(2)} MW</span></div>`).join('')}` : '';
+  const cards = Object.keys(by).sort((a, b) => a - b).map(si => `<div class="lst"><h5 style="border-inline-start:5px solid #${SCOL[si] || 'cbd5e1'}"><span>${esc((S.stations[si] || {}).name || '')}</span></h5>${sec(by[si].off, 'off')}${sec(by[si].on, 'on')}</div>`).join('');
+  return `<div class="ldh"><b>🔁 ${x && x !== L[0] ? 'تبديل سابق' : 'آخر تبديل'} — الساعة ${x ? fmtHM(x.t) : '—'}${x && x.prev ? ' (من اليوم السابق)' : ''}</b>${full ? '' : '<button class="ldx" data-ld="x" title="إغلاق (Esc)">✕</button>'}</div>
+   <div class="ldn">${L.map(z => { const b = swAt(z), p = sum(b, 'on').length, q = sum(b, 'off').length; return `<button class="ldt${z === x ? ' act' : ''}" data-ld="n" data-n="${z.t}" data-p="${z.prev ? 1 : 0}"><bdi dir="ltr">${fmtHM(z.t)}</bdi>${z.prev ? ' (أمس)' : ''}<small><i class="off">■ ${q}</i><i class="on">▶ ${p}</i></small></button>`; }).join('')}<span style="flex:1"></span>${full ? '' : '<button class="ldt" data-ld="pop" style="min-width:0;font-size:14px">🖥 فتح في نافذة مستقلة</button>'}<button class="ldt" data-ld="print" style="min-width:0;font-size:14px">🖨 طباعة</button></div>
    <div class="ldb">${cards || '<div class="note" style="padding:20px">لا توجد مغذيات مسجّلة لهذا الوقت</div>'}</div>
-   <div class="ldf"><span>المغذيات: ${d.n}</span><span>الحمل: ${d.ld.toFixed(1)} MW</span><span>المجاميع: ${d.groups.join('، ') || '—'}</span><span style="margin-inline-start:auto;font-weight:400;color:#64748b">الفترة ${esc((S.periods[S.period] || [''])[0])}</span></div>`;
+   <div class="ldf"><span>■ طفى: ${off.length} مغذٍ · ${lastMW(off).toFixed(1)} MW · مج ${lastG(off)}</span><span>▶ اشتغل: ${on.length} مغذٍ · ${lastMW(on).toFixed(1)} MW · مج ${lastG(on)}</span><span style="margin-inline-start:auto;font-weight:400;color:#64748b">الفترة ${esc((S.periods[S.period] || [''])[0])}</span></div>`;
 }
-function lastOpen(kind, n) {
-  lastN = n || 0; lastDlgK = kind; let d = document.getElementById('lastdlg');
+/* أحدث وقت لا يُثبَّت، فتتبع النافذة ما يُكتب بعده */
+function lastOpen(x) {
+  const top = swTimes()[0]; lastSel = x && !(top && !x.prev && x.t === top.t) ? x : null; lastOn = true; let d = document.getElementById('lastdlg');
   if (!d) { d = document.createElement('div'); d.id = 'lastdlg-bg'; d.innerHTML = '<div id="lastdlg"></div>'; document.body.appendChild(d); d = document.getElementById('lastdlg'); }
-  d.innerHTML = lastHtml(kind); document.getElementById('lastdlg-bg').style.display = 'flex';
+  d.innerHTML = lastHtml(); document.getElementById('lastdlg-bg').style.display = 'flex';
 }
-function lastClose() { lastDlgK = null; const b = document.getElementById('lastdlg-bg'); if (b) b.style.display = 'none'; }
-function lastRefresh() { if (lastDlgK) { const d = document.getElementById('lastdlg'); if (d) d.innerHTML = lastHtml(lastDlgK); } if (typeof curPage !== 'undefined' && curPage === 'last') renderLast(); }
-let lastPgK = 'on';
-function renderLast() { const h = document.getElementById('p-last'); if (!h) return; document.body.classList.add('lastwin'); document.title = lastPgK === 'on' ? 'آخر تشغيل' : 'آخر إطفاء'; h.innerHTML = `<div id="lastdlg" class="full">${lastHtml(lastPgK, true)}</div>`; }
-function lastPrint(kind) { const w = window.open('', '_blank'); if (!w) { toast('المتصفح منع النافذة'); return; } w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>${kind === 'on' ? 'آخر تشغيل' : 'آخر إطفاء'}</title><style>${LASTCSS}body{font-family:Segoe UI,Tahoma;margin:12px}.ldtb,.ldn,.ldx{display:none!important}#lastdlg{position:static;box-shadow:none}</style></head><body><div id="lastdlg">${lastHtml(kind, true)}</div><script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close(); }
+function lastClose() { lastOn = false; lastPin = null; const b = document.getElementById('lastdlg-bg'); if (b) b.style.display = 'none'; }
+function lastRefresh() { if (lastOn) { const d = document.getElementById('lastdlg'); if (d) d.innerHTML = lastHtml(); } if (typeof curPage !== 'undefined' && curPage === 'last') renderLast(); }
+function renderLast() { const h = document.getElementById('p-last'); if (!h) return; document.body.classList.add('lastwin'); document.title = 'آخر التبديلات'; h.innerHTML = `<div id="lastdlg" class="full">${lastHtml(true)}</div>`; }
+function lastPrint() { const w = window.open('', '_blank'); if (!w) { toast('المتصفح منع النافذة'); return; } w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>آخر التبديلات</title><style>${LASTCSS}body{font-family:Segoe UI,Tahoma;margin:12px}.ldn,.ldx{display:none!important}#lastdlg{position:static;box-shadow:none}</style></head><body><div id="lastdlg">${lastHtml(true)}</div><script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close(); }
 document.addEventListener('click', e => {
   let box = e.target.closest && e.target.closest('.lb'); if (box && !box.querySelector('#o-lon,#o-loff')) box = null;
-  if (box && !e.target.closest('#lastdlg')) { lastOpen(box.querySelector('#o-loff') ? 'off' : 'on'); return; }
+  if (box && !e.target.closest('#lastdlg')) { aggregate(); { const f = !!box.querySelector('#o-loff'); lastOpen({ t: f ? A.loff : A.lon, prev: !!(f ? A.loffPrev : A.lonPrev) }); } return; }
   const b = e.target.closest && e.target.closest('[data-ld]');
   if (b) { const a = b.dataset.ld; const inPg = typeof curPage !== 'undefined' && curPage === 'last';
-    if (a === 'x') lastClose(); else if (a === 'on' || a === 'off') { if (inPg) { lastPgK = a; lastN = 0; renderLast(); } else lastOpen(a); }
-    else if (a === 'n') { if (inPg) { lastN = +b.dataset.n; renderLast(); } else lastOpen(lastDlgK, +b.dataset.n); }
-    else if (a === 'print') lastPrint(inPg ? lastPgK : lastDlgK); else if (a === 'pop') { try { localStorage.setItem('feederApp.treeTok', CU ? CU.u : ''); localStorage.setItem('feederApp.lastK', lastDlgK || 'on'); } catch (x) { } const w = window.open(location.href.split('#')[0] + '#win=pg&t=last', 'feederLast', 'popup,width=1300,height=850'); if (!w) toast('المتصفح منع النافذة'); lastClose(); }
+    if (a === 'x') lastClose(); else if (a === 'n') { const z = { t: +b.dataset.n, prev: b.dataset.p === '1' }; if (inPg) { lastSel = z; renderLast(); } else lastOpen(z); }
+    else if (a === 'print') lastPrint(); else if (a === 'pop') { try { localStorage.setItem('feederApp.treeTok', CU ? CU.u : ''); localStorage.setItem('feederApp.lastK', JSON.stringify(lastSel)); } catch (x) { } const w = window.open(location.href.split('#')[0] + '#win=pg&t=last', 'feederLast', 'popup,width=1300,height=850'); if (!w) toast('المتصفح منع النافذة'); lastClose(); }
     return; }
   if (e.target.id === 'lastdlg-bg') lastClose();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && lastDlgK) lastClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && lastOn) lastClose(); });
 const LASTCSS = `#lastdlg{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;direction:rtl;width:min(1300px,94vw);max-height:90vh;color:#10243b}
 #lastdlg.full{width:auto;max-height:none;height:100vh;border-radius:0;box-shadow:none}
-#lastdlg .ldh{display:flex;gap:8px;align-items:center;padding:12px 16px;color:#fff;font-size:17px}#lastdlg .ldh.on{background:linear-gradient(90deg,#065f46,#0b4777)}#lastdlg .ldh.off{background:linear-gradient(90deg,#7f1d1d,#0b4777)}
+#lastdlg .ldh{display:flex;gap:8px;align-items:center;padding:12px 16px;color:#fff;font-size:17px}#lastdlg .ldh{background:linear-gradient(90deg,#0c5a78,#0b4777)}
 #lastdlg .ldx{margin-inline-start:auto;background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
 #lastdlg .ldtb{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
 #lastdlg .ldn{display:flex;gap:8px;align-items:center;padding:9px 16px;border-bottom:1px solid #e2e8f0;background:#f8fafc;flex-wrap:wrap}#lastdlg .ldn .ldt{display:flex;flex-direction:column;align-items:center;min-width:120px;font-size:17px;line-height:1.3}#lastdlg .ldn small{font-size:11.5px;font-weight:600;opacity:.8}
 #lastdlg .ldt{border:1px solid #cbd5e1;border-radius:9px;padding:6px 14px;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:#0b4777}
-#lastdlg .ldt.on{color:#086c32}#lastdlg .ldt.off{color:#a91f2a}#lastdlg .ldt.on.act{background:#e5f8ec;border-color:#62c888}#lastdlg .ldt.off.act{background:#fff0f0;border-color:#e78b91}
+#lastdlg .ldt.act{background:#0c447c;border-color:#0c447c;color:#fff}#lastdlg .ldn i{font-style:normal;font-weight:800;padding:0 5px;border-radius:5px;color:#fff;margin-inline:2px}#lastdlg .ldn i.off,#lastdlg .lst div.h.off{background:#c62f39}#lastdlg .ldn i.on,#lastdlg .lst div.h.on{background:#16834a}#lastdlg .lst div.h{color:#fff;font-weight:800;border:0}
 #lastdlg .ldb{overflow:auto;padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:max-content;gap:10px;align-content:start;align-items:start;flex:1 1 auto;min-height:0}
 #lastdlg .lst{border:1px solid #d6e4f3;border-radius:12px;overflow:hidden;break-inside:avoid;height:auto;min-height:max-content}#lastdlg .lst h5{margin:0;padding:7px 10px;background:#eef4fb;font-size:14px;display:flex;justify-content:space-between;gap:8px}
 #lastdlg .lst div{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;border-top:1px solid #f1f5f9;font-size:13.5px}
@@ -16081,7 +16086,7 @@ if (!WIN.mode && !inFrame) {
   const now = Date.now(); if (!(nx > 0 && nx <= now + EV)) plan(now + EV);
   setInterval(async () => { if (Date.now() < nx || !CU) return; plan(Date.now() + EV); await cloudReload(); if (CL.auto && (cloudName || GD.connected)) cloudBackupNow(true, true); }, 5000);
 }
-if (WIN.mode === 'pg' && WIN.t === 'last') { try { lastPgK = localStorage.getItem('feederApp.lastK') || 'on'; } catch (e) { } }
+if (WIN.mode === 'pg' && WIN.t === 'last') { try { lastSel = JSON.parse(localStorage.getItem('feederApp.lastK')) || null; } catch (e) { } }
 if (WIN.t === 'last' || TRGW) { try { const kk = 'feederApp.treeTok' + (TRGW ? '.' + WIN.t : ''), tk = localStorage.getItem(kk); if (tk) { sessionStorage.setItem('feederApp.sess', tk); localStorage.removeItem(kk); } } catch (e) { } }
 if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = USERS.find(x => x.u === su); if (uu) { passOk = uu; enter(uu); } } catch (e) { } }
 </script>
@@ -16224,12 +16229,12 @@ if (WIN.mode) { try { const su = sessionStorage.getItem('feederApp.sess'), uu = 
  const pw=document.querySelector('#top .panelwrap'),ph=document.getElementById('phead'),tb=document.getElementById('b-table-style');
  if(!pw||!ph||!tb)return;
  const s=document.createElement('div');s.id='pstrip';
- s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي في كل محطة</b><small class="swhint">ضع الماوس على رقم المجموعة لترى تفاصيلها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
+ s.innerHTML='<div class="ph"><b>🔁 التبديل الحالي</b><span id="sw-times" title="آخر أربعة أوقات تبديل"></span><small class="swhint">ضع الماوس على رقم المجموعة لترى تفاصيلها</small><button type="button" class="btn" id="pstrip-x">✕ إغلاق</button></div>';
  s.appendChild(pw);document.body.appendChild(s);
- const bt=document.createElement('button');bt.type='button';bt.id='b-sw';bt.className=tb.className;bt.textContent='🔁 التبديلات';bt.title='التبديل الحالي في كل محطة';
+ const bt=document.createElement('button');bt.type='button';bt.id='b-sw';bt.className=tb.className;bt.textContent='🔁 التبديلات';bt.title='التبديل الحالي: المحطات التي طفت أو اشتغلت في آخر وقت';
  tb.parentNode.insertBefore(bt,tb.nextSibling);
  const pos=()=>{const r=ph.getBoundingClientRect();s.style.top=Math.round(r.bottom+6)+'px'};
- const set=o=>{if(o)pos();s.classList.toggle('open',o);bt.classList.toggle('on',o)};
+ const set=o=>{if(o){swSel=null;updateHeader();pos()}s.classList.toggle('open',o);bt.classList.toggle('on',o)};
  bt.addEventListener('click',e=>{e.stopPropagation();set(!s.classList.contains('open'))});
  s.querySelector('#pstrip-x').addEventListener('click',()=>set(false));
  document.addEventListener('mousedown',e=>{if(s.classList.contains('open')&&!s.contains(e.target)&&e.target!==bt&&!bt.contains(e.target))set(false)});
